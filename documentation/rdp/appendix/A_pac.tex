@@ -10,15 +10,20 @@
 %%   26-appendix-G-businv-pac-rejection.md; archive/au_pac.mod; archive/gates/check_bk_report_regime{1,2}.txt (BK counts);
 %%   auspac/ported/CURRENT_IRF_PINS.txt (2026-08-20 vintage; byte-identical to archive/pins/); tables/tab_hvectors.tex,
 %%   tables/tab_pac_blocks.tex (generated, describe the reference).
+%% 2026-12-03 referee pass (comments 25, 36, 44, 73, 79, 89, 144, 157, 159, 227, 232, 234, 282, 326, 332, 337, 342): the
+%%   depth-one weights, the VAR present value and the growth-neutrality condition re-derived (GN without b0, as Dynare's
+%%   +pac/+update/parameters.m computes it); reference facts re-read from archive/au_pac.mod (six MCE recursions; kappa
+%%   form in ih, ib_nm and n_nm), data/pac_blocks/results_*.txt, data/pac_helpers/solve_pac_chi_exact.m and
+%%   data/pac_blocks/nls/RESULTS_NLS_COMPARISON.md. No response number refreshed: model-of-record statements stay on 547db798bba7.
 
 \section{The PAC Framework}
 \label{app:pac}
 
 This appendix collects the mathematical derivations that underlie the
 Polynomial Adjustment Cost (PAC) equations in AUSPAC.
-Section~\ref{sec:pac_cost} states the cost function and derives the
-first-order condition.
-Section~\ref{sec:pac_weights} derives the closed-form present-value weights and
+Section~\ref{sec:pac_cost} states the cost function and the decision rule it
+implies.
+Section~\ref{sec:pac_weights} derives the present-value weights and
 states the $+1$ coefficient restriction.
 Section~\ref{sec:pac_gn} documents the growth-neutrality correction.
 Section~\ref{sec:pac_itols} describes the iterative OLS algorithm of the archived reference.
@@ -36,7 +41,7 @@ The cost function, the present-value weights, the $+1$ restriction, the growth-n
 correction and the $m=1$ recursion (Sections~\ref{sec:pac_cost}--\ref{sec:pac_gn} and the first
 part of Section~\ref{sec:pac_mce}) apply to both models in this paper. The implementation
 details that follow them --- the preprocessor regimes, the frozen $h$-vector literals of
-\texttt{au\_pac.mod}, the analytical $\kappa$ form of the investment blocks, the iterative OLS
+\texttt{au\_pac.mod}, the analytical $\kappa$ form of three of its blocks, the iterative OLS
 estimates, the Blanchard--Kahn counts and the business-investment calibration --- describe the
 archived feature reference, and each subsection says where the model of record differs. The
 model of record's six PAC hosts, their belief companions and its regime builder are described in
@@ -44,10 +49,17 @@ Section~\ref{sec:dd_expectations} and Appendix~\ref{app:solution}: each host's b
 expectation is minted by Dynare's PAC tools from that host's own companion, the hybrid regime
 keeps those backward expectations, and the full-MCE regime replaces each host's expectation by
 the recursion of Section~\ref{sec:pac_mce} on the live target, with a growth-neutrality loading
-of its own in four hosts.
+of its own in four hosts. In consumption that loading also subtracts the coefficient of the host's
+labour-income growth leg, which in MCE reads effective-labour growth with no reference, so the leg
+supplies its share of trend growth on the no-shock path as well as on a step in trend growth; R0
+and HY keep the leg in gap form. In R0 and HY the expectation forecasts the trend and belief
+components only, while the error correction closes on the live target, which in three hosts adds
+level terms the expectation does not forecast: the capital-stock gap in business investment, the
+dwelling-stock term in dwelling investment, and the household stocks and net foreign wealth in
+consumption.
 
 %% ============================================================
-\subsection{Cost function and first-order condition}
+\subsection{Cost function and decision rule}
 \label{sec:pac_cost}
 %% ============================================================
 
@@ -63,8 +75,9 @@ C_t = \sum_{i=0}^{\infty} \beta^{i}
 where $\beta \in (0,1)$ is the subjective discount factor, $b_k > 0$ are
 cost coefficients on the $k$-th difference of the decision variable, and
 $\Delta^k \equiv (1-L)^k$ is the $k$-th difference operator.
-Taking the first-order condition with respect to $\Delta y_t$ and collecting
-terms yields the PAC error-correction equation,
+The first-order (Euler) condition with respect to $y_t$ links $y_t$ to its own lags, to the
+target and to expected future changes in $y$. Selecting the stable solution of that condition
+eliminates the leads and yields the PAC decision rule, written in error-correction form,
 \begin{equation}
 \label{eq:pac_foc}
 \Delta y_t = a_0\,\big(y^{*}_{t-1} - y_{t-1}\big)
@@ -89,24 +102,36 @@ of record uses the discount factor $\beta=0.98$.
 \label{sec:pac_weights}
 %% ============================================================
 
-The weights $d_i$ in~\eqref{eq:pac_foc} have the closed form
+The weights $d_i$ in~\eqref{eq:pac_foc} follow from the solved problem. For order $m=1$ (a
+cost on the first difference only, so that the rule has no momentum lags) the Euler equation
+of~\eqref{eq:pac_cost} has the characteristic polynomial
+$\beta b_1\lambda^2 - (1 + b_1 + \beta b_1)\lambda + b_1 = 0$, whose roots are a stable
+$\lambda \in (0,1)$ and $1/(\beta\lambda)$. Selecting the stable root gives $a_0 = 1-\lambda$ and
 \begin{equation}
 \label{eq:pac_di}
-d_i = \frac{c_y}{c_y + c_{\Delta}}\,\chi^{\,i}, \qquad i = 0,1,2,\ldots,
+d_i = a_0\,\big[\beta(1-a_0)\big]^{i}, \qquad i = 0,1,2,\ldots,
 \end{equation}
-where $c_y / (c_y + c_{\Delta})$ is the ratio of the deviation cost to the
-total (deviation plus adjustment) cost, and $\chi \in (0,1)$ is the smallest
-stable root of the depth-$m$ characteristic polynomial associated with
-cost~\eqref{eq:pac_cost}.\footnote{
-  For depth $m=1$ the characteristic polynomial reduces to
-  $\lambda^2 - (1 + a_0 + \omega)\lambda + a_0 = 0$, where
-  $\omega \equiv \sum_{i \ge 0} d_i = c_y/(c_y+c_\Delta)\cdot(1-\chi)^{-1}$.
-  The stable root $\chi$ is the smaller root of this quadratic.
-  For $m=2$ the polynomial is degree 3, and for $m=4$ it is
-  degree 5; in each case $\chi$ is the unique real root in $(0,1)$.
+so the weight on current target growth is the error-correction speed itself, and later weights
+decline at the discount $\beta(1-a_0)$. For $m>1$ the rule has $m-1$ momentum lags and the
+weights combine the $m$ stable roots of a polynomial of degree $2m$: they are no longer a single
+geometric sequence, and Dynare's PAC tools compute them from the speed, the lags and $\beta$
+\citep{adjemian2024dynare}.\footnote{
+  The archived reference's estimation code used a different scalar. Its $\chi$ is the smallest
+  root in $(0,1)$ of
+  $\chi^{m+1} - (1 + \sum_k b_k + \omega)\chi^{m} + \sum_{k=1}^{m}\big(\sum_{j \ge k} b_j\big)\chi^{m-k} = 0$,
+  where $b_1,\ldots,b_m$ here denote the block's momentum-lag coefficients (as in
+  Table~\ref{tab:pac_blocks}, not the cost coefficients of~\eqref{eq:pac_cost}), $m$ is their number and
+  $\omega$ is the block's forward weight
+  (\texttt{data/pac\_helpers/solve\_pac\_chi\_exact.m}). The polynomial contains neither the
+  error-correction speed nor $\beta$, so this $\chi$ is not the discount $\beta(1-a_0)$
+  of~\eqref{eq:pac_di}. The reference used it only to discount the generated regressor of its
+  iterative OLS (Section~\ref{sec:pac_itols}). The depth column $m$ of
+  Table~\ref{tab:pac_blocks} does not follow one convention: for the VA-price, consumption and
+  business-investment rows it counts the momentum lags passed to this root solver, and for the
+  housing and employment rows it is one more than that count.
 }
-Writing $\omega \equiv \sum_{i \ge 0} d_i$, the geometric-series formula gives
-$\omega = c_y / [(c_y + c_\Delta)(1-\chi)]$.
+Writing $\omega \equiv \sum_{i \ge 0} d_i$ for the total weight on expected target growth, the
+depth-one weights~\eqref{eq:pac_di} give $\omega = a_0/[1-\beta(1-a_0)]$.
 
 The key property of the PAC framework is that the coefficient on the
 discounted expectation sum
@@ -135,38 +160,53 @@ restriction, following the FR-BDF convention
 five PAC blocks. In the model of record it holds in all six hosts in composite form: the
 expectation of the target's trend component enters with coefficient one, and each gap
 component's expectation enters at that component's weight in the composite target, so that the
-expectation of the whole target carries a unit coefficient.
+expectation of the composite carries a unit coefficient. In R0 and HY that composite is the
+forecast part of the target, its trend and belief components, not the whole live target, which in
+business investment, dwelling investment and consumption also carries level terms that enter the
+error correction only; growth neutrality is a separate condition (Section~\ref{sec:pac_gn}).
 Imposing rather than freely estimating the restriction preserves the
 expectation-channel IRFs, which are the primary object of policy interest:
 a freely fitted forward weight is neither theory-consistent, policy-invariant,
 nor growth-neutral.
 
 Under \emph{VAR-based expectations} (the reference's REGIME$=0$ and the model of record's R0),
-the conditional forecast of the state vector $X_{t+i}$ is $\Phi^i X_{t-1}$,
-where $\Phi$ is the companion matrix of the insulated belief VAR.
-Substituting into~\eqref{eq:pac_pvop} and summing the geometric series gives
+expectations are formed from the state vector $X_{t-1}$ of the insulated belief VAR, whose
+companion matrix is $\Phi$, so the forecast of $X_{t+i}$ is $\Phi^{i+1} X_{t-1}$.
+When target growth is an element of the state, picked out by the selector $e_{y^*}$,
+substituting the depth-one weights~\eqref{eq:pac_di} into~\eqref{eq:pac_pvop} and summing the
+geometric series gives
 \begin{equation}
 \label{eq:pac_pv_closeform}
-\PV_t(\Delta y^{*}) = \sum_{i \ge 0} d_i\,e_{y^*}^{\prime}\,\Phi^i\,X_{t-1}
-  = e_{y^*}^{\prime}\,\underbrace{(I - \chi\Phi)^{-1}\chi\Phi}_{\displaystyle\equiv PV_z}\,X_{t-1},
+\PV_t(\Delta y^{*}) = \sum_{i \ge 0} d_i\,e_{y^*}^{\prime}\,\Phi^{i+1}\,X_{t-1}
+  = a_0\,e_{y^*}^{\prime}\,\Phi\,(I - \delta\Phi)^{-1}\,X_{t-1},
+  \qquad \delta \equiv \beta(1-a_0),
 \end{equation}
-convergent when $\chi\cdot\max|\mathrm{eig}(\Phi)| < 1$.
-The operator $PV_z = (I-\chi\Phi)^{-1}\chi\Phi$ is the present-value resolvent
-of the companion; its rows give the discounted-sum projection of each state.
-Pre-multiplying by the target-state selector $e_{y^*}^{\prime}$ and evaluating
-at the estimated companion yields the $h$-vector documented in Section~\ref{sec:pac_hvec}. In
+convergent when $\delta\cdot\max|\mathrm{eig}(\Phi)| < 1$.
+When the state holds the target's level rather than its growth, the forecasts are differenced
+before they are summed, and for $m>1$ the weights are not geometric; Dynare's PAC tools treat
+both cases \citep{adjemian2024dynare}.
+Evaluating the row vector that multiplies $X_{t-1}$ at the estimated companion yields the
+$h$-vector documented in Section~\ref{sec:pac_hvec}. In
 the reference the vector was evaluated once and frozen as a literal; in the model of record
 Dynare evaluates the same object for each component of each host's composite target, with the
 form of the sum set by the component's kind (Section~\ref{sec:dd_expectations_pac}).
 
-Table~\ref{tab:chi_pv} records the reference's $\chi$ values and operator convergence
-checks for its five fitting blocks, reproduced from the independent
+The reference's estimation code evaluated a different operator,
+$PV_z \equiv (I-\chi\Phi)^{-1}\chi\Phi = \sum_{h \ge 1}(\chi\Phi)^h$, at the root $\chi$ of the
+footnote above. It carries neither the prefactor $a_0$ nor the discount $\beta(1-a_0)$
+of~\eqref{eq:pac_pv_closeform}, so it is the reference's estimation device, not the present
+value defined by~\eqref{eq:pac_pvop}.
+Table~\ref{tab:chi_pv} records the reference's $\chi$ values and convergence checks of this
+operator for its five fitting blocks, reproduced from the independent
 MATLAB verification (\texttt{verify\_pac\_chi\_pv.m}).
 The operator matches the truncated geometric sum $\sum_{h \ge 1}(\chi\Phi)^h$
-to machine precision (worst case $9.4 \times 10^{-16}$) in every block. The model of record's
+to machine precision (worst case $9.4 \times 10^{-16}$) in every block. That check compares two
+evaluations of the same one-based operator; it does not test the operator's timing or scaling
+against the weights~\eqref{eq:pac_di}. The model of record's
 counterpart is the mint reproduction test: its six minting units reproduce the reference's
 frozen loadings bit for bit on the reference's own companions, worst absolute difference below
-$10^{-16}$ (\texttt{auspac/blocks/step5\_belief\_layer\_report.txt}).
+$10^{-16}$ (\texttt{auspac/blocks/step5\_belief\_layer\_report.txt}). That test checks the port
+of the loadings; their derivation from the decision rule rests on Dynare's implementation.
 
 \begin{table}[htbp]
 \caption{$\chi$ / present-value operator reproduction in the archived reference
@@ -193,11 +233,16 @@ Business inv. & 0.5921 & 0.5542 & 8.4e-15 & 0.5921 & $-0.0029$ on $\hat{q}$ \\
 \noindent\textit{Notes:} Archived reference. All values from its estimation-side companion
 vintage (\texttt{results\_*.mat}); its production $h$-vector literals in
 \texttt{au\_pac.mod} were subsequently regenerated from a later belief companion
-(Section~\ref{sec:pac_hvec}), so the individual loadings differ from those in
-this table while the operator-faithfulness result carries over structurally.
-Consumption $\chi=0.010$ is at its lower clamp; the employment $\chi$ re-solve
+(Section~\ref{sec:pac_hvec}), so the loadings in this table, which come from the estimation
+operator $PV_z$, differ from those literals both in companion vintage and in operator; the
+reproduction result concerns $PV_z$ only.
+Consumption $\chi=0.010$ is not an unconstrained root: the iterative loop's raw momentum-lag
+estimate ($-0.12$) was held at the lower bound $0.010$ of its clamp, the forward weight
+$\omega$ is set to zero, and with $\omega=0$ the smaller root of the reference's polynomial equals the
+lag coefficient. The employment $\chi$ re-solve
 finds $0.3680$ from the characteristic polynomial, matching the stored value to
-three decimal places.
+three decimal places. The geometric-sum column compares two evaluations of the same one-based
+operator; it is not a test against the weights~\eqref{eq:pac_di}.
 The verification code is at \texttt{archive/gates/verify\_pac\_chi\_pv.m}.
 \end{table}
 
@@ -207,21 +252,23 @@ The verification code is at \texttt{archive/gates/verify\_pac\_chi\_pv.m}.
 %% ============================================================
 
 On the balanced growth path the decision variable $y_t$ grows at the same
-rate $g$ as its target $y^*_t$.
-For the error-correction equation~\eqref{eq:pac_foc} to be satisfied
-identically on that path, the autoregressive and forward-looking coefficients
+rate $g$ as its target $y^*_t$, and the lagged gap $y^{*}_{t-1} - y_{t-1}$ is zero, so the
+error-correction term drops out.
+For the decision rule~\eqref{eq:pac_foc} to be satisfied
+identically on that path, the momentum-lag and forward-looking coefficients
 must sum to unity:
 \begin{equation}
 \label{eq:pac_gn}
-b_0 + \sum_{k=1}^{m-1} a_k + \omega = 1,
+\sum_{k=1}^{m-1} a_k + \omega = 1,
 \end{equation}
 where $\omega = \sum_{i \ge 0} d_i$ is the total weight on expected target
-growth, and $b_0 \equiv a_0$ is the ECM speed.
-If the freely estimated coefficients do not satisfy~\eqref{eq:pac_gn},
+growth. The error-correction speed $a_0$ does not enter; it is written $b_0$ below, as in the
+block tables.
+Since the coefficients do not in general satisfy~\eqref{eq:pac_gn},
 a correction term
 \begin{equation}
 \label{eq:pac_gn_term}
-\mathrm{GN} \equiv 1 - b_0 - \sum_{k=1}^{m-1} a_k - \omega
+\mathrm{GN} \equiv 1 - \sum_{k=1}^{m-1} a_k - \omega
 \end{equation}
 is added to the short-run equation as a coefficient on the deterministic
 trend-growth rate $\Delta\bar{y}^{*}$, so that the BGP identity is restored
@@ -234,8 +281,12 @@ exactly.\footnote{
 }
 In practice the correction term multiplies the trend growth rate of the target
 ($\Delta\bar{c}^{*}$, $\Delta\bar{n}^{*}$, etc.) rather than a free residual,
-so it adds no free parameter and does not alter the adjustment dynamics
-around the BGP.
+so it adds no free parameter. It leaves the adjustment around the balanced growth path
+unchanged only where the trend growth it multiplies does not respond to shocks. Where the trend
+component itself moves, the correction carries part of the response: in the model of record
+the market-hours trend nets non-market employment, which moves with public spending; the
+non-mining investment trend reads the accumulated capital stock; the market-price trend reads
+the wage level; and the consumption trend reads households' potential income.
 
 In the model of record Dynare mints the correction with the loadings and attaches it to the
 lagged growth of each host's trend component (kind \texttt{dd}); the mining host, whose single
@@ -244,25 +295,27 @@ the target's own trend. The compiled corrections are listed in
 Table~\ref{tab:dd_expectations_hosts}. The full-MCE regime carries its own correction, derived
 in Section~\ref{sec:pac_mce}.
 
-In the archived reference the two investment blocks (housing investment and non-mining business
-investment) used the growth-neutral analytical $\kappa$ form rather than a frozen literal for
-their VAR-side expectation, and the growth-neutrality condition was enforced through the
-computed gain:
+In the archived reference three blocks (housing investment, non-mining business investment and
+non-mining employment) used the growth-neutral analytical $\kappa$ form rather than a frozen
+literal for their VAR-side expectation, and the growth-neutrality condition was enforced through
+the computed gain:
 \begin{equation}
 \label{eq:pac_kappa}
 \kappa_{pac} = \frac{b_0(1-\rho_{aux})}{1-(1-b_0)\beta_{pac}\rho_{aux}},
 \end{equation}
 where $\rho_{aux}$ is the persistence of the block's auxiliary target-state
 equation and $\beta_{pac}=0.98$ is the shared PAC discount factor.
-The gain $\kappa_{pac}$ ensures that the PAC expectation term
-$\kappa_{pac}(X - \hat{y})$ goes to zero in the long run, so investment
-converges and the capital-stock gap closes.
+The expectation term is $\kappa_{pac}(X - \hat{y})$, where $X$ is the long-run value of the
+block's auxiliary target and $\hat{y}$ the target state. The gain scales this forecast term; the
+term vanishes in the long run only if the auxiliary gap $X - \hat{y}$ closes, and its vanishing
+does not by itself establish that the capital-stock gap closes, which also requires a stable
+system and a long-run investment flow consistent with the desired stock.
 For non-mining business investment, $b_0=0.096$, $\rho_{ib,aux}=0.694$, and
 $\beta_{pac}=0.98$ give $\kappa_{pac,ib} = 0.0763$ (as computed in
 \texttt{au\_pac.mod}).
 For housing investment, $b_0=0.5397$, $\rho_{ih,aux}=0.699$, and
 $\beta_{pac}=0.98$ give $\kappa_{pac,ih} = 0.2373$.
-The model of record has no $\kappa$ form: both investment hosts carry minted expectations of
+The model of record has no $\kappa$ form: all six hosts carry minted expectations of
 their composite targets.
 
 %% ============================================================
@@ -271,8 +324,8 @@ their composite targets.
 %% ============================================================
 
 The PAC short-run equation~\eqref{eq:pac_sr_compact} contains
-$\PV_t(\Delta y^{*})$ as a generated regressor: it is a function of $\chi$,
-which is itself a function of the estimated coefficients $a_0, a_k$.
+$\PV_t(\Delta y^{*})$ as a generated regressor: in the reference it is a function of $\chi$,
+which is itself a function of the estimated momentum-lag coefficients $a_k$ and of $\omega$.
 This creates a dependence between the regressors and the parameters that
 rules out a single-step OLS estimation.
 The archived reference resolved this loop by iterative OLS:
@@ -282,25 +335,34 @@ The archived reference resolved this loop by iterative OLS:
   carrying the block's target state and the relevant belief-companion states.
   Seed the PAC coefficients $a_0$, $a_k$, and $\omega$ at their
   \citet{dubois2026frbdf} reference values.
-\item Solve the depth-$m$ characteristic polynomial of the cost
-  function~\eqref{eq:pac_cost} for $\chi$, the smallest real root in
+\item Solve the reference's root polynomial (the footnote to
+  equation~\eqref{eq:pac_di}) for $\chi$, the smallest real root in
   $(0,1)$.
-\item Evaluate the present-value resolvent $PV_z = (I-\chi\Phi)^{-1}\chi\Phi$
-  at the companion $\Phi$; extract the $\PV_t(\Delta y^{*})$ column.
+\item Evaluate the operator $PV_z = (I-\chi\Phi)^{-1}\chi\Phi$
+  at the companion $\Phi$, take its row for the target-growth state
+  ($e_{y^*}^{\prime}PV_z$) and apply that row to each quarter's state vector $X_{t-1}$ to form
+  the regressor series $\PV_t(\Delta y^{*})$; where the state holds the target's level, its
+  forecasts are differenced first.
 \item Subtract the structural PV terms --- each at coefficient $+1$ for the
   demand-gap terms, or at $-\sigma_{ces}$ for user-cost terms --- from the
   left-hand side.
 \item Regress the adjusted left-hand side on the remaining regressors
   (own lags, contemporaneous gap terms, COVID dummies) by OLS.
-  Retain the free-estimated $a_0$, $a_k$ and the residual standard deviation.
+  Retain the freely estimated $a_0$, $a_k$ and the residual standard deviation.
 \item Update $\chi$ from the new coefficients and repeat from step~2.
 \item Iterate to convergence: $\|\beta^{(k)} - \beta^{(k-1)}\|_{\infty} <
   10^{-4}$.
 \end{enumerate}
 
 \noindent
-In the reference all four AU-identified fitting blocks (VA price, consumption, housing
-investment, employment) converged in 3--22 iterations.
+In the reference the iterative loops of four of the five fitting blocks (VA price, consumption,
+housing investment, employment) converged numerically in 3--22 iterations.
+Numerical convergence is not identification. The consumption loop converged only with damping
+and with its momentum lag held at the lower bound of its clamp, and its forward weight is set
+to zero, so its fit identifies the error-correction speed conditional on those constraints, not
+the lag. The model of record carries the clamped consumption lag
+($0.010$) unchanged, since its consumption block has no native estimator, but no $\chi$: its
+loadings are minted from its companion, the speed, the lag and the discount.
 The business investment block converged onto its parameter clamps, a deeper
 rejection signal documented in Section~\ref{sec:pac_busrej}.
 
@@ -309,9 +371,13 @@ are the source of truth for every reference coefficient quoted in this paper.
 As a robustness check, three estimation-side variants accompanied the iterative
 OLS results. First, Dynare's native \texttt{pac.estimate.nls} routine
 \citep{adjemian2024dynare} was applied to the same block auxiliary VARs and
-data for the three core PAC blocks; NLS landed on the reference values to
-three decimal places ($|\Delta b_0| \le 0.006$) and kept the ECM speeds in
-$(0,1)$ without the clamps (\texttt{data/pac\_blocks/nls/}).
+data for three blocks (consumption, employment and housing investment). NLS moved the ECM
+speeds by at most $0.006$ from the iterative-OLS estimates ($|\Delta b_0| \le 0.006$) and kept
+them in $(0,1)$ without the bound on the speed binding; it also returned the negative,
+insignificant consumption momentum lag that the iterative loop had clamped. The comparison held
+the block-VAR present-value regressors fixed at the values computed from the iterative loop's
+converged $\chi$, so it tests the estimator of the speeds and lags, not the $\chi$ machinery
+(\texttt{data/pac\_blocks/nls/}).
 Second, Newey--West HAC $t$-statistics (Bartlett kernel,
 $L = \lfloor 4(N/100)^{2/9} \rfloor$) changed no significance classification
 from heteroskedasticity-robust standard errors, with the largest widening in
@@ -346,7 +412,7 @@ For depth $m=1$ the infinite discounted sum $\PV_t(\Delta y^{*})$ satisfies the 
 \begin{equation}
 \label{eq:pac_mce_rec}
 \mathrm{pac}^{y}_t = (1-b_0)\,\beta_{pac}\,\mathrm{pac}^{y}_{t+1}
-  + b_0\,\big(\Delta\hat{y}^{*}_t\big),
+  + b_0\,\Delta y^{*}_t,
 \end{equation}
 where $\mathrm{pac}^{y}_t \equiv \PV_t(\Delta y^*)$ and the coefficient
 $(1-b_0)\beta_{pac}$ is derived from the firm's cost parameters, not freely
@@ -358,15 +424,16 @@ estimated.\footnote{
   fraction of the gap not corrected this period, and $\beta_{pac}$, the
   discount factor; it lies in $(0,1)$ for any speed in $(0,1)$.
 }
-Equation~\eqref{eq:pac_mce_rec} is the condition that the optimally chosen
-present value of expected target growth satisfies at each date when agents can
-fully revise their expectations.
-It is not derived as an approximation; it is the exact first-order condition of
-the depth-$m=1$ cost-minimisation problem under perfect foresight (or its
-model-consistent-expectations analogue).
+Equation~\eqref{eq:pac_mce_rec} is the forward form of the present value in the depth-one
+decision rule, with the weights~\eqref{eq:pac_di}, and it differences the full target, trend
+included. For a rule without momentum lags it holds exactly at each date under perfect
+foresight (or model-consistent expectations). For a rule with momentum lags it is not the
+higher-order PAC expectation, whose weights combine several roots
+(Section~\ref{sec:pac_weights}); it is then a shortcut.
 
 \paragraph{Growth neutrality of the recursion.}
-Under a permanent rise $g$ in target growth, (\ref{eq:pac_mce_rec}) settles at
+Because the recursion differences the full target, a permanent rise $g$ in target growth reaches
+it, and (\ref{eq:pac_mce_rec}) settles at
 $\mathrm{pac}^{y} = b_0 g/[1-\beta_{pac}(1-b_0)]$, so a host with momentum lags $a_k$ passes
 through $\sum_k a_k + b_0/[1-\beta_{pac}(1-b_0)]$ of $g$. Homogeneity therefore requires a
 correction on the lagged trend growth of
@@ -374,7 +441,9 @@ correction on the lagged trend growth of
 \label{eq:pac_mce_gn}
 \mathrm{GN}^{mce} \;=\; 1 - \sum_{k=1}^{m-1} a_k - \frac{b_0}{1-\beta_{pac}(1-b_0)},
 \end{equation}
-the forward counterpart of~\eqref{eq:pac_gn_term}.
+the forward counterpart of~\eqref{eq:pac_gn_term}. The correction makes the implemented
+one-lead rule growth-neutral; it does not turn the recursion into the higher-order PAC
+expectation of a host with momentum lags.
 
 \paragraph{In the model of record.}
 The generated full-MCE model carries one recursion of the form~\eqref{eq:pac_mce_rec} for each of
@@ -387,20 +456,23 @@ own correction reads (consumption's also nets the weight of its wage-bill growth
 hours host carries none (disclosure~100); in the price host the same condition sets the
 coefficient of the target-path inflation term in place of the backward value. The hybrid regime
 keeps the hosts' backward belief expectations and makes only the financial present values
-forward. Because the shipped hosts have between one and three momentum lags, the recursion
+forward. Because the model's hosts have between one and three momentum lags, the recursion
 is a shortcut to Dynare's native order-$m$ MCE form on the mint's components; the difference is
 measured by substitution along the solved MCE paths and carried as a caveat
 (Section~\ref{sec:dd_expectations_regimes}; disclosure~9).
 
 \paragraph{In the archived reference.}
-The order $m=1$ was used by the VA-price and consumption blocks and, in the forward branch, both
-investment blocks; the same recursion structure applied to each of the five blocks, with the
-appropriate target gap $\Delta\hat{y}^{*}$ substituted.
+The reference's full-MCE regime replaced all six of its PAC expectations --- consumption, VA
+price, housing investment, non-mining business investment, non-mining employment and mining
+investment --- by recursions of the form~\eqref{eq:pac_mce_rec}, each at the block's own speed
+and on the change of the block's own target, written $\hat{y}^{*}$, whatever the block's depth
+in Table~\ref{tab:pac_blocks}. The order $m=1$ here is that of the recursion; it is not the
+table's depth column.
 For non-mining business investment and housing investment, the MCE recursion
 took $\hat{y}^* = \ln\ell^{eff,cyc} - \sigma_{nm}\,\widehat{rKB}$
 (the user-cost-adjusted effective-labour target) and
-$\hat{y}^* = \ln\ell^{eff,cyc}$ respectively, each going to zero in the long
-run so investment converges.
+$\hat{y}^* = \ln\ell^{eff,cyc}$ respectively, each a cyclical target that returns to zero in
+the long run.
 The recursion was \emph{hand-rolled} --- written as an explicit Dynare
 forward-looking equation rather than as a native \texttt{pac\_expectation()}
 block --- because a contemporaneous $\Delta\ln y^*$ trend target is
@@ -409,9 +481,11 @@ the native block requires the trend component to be declared separately,
 whereas the reference's target conflated cyclical and trend contributions into a
 single exogenous state.
 
-Under the reference's full-MCE regime (REGIME$=1$) all five recursions were live jumpers;
-the Blanchard--Kahn condition counted eleven explosive roots against eleven forward-looking
-variables, with $\max|\mathrm{eig}|=2.22$.
+Under the reference's full-MCE regime (REGIME$=1$) all six recursions were live jumpers.
+Together with the three financial PV objects ($pv_i$, $pv_{i,uip}$, $pv_{r,lh,gap}$) and the
+income and unemployment PVs ($pv_{yh}$, $pv_{u,gap}$) they make eleven forward-looking
+variables, and the Blanchard--Kahn condition counted eleven explosive roots against them,
+with $\max|\mathrm{eig}|=2.22$.
 Under its HYBRID (REGIME$=2$) only the three financial PV objects ($pv_i$,
 $pv_{i,uip}$, $pv_{r,lh,gap}$) were forward; the PAC recursions and the
 income/unemployment PVs remained VAR-based, with three explosive roots against three
@@ -429,8 +503,9 @@ foresight in levels (Appendix~\ref{app:solution}).
 \label{sec:pac_hvec}
 %% ============================================================
 
-In the archived reference's production (VAR) regime the closed-form
-expression~\eqref{eq:pac_pv_closeform} was evaluated once at the frozen
+In the archived reference's production (VAR) regime the present
+value~\eqref{eq:pac_pvop}, in Dynare's form (equation~\eqref{eq:pac_pv_closeform} at depth one),
+was evaluated once at the frozen
 belief companion $\Phi$ and written verbatim into \texttt{au\_pac.mod} as a
 linear combination of lagged belief states.
 The resulting coefficient row vectors are the \emph{$h$-vectors}:
@@ -440,14 +515,20 @@ The resulting coefficient row vectors are the \emph{$h$-vectors}:
   = h_0 + \mathbf{h}^{\prime}\,z_{t-1},
 \end{equation}
 where $z_{t-1}$ is the vector of lagged belief states and $h_0$ is a constant.
-Six $h$-vectors were live in the reference: for consumption (\texttt{h\_pac\_c}),
+Six $h$-vectors were generated for the reference: for consumption (\texttt{h\_pac\_c}),
 housing investment (\texttt{h\_pac\_ih}), non-mining VA price (\texttt{h\_pac\_pQ\_nm}),
 non-mining employment (\texttt{h\_pac\_n\_nm}), non-mining business investment
 (\texttt{h\_pac\_ib\_nm}), and mining business investment (\texttt{h\_pac\_ib\_m}).
-Each loaded between 20 and 23 lagged states, spanning the four cyclical sector gaps
+Three of them (consumption, VA price and mining investment) were live in the VAR and hybrid
+regimes; the housing, non-mining business investment and employment blocks ran the $\kappa$
+form~\eqref{eq:pac_kappa} instead, and their vectors were regenerated with the others as
+dormant records.
+Each literal in \texttt{au\_pac.mod} had between 20 and 23 lagged-state slots, spanning the four
+cyclical sector gaps
 ($\hat{y}^{nm}$, $\hat{q}^m$, $\hat{y}^{nmk}$, $\hat{y}^{dw}$), the belief policy-rate,
 inflation, unemployment, US-gap and FX states, the price legs ($\pi^Q$, $\pi^m$,
-$\Delta\ln p^{com}$), and each block's own realised target-projection state.
+$\Delta\ln p^{com}$), and each block's own realised target-projection state. Not every slot
+carried a non-zero loading: the mining vector, for example, loaded only four of its slots.
 
 The reference's $h$-vectors were \emph{not} hand-set and not separately estimated.
 They were machine-generated by the regeneration pipeline described in
@@ -465,22 +546,29 @@ $pv_{i,uip}$, $pv_{r,lh,gap}$) were patched from the same belief-companion
 vintage, so the two devices were mutually consistent.
 
 Two implementation notes applied to the reference.
-First, its housing investment and non-mining business investment blocks carried
-the \emph{frozen belief-vintage record} in \texttt{tab\_hvectors.tex} for
-documentation, but the \emph{live} REGIME$=0$ expectation for these blocks
+First, its housing investment, non-mining business investment and employment vectors were
+documentation only: the \emph{live} REGIME$=0$ expectation for these blocks
 used the analytical $\kappa$ growth-neutral form \eqref{eq:pac_kappa}
-rather than the frozen literal.
+rather than the frozen literal. The two are not equivalent: the $\kappa$ form reads only the
+block's own target state and the drivers of its auxiliary target equation, with fixed
+coefficients, not the companion forecast of the whole belief state, so those columns of Table~\ref{tab:hvectors} do not reproduce the expectations that ran.
 Second, its consumption $h$-vector was evaluated net of the persistent
 potential-output anchor
 $(\ln Q^N_{cyc} - \ln Q^N_g - \phi_{fo}\,w^m_{qn}\ln Q^N_{m,cyc})/s^{inc}_{dom}$
 (a growth-neutrality fix applied after the regeneration step; the divisor is the
 domestic-income normalisation of Section~\ref{sec:c_target}, carried so that
 the netting matches the $\hat{c}$ base term for term). The netting was textual
-only: the own-target-lag loading $h^{c}_{\hat{c},1}$ was
+only: the own-target-lag loading $h^{c}_{\hat{c},1}$ of the frozen literal was
 exactly zero after the pure-cointegration target of Section~\ref{sec:c_target}, so
-the term was multiplied by zero.
-Table~\ref{tab:hvectors} reproduces the reference's full coefficient matrix from
-\texttt{au\_pac.mod}.
+the term was multiplied by zero and the netting did not affect the expectation that ran.
+Table~\ref{tab:hvectors} prints a selection of the slots, and it comes from an earlier
+belief-companion vintage than the frozen literals in \texttt{au\_pac.mod}: several of its
+entries differ from those literals, among them the consumption own-target-lag entry ($0.0465$),
+which is zero in the frozen literal. The table documents the structure of the vectors, not the
+coefficients that ran. Its units are the reference's: there the unemployment gap $\hat{u}$ is a
+fraction-class log employment deviation, in which one percentage point is $0.01$, so the non-mining
+business-investment column's $0.1630$ on $\hat{u}_{t-1}$ adds about $0.0016$ to the expectation term per
+point of unemployment, in a column the reference's live equation did not use.
 
 \input{tables/tab_hvectors}
 
@@ -506,9 +594,9 @@ Table~\ref{tab:dd_expectations_hvec} and the full vectors in section~4 of the mo
 \label{sec:pac_busrej}
 %% ============================================================
 
-Four of the reference's five PAC blocks estimated cleanly on Australian data under the
+Four of the reference's five PAC blocks gave admissible fits on Australian data under the
 imposed $+1$ restriction.
-Business investment alone rejected the structural PAC form --- on both the
+Business investment alone gave no usable fit in the structural PAC form --- on both the
 aggregate non-dwelling GFCF series and on the cleaner ex-mining
 (non-mining-market) reconstruction introduced by the industry split.
 
@@ -543,12 +631,19 @@ Under v3-A the free-OLS estimate of the lead coefficient is
 $\widehat{\mathrm{coef}}[\PV(\Delta\hat{q})] = -5.03$ against the required
 $+1.00$: wrong sign and $5 \times$ wrong magnitude.
 On the non-mining (ex-mining) subsample, iterative OLS returns an
-ECM speed $b_0=1.606$ (explosive, $t=4.64$), an
-implausibly large momentum lag $b_1=0.830$, and a wrong-signed accelerator
+ECM speed $b_0=1.606$ ($t=4.64$), outside the unit interval in which a PAC speed lies, so the
+gap would be more than closed each quarter; large momentum lags $b_1=0.830$ and $b_2=0.561$;
+and a wrong-signed accelerator
 $b_3=-0.828$ ($t=-0.58$, $N=121$), with $R^2=0.183$
-(\texttt{results\_business\_inv\_nm.txt}).
+(\texttt{results\_business\_inv\_nm.txt}). The fitted error-correction equation is not itself
+explosive: with both lags its roots lie inside the unit circle, and the adjustment oscillates.
 The aggregate series is weaker still ($R^2 \approx 0.09$, no valid $\chi$
 root; \texttt{results\_business\_inv.txt}).
+These are comparisons of fit across the reference's estimation runs, not a statistical test of
+the four restrictions: the v3-A estimate is quoted here without its standard error, no
+restricted counterpart of v3-A on the same series, sample and target is reported, and the
+missing root on the
+aggregate fit shows the restricted form to be inadmissible there rather than testing it.
 An alternative-target test replacing the value-added gap with a
 commodity-augmented terms-of-trade target ($q_{AU} = q + 0.18\ln\mathrm{ToT}$)
 produces a lead coefficient near zero ($-0.11$) and does not rescue the
@@ -556,8 +651,8 @@ structure.
 Neither component of AU business investment satisfies the strict restriction:
 the mining leg because it is supply- and commodity-driven with no domestic
 rate sensitivity (the rate-term OLS coefficient is insignificant, $t=0.90$,
-and wrong-signed), and the non-mining leg because the forward-looking
-first-order condition is itself not supported by the data.
+and wrong-signed), and the non-mining leg because these fits do not support the forward-looking
+decision rule.
 
 \paragraph{The reference's Option-1 calibration.}
 The reference adopted the standard small-open-economy convention:
@@ -574,8 +669,9 @@ The PAC \emph{form} --- coefficient $+1$ on the VA-growth PV terms,
 coefficient $-\sigma_{nm}$ on the user-cost PV terms --- was preserved
 verbatim in the simulation; only the deep parameters were imported.
 AU-specific dynamics entered through the AU-estimated belief VAR propagating
-into the block's PAC expectation, the separately estimated rate-insensitive
-mining ECM ($b_{0,ibm}=0.1269$, $t=-2.51$; capacity ratchet
+into the block's PAC expectation, the separately estimated mining ECM, which carried no
+direct interest-rate term (speed $b_{0,ibm}=0.1269$, the negative of the coefficient on the lagged deviation of
+mining investment from its trend, whose $t$-statistic is $-2.51$; capacity ratchet
 $\kappa^m_{qk}=0.51$), the AU-sized shock ($\varepsilon^{ib,nm}$ standard
 deviation $0.0272$), and the AU commodity and FX channels entering via
 the GDP identity and the real-WACC user cost.
@@ -587,10 +683,12 @@ with $\lambda_{kacc}=0.05$ (calibrated small, the same identification weakness
 that drove the PAC rejection), shortened the non-mining capital-gap half-life
 from approximately 7.2 to 5.2 years.
 Under a 100 basis-point policy tightening in its VAR regime the reference's output gap
-troughs at $-0.58$ per cent at Q9 (\texttt{auspac/ported/CURRENT\_IRF\_PINS.txt}). The muted
-rate channel is a direct consequence of the rejection: the forward-looking investment
-first-order condition that would sharpen it is not identified on AU data and is therefore not
-imposed.
+troughs at $-0.58$ per cent at Q9 (\texttt{auspac/ported/CURRENT\_IRF\_PINS.txt}). That is an
+aggregate response; it does not isolate the investment rate channel. The Australian fits
+explain why the deep parameters were imported, but they do not show that the channel was weak:
+the simulation kept the restricted form, with its $+1$ and $-\sigma_{nm}$ present-value
+loadings, so the reference's monetary response cannot be attributed to omitting the
+restriction.
 
 \paragraph{In the model of record.}
 The model of record re-estimates the non-mining host in its own PAC form, against a composite

@@ -11,8 +11,16 @@
 %% checked with auspac/aux/model_facts.py on object 547db798bba7.  No row names, ruling numbers or dates in the text (DESIGN §1).
 %% Household cash-flow legs: au_c_dsr = au_c_dep = au_c_trwb = 0 (model_facts; consumption_block_report.txt rows CF0/TW0), real-rate
 %% term au_c_tw_i, stock propensity au_hh_gn 0.0095.  NFA traces: DISCLOSURES 96(b), -1.85 % of quarterly GDP at 50 years and -0.52
-%% at 100 years after eps_s (10 % appreciation) in R0, on UFF1 (joint 662c5b76bc38); disclosure 13's 30-quarter half-life is an older
-%% measurement and is no longer quoted.
+%% at 100 years after eps_s (10 % appreciation) in R0, on UFF1 (joint 662c5b76bc38) [superseded in the text 2026-12-03: the 547db798bba7
+%% Q400 probe, research/model_build/programmes/ecbmc_review_fixes_2026-11-29/evidence/IHEL1_q400_R0_report.txt, gives -1.194 at Q400,
+%% CONVERGING, as S11 quotes]; disclosure 13's 30-quarter half-life is an older measurement and is no longer quoted.
+%% Referee pass 2026-12-03 (no number refreshed; every response number here is still on 547db798bba7): real-rate term reads
+%% AU_I_GAP, the policy rate (consumption_joint.mod AU_HH_TARGET); wage anchor au_w_anchor 0.72 on the official target path,
+%% AU_PQ_NM's au_pq_pitar on AU_PITAR_DEV; AU_PIBAR keeps au_omega_pibar = 0.3 of a constant CPI gap at its fixed point; the
+%% rule-off run is register row 3.6 (§1.-1174, x36_norule.txt, temporary consumption shock); eps_g GDP 1.2353/1.1723/1.2354 in
+%% 0.855..1.24, CPI 0.52-0.53 over 0.445, rate 0.35-0.43 over 0.28 (class_table_report.txt on 547db); trial closure: §1.-1217
+%% (MCE only, joint 1545608db3a9, terminal step set by a zero unemployment gap over the last 40 quarters of a 320-quarter solve,
+%% checked at Q380; commodity, world demand, efficiency; public spending reported; W3e false on AU_HH_COR and AU_IB_M; NFA unsettled).
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -23,14 +31,15 @@ macroeconometric model of the Australian economy in the tradition of FR-BDF
 \citep{adjemian2024ecbrebase,angelini2025ecbmc}.  Its behavioural core is six
 polynomial-adjustment-cost hosts --- consumption, non-mining business, dwelling and mining
 investment, market hours and the non-mining value-added price --- each of which
-error-corrects toward a composite target built from trends and gaps and carries an
+error-corrects towards a composite target built from trends and gaps and carries an
 expectation of that target's future path (Sections~\ref{sec:dd_overview}
 and~\ref{sec:dd_expectations}); exports, imports and government spending are
 error-correction equations without an expectation term, and the wage is a growth equation with a
 Phillips term, consumer-price indexation and no real-wage level correction.  The hosts are closed by
 national-accounts identities, a household account that carries households' balance-sheet stocks,
-a supply block that sets potential output, the NAIRU and participation, an exchange rate in
-FR-BDF's partial-adjustment form around a commodity-driven equilibrium, and a policy rule whose
+a supply block that sets potential output, the NAIRU and participation, an exchange rate that
+adjusts partially towards the discounted expected real-interest differential around a
+commodity-driven equilibrium, and a policy rule whose
 smoothing is calibrated and whose inflation weight keeps the estimated long-run inflation response.
 Each block is estimated on its own (OLS for targets, short-run legs and the deflators, SUR for the
 belief systems, and nonlinear least squares and likelihood profiles in the hosts, on samples from
@@ -72,8 +81,8 @@ about 0.34 per cent in HY, inside the class band in all three regimes
 (\texttt{auspac/probes/class\_table\_report.txt}; Section~\ref{sec:properties}).  Consumption falls
 by about 0.27, 0.25 and 0.28 per cent and the unemployment rate rises by about 0.12, 0.20 and 0.12
 percentage points, all inside their bands.  Year-ended CPI inflation falls by 0.20, 0.25 and 0.21
-percentage points, beyond the class band's deep edge of 0.157 by 0.04 to 0.09 points, though inside
-the Reserve Bank's comparator range of 0.10 to 0.25 (MCE at its edge); most of that response runs
+percentage points, inside the class band in R0 and HY and beyond its deep edge of 0.22 in MCE, by
+0.03 points, and inside the Reserve Bank's comparator range of 0.10 to 0.25 (MCE at its edge); most of that response runs
 through the demand leg of the market price law, which is calibrated to FR-BDF because the Australian
 estimate is wrong-signed (disclosure~3).  Exports fall by only 0.09 to 0.11 per cent, short of the
 band.  Those comparisons are warnings to be read beside the numbers, not requirements the model was
@@ -81,12 +90,16 @@ tuned to meet.
 
 On that evidence the model is usable now for one kind of work: deviations from the model's own
 baseline, run in R0 by an author who knows the model, conditioned on monetary and fiscal paths over
-one to three years and read with the disclosures; of the paths such a run produces, the GDP response
-is the one to hold with most confidence.  The same experiments can be run in MCE and HY, as paths
+one to three years and read with the disclosures.  Of the paths such a run produces, the GDP
+responses to the standard monetary and fiscal experiments are the best supported, inside their class
+bands in every regime; but after a fiscal expansion GDP sits near the top of its band in R0 and HY
+while inflation and the policy rate rise by more than theirs, so a fiscal path that differs from the
+standard experiment should be read with that policy feedback in mind.  The same experiments can be run in MCE and HY, as paths
 announced at launch and fully believed, as sequences of unannounced one-quarter surprises or as
 partially credible paths with a fixed weight on the announced path (disclosure~9), provided every
-number names its regime; the spread across R0, MCE and HY is the honest measure of the uncertainty
-that expectations formation adds.  Five uses are \emph{not} supported by the evidence.
+number names its regime; the spread across R0, MCE and HY measures the sensitivity of a result to
+the regimes as implemented, which differ in more than how expectations are formed, and is neither an
+isolated effect of expectation formation nor a statistical uncertainty band.  Five uses are \emph{not} supported by the evidence.
 Exchange-rate, terms-of-trade, world-demand and import-price scenarios are not, for the reasons given
 under the open-economy block below.  Scenarios about the policy rule, the neutral rate or the
 inflation target are not, a ruled limit of use, because the rule's long-run response to
@@ -106,12 +119,13 @@ supported, for the reproducibility reason given in the next subsection.
 
 \paragraph{The forecast evaluation is unfavourable.}
 Appendix~\ref{app:oos} reports a pre-registered pseudo-out-of-sample evaluation over the origins
-2010--2024, in which every block is re-estimated on data cut at the origin.  In its complete run, at
+2010--2024, in which every block is re-estimated on data cut at the origin.  In its re-run, which
+applies the pre-registered scorer to a revised model and so is not the original pre-registered test, at
 42 of the 43 headline origins, the model has a lower root-mean-square error than an autoregressive
-benchmark in 6 of 16 variable--horizon cells and is significantly worse in 9; only the cash rate may
+benchmark in six of 16 variable--horizon cells and is significantly worse in nine; only the cash rate may
 be described as forecast better than the benchmark, while unemployment errors are 2.9 to 4.0 times
-the benchmark's and GDP growth errors 1.5 to 3.5 times.  Samples ending in 2019Q2--2021Q4 still cannot
-be re-estimated, so post-pandemic forecasts rest on full-sample estimates.  Replayed over four
+the benchmark's and GDP growth errors 1.5 to 3.5 times.  Origins 2019Q2--2021Q4 still cannot be
+re-estimated, so no recursive launch exists during the pandemic.  Replayed over four
 historical episodes with their drivers imposed, the model reproduces the 2012 mining unwind in
 direction and size, gets unemployment right in the global financial crisis while over-predicting GDP
 growth, under-predicts the 2003--13 mining-investment surge, and cannot be launched at the pandemic.
@@ -120,16 +134,20 @@ specification described here; the episodes are in-sample replications, not forec
 
 \paragraph{Few adjustment speeds are identified on Australian data.}
 Every block report prints, for each carried coefficient its estimator can reach, the native estimate
-and its $t$-statistic against the carried value, and a host's speed is fitted on a profile that
-re-mints the expectation at every candidate speed (disclosures~30 and~90).  One host speed is
+and its $t$-statistic against the carried value, and every native fit of a host's speed re-mints
+the expectation and its growth-neutrality correction at every candidate speed (disclosures~30
+and~90).  One host speed is
 estimated: dwelling investment's, 0.15 with a 95 per cent set of 0.09 to 0.22, when the fit carries a
-trend in the target gap as FR-BDF 2026 does; it rejects both the slower speed a fit without the trend
-gives and the feature reference's 0.54.  Business investment's speed is calibrated at 0.07, the top of
+trend in the target gap as FR-BDF 2026 does; within that specification it rejects both the slower
+speed a fit without the trend gives and the feature reference's 0.54, and the trend, a regressor of
+the fit only, is not carried into the simulated law.  Business investment's speed is calibrated at 0.07, the top of
 an Australian interval of 0.002 to 0.070 that excludes FR-BDF's 0.096; consumption's at 0.12, inside
-most of its Australian intervals of 0.04 to 0.14 (disclosure~37); mining's at 0.03, inside its
-likelihood set, where the unconstrained fit runs to zero and leaves long-run responses still moving
-after fifty years; market hours' at 0.30, inside the native estimate's confidence interval, where the
-reference's 0.50 is rejected; and the value-added price's at FR-BDF's 0.05, which the native estimate,
+most of its Australian intervals of 0.04 to 0.14 (disclosure~37); mining's at 0.03, inside a
+likelihood set that does not exclude speeds near zero, while the unconstrained fit runs to the zero
+boundary, where its Wald rejection of 0.03 is not a reliable guide, so the evidence is mixed and the
+value is held for the model's convergence (at the native speed long-run responses are still moving
+after fifty years), not because the data favour it; market hours' at 0.30, inside the native estimate's confidence interval, where the
+feature reference's 0.50 is rejected; and the value-added price's at FR-BDF's 0.05, which the native estimate,
 about half that, rejects.  Outside the hosts, the speeds of the non-resource export and import hosts,
 of public investment, of the business-investment and non-energy import deflators and of the
 house-price law are estimated on Australian data.  At the shipped speeds and lags the hours host's
@@ -138,15 +156,23 @@ its responses can overshoot once, while the price and dwelling hosts' roots are 
 (disclosure~31).  The calibrated speeds should be read as choices of the class that the Australian
 data do not settle.
 
-\paragraph{The value-added price is a markup the Australian data do not support.}
-The value-added price host error-corrects toward a markup over trend unit labour cost, net of
+\paragraph{The value-added price is a markup the Australian data do not clearly support.}
+The value-added price host error-corrects towards a markup over trend unit labour cost, net of
 capital deepening, the form of FR-BDF and EMMA, and the wage carries no real-wage level correction,
 so the real-wage relation is enforced once, on the price side (disclosure~60).  On Australian data
-the price and trend unit labour cost are not cointegrated, so the target is imposed against the data
-and its error-correction speed is calibrated.  The host carries FR-BDF's inflation-anchor term, which
-makes it homogeneous in a permanent change of the target.  Inflation is anchored by the perceived
-target: it returns to target even with the policy rule switched off, while the price level keeps
-the shift a shock leaves, the base drift of FR-BDF and EMMA.  Price-level paths are therefore the
+the evidence that the price and trend unit labour cost are cointegrated is mixed, so the target is imposed
+and its error-correction speed is calibrated.  The host carries FR-BDF's inflation-anchor term on
+the deviation of the official target, and the wage indexes most of its growth to the official
+target path, so the wage--price block is homogeneous in a permanent change of the target.  Those
+direct terms carry the official target into wage and price setting.  The perceived target, which adapts to realised
+CPI inflation and keeps 30 per cent of any persistent gap between inflation and the target, acts
+instead through beliefs, real rates and user costs.  In an experiment with the policy rule switched
+off, run on an earlier version of the model, inflation returned to target over a 200-quarter
+simulation after a temporary consumption shock while the price level kept the shift the shock left, the base drift of FR-BDF and
+EMMA (disclosure~17); that experiment covers one transitory shock and does not establish reversion
+after every shock.  A permanent shift in public or
+private demand leaves inflation slightly above an unchanged target (disclosure~98), a standing
+inflation gap rather than base drift.  Price-level paths are therefore the
 model's own and are not tied to the target path.
 
 \paragraph{The household block rests on calibrated propensities.}
@@ -159,18 +185,21 @@ replace, because the larger Australian panel estimates fail the forward-solution
 cannot be distinguished; and the permanent-income state's persistence of 0.95 is calibrated, which
 gives R0 consumption a slow tail after supply and fiscal shocks.  The host's cash-flow legs for
 debt service, deposit income and transfers are imposed at zero, because no estimate is
-significant with the theory sign, so a change in mortgage rates reaches consumption through the
-target's real-rate term and, as a cash-flow effect, only through the interest that accrues on the
-household account's liquid assets net of debt.  After a permanent 10 per cent rise in
+significant with the theory sign.  The cash rate therefore reaches consumption through the
+target's real-rate term, which reads the policy rate, and a change in mortgage rates reaches it
+only as a cash-flow effect, through the interest that accrues on the household account's liquid
+assets net of debt, which enter the target with a lag at the common calibrated propensity.  After a permanent 10 per cent rise in
 commodity prices consumption rises about 1 per cent, with the public share of the windfall reaching
 households through the budget's transfers, some four times the comparator's five-year figure.
 
 \paragraph{The open-economy block misses its comparators.}
-The real exchange rate adjusts toward FR-BDF's discounted expected real-interest differential around
+The real exchange rate adjusts towards the discounted expected real-interest differential around
 an equilibrium that reads the commodity-price trend and a trade term (Section~\ref{sec:dd_trade_fx}).
 A permanent 10 per cent rise in commodity prices appreciates it by about 2.2 per cent on impact and
 4.0 per cent in the long run, against a class band of 1.0 to 1.5; GDP dips by about 0.17 per cent in
-R0 and HY before rising to between 0.46 and 0.53 per cent, above the class band of 0.33 to 0.35;
+R0 and HY and then rises, to 0.46 per cent at quarter 200 in R0 and to peaks of 0.49 and 0.53 per
+cent at quarters 75 and 87 in MCE and HY, above the class band of 0.33 to 0.35, whose peer responses
+are to temporary shocks;
 year-ended inflation falls below baseline after its first quarter in R0 and HY, the opposite sign to
 the class band; and the policy rate eases in MCE and HY where the class tightens.  A permanent 1 per
 cent rise in world demand barely moves GDP (between $-0.02$ and $+0.04$ per cent, against a band of
@@ -183,13 +212,15 @@ in public or private demand leaves a small standing unemployment gap and a small
 inflation from target (disclosure~98).  These are why exchange-rate and terms-of-trade scenarios are
 not supported.
 
-\paragraph{The forward regimes use a one-lead recursion.}
+\paragraph{The full model-consistent regime uses a one-lead recursion.}
 In MCE each PAC host's belief expectation is replaced by a one-lead recursion on the host's live
 target, in place of Dynare's native order-$m$ PAC form on the target's components
 (Appendix~\ref{app:solution}); HY keeps the hosts' belief expectations.  The two forms coincide
-exactly at $m=1$ and differ at the shipped lag orders; on the 100 basis-point response, when last
-measured, the difference in the expectation term was at most about $10^{-4}$ per quarter
-(disclosure~9).  The recursion carries its own growth-neutrality term in the four spending hosts, but
+exactly at $m=1$ and differ at the shipped lag orders.  Evaluated along the solved MCE path of the
+100 basis-point response, on an earlier build that did not yet carry the MCE growth-neutrality terms,
+the difference in the expectation term was at most about $10^{-4}$ per quarter (disclosure~9); that is
+an on-path diagnostic of the expectation terms, not a bound on the difference between re-solved
+responses.  The recursion carries its own growth-neutrality term in the four spending hosts, but
 not in the hours host, whose trend moves with non-market employment, so that host's forward no-shock
 drift is its own (disclosure~100).  The MCE and HY no-shock paths are solved on their own
 calibrations, and on the long-run probe's latest run the MCE path had not closed its unemployment
@@ -208,11 +239,12 @@ second-machine run would test.
 \paragraph{Other standing properties.}
 Five further disclosures matter for any reader of a scenario.  Unemployment's response to fiscal
 demand is inside the class band in R0 and HY and 0.03 points beyond it in MCE, and much of its impact
-is public-sector hiring (disclosure~15).  Unemployment paths remain two-lobed on several shocks, with a
+is hiring in the non-market industries (disclosure~15).  Unemployment paths remain two-lobed on several shocks, with a
 smaller second lobe of the opposite sign, so unemployment beyond two years should be read with
 caution (disclosure~16).  Transitory shocks leave slow traces in capital and, more slowly still,
-in net foreign assets, which a hundred years after a ten per cent appreciation remain about half a
-per cent of quarterly GDP below their no-shock path in R0 (disclosures~13 and~96).  The R0 no-shock path carries standing gaps a shock
+in net foreign assets, which a hundred years after a ten per cent appreciation remain about 1.2 per
+cent of quarterly GDP below their no-shock path in R0, outside the long-run tolerance though converging
+(disclosures~13 and~96).  The R0 no-shock path carries standing gaps a shock
 does not touch: the business user-cost gap does not close, because a launch residual offsets a
 relative price of capital goods that later moves, which leaves non-mining investment slightly above
 its target, and mining investment settles about 14 per cent under its target because the
@@ -229,23 +261,34 @@ relative price of capital goods, and a treatment of the user cost's launch resid
 capital-gap constant that ties each to the balanced path rather than to the launch or the sample
 mean; the long-run probe should then be re-run on the specification described here.  The second is
 the exchange-rate closure.  The commodity response is larger than the class's, world demand barely
-moves output, and a permanent shift in domestic demand leaves a small standing gap; the Australian
-models that solve a steady-state model for the terminal real exchange rate, TRYM and AUS-M, point to
-a forward solution for internal balance, which in the forms tried so far reaches it after every
-well-posed permanent shock in MCE but has no counterpart in the backward regime.  The third is the
+moves output, and a permanent shift in domestic demand leaves a small standing gap.  TRYM and
+AUS-M, the Australian models that solve a steady-state model for the terminal real exchange rate,
+point to a forward solution for internal balance.  A trial of that closure, which is not part of
+the model described here, was built for MCE only, on an earlier version of the model.  It solves
+for the step in the equilibrium real exchange rate that sets the unemployment gap to zero at the end
+of the solution horizon, so internal balance is imposed as a terminal condition rather than reached
+by the simulated paths, although the gap stayed close to zero when the solution was extended.  It
+was tried on permanent shocks to commodity prices, world demand and home efficiency, and reported
+for a permanent rise in public spending; a permanent shift in private demand was not posed.  It
+leaves net foreign assets unsettled, two hosts do not pass the growth-neutrality check of the
+forward targets under it, and it has no counterpart in the backward regime.  The third is the
 calibrated legs on the transmission path --- the demand leg of the price law, the household stock
 propensities and the capital term in business investment --- each calibrated where the Australian
-estimate is wrong-signed, imprecise or fails the forward-solution checks.  The fourth is re-estimation on
-samples that end after the pandemic, which would also allow the forecast evaluation to be repeated on
-the present specification.  The fifth is a reproduction of the whole model on a second machine, from
+estimate is wrong-signed, imprecise or fails the forward-solution checks.  The fourth is the
+forecast evaluation.  The full-sample estimates already run to 2026Q2, several of them excluding
+2020 and 2021, and later data vintages would lengthen the post-pandemic window; what the evaluation
+itself needs is every block made estimable on samples that end inside the pandemic, 2019Q2 to
+2021Q4, which the recursive evaluation cannot yet re-estimate, and the evaluation then repeated on
+the present specification, re-estimating at each historical origin.  The fifth is a reproduction of the whole model on a second machine, from
 a clean copy and with the documented configuration, which is the precondition for handover to
 analysts who did not build the model.
 
 AUSPAC is, in the end, an exercise in disciplined fidelity.  It carries the architecture of a
 mature family of policy models onto Australian data, keeps the features of that family even where
 the Australian estimates would not have produced them, and says so: most adjustment speeds are
-calibrated, the value-added price is a markup the Australian data do not cointegrate, the open-economy
-responses lie outside the class's ranges, the forward regimes use a simplified recursion, and the
+calibrated, the value-added price is a markup the Australian data do not clearly support, several open-economy
+responses lie outside the class's ranges, against comparators that are not always like for like, the full
+model-consistent regime uses a simplified recursion, and the
 model has not been shown to forecast better than simple benchmarks.  What it offers is a coherent,
 fully documented laboratory for conditional policy analysis in three expectation regimes, with the
 identification status of each result and the disclosures that bear on it stated beside it.  The

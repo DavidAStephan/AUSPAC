@@ -12,7 +12,9 @@ Appendix~\ref{app:reference}.
 
 \paragraph{Dimensions.}
 AUSPAC compiles to 570 endogenous variables (471 declared and 99 preprocessor auxiliaries),
-244 exogenous shocks and 880 parameters across thirteen blocks.  Model state is queried with
+244 exogenous variables (the residuals of the equations that carry one and the exogenous drivers and
+paths, such as the statistical discrepancy, so not a count of distinct shocks) and 880 parameters across
+thirteen blocks.  Model state is queried with
 \texttt{python3 auspac/aux/model\_facts.py <name>}, which answers from the compiled \emph{dd} model
 and refuses to answer from a stale model object; \texttt{--prod} queries the \emph{ll} feature
 reference instead.
@@ -20,23 +22,33 @@ reference instead.
 \paragraph{Estimation on the model's own history.}
 The coefficient policy is unchanged from the \emph{ll} form: theory targets are imposed, speeds and
 short-run dynamics are estimated, and a parameter is calibrated only where the data cannot identify it.
-In the \emph{dd} model each speed or short-run coefficient was re-estimated on the model's own history
-conditional on the imposed legs of its equation, and adopted only where its $t$-statistic is at least
-1.96; otherwise the ported value is held.  Table~\ref{tab:h:r89} lists every such decision, read from
-the block reports.  Three further significant estimates were \emph{refused} because, adopted, they
-broke a correctness wall of the exact long-run tier: a much slower mining-investment error-correction
-speed and a much slower non-resource-export speed each left a capital or external stock outside its
-long-run tolerance at the 200-quarter horizon, and the capital-gap feedback on business investment was
-estimated with the wrong sign.  Each refusal is disclosed (register \S1.-602, \S1.-604, \S1.-613).
-Two have since been revisited: the mining-investment speed is now calibrated between the native
-estimate and the ported value, and the non-resource export host's speeds are estimated in a form that
-adds the same-quarter change of its target.  The rule has also been departed from in both directions,
-each case disclosed: the house-price law's error-correction speed is adopted below the threshold because
-the data reject the reference's speed far more decisively, and the speeds of market hours and the
-value-added price and the house-price law's loadings are calibrated where the data do not identify them
-or the class's practice was preferred to the native estimate.  The consumption host's
-speeds, whose regressors are built after its block runs, were tested after the full pipeline and are
-not rejected (register \S1.-607).
+In the \emph{dd} model the speeds and short-run coefficients were re-estimated on the model's own
+history conditional on the imposed legs of each equation, under a rule that adopts an estimate only
+where its $t$-statistic is at least 1.96 and otherwise holds the ported value.
+Table~\ref{tab:h:r89} lists that re-estimation's decisions for the import, price and wage hosts, read
+from the block reports: the estimates adopted under the rule, and the two wage coefficients that are
+calibrated by ruling against their estimates; it is not a list of every coefficient's status, which
+Appendix~\ref{app:parameters} gives by provenance class and each block report prints with its native
+estimate and $t$-statistic.  Three further estimates were \emph{refused}, on two different grounds.  A much slower mining-investment error-correction speed and a much slower
+non-resource-export speed, each significant against zero on the fits of the time, left a capital or
+external stock outside its long-run tolerance at the 200-quarter horizon, which breaks a correctness wall
+of the exact long-run tier.  The capital-gap feedback on business investment was estimated with the
+wrong sign, significantly different from its calibrated value, which points to its regressor rather than
+to the feedback; it was refused on that ground, not on a long-run wall.  Each refusal is disclosed.  The two speeds were revisited later.  The mining-investment speed is
+calibrated between the native estimate and the ported value; on the current fit the native estimate is
+close to zero and is not significant against zero, and its large $t$-statistic is against the
+calibrated value, so the current fit gives no estimate that clears the threshold.  The non-resource
+export host's speeds are estimated in a form that adds the same-quarter change of its target.  The
+house-price law's persistence and error-correction speed are estimated and adopted under the rule, each
+well above the threshold; the speed also differs significantly from the reference's, a separate test.
+The rule has been departed from in both directions, each case disclosed.  The mining-investment host's
+lag, commodity-price and capital-gap coefficients are estimated conditional on its calibrated speed and
+kept although none reaches the threshold.  The speeds of market hours and the value-added price, and
+the house-price law's loadings, are calibrated where the data do not identify them or the class's
+practice was preferred to the native estimate, and the demand coefficient of non-mining business
+investment is held at an earlier full-sample estimate, from which the current fit does not differ
+significantly, and classed as calibrated.  The consumption host's speeds, whose regressors are built after its block runs,
+were tested after the full pipeline and are not rejected.
 
 \input{tables/tab_h_r89_estimates}
 

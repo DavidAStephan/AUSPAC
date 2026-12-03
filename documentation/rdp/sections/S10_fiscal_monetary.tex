@@ -7,6 +7,11 @@
 %% (row PG, §1.-1198, R461 superseding R110); R0 ten-year yield on current states and the US rule's 1.5 (rows MC5, MC2, §1.-1222);
 %% absorption leg of the equilibrium real exchange rate off (row LG, §1.-1215, R490/R491); consumption's debt-service, deposit and
 %% transfer legs at zero (rows CF0, TW0, §1.-1185/-1193); smoothing R384, inflation gap on the target path R401. Reference text: R10.
+%% Review-text pass 2026-12-03 (external review, research/paper_rdp/rdp_review_text_2026-12-03/): the prose's response numbers stay on
+%% 547db798bba7 (class_table_report of 2026-12-01); tab:dd_fiscal_monetary_responses is generated on the model of record b7e77fdc54fb
+%% (run of 2026-12-02) and differs from the prose (chiefly the fiscal CPI, policy-rate and consumption cells: D1's slope); the prose waits
+%% for the phase close. tab:dd_fiscal_monetary_smoothing is the D10 table (RULINGS_MEMO §2 D10; evidence/sens/RFS1/RFS2/RFS8_paths.txt),
+%% R0 Tier D on 547db798bba7, no re-mint.
 
 \section{Fiscal and Monetary Policy}
 \label{sec:dd_fiscal_monetary}
@@ -23,10 +28,13 @@ interest rates; its exchange-rate and external-account equations are described w
 (Section~\ref{sec:dd_trade}).
 
 None of the three is a PAC host.  Apart from the exchange rate's present values of the rate spread
-(Section~\ref{sec:dd_trade_fx}), expectations enter these blocks in one place, the ten-year yield, which
+(Section~\ref{sec:dd_trade_fx}), expectations of future rates enter these blocks in one place, the ten-year yield, which
 reads a present value of the policy rate in R0 --- the current policy-rate gap and the belief VAR's other
 states --- and the model-consistent policy-rate path in the forward regimes
-(Section~\ref{sec:dd_expectations}, Appendix~\ref{app:solution}).  Rates are in per cent per quarter in the
+(Section~\ref{sec:dd_expectations}, Appendix~\ref{app:solution}).  The user cost of business capital also
+carries an expected capital gain on capital goods, but that term is a backward-looking smoother of the
+relative price of capital goods, the same law in every regime, although the price it smooths can move
+differently across regimes.  Rates are in per cent per quarter in the
 equations and annualised in Section~\ref{sec:dd_fiscal_monetary_responses}.
 Table~\ref{tab:dd_fiscal_monetary_notation} maps the notation to the model's names.
 
@@ -52,7 +60,7 @@ $Y_t$, $Y^n_t$ & \texttt{AU\_YER}, \texttt{AU\_YEN} & Real and nominal GDP \\
 $i_t$ & \texttt{AU\_I\_GAP} & Policy-rate gap (per cent per quarter) \\
 $\pi_t$, $\trend{\pi}_t$, $\gap{\pi}_t$ & $100\Delta\ln$\texttt{AU\_PQ}, \texttt{AU\_PIBAR}, \texttt{AU\_PI\_GAP} & Headline CPI inflation; its perceived anchor; the gap against it \\
 $\gap{\pi}^{tar}_t$ & \texttt{AU\_PI\_GAP\_TAR} & Inflation gap against the target path (the rule reads it) \\
-$u_t$ & \texttt{AU\_U\_GAP} & Unemployment gap (percentage points) \\
+$\gap{u}_t$ & \texttt{AU\_U\_GAP} & Unemployment gap (percentage points) \\
 $\pi^{tar}_t$, $\pi^{e\!f\!f}_t$ & \texttt{AU\_PITAR\_DEV}, \texttt{AU\_PITAR\_EFF} & Inflation-target deviation; its smoothed effective value \\
 $\trend{\imath}_t$, $i^{au}_t$ & \texttt{AU\_IBAR}, \texttt{AU\_I\_AU} & Nominal neutral anchor; the policy-rate level \\
 $i^{10}_t$, $tp_t$ & \texttt{AU\_I10Y\_GAP}, \texttt{AU\_TP\_GAP} & Ten-year yield gap; term-premium gap \\
@@ -71,7 +79,7 @@ $\gap{\pi}^{us}_t$, $i^{us}_t$, $tp^{us}_t$ & \texttt{AU\_PI\_US\_GAP}, \texttt{
 
 Government consumption is treated as a policy instrument with a standard long-run closure rather than
 as a behavioural block: it error-corrects towards a target that keeps the government share of output
-stable, with the drift written in percent and bridged to the log-difference by a visible $/100$,
+stable, with the drift written in per cent and bridged to the log-difference by a visible $/100$,
 \begin{equation}
   \label{eq:dd_fiscal_monetary_g}
   \Delta\ln G_t = \frac{\gamma_g}{100} + b_{0,g}\,\bigl(\tgt{g}_{t-1} - \ln G_{t-1}\bigr)
@@ -93,12 +101,15 @@ equation~\eqref{eq:dd_fiscal_monetary_ystarnmk} below, $\chi_g$ = \texttt{au\_ch
 composition weight, not an elasticity (government consumption is the purchaser of the government-funded
 share of non-market output), $\bar d^{\,k}_t$ (\texttt{X\_AU\_GKREF}) is the reference path of the
 non-market wedge in potential growth, and $g_k$ = \texttt{au\_gk\_on} $=1$ switches the netting on.  On
-history and on the no-shock path the anchor therefore cumulates non-market potential; a shock to public
-capital, which moves non-market potential (below), does not raise the anchor for government consumption.
+history and on the no-shock path the anchor therefore cumulates non-market potential, public capital
+included; in deviations from the no-shock path a shock to public capital, which moves non-market potential
+(below), does not move the anchor for government consumption.
 The two drifts are equal, $\gamma_g = \gamma_y = 0.5537$ per cent per quarter, so the drift wedge is zero
 and the government share of GDP is constant on the balanced-growth path.  The constant $c_g$
 (\texttt{au\_fisc\_tar\_const}) is a launch normalisation re-computed at each vintage.  There is no
-output-gap leg: government consumption does not respond to the cycle, and the automatic stabilisers
+output-gap leg, so government consumption has no direct cyclical response; it can respond indirectly,
+because in deviations its target follows aggregate potential, which moves when a shock changes the capital
+stock or effective labour supply.  The automatic stabilisers
 are carried by the budget and the transfer rule below.
 
 The error-correction speed $b_{0,g} = 0.05$ is carried from the reference's fiscal-demand rule.  The
@@ -109,7 +120,12 @@ dispute.  The momentum term is imposed at zero: the reference's calibrated value
 complex roots, so that a one-quarter innovation overshot well below baseline, and the free estimate is
 $-0.126$ (s.e.\ 0.091), not distinguishable from zero ($t=-1.39$).  An innovation $\varepsilon^g$ thus
 decays in the level at the root $1-b_{0,g}=0.95$, apart from movements in the target.  The class shock is
-scaled to 1 per cent of GDP at its peak, a rise in $G$ of about 4.4 per cent.
+scaled to 1 per cent of GDP at its peak, a rise in $G$ of about 4.4 per cent.  The scaling matches the
+comparators' fiscal shocks at the peak only: the persistence of the spending path is set by the class speed
+the data reject, and it has not been compared with the persistence of the comparators' spending paths, so a
+difference between the model's fiscal responses and theirs may reflect the path of spending as well as its
+transmission.
+%% NARROW (comment 201): owed, a persistence bracket on eps_g (au_ecm_pac_g varied, Tier D) and the comparators' spending profiles.
 
 \subsubsection{Public investment and public capital}
 \label{sec:dd_fiscal_monetary_ig}
@@ -126,16 +142,30 @@ Australian data ($T=126$): $b_{ig}$ = \texttt{au\_b\_ig} $=0.435$ ($t=4.97$) and
 \texttt{au\_rho\_ig} $=-0.137$ ($t=-1.55$).  The fit carries a linear trend in the target gap, which is
 significant ($t=4.53$; it moves the target 2.29 per cent a year over the sample) and is left out of the
 simulated law; without it the trend is read as slow adjustment and the fitted speed falls to 0.072.  The
-reference's calibrated momentum is rejected ($t=-11.16$ against it), and its pair of complex roots
-becomes two real roots, 0.64 and $-0.21$.  Investment accumulates a perpetual-inventory public-capital
-stock, written as the growth of the stock relative to the exogenous trend-growth path $\gamma^{qn}_t$
-(\texttt{AU\_G\_QNM}, per cent per quarter):
+simulated speed is therefore conditional on the historical trend: the projection carries no such trend, and
+public investment returns to its anchor at the speed estimated around it, about six times the speed of the
+fit without the trend.  How much that choice moves fiscal responses that involve public investment has not
+been measured.  The momentum is carried at its point estimate although it is not significant against zero,
+an exception to the rule that an estimate is adopted only at $|t|\ge1.96$, made because the alternative, the
+reference's calibrated momentum, is rejected ($t=-11.16$ against it); with the estimate, the reference's pair of complex roots
+becomes two real roots, 0.64 and $-0.21$.  Investment accumulates a public-capital stock by perpetual
+inventory, in a growth-rate form linearised around the balanced-growth path: the equation tracks the growth
+of the stock relative to the exogenous trend-growth path $\gamma^{qn}_t$
+(\texttt{AU\_G\_QNM}, per cent per quarter),
 \begin{equation}
   \label{eq:dd_fiscal_monetary_kg}
   k^g_t = \Bigl(1-\delta_{kg}-\frac{\gamma^{qn}_t}{100}\Bigr)\Bigl(k^g_{t-1} + \frac{\gamma^{qn}_{t-1}-\gamma^{qn}_t}{100}\Bigr)
     + \Bigl(\delta_{kg}+\frac{\gamma^{qn}_t}{100}\Bigr)\Bigl(\Delta\ln I^G_t - \frac{\gamma^{qn}_t}{100}\Bigr),
 \end{equation}
-with depreciation $\delta_{kg}$ = \texttt{au\_delta\_k\_g} $=0.01229$ per quarter (ported).  Public
+with depreciation $\delta_{kg}$ = \texttt{au\_delta\_k\_g} $=0.01229$ per quarter (ported).  The form is a
+first-order approximation to the inventory identity, accurate while public investment grows close to trend;
+after a large change in public investment the stock it cumulates departs from the one the exact identity
+gives.  On the projection the three growth rates in the chain are the same: $\gamma^{qn}_t$ is set to the
+balanced-growth drift, and the baseline checks that $\gamma_g$ and $\gamma_y$ equal that drift, so public capital
+grows with potential and opens no growth wedge in non-market potential.
+%% MODEL-SYNC (comment 202): the R69 assert covers au_g_g on the model of record b7e77fdc54fb (auspac/parity/auspac_baseline.m:948-953;
+%% AU_G_QNM on the projection = 100*(g_eff+g_lsup), :999); au_g_g = au_g_y = 0.5536810776 (model_facts). Response numbers nearby are on 547db798bba7.
+Public
 capital enters non-market potential at the capital cost share $\kappa^g_{qk}$ = \texttt{au\_kappa\_qk\_g}
 $=0.1079$ (ported, imposed): non-market output is measured at cost, so there is no user-cost condition,
 \begin{equation}
@@ -148,7 +178,17 @@ persistence 0.95, zero on history.  The level of public capital also enters the 
 which cancels out of non-market value added because that sector is demand-determined
 (Section~\ref{sec:dd_supply}).  A permanent rise in public investment therefore raises non-market
 potential, but, by equation~\eqref{eq:dd_fiscal_monetary_gctarget}, not the anchor for government
-consumption.  One data limit is disclosed: public investment is one quarter late in the record database,
+consumption in deviations from the no-shock path.  Non-market potential reaches no other simulated
+quantity, so in a scenario a rise in public investment has no direct effect on simulated supply and works
+through demand.  The growth rate of equation~\eqref{eq:dd_fiscal_monetary_ystarnmk}, which anchors government
+consumption, and the change in the non-market potential level, which sets the reported non-market demand gap,
+come from separate equations.  Differencing the level equation and subtracting
+equation~\eqref{eq:dd_fiscal_monetary_ystarnmk} leaves $\kappa^g_{qk}(\gamma^{qn}_{t-1}-\gamma_y)/100$ plus the
+difference between the two equations' residuals.  On the projection $\gamma^{qn}$ is the balanced-growth drift,
+so the two measures agree up to their residuals; on history they differ also by the first term.  Because the
+level cancels out of non-market value added, the difference reaches only the reported demand gap.
+%% [stated] readers of AU_K_G_G/AU_K_G_L/AU_YSTAR_NMK_G/AU_QN_NMK_L: consumption_joint.mod:3260,3266,3272,3452,3455,3458 only.
+One data limit is disclosed: public investment is one quarter late in the model's database,
 whose latest quarter holds the previous quarter's ABS figure (disclosure 27).
 
 \subsubsection{Taxes, transfers and the debt rule}
@@ -194,8 +234,10 @@ other flows that move the stock of financial wealth without a transaction.
 The spending term charges government consumption and investment in volumes against their launch
 volume share $s^r_{gx}$ = \texttt{au\_rs0} $=0.268$, scaled by the launch nominal share
 $s^n_{gx}$ = \texttt{au\_she\_gx0} $=0.274$; both are derived from the data at launch.  This term is the
-budget's exact automatic stabiliser on spending: when output rises with spending unchanged, the spending
-share falls.  The reference's separate output-gap leg duplicated it and no private account paid it, so
+budget's automatic stabiliser on spending, exact for the volume share: when output rises with spending
+unchanged, the spending share falls.  It leaves out movements of the public deflator relative to the GDP
+deflator, which also move the nominal spending share; how much that omission moves net lending and
+transfers has not been measured.  The reference's separate output-gap leg duplicated it and no private account paid it, so
 $\alpha_{bG,y}$ = \texttt{au\_alpha\_bG\_y} is imposed at zero.  The interest term charges the actual
 stock at the government's asset rate $i^G_t$, a smoothed ten-year yield ($i^G_t = 0.983\,i^G_{t-1} +
 0.017\,i^{10}_t$, \texttt{AU\_I\_G\_GAP}), around the ported steady-state rate $i_{ss}+tp_{ss} = 1.0491 +
@@ -212,9 +254,12 @@ $\alpha_{cit}$ = \texttt{au\_cit\_ygap} $=0$ (\texttt{AU\_TAU\_CIT\_GAP}; its hi
 corporate operating surplus, and the GST gap's the indirect-tax rate less its mean in each tax regime).  It
 enters the user cost of business capital (Section~\ref{sec:dd_fiscal_monetary_financial}), and a change in
 it comes off owners' income dollar for dollar: resident owners pay through household property income and
-the foreign owners of mining pay the rest (disclosure 78).  With these corrections the budget's long-run
-response to a 1 per cent output gap is about 0.44 per cent of GDP, a little above the 0.3 to 0.4 usually
-quoted (disclosure 75).
+the foreign owners of mining pay the rest (disclosure 78).  With these corrections the budget's response
+to a 1 per cent output gap is about 0.44 per cent of GDP (disclosure 75), once transfers and the income-tax
+gap have settled, with the stabiliser's response to the deficit active but government net worth and its
+interest held fixed.  It is a conditional semi-elasticity, not the response of net lending after the debt
+rule has also moved the stock; it sits a little above the 0.3 to 0.4 usually
+quoted, a comparison that holds only as far as those figures are computed under a similar fiscal closure.
 
 Resource revenue $\mathit{rev}^{res}_t$ (\texttt{AU\_REV\_RES\_GAP}) is company tax and royalties on
 mining operating surplus and mining value added relative to GDP, with loadings derived at launch from
@@ -229,7 +274,7 @@ budget pays it out; that is the route in EMMA and AUS-M (disclosure 77).  The le
   \mathit{tr}^H_t = \rho_{tr}\,\mathit{tr}^H_{t-1}
     + (1-\rho_{tr})\,\alpha_{tr,\tau G}\,\frac{\tau^G_{t-1}-\tau^{G,res}_{t-1}
       + g_{tr}\bigl(\tau^{G,res}_{t-1}-\bar\tau^{G,res}_{t-1}\bigr)}{\tau^G_{ss}}
-    + \alpha_{tr,u}\,\frac{u_{t-1}}{100} + \alpha_{tr,payg}\,\tau^{PAYG}_{t-1} + \varepsilon^{tr}_t ,
+    + \alpha_{tr,u}\,\frac{\gap{u}_{t-1}}{100} + \alpha_{tr,payg}\,\tau^{PAYG}_{t-1} + \varepsilon^{tr}_t ,
 \end{equation}
 the real transfer-income gap, where $\bar\tau^{G,res}_t$ (\texttt{X\_AU\_TGRREF}) is the resource part's
 reference path and $g_{tr}$ = \texttt{au\_trx\_on} $=1$, so the leg reads $\tau^G$ in deviations from that
@@ -238,7 +283,10 @@ to a fraction) are ported, and $\tau^G_{ss}$ = \texttt{au\_tau\_G\_ss} $=0.065$.
 $\alpha_{tr,\tau G}$ = \texttt{au\_alpha\_tr\_tauG} $=0.743$ is derived from the budget identity so that one
 budget dollar of the stabiliser is one dollar of household transfers, at the disposable-income-to-GDP
 ratio the income-tax leg uses; the data do not identify it (0.08, $t=0.6$, in the law's form; disclosure
-74).  The income-tax leg $\alpha_{tr,payg}$ is zero, because households pay the income-tax gap once,
+74).  The equality holds in the long run: the leg reads the stabiliser a quarter late and smooths it at
+$\rho_{tr}$, while net lending books it at once, so for some quarters after a change household transfers
+and the budget's stabiliser differ.  The transfers that the unemployment leg pays households have no
+counterpart in net lending, equation~\eqref{eq:dd_fiscal_monetary_bg}.  The income-tax leg $\alpha_{tr,payg}$ is zero, because households pay the income-tax gap once,
 through after-tax income.  Transfer income, the stabiliser's part included, enters household non-property
 income, which the consumption target reads (Section~\ref{sec:dd_households}); consumption's own short-run
 leg on transfers is imposed at zero.  Fiscal consolidation therefore reaches household spending through
@@ -247,17 +295,24 @@ income, as the stabiliser recovers the debt.
 The block also computes a sovereign risk premium gap, $\mathit{cp}_t = 0.85\,\mathit{cp}_{t-1} -
 0.3\,w^G_{t-1} - 0.15\,b^G_{t-1}$ (\texttt{AU\_CP\_GAP}), but the ten-year yield does not add it and no
 equation reads it.  The firm, household and rest-of-world balances are ported with the government's; the
-fourth sector's steady-state net worth (\texttt{au\_w\_N\_ss}) is zero, so its balance is identically zero.
-The interest the government pays on its debt is booked in its own account but paid to no private account;
-the government's rate is a slow average of the ten-year gap, so the omission is small, and it is disclosed
-(disclosures 74 and 78).
+fourth sector's balance is only the interest on its steady-state net worth, $b^N_t = i^N_t\,w^N_{ss}/100$
+(\texttt{AU\_B\_N}, with $i^N_t$ its asset rate, a smoothed ten-year gap like $i^G_t$), and that net worth (\texttt{au\_w\_N\_ss}) is zero, so its balance is identically zero.
+The interest the government pays on its debt is booked in its own account but paid to no private account,
+so the principle above that every budget flow has a private counterparty does not extend to interest, including
+the interest on deviations of public net worth from its steady state.  In a test on an earlier build of the
+model, paying this interest to households as property income left almost every class-table response
+unchanged, the government-spending responses among them; the test has not been repeated on the model
+described here, and no reference model routes government interest from one sector to another.  The
+omission is disclosed (disclosures 74 and 78).
+%% DISCLOSE (comment 127): row GI's measurement, register line 1338 (§1.-1181, record CITL1 ea271379eb58): 2 cells of 403 moved by
+%% 0.02 or more, none on eps_g. AU_B_N: consumption_joint.mod:3304 (AU_B_N = AU_I_N_GAP*au_w_N_ss/100); au_w_N_ss = 0 (model_facts).
 
 \subsubsection{The government deflator}
 \label{sec:dd_fiscal_monetary_deflator}
 
 The public-services deflator, compiled in the price block, is a cost-plus rule in FR-BDF's form: the
-efficient public wage --- public-sector wage inflation net of public productivity growth and of trend
-labour-productivity growth --- blended with non-mining value-added price inflation $\pi^{Q}_t$,
+efficient wage --- wage inflation, standing in for the public-sector wage, net of public productivity growth
+and of trend labour-productivity growth --- blended with non-mining value-added price inflation $\pi^{Q}_t$,
 \begin{equation}
   \label{eq:dd_fiscal_monetary_pig}
   \pi^{g}_t = \rho_{pg}\,\pi^{g}_{t-1} + \alpha_{pg}\,\bigl(\pi^{w,\secnmk}_t - \mathit{prod}_{pub}
@@ -274,9 +329,14 @@ share (ABS 5204) in place of FR-BDF's wage share of French government spending
 (Section~\ref{sec:dd_prices}).  With the productivity offset every price on both sides of the nominal
 account grows at the target rate in the long run, and the nominal shares of GDP settle on the no-shock path
 (disclosures 5 and 89).  The offset is imposed against the history: over 1993 to 2026 the non-market price
-outran the market price, and the law's residual averages $+0.208$ per cent a quarter on history ($t=2.28$),
-so a forecast starts from a law that under-predicts the public deflator's recent growth by that much
-(disclosure 89).  The deflator feeds the non-market component of the consumption deflator and deflates
+outran the market price, and the law's residual averages $+0.208$ per cent a quarter over the 1993--2026 sample ($t=2.28$), a
+historical sample average: it is not a measured shortfall in the quarters before a launch or a measured bias
+of the forecasts after it, neither of which has been estimated (disclosure 89).  The choice keeps the nominal shares of public spending in GDP from rising without limit
+in long projections; the cost is that a projection carries none of the historical drift into nominal
+public spending, so where that drift persists the model understates it; net lending, which charges spending
+in volumes, would not carry the drift in any case.
+The size of that effect on the fiscal paths has not been measured.  Because the wage input is the
+economy-wide wage, the historical residual cannot be read as a public-sector wage or productivity effect.  The deflator feeds the non-market component of the consumption deflator and deflates
 public consumption and investment (Section~\ref{sec:dd_prices}).
 
 %% ============================================================================
@@ -291,16 +351,27 @@ unemployment gap, the MARTIN convention of leaning against unemployment rather t
 \citep{cusbert2018martin}:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_taylor}
-  i_t \;=\; \rho_i\,i_{t-1} \;+\; \phi_\pi\,\gap{\pi}^{tar}_{t-1} \;+\; \phi_u\,u_{t-1} \;+\; \varepsilon^i_t ,
+  i_t \;=\; \rho_i\,i_{t-1} \;+\; \phi_\pi\,\gap{\pi}^{tar}_{t-1} \;+\; \phi_u\,\gap{u}_{t-1} \;+\; \varepsilon^i_t ,
 \end{equation}
 with $\rho_i$ = \texttt{au\_taylor\_rho} $=0.92$, $\phi_\pi$ = \texttt{au\_taylor\_pi\_r} $=0.0815$ and
-$\phi_u$ = \texttt{au\_taylor\_u\_r} $=-0.0273$.  The smoothing is calibrated: the Australian estimate,
-0.960, gives a policy-rate path that is still well above baseline eight years after a tightening and keeps
-consumption near its trough for a decade (disclosure 33).  The inflation weight is re-derived so that the
-long-run inflation response is the estimate's, $\phi_\pi/(1-\rho_i) = 1.02$.  Estimated
+$\phi_u$ = \texttt{au\_taylor\_u\_r} $=-0.0273$.  The smoothing is calibrated, an exception to the
+coefficient policy: the full-sample Australian estimate, 0.960, differs from the calibrated value at the 5 per
+cent level, and is set aside for the timing of the simulated transmission, not because the data fail to
+identify it.  At that estimate the policy rate is still well above baseline eight years after a tightening,
+and ten years after it consumption is still about 70 per cent of its trough
+(Table~\ref{tab:dd_fiscal_monetary_smoothing}; disclosure 33).  The inflation weight is re-derived so that the
+long-run inflation response is the estimate's, $\phi_\pi/(1-\rho_i) = 1.02$; the unemployment weight is held
+at its ported value, so the long-run unemployment response, $-0.34$, is about half the $-0.68$ that the
+estimated smoothing would give.  Estimated
 without the quarters at the effective lower bound, the smoothing is 0.9435 (s.e.\ 0.020), which does
-not reject the calibrated value; adopting that estimate moves the consumption trough after a tightening out
-to the fifth and sixth years, so the model uses the calibration (disclosure 72).  The slack leg is written with a plus sign so that
+not reject the calibrated value ($t=1.17$ against it); adopting that estimate deepens the troughs after a
+tightening, delays those of GDP and consumption by about two quarters, and keeps the policy rate higher for longer
+(Table~\ref{tab:dd_fiscal_monetary_smoothing}); the model uses the calibration (disclosure 72 records the choice).
+%% DISCLOSE (comments 19, 222): D10 (RULINGS_MEMO §2): t of 0.92 against 0.9435 +1.17 (policy_block_report.txt:40); full-sample 0.960
+%% (s.e. 0.0176 free fit, 0.0162 conditional) is 2.3 to 2.5 s.e. above 0.92. Consumption Q40 / trough at 0.960 = -0.261 / -0.371
+%% (RFS8_paths.txt:107); long-run u response -0.0273/(1-0.96) = -0.683 (SENSITIVITY.md:77). The sentence it replaces (the trough in years
+%% five to six at 0.9435) was measured on record NTL2 (disclosure 72); on 547db798bba7 the trough is Q15 (RFS2).
+The slack leg is written with a plus sign so that
 its negative coefficient is visible; a rise in unemployment lowers the rate.  The inflation gap is headline
 CPI inflation less the target path, $\gap{\pi}^{tar}_t = \pi_t - \pi_{ss} - \pi^{tar}_t$
 (\texttt{AU\_PI\_GAP\_TAR}), so a shock to the perceived anchor of
@@ -319,22 +390,67 @@ with its own shock.
 \paragraph{Provenance.}  The smoothing and inflation coefficients are estimated on Australian data by OLS
 over 1995Q1--2026Q2 ($T=126$), conditional on the unemployment weight: the smoothing 0.9600 ($t=59.38$)
 and the inflation weight 0.0407 ($t=3.07$), both significant under the project's rule that an estimate
-is adopted only at $|t|\ge1.96$.  The smoothing is then calibrated and the inflation weight re-derived from the
-estimate, as above.  The unemployment weight is carried from the reference's structural rule,
+is adopted only at $|t|\ge1.96$.  The same rule fitted on the inflation gap against the perceived anchor
+rather than the target path gives a smoothing of 0.9615; with the long-run responses held, the two
+smoothing values give monetary responses within 2 per cent of each other.  The smoothing is then calibrated, an exception to the adoption rule, and the
+inflation weight re-derived from the estimate, as above.  The unemployment weight is carried from the reference's structural rule,
 $\phi_u = -(1-\lambda_i)\beta_u$ with its smoothing $\lambda_i = 0.9576$ and slack response
 $\beta_u = 0.644$, and is one of the model's calibrated legs.  The anchor tests set a free fit against the
 reference's values.  The free smoothing, 0.9600 (s.e.\ 0.018), does not distinguish the reference's 0.9576
 ($t=+0.14$); the free inflation weight, 0.0419 (s.e.\ 0.0139), rejects the reference's reduced-form 0.0127
 ($t=+2.10$), so the Australian data want a stronger inflation response than the reference carried; the free
 unemployment weight, $-0.0218$ (s.e.\ 0.0139), does not distinguish the carried $-0.0273$ ($t=+0.39$).  The
-rule is estimated on the observed unemployment gap.
+rule is estimated on the unemployment gap as measured after the fact, the unemployment rate less a
+two-sided trend fitted to the whole history, which uses observations that were not available when rates
+were set; the anchor tests have not been repeated on a one-sided or real-time gap.
+%% NARROW (comment 141): AU_UBAR = hp_trend(u, 1e5) on the full history (auspac/data/build_dbase.m:500, per
+%% evidence/verify_provenance.md:206). Owed: the one-sided HP robustness in the block frame (RULINGS_MEMO §5.6).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Policy-rate smoothing and the response to a 100 basis point rise}
+\label{tab:dd_fiscal_monetary_smoothing}
+\footnotesize
+\begin{tabular}{l r r r r}
+\toprule
+Smoothing $\rho_i$ & 0.92 & 0.9435 & 0.960 & 0.960 \\
+ & calibrated & excluding lower bound & full sample & as estimated \\
+\midrule
+GDP, trough (\%) & $-0.324$ (Q10) & $-0.367$ (Q12) & $-0.414$ (Q14) & $-0.405$ (Q13) \\
+Consumption, trough (\%) & $-0.268$ (Q13) & $-0.317$ (Q15) & $-0.371$ (Q18) & $-0.357$ (Q17) \\
+Consumption at Q40 (\%) & $-0.11$ & $-0.17$ & $-0.26$ & $-0.23$ \\
+Business investment, trough (\%) & $-1.345$ (Q15) & $-1.627$ (Q17) & $-1.925$ (Q19) & $-1.847$ (Q18) \\
+Year-ended CPI inflation, trough (pp) & $-0.196$ (Q11) & $-0.220$ (Q11) & $-0.243$ (Q12) & $-0.240$ (Q12) \\
+Unemployment rate, peak (pp) & $+0.116$ (Q10) & $+0.127$ (Q10) & $+0.137$ (Q11) & $+0.136$ (Q11) \\
+Policy rate at Q8 (pp, annual) & $0.48$ & $0.61$ & $0.71$ & $0.69$ \\
+Policy rate at Q16 (pp, annual) & $0.10$ & $0.25$ & $0.40$ & $0.34$ \\
+Policy rate at Q32 (pp, annual) & $0.06$ & $0.09$ & $0.17$ & $0.13$ \\
+Long-run inflation response & $1.02$ & $1.02$ & $1.02$ & $1.02$ \\
+Long-run unemployment response & $-0.34$ & $-0.34$ & $-0.34$ & $-0.68$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\parbox{0.92\linewidth}{\footnotesize R0, a one-quarter 100 basis point rise in the policy rate, deviations from
+the no-shock path; Q$n$ is the quarter of the extremum.  In the first three columns the inflation and
+unemployment weights are rescaled so that both long-run responses are those of the calibrated rule; the last
+column is the full-sample rule as estimated, with the inflation weight 0.0407 and the ported unemployment
+weight.  The belief VAR's present-value loadings are held at their values under the calibrated rule.  The
+forward regimes were not simulated.}
+\end{table}
+%% Source: research/audits_reviews/rdp_feedback_2026-12-02/evidence/SENSITIVITY.md:77-86 and sens/RFS1_paths.txt:106-118 (record),
+%% RFS2_paths.txt:106-118 (0.9435), RFS8_paths.txt:106-118 (2c) and :301-313 (2d); Tier D, R0, T=200, joint 547db798bba7, no re-mint.
+%% Class-band comparison not printed: the monetary bands were re-digitised on b7e77fdc54fb (D19); owed at the phase close.
 
 \paragraph{Long-run properties.}  At these values the rule's long-run response to a sustained inflation
 gap is $\phi_\pi/(1-\rho_i) \approx 1.02$ (s.e.\ 0.51), just above one; the Australian data cannot tell it
 from one (disclosure 33), and the estimation chain stops if a calibration takes it to one or below.  The
 long-run response to a sustained unemployment gap is $\phi_u/(1-\rho_i)\approx-0.34$ per cent per quarter per
 percentage point of unemployment, about $-1.4$ percentage points at an annual rate.  Both legs read last
-quarter's gaps, so the rate does not move in the impact quarter of a non-rate shock (disclosure 19).  The
+quarter's gaps, so the policy-rate gap does not move in the impact quarter of a non-rate shock (disclosure 19).
+The level of the policy rate can: by equation~\eqref{eq:dd_fiscal_monetary_iau} it also moves at once with
+the effective target deviation and with a shock to the neutral anchor, and the mortgage rate reads that level
+(Section~\ref{sec:dd_fiscal_monetary_mortgage}).  The
 rule carries no neutral-rate term: $\trend{\imath}_t$ does not respond to the economy.  None of the class
 models carries an endogenous neutral rate either --- ECB-BASE's is a calibrated constant, FR-BDF's an
 exogenous autoregression and ECB-MC has no rule --- and a slow integral of the rate gap into the neutral rate
@@ -343,17 +459,22 @@ settled, the adjustment fell on investment and consumption, and a faster integra
 Nor does the equilibrium real exchange rate read public absorption: none of the reference models carries
 such a term, and a permanent shift in public demand is not posed to their exchange rates.  A permanent rise
 in public spending therefore leaves a small standing unemployment gap and inflation slightly above target in
-the very long run (disclosure 98).  Nominal stability does not rest on the marginal Taylor principle: with
-the rule switched off, inflation still returns to target, because it is anchored by the perceived target of
-equation~\eqref{eq:dd_fiscal_monetary_pibar}, by construction (disclosure 72).  The scenario tool refuses a
+the very long run (disclosure 98).  Nominal stability does not rest on the marginal Taylor principle alone:
+with the rule switched off, inflation returned to target in the one case tested, a temporary consumption shock
+in R0 on an earlier version of the model, while the price level kept the shift the shock left (disclosure 72).
+What ties inflation to the official target is the target terms in the wage and price laws; the perceived
+target of equation~\eqref{eq:dd_fiscal_monetary_pibar} acts through beliefs and real rates.  A permanent shift
+in public or private demand leaves a small standing inflation gap (disclosure 98).  The scenario tool refuses a
 specification that changes the rule or the anchor's speeds or adds a neutral-rate path: rule experiments
 are a modelling decision, not a scenario field.
 
 \paragraph{Expectations of the rule.}  Equation~\eqref{eq:dd_fiscal_monetary_taylor} has no leads and is the
 same in all three regimes; what differs is how other blocks foresee it.  In R0 the PAC hosts' expectations
 of the rate come from the insulated belief VAR, with its own perceived law, whose rate state moves with the
-rule's residual (disclosure 8); the ten-year yield and the exchange rate's present value read the live
-policy-rate gap instead, so they follow the path the rule actually takes (disclosure 67).  In MCE every host
+rule's residual (disclosure 8).  The ten-year yield and the exchange rate's present value read the current,
+realised live policy-rate gap instead, so they register the rule's realised path as it unfolds; but their
+loadings come from the belief VAR, so they project that gap forward under the perceived law's persistence
+and feedback, not under the live rule's (disclosures 33 and 67).  In MCE every host
 and the ten-year yield foresee the rule's actual path; in HY the yield and the exchange rate do and the PAC
 hosts keep their belief expectations.  The scenario tool's optimal-control mode replaces the rule's path by
 a loss-minimising one in each regime.
@@ -373,8 +494,12 @@ The anchor adapts slowly to realised inflation around the target,
 with $\lambda_{\bar\pi}$ = \texttt{au\_lambda\_pibar} $=0.93$, $\omega_{\bar\pi}$ = \texttt{au\_omega\_pibar}
 $=0.30$ and $\pi_{ss}=0.625$ per cent per quarter (2.5 per cent a year, the midpoint of the RBA's target
 band), all ported; the reference carries the same endogenous law.  A target change enters through
-$\pi^{tar}_t$ and reaches the anchor, the effective target and the rate level through the smoothing
-$\lambda_{\bar\pi}$.  As in the reference, the anchor is not wired to the neutral rate.
+$\pi^{tar}_t$ in the quarter it occurs.  The effective target moves towards it at the speed
+$1-\lambda_{\bar\pi}$, and the anchor at $(1-\lambda_{\bar\pi})(1-\omega_{\bar\pi})$ together with realised
+inflation; the effective target passes into the level of the policy rate in the same quarter
+through equation~\eqref{eq:dd_fiscal_monetary_iau}; the rule's inflation gap is measured against the new
+target at once but enters the rule a quarter later.  As in the reference, the anchor is not wired to the
+neutral rate.
 
 %% ============================================================================
 \subsection{Financial Conditions}
@@ -396,8 +521,9 @@ the reference's own values and discount 0.97, on this quarter's states,
 where $i_t$ is the live policy-rate gap, $z^b_{k,t}$ are the belief states (activity gaps, unemployment,
 inflation, the exchange rate, US output) and two observed price terms, and the $h_k$ are their
 present-value loadings (\texttt{AU\_PV\_I}, Section~\ref{sec:dd_expectations}).  Reading the live rate gap
-rather than its belief state lets R0's long rate respond to the path the rule actually takes after a
-non-rate shock; the belief VAR itself stays insulated (disclosure 67).  Because the present value reads the
+rather than its belief state lets R0's long rate respond to the rule's realised path after a non-rate
+shock, although the loadings project that gap forward under the belief VAR's law rather than the live
+rule's; the belief VAR itself stays insulated (disclosures 33 and 67).  Because the present value reads the
 current quarter, the R0 yield moves in the quarter of a rate shock, by $0.03+0.97\times0.206\approx0.23$ of
 the impulse (disclosure 99).  In MCE and HY the yield is the expectations hypothesis on the model-consistent
 path of the policy rate and of the neutral anchor over forty quarters,
@@ -461,14 +587,18 @@ $\mathit{cg}^k_t$ (\texttt{AU\_CG\_K}) its smoothed expected capital gain.  The 
 reference's weighted cost of debt, a quarter on the cash-rate gap and three quarters on the ten-year
 yield gap ($w_c$ = \texttt{au\_rkb\_wcash}, calibrated).  The own lag $\rho_{kb}$ = \texttt{au\_rkb\_ar\_L1}
 $=0.891$ is calibrated at its OLS estimate on the earlier history, and the rate leg is imposed at
-$\beta_{10} = 1-\rho_{kb}$, a long-run gain of exactly one, the doctrine already used for the anchor leg;
-the regression's own rate leg is $-0.024$ ($t=-1.16$), wrong-signed and insignificant on the
-business-investment deflator's data history, which the coefficient policy does not adopt (disclosure 71).
+$\beta_{10} = 1-\rho_{kb}$, a long-run gain of exactly one, the doctrine already used for the anchor leg.
+On the business-investment deflator's data history the regression's own rate leg is $-0.024$ ($t=-1.16$
+against zero): wrong-signed, and well below the imposed coefficient, which that regression rejects.
+Because the regression also estimates its own persistence, it does not test the unit long-run gain itself,
+which is imposed by that doctrine, not estimated (disclosure 71).
+%% NARROW (comment 126): owed, one OLS of the user cost on the joint's own blend with the Fisher term tied (RULINGS_MEMO §5.6).
 The other coefficients are derived so that each long-run gain equals the reference's static identity:
 $\beta_f = 1-\rho_{kb} = 0.109$ gives a gain of exactly one on the anchor, and $\beta_{rp}$, $\beta_{cg}$,
 $\beta_{cit}$ are $(1-\rho_{kb})$ times the reference's gains.  The business-investment companion that forms
-R0 and HY expectations of the user cost uses this law's own persistence and loads the policy-rate gap at the
-reduced form of its rate leg, so the backward regimes foresee the user cost the live law produces.  The
+R0 and HY expectations of the user cost matches two coefficients of this law in R0, its persistence and its
+loading on the lagged policy-rate gap, to within a tolerance; it carries no term-premium state, and in HY the
+live law reads a forward-looking ten-year yield that the companion does not.  The
 capital-gain smoother is calibrated at 0.975, ECB-MC's coded value, as the data do not identify it
 (disclosure 10).  Because the user cost reads the ten-year yield, an announced rate rise lowers business
 investment before it arrives in the forward regimes (disclosure 21); Section~\ref{sec:dd_investment}
@@ -489,10 +619,17 @@ quarter,
   i^{us}_t \;=\; \trend{\imath}^{us}_t \;+\; \alpha_{us}\,\gap{\pi}^{us}_{t-1} \;+\; \beta_{us}\,\gap{y}^{us}_{t-1} \;+\; \varepsilon^{i,us}_t ,
 \end{equation}
 with $\beta_{us}$ = \texttt{au\_beta\_i\_us} $=0.2108$ estimated in the rule's own form on the federal funds
-rate (126 quarters from 1995Q1, Newey--West $t=6.78$) and $\alpha_{us}$ = \texttt{au\_alpha\_i\_us} $=1.5$
-imposed at the Taylor principle; the regression's inflation weight ($-0.085$, $t=-0.78$) supports neither
-that value nor the reference's 0.5, under which the US real rate fell when US inflation rose
-(disclosure 99).  The US term-premium gap is the autoregression at 0.9 read by
+rate (126 quarters from 1995Q1, Newey--West $t=6.78$), jointly with a free inflation weight, and
+$\alpha_{us}$ = \texttt{au\_alpha\_i\_us} $=1.5$ imposed at the Taylor principle.  The free inflation weight,
+$-0.085$ ($t=-0.78$ against zero), is wrong-signed and rejects both 1.5 and the reference's 0.5, so the
+weight is imposed; the output weight has not been re-estimated with the inflation weight held at 1.5.
+Under the reference's 0.5 the lagged rule raised the US rate by less than inflation, so a quarter after a
+US inflation innovation the US real rate was still below baseline; at 1.5 it is above it.  In the impact
+quarter the lagged rule leaves the US real rate lower under either value (disclosure 99).
+%% comments 78, 292: the joint fit is auspac/blocks/financial.m:551-557 (usr_X = [pi_gap(-1), yhat_us(-1)], both free); t of -0.085
+%% against 1.5 and 0.5 about -14.5 and -5.4 (s.e. 0.109); real-rate gap a quarter after +1 %/q US inflation -0.15 at 0.5, +0.85 at 1.5
+%% ("research/open project issues.md":788).
+The US term-premium gap is the autoregression at 0.9 read by
 equation~\eqref{eq:dd_fiscal_monetary_tp}.
 
 %% ============================================================================
@@ -501,8 +638,11 @@ equation~\eqref{eq:dd_fiscal_monetary_tp}.
 
 Table~\ref{tab:dd_fiscal_monetary_responses} reports the peak or trough responses to the policy-rate,
 government-spending and term-premium shocks from the class table, the forward regimes as deviations from
-their own no-shock paths.  The class bands are comparisons with the FR-BDF/ECB family and Australian
+their own no-shock paths.  Each cell is the extremum of the shocked path less the no-shock path, taken over
+quarters 1 to 160 in every regime, each solved to quarter 200.  The class bands are comparisons with the FR-BDF/ECB family and Australian
 evidence, not requirements: a response outside one is re-verified and disclosed, not tuned.
+%% Window: auspac/probes/class_table_probe.m:89 (T = 200, W = 160) and :252-256 (row RV17, D17, register 1.-1237: R0 also on x(1:W)), the
+%% run of 2026-12-02 on b7e77fdc54fb that generates this table. [On 547db798bba7 R0 took the whole horizon or its Q200 level.]
 
 \begin{table}[htbp]
 \centering
@@ -516,7 +656,7 @@ Response & Class band & R0 & MCE & HY \\
 \multicolumn{5}{l}{\emph{Policy rate $+100$\,bp for one quarter}} \\
 GDP (\%) & $-0.68$ to $-0.15$ & $-0.34$ & $-0.33$ & $-0.35$ \\
 Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.12$ & $+0.20$ & $+0.12$ \\
-CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.13$ & $-0.19$ & $-0.14$ \\
+CPI inflation, year-ended (pp) & $-0.22$ to $-0.054$ & $-0.13$ & $-0.19$ & $-0.14$ \\
 Ten-year yield (pp) & $0.11$ to $0.28$ & $+0.23$ & $+0.20$ & $+0.22$ \\
 Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.87$ & $-0.87$ & $-0.95$ \\
 \midrule
@@ -542,10 +682,9 @@ PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026
 \paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.32 per cent in R0,
 0.31 in MCE and 0.34 in HY at the trough, inside the band, with consumption, business investment and dwelling
 investment inside theirs.  Unemployment rises by about 0.12 percentage points in R0 and HY and 0.20 in MCE,
-inside the band, R0 only just; a monetary unemployment path is best read as a lower bound
-(disclosure 1).  Year-ended CPI
-inflation falls by about 0.20, 0.25 and 0.21 percentage points, below the band's edge of $-0.157$ by 0.04 to
-0.09 points in every regime; the feature reference sits below the band on the same side.  The ten-year yield
+inside the band in every regime, R0 only just (disclosure 1).  Year-ended CPI
+inflation falls by about 0.20, 0.25 and 0.21 percentage points, inside the band in R0 and HY and beyond its
+edge of $-0.22$ in MCE, by 0.03 points; the feature reference lies beyond the band on the same side.  The ten-year yield
 rises on impact in every regime, by about 0.23 points in R0, 0.21 in MCE and 0.22 in HY, inside its band: in
 R0 because the present value reads the current rate gap, in the forward regimes because the yield averages
 the persistent policy path (Section~\ref{sec:dd_fiscal_monetary_tenyear}).  The real exchange rate
@@ -556,37 +695,51 @@ band's edge of $-0.16$ in all three regimes.
 by about 1.0 per cent on impact in every regime and by 1.24 per cent at the peak in R0 and HY and 1.17 in
 MCE, inside the band, R0 and HY at its upper edge.  Unemployment falls by about 0.43 percentage points in
 R0 and HY, inside the band, and 0.47 in MCE, 0.03 past its edge; most of the impact-quarter fall is
-public-sector hiring, a channel the class's shocks lack (disclosure 15).  Consumption in R0 and HY first
+hiring in the non-market industries, a channel the class's shocks lack (disclosure 15).  Consumption in R0 and HY first
 rises, by about 0.21 per cent in the second quarter, and then falls, to troughs of $-0.68$ and $-0.66$ per
 cent more than ten years later; in MCE it falls without an early rise, to a trough of
 $-0.38$ per cent.  All three troughs are inside the band.  The late, deep trough in the backward regimes
 follows household income: the stabiliser recovers the debt slowly, and households pay it through
-transfers (disclosure 74).  Year-ended CPI inflation rises by about 0.52 percentage points, above the band's
+transfers (disclosure 74).  The backward regimes' troughs come more than ten years after the shock and are driven by the
+debt and transfer paths, which beyond about ten years are not fit for use, so their comparison with the band
+speaks to that late tail, not to the size of the fall within the first decade.  Year-ended CPI inflation rises by about 0.52 percentage points, above the band's
 edge of 0.445 by 0.07 to 0.09 points, and the policy rate by 0.43, 0.35 and 0.42 points at an annual rate,
-above the band of 0.22 to 0.28 in every regime; the class table attributes the excess to the rule's
-unemployment input.  Business investment rises by about 0.6 per cent in the first quarter in every regime;
+above the band of 0.22 to 0.28 in every regime.  The class table's diagnostic names the rule's unemployment
+input as the cause, but that is a tag assigned by the table's own rules, not a decomposition of the rate
+path into the contributions of its inflation and unemployment inputs, which has not been made; the
+attribution, and the comparison with the peers' rules, are therefore not established.
+%% NARROW (comment 169): owed, an eps_g decomposition of the rate path along the simulated quarterly paths (RULINGS_MEMO §5.3); the tag
+%% is class_table_report.txt "inherits the worse Taylor input unemployment_gap_pp -> employment".
+Business investment rises by about 0.6 per cent in the first quarter in every regime;
 in MCE its largest move is that rise, $+0.70$ per cent at the third quarter, inside the band, while in R0
 and HY the largest move is a later fall, $-0.88$ and $-0.97$ per cent, outside it, as in the feature
 reference.  The real exchange rate appreciates by 0.49 to 0.60 per cent; exports fall by only about 0.1 per
 cent, short of the band's edge of $-0.28$ in every regime, also as in the reference, and imports rise by
-0.71 to 1.00 per cent, inside their band.  The ten-year yield rises by 0.10 to 0.16 points.
+0.71 to 1.00 per cent, inside their band.  The ten-year yield rises by 0.10 to 0.16 points.  The
+business-investment response is biphasic in the class as well, and its band scores the early rise, the larger
+lobe in the peer models; the later fall is a separate lobe the band does not cover.  Each cell of
+Table~\ref{tab:dd_fiscal_monetary_responses} reports the regime's own extremum, whichever lobe that is, so a
+late trough outside the band is a different lobe from the class's early rise, not a disagreement in sign;
+the early rise is the statistic to compare with the band.
 
-\paragraph{The term-premium shock.}  A 100 basis point term-premium rise moves the yield about one-for-one on
+\paragraph{The term-premium shock.}  A 100 basis point term-premium rise moves the yield about one for one on
 impact and lowers business investment by about 1.66 per cent in R0, 1.46 in MCE and 1.64 in HY, consumption
 by 0.15 to 0.18 per cent and GDP by 0.19, 0.15 and 0.19 per cent; the class has no band for it.  The premium
 reaches consumption through household financial wealth, which revalues on changes of the ten-year yield
 (Section~\ref{sec:dd_households}; disclosure 43).  The user cost passes the long-rate part of its cost of debt
-through with a long-run gain of one, and the business-investment companion that forms the backward regimes'
-expectations carries the live law's persistence, so a term-premium shock's slow decay through the user cost
-is foreseen in R0 and HY as it is in MCE.  The policy rate eases by about 0.08 points at an annual rate and
+through with a long-run gain of one on the funding-rate blend, and so with a gain of three quarters on the
+ten-year yield alone.  The business-investment companion that forms the backward regimes' expectations has
+no term-premium state: it propagates only the realised lagged user-cost gap, so R0 and HY do not foresee the
+premium's decay as MCE does.  The policy rate eases by about 0.08 points at an annual rate and
 the real exchange rate depreciates by 0.11 to 0.16 per cent.
 
 %% ============================================================================
 \subsection{Disclosed Limitations}
 \label{sec:dd_fiscal_monetary_limitations}
 
-The rule's long-run inflation response is only just above one, it has no neutral-rate term and it reads
-lagged gaps (disclosures 19 and 33), so the model is not fit for scenarios about the rule, the neutral rate
+The rule's long-run inflation response is only just above one, its smoothing is calibrated below a
+full-sample estimate that differs from it significantly (Table~\ref{tab:dd_fiscal_monetary_smoothing}), it has no neutral-rate
+term and it reads lagged gaps (disclosures 19 and 33), so the model is not fit for scenarios about the rule, the neutral rate
 or the inflation target; the scenario tool refuses a specification that changes the rule or the anchor or
 adds a neutral-rate path (disclosure 33).  The slack weight is a calibrated leg without a
 parameter-fan draw; halving or doubling it moves the monetary GDP trough and the fiscal multiplier little
@@ -594,7 +747,8 @@ parameter-fan draw; halving or doubling it moves the monetary GDP trough and the
 standing unemployment gap in the very long run (disclosure 98).  Nominal, fiscal-sustainability and
 external paths beyond about ten years are not fit for use; on the no-shock path the resource-revenue gap
 stands above zero, because its reference mining shares are set at the sample-average commodity price
-(disclosure 5).  The government-consumption speed is a class value the data reject.  The public deflator's
+(disclosure 5).  The government-consumption speed is a class value the data reject.  Public capital has no
+direct effect on simulated supply, so a rise in public investment works as a spending impulse.  The public deflator's
 productivity offset is imposed against a history in which the public price outran the market price
 (disclosure 89).  Government interest is paid to no private account, and there is no dividend imputation in
 the incidence of company tax, so residents bear more of a company-tax change than in fact (disclosure 78).
@@ -606,15 +760,15 @@ late in the database (disclosure 27).
 \subsection{Relation to the Feature Reference}
 \label{sec:dd_fiscal_monetary_reference}
 
-The record keeps the reference's policy architecture (Appendix~\ref{app:reference}): the MARTIN-form rule
+The model keeps the reference's policy architecture (Appendix~\ref{app:reference}): the MARTIN-form rule
 on the unemployment gap, the adaptive inflation anchor term for term, the general-government sector
 accounts with the debt-stabilising transfer rule and its resource-revenue twin, the perpetual-inventory
 public-capital stock feeding non-market potential, the cost-plus government deflator, the term-premium law
 and the mortgage-rate law, at the reference's coefficients except where noted.  It changes these things.
 The rule's inflation weight is re-derived from the Australian estimate, and is larger than the reference's;
 its smoothing is calibrated.  Government consumption's momentum term is imposed at zero because the data
-reject the reference's value and it made the equation oscillate, and its anchor does not move with public
-capital.  Public investment's two speeds are estimated on Australian data.  The budget books only flows a
+reject the reference's value and it made the equation oscillate, and in deviations from the no-shock path
+its anchor does not move with public capital.  Public investment's two speeds are estimated on Australian data.  The budget books only flows a
 private account pays: the duplicated output-gap leg and the cyclical loadings of the GST and company-tax
 gaps are zero, the stabiliser passes to household transfers dollar for dollar, the public share of a
 commodity windfall reaches households through transfers rather than being netted out, and a change in

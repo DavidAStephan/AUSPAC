@@ -61,7 +61,7 @@ def build():
     B = [HDR, '%% model %s; %d equations in %d blocks\n' % (sha, neq, len(blocks)),
          'Each equation is printed in the model\'s own Dynare text, read from the compiled joint model (\\texttt{auspac/model/consumption\\_joint.mod}); '
          'a name is the equation\'s left-hand variable, \\texttt{diff()} is the first difference, \\texttt{(-1)} a lag and \\texttt{(+1)} a lead '
-         '(leads appear only in the forward regimes\' variants). Residuals are the \\texttt{res\\_} exogenous; identities carry none. '
+         '(leads appear only in the forward regimes\' variants). Residuals are the \\texttt{res\\_} exogenous: on history they carry what an equation does not explain, and in simulation they are zero unless a scenario sets them. A few identities and accumulation laws carry one as well (the statistical discrepancy of expenditure GDP among them), which reconciles them with the published accounts on history. '
          'The block\'s economics are summarised before its equations; Sections~\\ref{sec:dd_supply}--\\ref{sec:dd_fiscal_monetary} discuss them.\n']
     k = 0
     for b in blocks:
