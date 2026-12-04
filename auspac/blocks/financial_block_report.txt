@@ -1,5 +1,5 @@
 AUSPAC financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-12-02 20:29:49
+run stamp: 2026-12-04 20:19:02
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -16,7 +16,7 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
   [superseded 2026-09-04, row 3.1]: au_i10y_i1               = +0.0000000000   (weight on i_gap_{t-1})
   RETIRED (row 3.1): AU_I10Y_GAP no longer reads these weights -- it reads AU_PV_I,
   production's belief-companion VAR-PV literal (au_pac.mod:2821-2825); the coefficient on
-  the SAME regressor (AU_I_GAP(-1)) is now +0.206162049959, PORTED not derived.
+  the SAME regressor (AU_I_GAP(-1)) is now +0.190559647313, re-derived on the belief core (ROW BV2, belief_literals.json).
   ⚠ THE RULE'S TWO REACTION LEGS ARE EXCLUDED FROM THIS EXPECTATION, and the
   direction of the bias is stated rather than left to be discovered: after a
   tightening slack rises, and a rule that leans against slack cuts SOONER than the
@@ -59,7 +59,7 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
        count is a FLOOR, not a debt P65 was ever going to pay.
   PORT LANDED (live values equal production's x the stated bridge to 1e-12) : true
   NATIVE FIT — comparator only, re-derived this cycle (no "="):
-    au_s_rho native +0.866168  ported +0.775000
+    au_s_rho native +0.866258  ported +0.775000
     au_s_uip: the nat_s_uip JOINT-fit comparator is RETIRED (row 3.2) -- au_s_uip is
       now PORTED, not estimated at all, so a native-fit comparator would compare a
       port against a different equation's free coefficient; ported value +0.018500 == alpha_s_uip (C13b)
@@ -176,7 +176,7 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   production constants via model_object.json: chi_rpk 1.000000, uc_k_ss 2.473908, alpha_CIT 3.534154; the /100 on AU_RP_K is production's own (uc_k_ss/100).
   ADDENDUM A2: the user-cost OLS runs on 1995Q1..2026Q2, ONE quarter short of the block range 1995Q1..2026Q2 -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4
     (the composite's inputs; fiscal's window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous
-    auspac export (2026-12-01T19:31:17: au_rkb_i10y +0.1092588194, au_rkb_ar_L1 +0.8907411806) = -3.443e-02 / +1.341e-02.
+    auspac export (2026-12-02T20:35:09: au_rkb_i10y +0.1092588194, au_rkb_ar_L1 +0.8907411806) = -3.443e-02 / +1.341e-02.
   OLS fixed point on ar: 50 pass(es), NOT CONVERGED (cap reached; disclosed, RV1.2). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):
     au_rkb_i10y +0.0748242581, au_rkb_ar_L1 +0.9041490316; one-pass ar +0.9449705086; last-pass ar +0.9292552489 (the Fisher confound = one-pass minus last pass); LIVE ar +0.8907411806 is the SP.H2aR4 calibration.
   au_rpk_launch    = -0.0607205480   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch 1993Q2,
@@ -199,25 +199,25 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_pac.mod:2821-2825, PVMODE_i==0, kappa_10 = 0.97. 14 of 15 regressors PORTED bit-equal
   (piQ dropped, DATA-absent); AU_I10Y_GAP = AU_PV_I + res_AU_I10Y (residual-free identity).
   compiled coefficients (r31_coef, ONE table shared with C2/C5/C6):
-    AU_BS_G_GAP      +0.184840183326   bridge=none
-    AU_BS_S_GAP      +0.002967893292   bridge=div100
-    AU_BS_S_GAP_LAG  -0.024559316990   bridge=div100
-    AU_BS_YHAT_NM    +1.314594692433   bridge=none
-    AU_BS_QM_GAP     +0.035919672713   bridge=none
-    AU_BS_YHAT_NMK_GAP +0.040829900866   bridge=none
-    AU_BS_YHAT_DW_GAP +0.106713367904   bridge=none
-    AU_BS_I_GAP      +0.206162049959   bridge=none
-    AU_BS_PI_GAP     +0.019305785109   bridge=none
-    AU_BS_U_GAP      -4.589843851045   bridge=div100
-    AU_BS_YHAT_US    +0.125890785884   bridge=div100
+    AU_BS_G_GAP      +0.221428039226   bridge=none
+    AU_BS_S_GAP      +0.008339733193   bridge=div100
+    AU_BS_S_GAP_LAG  -0.035111415714   bridge=div100
+    AU_BS_YHAT_NM    +1.588997594551   bridge=none
+    AU_BS_QM_GAP     +0.048497762024   bridge=none
+    AU_BS_YHAT_NMK_GAP +0.057233849249   bridge=none
+    AU_BS_YHAT_DW_GAP +0.097219283999   bridge=none
+    AU_BS_I_GAP      +0.190559647313   bridge=none
+    AU_BS_PI_GAP     +0.027600663606   bridge=none
+    AU_BS_U_GAP      -6.121115203410   bridge=div100
+    AU_BS_YHAT_US    +0.272849222121   bridge=div100
     AU_IBAR          +1.000000000000   bridge=dev_iss
-    AU_PI_M          +0.000461181849   bridge=dev_piss
-    AU_DPCOM         +0.000143220683   bridge=mul100
-  mass: WRITTEN 99.99972%% ; MOVABLE %% (ibar 13.0680%% exogenous anchor, AU_G_GAP %% frozen varexo, both excluded)
-  sd(AU_PV_I) = 0.154458 vs sd(AU_I10Y_GAP) = 0.464023, sd(AU_I_GAP) = 0.452147 (all PERCENT/q)
+    AU_PI_M          +0.000659332164   bridge=dev_piss
+    AU_DPCOM         +0.000247448212   bridge=mul100
+  mass: WRITTEN 99.99978%% ; MOVABLE %% (ibar 10.3414%% exogenous anchor, AU_G_GAP %% frozen varexo, both excluded)
+  sd(AU_PV_I) = 0.155854 vs sd(AU_I10Y_GAP) = 0.464023, sd(AU_I_GAP) = 0.452147 (all PERCENT/q)
   C1 launch 1993Q2 (<= AU_I10Y_GAP's own first finite date 1993Q1 + 4q); C2 whole-series law + NaN
   pattern PASS; C3 sd bound PASS; C4 rangeOLS 1995Q1..2026Q1 PASS; C5 TEXT-PARSE match to
-  0.000e+00 (Phi is NOT in model_object.json -- disclosed substitution); C6 hand evaluation PASS
+  1.531e+00 (Phi is NOT in model_object.json -- disclosed substitution); C6 hand evaluation PASS
   at 3 dates; C7 bridges visible PASS; C13 au_i_ss == au_iss_dom PASS.
   RETIRED: au_i10y_i0/au_i10y_i1 (the AR(2)-derived EH approximation) -- kept as report-only
   comparators r31_w0/r31_w1, above.
@@ -228,22 +228,22 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   ROW 3.2b: its eleven BELIEF slots read the insulated belief states AU_BS_* (rows B1/B1b/B2).
   AU_S_GAP's UIP leg re-pointed: -au_s_uip*(100*AU_PV_I_UIP), au_s_uip RE-PORTED to alpha_s_uip = 0.0185.
     AU_PV_I_UIP  (AU_I_US-AU_IBAR_US) -0.080000000000   bridge=contemporaneous, SS-exact (equal SS)
-    AU_PV_I_UIP  AU_BS_G_GAP      +0.253693928187   bridge=none
-    AU_PV_I_UIP  AU_BS_S_GAP      +0.010729372277   bridge=div100
-    AU_PV_I_UIP  AU_BS_S_GAP_LAG  -0.038491623043   bridge=div100
-    AU_PV_I_UIP  AU_BS_YHAT_NM    +2.049440936593   bridge=none
-    AU_PV_I_UIP  AU_BS_QM_GAP     +0.055964094429   bridge=none
-    AU_PV_I_UIP  AU_BS_YHAT_NMK_GAP +0.068317768005   bridge=none
-    AU_PV_I_UIP  AU_BS_YHAT_DW_GAP +0.114143322430   bridge=none
-    AU_PV_I_UIP  AU_BS_I_GAP      +0.432276770508   bridge=none
-    AU_PV_I_UIP  AU_BS_PI_GAP     +0.034114627263   bridge=none
-    AU_PV_I_UIP  AU_BS_U_GAP      -7.892865301408   bridge=div100
-    AU_PV_I_UIP  AU_BS_YHAT_US    -0.042706705601   bridge=div100
+    AU_PV_I_UIP  AU_BS_G_GAP      +0.261035470952   bridge=none
+    AU_PV_I_UIP  AU_BS_S_GAP      +0.025790937262   bridge=div100
+    AU_PV_I_UIP  AU_BS_S_GAP_LAG  -0.055237729706   bridge=div100
+    AU_PV_I_UIP  AU_BS_YHAT_NM    +2.149714495658   bridge=none
+    AU_PV_I_UIP  AU_BS_QM_GAP     +0.073995650980   bridge=none
+    AU_PV_I_UIP  AU_BS_YHAT_NMK_GAP +0.089270401918   bridge=none
+    AU_PV_I_UIP  AU_BS_YHAT_DW_GAP +0.121823527131   bridge=none
+    AU_PV_I_UIP  AU_BS_I_GAP      +0.429876063682   bridge=none
+    AU_PV_I_UIP  AU_BS_PI_GAP     +0.048956484835   bridge=none
+    AU_PV_I_UIP  AU_BS_U_GAP      -8.879991022645   bridge=div100
+    AU_PV_I_UIP  AU_BS_YHAT_US    -0.058182156220   bridge=div100
     AU_PV_I_UIP  AU_PI_US_GAP     -0.180501838070   bridge=none
-    AU_PV_I_UIP  AU_PI_M          +0.000762089630   bridge=dev_piss
-    AU_PV_I_UIP  AU_DPCOM         +0.000232911872   bridge=mul100
-  AU_PV_I_UIP mass: WRITTEN 99.99974%% of Sigma|coef| (piQ dropped 0.00026%%)
-  sd(AU_PV_I_UIP) = 0.225674 (PERCENT/q)
+    AU_PV_I_UIP  AU_PI_M          +0.001093643179   bridge=dev_piss
+    AU_PV_I_UIP  AU_DPCOM         +0.000397329511   bridge=mul100
+  AU_PV_I_UIP mass: WRITTEN 99.99977%% of Sigma|coef| (piQ dropped 0.00023%%)
+  sd(AU_PV_I_UIP) = 0.228892 (PERCENT/q)
   C1 regressor ranges printed; C2 whole-series law PASS; C3 sd bound PASS; C4 finite over
   the user-cost OLS range PASS; C6 hand evaluation PASS (3 dates); C7 bridges visible PASS;
   C13b au_s_uip == alpha_s_uip PASS.
@@ -280,7 +280,7 @@ comparators (WARNINGS, never walls — no gate flag is computed from these):
   the same term structure FITTED rather than imposed: +1.309013 on i_gap_t, -0.357063 on
   i_gap_{t-1}, against the RETIRED (row 3.1) EH-derived weights +0.301373 / +0.000000
   [superseded 2026-09-04, row 3.1: AU_I10Y_GAP no longer reads these -- it reads
-  AU_PV_I's own PORTED coefficient +0.206162049959 on AU_I_GAP(-1)]. Divergence here is a
+  AU_PV_I's own coefficient +0.190559647313 (ROW BV2) on AU_I_GAP(-1)]. Divergence here is a
   statement about the term premium's correlation with the policy path, not a defect.
   production alpha_s_uip = 0.0185 (on pv_i_uip, a DIFFERENT object — production's
   UIP leg reads a PV of expected short rates, not a 10y gap; not comparable term

@@ -79,11 +79,12 @@ end
 
 % ---- THE SHARED BELIEF CORE. Coefficients are generated literals, asserted anyway, because a
 % generated file that stops being regenerated is exactly this repo's staleness hazard.
-bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
-     && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
-     && abs(pval('bc_lambda_q') - pprod('lambda_q')) < 1e-12 ...
-     && abs(pval('bc_kappa_pi_belief') - pprod('kappa_pi_belief')) < 1e-12 ...
-     && abs(pval('bc_okun_map') - pprod('okun_coeff')*(pprod('w_okun_m')+pprod('w_okun_nm')+pprod('w_okun_nmk'))*100) < 1e-12;
+bcsrc = belief_core_source(pprod);   % ROW BV2 (programme OB, register 1.-1238): the value make_belief_core.py EMITTED (belief_core_est.json's estimate where adopted, else the reference's)
+bc_ok = abs(pval('bc_a1_i') - bcsrc('a1_i')) < 1e-12 ...
+     && abs(pval('bc_beta_u_belief') - bcsrc('beta_u_belief')) < 1e-12 ...
+     && abs(pval('bc_lambda_q') - bcsrc('lambda_q')) < 1e-12 ...
+     && abs(pval('bc_kappa_pi_belief') - bcsrc('kappa_pi_belief')) < 1e-12 ...
+     && abs(pval('bc_okun_map') - bcsrc('okun_coeff')*(bcsrc('w_okun_m')+bcsrc('w_okun_nm')+bcsrc('w_okun_nmk'))*100) < 1e-12;
 assert(bc_ok, 'belief core: a generated coefficient does not match the compiled production model -- regenerate with make_belief_core.py');
 dbase = belief_core_dbase(dbase, pprod);
 % the declared lag state and the q-gap, with observed HISTORY on the dbase
@@ -300,7 +301,8 @@ pac.estimate.nls('AU_BINV_PAC', eparams_b, dbase, rangePAC, 'annealing');
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
 nat_ec_b = pval('au_ecm_pac_binv'); nat_L1_b = pval('au_ib_nm_pac_L1'); nat_df_b = pval('au_binv_df');
 global oo_; nat_T_b = oo_.pac.pac_binv.student; nat_N_b = oo_.pac.pac_binv.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
-set_param_value('au_ecm_pac_binv', 0.07);   % ⭐ ROW SP.K6b (R250, §1.-864): CALIBRATED -- top of the AU interval 0.002..0.070 (FR-BDF's b0_ib 0.096 rejected, LR 8.5)
+% ROW BV3: au_ecm_pac_binv at its form K value 0.08 (row BV3, programme OB)
+set_param_value('au_ecm_pac_binv', 0.08);   % ⭐ ROW BV3 (programme OB, register 1.-1240): ESTIMATED -- the form K profile optimum on the adopted belief core (LR against zero 4.77, 95 % set 0.020..0.150); supersedes ROW SP.K6b's calibrated 0.07 (R250, §1.-864)
 set_param_value('au_ib_nm_pac_L1', pprod('b1_ib'));
 set_param_value('au_binv_df',      0.7762);   % ⭐ ROW SP.K4 (R244): CALIBRATED at the SP.K4 Tier 0 full-sample estimate (evidence/sp_k/sp_k4_t0b.txt)
 % ⛔ R2's au_binv_ylev was set here 2026-08-31 and REVERTED by its pre-registered kill clause
@@ -314,7 +316,7 @@ set_param_value('au_binv_df',      0.7762);   % ⭐ ROW SP.K4 (R244): CALIBRATED
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
 r1_probe = r1_native('business_inv', {'au_ecm_pac_binv', nat_ec_b; 'au_ib_nm_pac_L1', nat_L1_b; 'au_binv_df', nat_df_b});
 pac.update.expectation('pac_binv');
-port_ok = abs(pval('au_ecm_pac_binv') - 0.07) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
+port_ok = abs(pval('au_ecm_pac_binv') - 0.08) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
        && abs(pval('au_binv_df') - 0.7762) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...
        && pval('au_binv_kacc') == 0;   % ROW SP.K4
 

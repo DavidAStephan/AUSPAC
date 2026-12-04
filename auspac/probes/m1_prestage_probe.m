@@ -427,7 +427,7 @@ end
 
 % ---- PART (c), now with the fresh b_i_gap loading -------------------------------
 alpha_s_uip_prod = 0.0185;   % production's pv_i_uip loading name, STAGE_SPEC Sec0 Part C
-biGapUse = ternnum(phiOK, freshBiGap, 0.432276770508);
+biGapUse = ternnum(phiOK, freshBiGap, 0.429876063682);   % ROW BV2 (register 1.-1240): pv_i_uip's AU_I_GAP loading on the adopted core set A (0.432276770508 on the reference core) [superseded]
 verbatimLeg = au_s_uip0 * biGapUse * 0.25;          % ~Q2 verbatim, no x100 bridge
 bridgedLeg  = alpha_s_uip_prod * (biGapUse * 0.25) * 100;   % x100 bridge, alpha_s_uip
 m1frep('--- PART (c): alpha_s_uip x100 bridge arithmetic (Q2-scale illustration, b_i_gap @ (-1)*0.25) ---\n');

@@ -417,12 +417,16 @@ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_gk_on = 1;   // RO
 % the model simulates. The missing part is added in gap form (X_AU_BSYUSREF = the lagged belief US gap; gate au_uipus_on); its loading is DERIVED
 % from the live rule's coefficients. The forward regimes replace this equation, so they do not read the term.
 upl = regexp(txt, '\n\tAU_PV_I_UIP =  [^\n]*;', 'match'); assert(numel(upl) == 1, 'apply_review_rows ROW UIP: the AU_PV_I_UIP law occurs %d times', numel(upl)); upl = upl{1};
-assert(numel(strfind(upl, 'AU_BS_YHAT_US(-1)/100*0.042706705601')) == 1, 'apply_review_rows ROW UIP: the literal''s US-gap loading is not the one the split was derived from');
-assert(numel(strfind(txt, sprintf('\n\tAU_BS_YHAT_US =  AU_BS_YHAT_US(-1)*0.8954+res_bs_yhat_us;'))) == 1, 'apply_review_rows ROW UIP: the belief US-gap law is not the AR(0.8954) the loading is derived on');
+assert(numel(strfind(upl, 'AU_BS_YHAT_US(-1)/100*0.058182156220')) == 1, 'apply_review_rows ROW UIP: the literal''s US-gap loading is not the one the split was derived from');   % ROW BV2 (set A): re-typed from BV_literals_A.json
+bv_usl = regexp(txt, '\n\tAU_BS_YHAT_US =  ([^\n]*)\+res_bs_yhat_us;', 'tokens'); assert(numel(bv_usl) == 1, 'apply_review_rows ROW BV2: the belief US-gap law occurs %d times', numel(bv_usl));   % ROW BV2 (programme OB, register 1.-1238): the belief US-gap root is READ from its law; twelve sites typed 0.8954
+bv_rs = strrep(strrep(bv_usl{1}{1}, 'AU_BS_YHAT_US(-1)*', ''), '*AU_BS_YHAT_US(-1)', ''); bv_root = str2double(bv_rs); bv_vr = regexp(fileread(fullfile(fileparts(fileparts(modpath)), 'blocks', 'belief_core_vals.inc')), '(?m)^bc_lambda_q_us_belief\s*=\s*([-+0-9.eE]+)\s*;', 'tokens', 'once');
+assert(isfinite(bv_root) && bv_root > 0 && bv_root < 1 && ~isempty(bv_vr) && abs(str2double(bv_vr{1}) - bv_root) < 1e-12, 'apply_review_rows ROW BV2 (ROW UIP): the belief US-gap law %s is not an AR(1) in the generated root bc_lambda_q_us_belief', bv_usl{1}{1});
 txt = strrep(txt, upl, [upl(1:end-1) '+au_uipus_on*au_uip_us_x*(AU_BS_YHAT_US(-1)-X_AU_BSYUSREF);']);
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_uipus_on\n\tau_uip_us_x\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_uipus_on / au_uip_us_x not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_BSYUSREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_BSYUSREF not declared');
-n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_uipus_on = 1;   // ROW UIP: the R0 exchange-rate present value prices the live US rule (0: the frozen literal alone)\n') sprintf('au_uip_us_x = -(0.08)*(au_alpha_i_us*(0.92*au_kappa_pi_us/((1-0.92*au_lambda_pi_us)*(1-0.92*0.8954)))+au_beta_i_us*(1/(1-0.92*0.8954)-1))+0.193823687246/100;   // ROW UIP: DERIVED, the live rule US leg per percent of gap less the part the literal carries\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_uipus_on / au_uip_us_x not assigned');
+bv_uipc_s = '0.294788007862'; bv_uipc = 0.08*(0.5*0.92*0.0131/((1-0.92*0.6529)*(1-0.92*bv_root)) + 0.5*(1/(1-0.92*bv_root)-1));   % ROW BV2: the reference rule leg of the literal US loading (0.5, 0.5 on the reference companion US block; bv_pv.m), re-derived on the root
+assert(abs(bv_uipc - str2double(bv_uipc_s)) < 1e-11, 'apply_review_rows ROW BV2 (ROW UIP): the typed constant %s is not the reference-rule leg %.12f at the root %s', bv_uipc_s, bv_uipc, bv_rs);
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_uipus_on = 1;   // ROW UIP: the R0 exchange-rate present value prices the live US rule (0: the frozen literal alone)\n') sprintf('au_uip_us_x = -(0.08)*(au_alpha_i_us*(0.92*au_kappa_pi_us/((1-0.92*au_lambda_pi_us)*(1-0.92*%s)))+au_beta_i_us*(1/(1-0.92*%s)-1))+%s/100;   // ROW UIP: DERIVED, the live rule US leg per percent of gap less the part the literal carries\n', bv_rs, bv_rs, bv_uipc_s) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_uipus_on / au_uip_us_x not assigned');
 % ---- ROW IKN (programme A3, audit 3 finding 3; ruling R448). The business-investment target scaled on trend efficiency labour, which carries no
 % capital; the references scale on output (FR-BDF wp736 eq. 63; ECB-BASE K* = s_K*Y/UC). The capital part of non-mining market potential (the CES
 % term of AU_QN_NM_L on the non-mining stock, a quarter earlier) joins the scale at au_inv_kn (IMPOSED 1). Gap form (X_AU_KNMREF; gate au_inv_kn_on).
@@ -668,10 +672,11 @@ end
 eu_rule = sprintf('\tAU_I_GAP =  au_taylor_rho*AU_I_GAP(-1)+au_taylor_pi_r*AU_PI_GAP_TAR(-1)+au_taylor_u_r*AU_U_GAP(-1)+res_AU_I_GAP;');
 assert(numel(strfind(txt, eu_rule)) == 1, 'apply_review_rows ROW EU: the policy rule is not the line the shadow rate is written from');
 eu_sys = strrep(strrep(eu_rule, 'AU_I_GAP', 'AU_I_SYS'), '+res_AU_I_SYS;', ';'); assert(~contains(eu_sys, 'res_'), 'apply_review_rows ROW EU: the shadow rate kept a residual');
-eu_pid = [sprintf('\tAU_PV_PID =  0.071562680483*AU_BS_G_GAP(-1)+0.040101634678*AU_BS_S_GAP(-1)/100-0.143864614406*AU_BS_S_GAP_LAG(-1)/100+0.652924298682*AU_BS_YHAT_NM(-1)') ...
-          '+0.115550508608*AU_BS_QM_GAP(-1)+0.054426004609*AU_BS_YHAT_NMK_GAP(-1)+0.385315463554*AU_BS_YHAT_DW_GAP(-1)-0.023401214297*AU_I_GAP(-1)' ...
-          '+0.010569995831*AU_BS_PI_GAP(-1)+0.355721859695*AU_BS_U_GAP(-1)/100+0.095586534056*AU_BS_YHAT_US(-1)/100-0.085398297156*AU_PI_US_GAP(-1)' ...
-          '+0.001170092152*(AU_PI_M(-1)-au_pi_ss)+0.000453129969*100*AU_DPCOM(-1);'];
+% ROW BV2 (set A): eu_pid re-typed from BV_literals_A.json (bv_pv.m on the re-estimated core)
+eu_pid = [sprintf('\tAU_PV_PID =  0.073457547277*AU_BS_G_GAP(-1)+0.068837591991*AU_BS_S_GAP(-1)/100-0.147432885487*AU_BS_S_GAP_LAG(-1)/100+0.677069191843*AU_BS_YHAT_NM(-1)') ...
+          '+0.116667034863*AU_BS_QM_GAP(-1)+0.061120472813*AU_BS_YHAT_NMK_GAP(-1)+0.283852810419*AU_BS_YHAT_DW_GAP(-1)-0.024020841505*AU_I_GAP(-1)' ...
+          '+0.011704244711*AU_BS_PI_GAP(-1)+0.412715573545*AU_BS_U_GAP(-1)/100+0.141257721704*AU_BS_YHAT_US(-1)/100-0.085398297156*AU_PI_US_GAP(-1)' ...
+          '+0.001240739793*(AU_PI_M(-1)-au_pi_ss)+0.000643105508*100*AU_DPCOM(-1);'];
 eu_a = sprintf('\tAU_SPR =  AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;'); assert(numel(strfind(txt, eu_a)) == 1, 'apply_review_rows ROW EU: the spread of row EM');
 txt = strrep(txt, eu_a, [sprintf('\tAU_SPR =  au_em_s*AU_I_SYS+(1-au_em_s)*AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;') newline newline ...
       sprintf('\t[blockname='''',name=''AU_I_SYS'']') newline eu_sys newline newline ...
@@ -728,28 +733,28 @@ uf_ga = 2.15959; uf_pcib = 0.185552; uf_pd = 1.06434; uf_wd = 0.100268;   % ROW 
 % the discount, R0's belief literal and build_joint_mce's recursion AU_PV_FRB = x + 0.92*AU_PV_FRB(+1) are the same object.
 % ROW MC2 (2026-11-29, review finding F02; register 1.-1222): THE TWO US LOADINGS FOLLOW THE US RULE'S INFLATION COEFFICIENT (financial.m imposes au_alpha_i_us 1.5,
 % the Taylor principle). Both were minted on the ported 0.5 (tools/gen_uf_pv.m); closed forms on the US block's own laws (beta 0.92, lambda = au_lambda_pi_us,
-% kappa = au_kappa_pi_us, the belief US-gap root 0.8954): AU_PI_US_GAP (lambda - 0.92*alpha)/(1 - 0.92*lambda); AU_BS_YHAT_US the stored loading plus
-% -100*(alpha - 0.5)*0.92^2*kappa/((1-0.92*lambda)*(1-0.92*0.8954)) (the *100 puts a per-PERCENT loading on the /100 form; the live rule reads the gap in percent,
+% kappa = au_kappa_pi_us, the belief US-gap root bv_root): AU_PI_US_GAP (lambda - 0.92*alpha)/(1 - 0.92*lambda); AU_BS_YHAT_US the stored loading plus
+% -100*(alpha - 0.5)*0.92^2*kappa/((1-0.92*lambda)*(1-0.92*bv_root)) (the *100 puts a per-PERCENT loading on the /100 form; the live rule reads the gap in percent,
 % row RV2.2). CONTROL: at alpha 0.5 the first formula reproduces the stored +0.483056704697 to 5e-13. NOT FIXED HERE: the stored US output-gap loading itself was
 % minted on the reference's fraction-gap rule and prices about a hundredth of the live rule's output-gap leg (open, register 1.-1222).
 mc2_p = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once')); mc2_al = mc2_p('au_alpha_i_us'); mc2_lam = mc2_p('au_lambda_pi_us'); mc2_kap = mc2_p('au_kappa_pi_us');
 assert(all(isfinite([mc2_al mc2_lam mc2_kap])), 'apply_review_rows ROW MC2: au_alpha_i_us, au_lambda_pi_us or au_kappa_pi_us is not a literal in the joint');
 assert(abs(mc2_lam - 0.6529) < 1e-12 && abs(mc2_kap - 0.0131) < 1e-12, 'apply_review_rows ROW MC2: the US inflation law is not the one the stored loadings were minted on');
-assert(numel(strfind(txt, sprintf('\tAU_BS_YHAT_US =  AU_BS_YHAT_US(-1)*0.8954+res_bs_yhat_us;'))) == 1, 'apply_review_rows ROW MC2: the belief US-gap law is not AR(0.8954)');
+assert(isfinite(bv_root) && bv_root > 0 && bv_root < 1, 'apply_review_rows ROW MC2: the belief US-gap root (read at ROW UIP, ROW BV2) is not in (0, 1)');
 assert(numel(strfind(txt, sprintf('\tAU_I_US =  AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)*au_beta_i_us+res_AU_I_US;'))) == 1, 'apply_review_rows ROW MC2: the US rule is not the form the loadings are derived on');
-mc2_fpi = @(a) (mc2_lam - 0.92*a)/(1 - 0.92*mc2_lam); mc2_fy = @(a) -100*(a - 0.5)*0.92^2*mc2_kap/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954));
+mc2_fpi = @(a) (mc2_lam - 0.92*a)/(1 - 0.92*mc2_lam); mc2_fy = @(a) -100*(a - 0.5)*0.92^2*mc2_kap/((1 - 0.92*mc2_lam)*(1 - 0.92*bv_root));
 assert(abs(mc2_fpi(0.5) - 0.483056704697) < 5e-13, 'apply_review_rows ROW MC2: CONTROL failed, the closed form does not reproduce the stored loading at 0.5');
 if ~strcmp(getenv('AUSPAC_MC2'), 'record'), assert(abs(mc2_al - 1.5) < 1e-12, 'apply_review_rows ROW MC2: au_alpha_i_us is %.4f, the block was to impose 1.5', mc2_al); end
 % ROW MC9 (2026-11-30, register 1.-1226): THE US OUTPUT-GAP LOADING IS RE-DERIVED ON THE LIVE US LAWS. The stored -2.037272256055 was minted on the reference's US rule (0.5 on a FRACTION gap,
-% archive/aux/build_pv_var.m) and priced a small part of the live rule's output-gap leg (au_beta_i_us on the gap in PERCENT, row RV2.2). Closed form per percent of the belief US gap y (root 0.8954),
-% on SUM's timing (this quarter's states; the current US rate is the explicit term): the rule's gap leg -0.92*beta/(1-0.92*0.8954), plus US inflation's response to the gap net of the rule's response
-% to that inflation, kappa*(1-0.92^2*alpha)/((1-0.92*lambda)*(1-0.92*0.8954)); *100 puts it on the /100 form. Its alpha derivative is mc2_fy's (asserted). No standard shock moves the belief US gap,
+% archive/aux/build_pv_var.m) and priced a small part of the live rule's output-gap leg (au_beta_i_us on the gap in PERCENT, row RV2.2). Closed form per percent of the belief US gap y (root bv_root),
+% on SUM's timing (this quarter's states; the current US rate is the explicit term): the rule's gap leg -0.92*beta/(1-0.92*bv_root), plus US inflation's response to the gap net of the rule's response
+% to that inflation, kappa*(1-0.92^2*alpha)/((1-0.92*lambda)*(1-0.92*bv_root)); *100 puts it on the /100 form. Its alpha derivative is mc2_fy's (asserted). No standard shock moves the belief US gap,
 % so the class panel does not change (Tier D, evidence/F12_dev.out); the history of the sum (X_AU_FRBREF) is rebuilt from this table, so the term stays zero on history.
 mc9_be = mc2_p('au_beta_i_us'); assert(isfinite(mc9_be), 'apply_review_rows ROW MC9: au_beta_i_us is not a literal in the joint');
-mc9_fy = 100*(-0.92*mc9_be/(1 - 0.92*0.8954) + mc2_kap*(1 - 0.92^2*mc2_al)/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954)));
-mc9_f5 = 100*(-0.92*mc9_be/(1 - 0.92*0.8954) + mc2_kap*(1 - 0.92^2*0.5)/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954)));
+mc9_fy = 100*(-0.92*mc9_be/(1 - 0.92*bv_root) + mc2_kap*(1 - 0.92^2*mc2_al)/((1 - 0.92*mc2_lam)*(1 - 0.92*bv_root)));
+mc9_f5 = 100*(-0.92*mc9_be/(1 - 0.92*bv_root) + mc2_kap*(1 - 0.92^2*0.5)/((1 - 0.92*mc2_lam)*(1 - 0.92*bv_root)));
 mc9_y = 1; mc9_p = 0; mc9_i = 0; mc9_s = 0;   % CONTROL (2026-12-01, review finding 3: the earlier control compared the formula with itself): the discounted sum by brute force
-for mc9_j = 0:4000, mc9_pn = mc2_lam*mc9_p + mc2_kap*mc9_y; mc9_s = mc9_s + 0.92^mc9_j*(mc9_pn - mc9_i); mc9_i = mc9_be*mc9_y + mc2_al*mc9_p; mc9_y = 0.8954*mc9_y; mc9_p = mc9_pn; end
+for mc9_j = 0:4000, mc9_pn = mc2_lam*mc9_p + mc2_kap*mc9_y; mc9_s = mc9_s + 0.92^mc9_j*(mc9_pn - mc9_i); mc9_i = mc9_be*mc9_y + mc2_al*mc9_p; mc9_y = bv_root*mc9_y; mc9_p = mc9_pn; end
 assert(abs(100*mc9_s - mc9_fy) < 1e-8, 'apply_review_rows ROW MC9: CONTROL failed, the closed form %.9f is not the brute-force discounted sum %.9f', mc9_fy, 100*mc9_s);
 % ROW RV104 (RDP review 2026-12-02, comment 104; register 1.-1236): the twelve TYPED loadings below were minted (gen_uf_pv.m) on the belief-VAR laws pinned in
 % aux/uf_belief_rows_pin.txt; nothing re-minted them if a law changed. ASSERTED here: the joint carries exactly those lines.
@@ -759,20 +764,20 @@ for rv104_k = 1:numel(rv104_pin)
     assert(numel(strfind(txt, [sprintf('\t') rv104_pin{rv104_k}])) == 1, 'apply_review_rows ROW RV104: the belief law %s is not the one the AU_PV_FRB loadings were minted on -- re-mint them (gen_uf_pv.m) and re-cut aux/uf_belief_rows_pin.txt', strtok(rv104_pin{rv104_k}));
 end
 uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_ss) | 'x100' = 100*NAME), loading of SUM on THIS quarter's state (evidence/UF_r0_literals.txt, tools/gen_uf_pv.m)
-    'AU_BS_G_GAP', 'lev', 2.094509348596; ...
-    'AU_BS_S_GAP', 'd100', -0.337781017609; ...
-    'AU_BS_S_GAP_LAG', 'd100', 1.211789400674; ...
-    'AU_BS_YHAT_NM', 'lev', 12.967013075982; ...
-    'AU_BS_QM_GAP', 'lev', -1.289191363060; ...
-    'AU_BS_YHAT_NMK_GAP', 'lev', -0.786599900937; ...
-    'AU_BS_YHAT_DW_GAP', 'lev', -3.593448582921; ...
-    'AU_I_GAP', 'lev', 6.240296825252; ...
-    'AU_BS_PI_GAP', 'lev', 0.012963261464; ...
-    'AU_BS_U_GAP', 'd100', -94.858752352689; ...
-    'AU_BS_YHAT_US', 'd100', mc9_fy; ...   % ROW MC9: -115.088559310983 on the live US laws; [superseded] -17.792622685325 (ROW MC2: the stored -2.037272256055 + mc2_fy)
+    'AU_BS_G_GAP', 'lev', 2.157146122264; ...   % ROW BV2 (set A); [superseded] 2.094509348596
+    'AU_BS_S_GAP', 'd100', -0.495036529377; ...   % ROW BV2 (set A); [superseded] -0.337781017609
+    'AU_BS_S_GAP_LAG', 'd100', 1.060244291484; ...   % ROW BV2 (set A); [superseded] 1.211789400674
+    'AU_BS_YHAT_NM', 'lev', 13.842492733874; ...   % ROW BV2 (set A); [superseded] 12.967013075982
+    'AU_BS_QM_GAP', 'lev', -1.094668514647; ...   % ROW BV2 (set A); [superseded] -1.289191363060
+    'AU_BS_YHAT_NMK_GAP', 'lev', -0.622630995297; ...   % ROW BV2 (set A); [superseded] -0.786599900937
+    'AU_BS_YHAT_DW_GAP', 'lev', -2.338305717808; ...   % ROW BV2 (set A); [superseded] -3.593448582921
+    'AU_I_GAP', 'lev', 6.219814409647; ...   % ROW BV2 (set A); [superseded] 6.240296825252
+    'AU_BS_PI_GAP', 'lev', 0.147275730122; ...   % ROW BV2 (set A); [superseded] 0.012963261464
+    'AU_BS_U_GAP', 'd100', -106.866125856184; ...   % ROW BV2 (set A); [superseded] -94.858752352689
+    'AU_BS_YHAT_US', 'd100', mc9_fy; ...   % ROW MC9: on the live US laws and the belief root bv_root (ROW BV2; -115.088559310983 at the reference root 0.8954); [superseded] -17.792622685325 (ROW MC2: the stored -2.037272256055 + mc2_fy)
     'AU_PI_US_GAP', 'lev', mc2_fpi(mc2_al); ...   % ROW MC2: -1.820790720503 at 1.5; [superseded] +0.483056704697 at the ported 0.5
-    'AU_PI_M', 'pim', -0.023992028999; ...
-    'AU_DPCOM', 'x100', -0.007332508113};
+    'AU_PI_M', 'pim', -0.020991611061; ...   % ROW BV2 (set A); [superseded] -0.023992028999
+    'AU_DPCOM', 'x100', -0.007626423966};   % ROW BV2 (set A); [superseded] -0.007332508113
 uf_x = struct('lev', '%s', 'd100', '%s/100', 'pim', '(%s-au_pi_ss)', 'x100', '100*%s');   % the same transforms the root block applies to the histories
 uf_s = '';
 for uf_j = 1:size(uf_t, 1)
@@ -949,7 +954,7 @@ txt = regexprep(txt, mc4_re, '+au_ih_pop*(diff(AU_POP_L)-au_g_pop/100)+au_ih_dy*
 mc5_k = 0.97; mc5_m = regexp(txt, '(?m)^\tAU_PV_I =  ([^\n]*);$', 'tokens'); assert(numel(mc5_m) == 1, 'apply_review_rows ROW MC5: expected exactly one AU_PV_I equation, found %d', numel(mc5_m));
 mc5_rhs = mc5_m{1}{1}; mc5_ib = '+1.000000000000*(AU_IBAR(-1)-au_iss_dom)';
 assert(~contains(mc5_rhs, '//') && ~contains(mc5_rhs, '(+'), 'apply_review_rows ROW MC5: the AU_PV_I line is not the plain backward literal');
-assert(numel(strfind(mc5_rhs, mc5_ib)) == 1 && numel(strfind(mc5_rhs, '+0.206162049959*AU_I_GAP(-1)')) == 1 && numel(strfind(mc5_rhs, '(-1)')) == 14, 'apply_review_rows ROW MC5: the AU_PV_I literal is not the fourteen lagged states of ladder row 3.1 (after ROW 2.1)');
+assert(numel(strfind(mc5_rhs, mc5_ib)) == 1 && numel(strfind(mc5_rhs, '+0.190559647313*AU_I_GAP(-1)')) == 1 && numel(strfind(mc5_rhs, '(-1)')) == 14, 'apply_review_rows ROW MC5: the AU_PV_I literal is not the fourteen lagged states of ladder row 3.1 (after ROW 2.1)');   % ROW BV2 (set A): re-typed from BV_literals_A.json
 mc5_gap = strrep(strrep(mc5_rhs, mc5_ib, ''), '(-1)', ''); mc5_old = sprintf('\tAU_PV_I =  %s;', mc5_rhs); assert(numel(strfind(txt, mc5_old)) == 1, 'apply_review_rows ROW MC5: the AU_PV_I line occurs more than once');
 txt = strrep(txt, mc5_old, sprintf('\tAU_PV_I =  %.2f*AU_I_GAP+%.2f*(%s)+1.000000000000*(AU_IBAR-au_iss_dom);', 1 - mc5_k, mc5_k, mc5_gap));
 assert(numel(regexp(txt, '(?m)^\tAU_I10Y_GAP =  AU_PV_I\+AU_TP_GAP\+res_AU_I10Y;$')) == 1, 'apply_review_rows ROW MC5: the AU_I10Y_GAP reader has moved');
@@ -1192,7 +1197,9 @@ if nargin >= 2 && ~isempty(root)
     % ROW EU: the shadow rate starts at the realised rate (so AU_SPR stays zero on history); AU_PV_PID by ITS OWN LAW on the histories (the same
     % coefficients as the joint's line above), AU_RUX by its identity, and X_AU_RUREF = AU_RUX, so the increment is zero on history.
     eu_h = {'AU_BS_G_GAP', 'AU_BS_S_GAP', 'AU_BS_S_GAP_LAG', 'AU_BS_YHAT_NM', 'AU_BS_QM_GAP', 'AU_BS_YHAT_NMK_GAP', 'AU_BS_YHAT_DW_GAP', 'AU_I_GAP', 'AU_BS_PI_GAP', 'AU_BS_U_GAP', 'AU_BS_YHAT_US', 'AU_PI_US_GAP', 'AU_PI_M', 'AU_DPCOM'};
-    eu_c = [0.071562680483, 0.040101634678/100, -0.143864614406/100, 0.652924298682, 0.115550508608, 0.054426004609, 0.385315463554, -0.023401214297, 0.010569995831, 0.355721859695/100, 0.095586534056/100, -0.085398297156, 0.001170092152, 0.000453129969*100];
+    eu_c = [0.073457547277, 0.068837591991/100, -0.147432885487/100, 0.677069191843, 0.116667034863, 0.061120472813, 0.283852810419, -0.024020841505, 0.011704244711, 0.412715573545/100, 0.141257721704/100, -0.085398297156, 0.001240739793, 0.000643105508*100];
+    bv_pn = cellfun(@(c) str2double(c{1}), regexp(eu_pid, '([-+]?[0-9]+\.[0-9]{12})\*', 'tokens')); bv_sc = ones(1, 14); bv_sc([2 3 10 11]) = 1/100; bv_sc(14) = 100;   % ROW BV2: eu_c is a SECOND typed copy of AU_PV_PID's coefficients
+    assert(numel(bv_pn) == 14 && max(abs(bv_pn.*bv_sc - eu_c)) < 1e-15, 'apply_review_rows ROW BV2: eu_c is not the AU_PV_PID coefficients with their bridges (the history would be off its law)');
     assert(all(ismember([eu_h, {'AU_PV_I_UIP'}], db.name)), 'apply_review_rows ROW EU: dbase_updated lacks a regressor of AU_PV_PID or AU_PV_I_UIP');
     eu_p = @(nm) str2double(regexp(txt, ['(?m)^' nm '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once'));
     eu_pss = eu_p('au_pi_ss'); eu_rho = eu_p('au_s_rho'); eu_uip = eu_p('au_s_uip'); assert(all(isfinite([eu_pss eu_rho eu_uip])), 'apply_review_rows ROW EU: au_pi_ss / au_s_rho / au_s_uip are not numeric assignments in the joint');

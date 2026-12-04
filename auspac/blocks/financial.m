@@ -192,7 +192,7 @@ assert(max(abs(eig(A))) < 1, ...
 % AU_I10Y_GAP now reads AU_PV_I, production's belief-companion VAR-PV literal (au_pac.mod:2821-2825),
 % not this AR(2)-derived EH approximation. The Hq/A/w/span40 derivation above is KEPT as a
 % REPORT-ONLY COMPARATOR (never assigned to a model parameter): r31_w0/r31_w1 are printed beside
-% AU_PV_I's own AU_I_GAP(-1) loading (+0.206162049959, PORTED) so the retired approximation's
+% AU_PV_I's own AU_I_GAP(-1) loading (+0.190559647313, MINTED from the adopted belief core set A, ROW BV2, register 1.-1240) so the retired approximation's
 % weight on the SAME regressor stays visible.
 r31_w0 = w(1);   % RETIRED comparator: the old au_i10y_i0 (weight on i_gap_t)
 r31_w1 = w(2);   % RETIRED comparator: the old au_i10y_i1 (weight on i_gap_{t-1})
@@ -361,9 +361,11 @@ end
 % retyped.
 r31_names  = {'AU_BS_G_GAP','AU_BS_S_GAP','AU_BS_S_GAP_LAG','AU_BS_YHAT_NM','AU_BS_QM_GAP','AU_BS_YHAT_NMK_GAP', ...
               'AU_BS_YHAT_DW_GAP','AU_BS_I_GAP','AU_BS_PI_GAP','AU_BS_U_GAP','AU_BS_YHAT_US','AU_IBAR','AU_PI_M','AU_DPCOM'};
-r31_coef   = [ +0.184840183326; +0.002967893292; -0.024559316990; +1.314594692433; +0.035919672713; ...
-               +0.040829900866; +0.106713367904; +0.206162049959; +0.019305785109; -4.589843851045; ...
-               +0.125890785884; +1.000000000000; +0.000461181849; +0.000143220683];
+% ROW BV2 (programme OB, register 1.-1238): r31_coef / r32_coef re-typed from evidence/BV_literals_A.json (bv_pv.m on the
+% re-estimated core); [superseded] the reference's pv_i / pv_i_uip literals (archive/au_pac.mod), kept as C5's printed comparator.
+r31_coef   = [ +0.221428039226; +0.008339733193; -0.035111415714; +1.588997594551; +0.048497762024; ...
+               +0.057233849249; +0.097219283999; +0.190559647313; +0.027600663606; -6.121115203410; ...
+               +0.272849222121; +1.000000000000; +0.000659332164; +0.000247448212];
 r31_bridge = {'none','div100','div100','none','none','none','none','none','none','div100','div100', ...
               'dev_iss','dev_piss','mul100'};
 
@@ -382,8 +384,14 @@ r31_nums = cellfun(@(c) str2double(c{1}), r31_nums);
 assert(numel(r31_nums) == 15, 'financial ROW 3.1 (C5): parsed %d coefficients from au_pac.mod, expected 15', numel(r31_nums));
 r31_prodcoef = r31_nums([1:12, 14, 15]);
 r31_c5worst = max(abs(r31_coef(:) - r31_prodcoef(:)));
-assert(r31_c5worst < 1e-12, 'financial ROW 3.1 (C5): the 14 coefficients differ from au_pac.mod''s pv_i literal, worst |diff| %.3e', r31_c5worst);
-fprintf('financial ROW 3.1 (C5): 14 coefficients match archive/au_pac.mod:2825''s pv_i literal to %.3e (TEXT-PARSE substitution -- Phi is not in model_object.json)\n', r31_c5worst);
+% ROW BV2 (programme OB, register 1.-1238): C5 RE-POINTED. The 14 coefficients are the belief-companion literal re-derived on the re-estimated
+% core (research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/probes/bv_pv.m), typed above and written beside this file
+% as belief_literals.json; the assert is against that file. archive/au_pac.mod's pv_i literal (the reference core) is a PRINTED comparator
+% and is expected to differ wherever the core was re-estimated. [superseded] assert(r31_c5worst < 1e-12, ...) against the archived literal.
+bv2_lit = jsondecode(fileread(fullfile(fileparts(mfilename('fullpath')), 'belief_literals.json')));
+bv2_c5 = max(abs(r31_coef(:) - bv2_lit.r31_coef(:)));
+assert(numel(bv2_lit.r31_coef) == 14 && bv2_c5 < 1e-12, 'financial ROW BV2 (C5): r31_coef differs from belief_literals.json (set %s), worst |diff| %.3e', bv2_lit.set, bv2_c5);
+fprintf('financial ROW BV2 (C5): 14 coefficients match belief_literals.json (set %s) to %.3e; the archived reference literal differs by up to %.3e (comparator, not asserted)\n', bv2_lit.set, bv2_c5, r31_c5worst);
 
 % C1: first/last finite date of EVERY regressor, printed BEFORE anything is built (the L25A/L25B lesson).
 fprintf('financial ROW 3.1 (C1): regressor finite ranges (warm dbase, printed before the build):\n');
@@ -473,7 +481,7 @@ end
 % C7: the five bridges VISIBLE, and none on the other nine, in THIS BLOCK'S OWN compiled source
 % (financial.mod's AU_PV_I equation) -- substring checks against the exact forms the .mod carries.
 r31_own   = fileread('financial.mod');
-r31_start = strfind(r31_own, 'AU_PV_I = +0.184840183326');
+r31_start = strfind(r31_own, sprintf('AU_PV_I = %+.12f', r31_coef(1)));   % ROW BV2: the anchor follows the typed table
 assert(~isempty(r31_start), 'financial ROW 3.1 (C7): could not find the compiled AU_PV_I equation');
 r31_semi  = strfind(r31_own(r31_start(1):end), ';');
 r31_eqtxt = r31_own(r31_start(1) : r31_start(1) + r31_semi(1) - 1);
@@ -595,9 +603,11 @@ fprintf('financial ROW SP.M7: the US block on DATA -- residual mean/sd pi_us_gap
 % lag-1 loop below.
 r32_names  = {'AU_BS_G_GAP','AU_BS_S_GAP','AU_BS_S_GAP_LAG','AU_BS_YHAT_NM','AU_BS_QM_GAP','AU_BS_YHAT_NMK_GAP', ...
               'AU_BS_YHAT_DW_GAP','AU_BS_I_GAP','AU_BS_PI_GAP','AU_BS_U_GAP','AU_BS_YHAT_US','AU_PI_US_GAP','AU_PI_M','AU_DPCOM'};   % ROW 3.2b
-r32_coef   = [ +0.253693928187; +0.010729372277; -0.038491623043; +2.049440936593; +0.055964094429; ...
-               +0.068317768005; +0.114143322430; +0.432276770508; +0.034114627263; -7.892865301408; ...
-              -0.042706705601; -0.180501838070; +0.000762089630; +0.000232911872];   % ROW MC2 (register 1.-1222): the AU_PI_US_GAP loading re-derived on au_alpha_i_us 1.5, -0.08*alpha*(1/(1-0.92*lambda_pi_us)-1); [superseded] -0.060167279357 at the ported 0.5 (asserted below)
+r32_coef   = [ +0.261035470952; +0.025790937262; -0.055237729706; +2.149714495658; +0.073995650980; ...
+               +0.089270401918; +0.121823527131; +0.429876063682; +0.048956484835; -8.879991022645; ...
+               -0.058182156220; -0.180501838070; +0.001093643179; +0.000397329511];   % ROW MC2 (register 1.-1222): the AU_PI_US_GAP loading re-derived on au_alpha_i_us 1.5, -0.08*alpha*(1/(1-0.92*lambda_pi_us)-1); [superseded] -0.060167279357 at the ported 0.5 (asserted below)
+bv2_c32 = max(abs(r32_coef(:) - bv2_lit.r32_coef(:)));   % ROW BV2: the AU_PV_I_UIP table against belief_literals.json too
+assert(numel(bv2_lit.r32_coef) == 14 && bv2_c32 < 1e-12, 'financial ROW BV2: r32_coef differs from belief_literals.json (set %s), worst |diff| %.3e', bv2_lit.set, bv2_c32);
 r32_bridge = {'none','div100','div100','none','none','none','none','none','none','div100','div100', ...
               'none','dev_piss','mul100'};
 assert(abs(r32_coef(12) - (-0.08*port_f.au_alpha_i_us*(1/(1 - 0.92*port_f.au_lambda_pi_us) - 1))) < 5e-13 && abs(-0.08*0.5*(1/(1 - 0.92*port_f.au_lambda_pi_us) - 1) + 0.060167279357) < 5e-13, 'financial ROW MC2: the AU_PI_US_GAP loading of AU_PV_I_UIP is not the closed form on au_alpha_i_us (or the form does not reproduce the ported literal at 0.5)');
@@ -1406,7 +1416,7 @@ fprintf(fid, '  [superseded 2026-09-04, row 3.1]: %-24s = %+.10f   (weight on i_
 fprintf(fid, '  [superseded 2026-09-04, row 3.1]: %-24s = %+.10f   (weight on i_gap_{t-1})\n', 'au_i10y_i1', r31_w1);
 fprintf(fid, '  RETIRED (row 3.1): AU_I10Y_GAP no longer reads these weights -- it reads AU_PV_I,\n');
 fprintf(fid, '  production''s belief-companion VAR-PV literal (au_pac.mod:2821-2825); the coefficient on\n');
-fprintf(fid, '  the SAME regressor (AU_I_GAP(-1)) is now +0.206162049959, PORTED not derived.\n');
+fprintf(fid, '  the SAME regressor (AU_I_GAP(-1)) is now %+.12f, re-derived on the belief core (ROW BV2, belief_literals.json).\n', r31_coef(8));
 fprintf(fid, '  ⚠ THE RULE''S TWO REACTION LEGS ARE EXCLUDED FROM THIS EXPECTATION, and the\n');
 fprintf(fid, '  direction of the bias is stated rather than left to be discovered: after a\n');
 fprintf(fid, '  tightening slack rises, and a rule that leans against slack cuts SOONER than the\n');
@@ -1718,7 +1728,7 @@ fprintf(fid, '  the same term structure FITTED rather than imposed: %+.6f on i_g
 fprintf(fid, '  i_gap_{t-1}, against the RETIRED (row 3.1) EH-derived weights %+.6f / %+.6f\n', ...
         r31_w0, r31_w1);
 fprintf(fid, '  [superseded 2026-09-04, row 3.1: AU_I10Y_GAP no longer reads these -- it reads\n');
-fprintf(fid, '  AU_PV_I''s own PORTED coefficient +0.206162049959 on AU_I_GAP(-1)]. Divergence here is a\n');
+fprintf(fid, '  AU_PV_I''s own coefficient %+.12f (ROW BV2) on AU_I_GAP(-1)]. Divergence here is a\n', r31_coef(8));
 fprintf(fid, '  statement about the term premium''s correlation with the policy path, not a defect.\n');
 fprintf(fid, '  production alpha_s_uip = 0.0185 (on pv_i_uip, a DIFFERENT object — production''s\n');
 fprintf(fid, '  UIP leg reads a PV of expected short rates, not a 10y gap; not comparable term\n');

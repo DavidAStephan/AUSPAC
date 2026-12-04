@@ -54,7 +54,7 @@ frep('§1 THE CHAIN, read from the live compiled model (pval, not typed):\n');
 % [2026-11-30, ROW MC5, register 1.-1222] STALE DESCRIPTION BELOW: since row MC5 the joint's AU_PV_I reads THIS quarter's states, 0.03*AU_I_GAP + 0.97*(the ported loadings, 0.206162 on AU_I_GAP among them); the lag-1 literal is the block's (financial.mod), re-dated by apply_review_rows.m.
 % AU_PV_I's coefficient on AU_I_GAP(-1) is a LITERAL in the .mod (au_pac.mod:2825, PORT), not a
 % parameter, so it is READ here as the same substitution monetary_irf.m makes, not pval()'d.
-w_i10y = 0.206162049959;  % AU_PV_I's coefficient on AU_I_GAP(-1) (financial.mod, LADDER ROW 3.1)
+w_i10y = 0.190559647313;  % AU_PV_I's coefficient on AU_I_GAP(-1) (financial.mod, LADDER ROW 3.1); ROW BV2 (register 1.-1240): minted from the adopted belief core set A (was 0.206162049959 on the reference core) [superseded]
 w_rkb  = pval('au_rkb_i10y'); w_rkbar = pval('au_rkb_ar_L1');
 w_sig  = pval('sigma_nm_w');  w_acc   = pval('au_binv_ygap');
 frep('  AU_I_GAP -> AU_PV_I -> AU_I10Y_GAP   coefficient on AU_I_GAP(-1) = %+.10f  (au_pac.mod:2825,\n', w_i10y);

@@ -20,6 +20,18 @@
 //   NON-MINING MARKET gap (au_pac.mod:2278), not AUSPAC's AGGREGATE gap. The
 //   aggregate AU_Y_GAP remains LIVE and unchanged for every reader whose production
 //   counterpart reads yhat_au. NO SUBSTITUTED ROWS REMAIN IN THIS CORE.
+// ROW BV2 ESTIMATE OVERLAY (set A, auspac/blocks/belief_core_est.json): 10 value(s) re-estimated in
+//   the dd frame (row BV1, bv_est.m; programme OB's adoption rule) REPLACE the reference's; every other value is the reference's:
+//   rho_qm_belief          0.6218355014764111   (reference 0.6301)
+//   lambda_pi_belief       0.2811250312954653   (reference 0.2578)
+//   rho_u_gap              0.9388498005935549   (reference 0.8261)
+//   alpha_i_belief         0.05040890298536618   (reference 0.0294)
+//   beta_u_belief          0.02710449302250936   (reference 0.048)
+//   lambda_q_us_belief     0.9531690168784704   (reference 0.8954)
+//   rho_s_belief           0.9007174256118906   (reference 0.775)
+//   rho_dw                 0.8960836153747483   (reference 0.945)
+//   rho_nmk                0.23435128190927645   (reference 0.2134)
+//   rho_pcom               0.4955302097512829   (reference 0.3839)
 
 
 var

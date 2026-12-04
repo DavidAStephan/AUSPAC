@@ -20,6 +20,18 @@
 //   NON-MINING MARKET gap (au_pac.mod:2278), not AUSPAC's AGGREGATE gap. The
 //   aggregate AU_Y_GAP remains LIVE and unchanged for every reader whose production
 //   counterpart reads yhat_au. NO SUBSTITUTED ROWS REMAIN IN THIS CORE.
+// ROW BV2 ESTIMATE OVERLAY (set A, auspac/blocks/belief_core_est.json): 10 value(s) re-estimated in
+//   the dd frame (row BV1, bv_est.m; programme OB's adoption rule) REPLACE the reference's; every other value is the reference's:
+//   rho_qm_belief          0.6218355014764111   (reference 0.6301)
+//   lambda_pi_belief       0.2811250312954653   (reference 0.2578)
+//   rho_u_gap              0.9388498005935549   (reference 0.8261)
+//   alpha_i_belief         0.05040890298536618   (reference 0.0294)
+//   beta_u_belief          0.02710449302250936   (reference 0.048)
+//   lambda_q_us_belief     0.9531690168784704   (reference 0.8954)
+//   rho_s_belief           0.9007174256118906   (reference 0.775)
+//   rho_dw                 0.8960836153747483   (reference 0.945)
+//   rho_nmk                0.23435128190927645   (reference 0.2134)
+//   rho_pcom               0.4955302097512829   (reference 0.3839)
 
 
 bc_lambda_q               = 0.6769;
@@ -27,20 +39,20 @@ bc_sigma_q                = 0.0042;
 bc_delta                  = 0.0033;
 bc_phi_g_belief           = 0.0284;
 bc_rho_g_belief           = 0.7399;
-bc_rho_s_belief           = 0.775;
-bc_rho_qm_belief          = 0.6301;
+bc_rho_s_belief           = 0.9007174256118906;  // ESTIMATED (ROW BV2); reference 0.775
+bc_rho_qm_belief          = 0.6218355014764111;  // ESTIMATED (ROW BV2); reference 0.6301
 bc_psi_qm                 = 0;
 bc_psi_qm_wd_belief       = 0.0467;
 bc_a1_i                   = 0.93;
 bc_a2_i                   = 0;
-bc_alpha_i_belief         = 0.0294;
-bc_beta_u_belief          = 0.048;
-bc_lambda_pi_belief       = 0.2578;
+bc_alpha_i_belief         = 0.05040890298536618;  // ESTIMATED (ROW BV2); reference 0.0294
+bc_beta_u_belief          = 0.02710449302250936;  // ESTIMATED (ROW BV2); reference 0.048
+bc_lambda_pi_belief       = 0.2811250312954653;  // ESTIMATED (ROW BV2); reference 0.2578
 bc_kappa_pi_belief        = 5.1182;
 bc_gamma_oil_belief       = 0.0048;
-bc_rho_u_gap              = 0.8261;
+bc_rho_u_gap              = 0.9388498005935549;  // ESTIMATED (ROW BV2); reference 0.8261
 bc_okun_coeff             = -0.1143;
-bc_lambda_q_us_belief     = 0.8954;
+bc_lambda_q_us_belief     = 0.9531690168784704;  // ESTIMATED (ROW BV2); reference 0.8954
 bc_w_okun_m               = 0.006637;
 bc_w_okun_nm              = 0.885216;
 bc_w_okun_nmk             = 0.108147;
@@ -49,8 +61,8 @@ bc_w_qn_nm                = 0.583;
 bc_w_qn_ag                = 0.0213;
 bc_w_qn_nmk               = 0.1849;
 bc_w_qn_dw                = 0.0928;
-bc_rho_nmk                = 0.2134;
-bc_rho_dw                 = 0.945;
+bc_rho_nmk                = 0.23435128190927645;  // ESTIMATED (ROW BV2); reference 0.2134
+bc_rho_dw                 = 0.8960836153747483;  // ESTIMATED (ROW BV2); reference 0.945
 bc_beta_nmk_xed           = 0.08;
 bc_beta_nmk_c             = 0.12;
 bc_lambda_ibar            = 0.985;
@@ -61,7 +73,7 @@ bc_kappa_pi_us            = 0.0131;
 bc_i_ss                   = 1.0491;
 bc_pi_ss_au               = 0.625;
 bc_pi_ss_us               = 0.5;
-bc_rho_pcom               = 0.3839;
+bc_rho_pcom               = 0.4955302097512829;  // ESTIMATED (ROW BV2); reference 0.3839
 bc_beta_pc_m_belief       = 0.0193;
 
 // ⭑⭑⭑ SATELLITE-READ (ruled M4 STEP B, DECISION_RULE_M4B.md §0). These two live ONLY in

@@ -14,6 +14,18 @@
 // realised inputs read AUSPAC's LIVE AU_DPCOM / AU_PI_M / AU_PIBAR; piQ's alpha_pc leg
 // (-0.0002) is DROPPED (DATA-blocked); every law carries its own res_bs_* (four
 // have no innovation in production and are never fired). See make_belief_core.py, ROW B1.
+// ROW BV2 ESTIMATE OVERLAY (set A, auspac/blocks/belief_core_est.json): 10 value(s) re-estimated in
+//   the dd frame (row BV1, bv_est.m; programme OB's adoption rule) REPLACE the reference's; every other value is the reference's:
+//   rho_qm_belief          0.6218355014764111   (reference 0.6301)
+//   lambda_pi_belief       0.2811250312954653   (reference 0.2578)
+//   rho_u_gap              0.9388498005935549   (reference 0.8261)
+//   alpha_i_belief         0.05040890298536618   (reference 0.0294)
+//   beta_u_belief          0.02710449302250936   (reference 0.048)
+//   lambda_q_us_belief     0.9531690168784704   (reference 0.8954)
+//   rho_s_belief           0.9007174256118906   (reference 0.775)
+//   rho_dw                 0.8960836153747483   (reference 0.945)
+//   rho_nmk                0.23435128190927645   (reference 0.2134)
+//   rho_pcom               0.4955302097512829   (reference 0.3839)
 
 
 var

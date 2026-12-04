@@ -425,7 +425,8 @@ model;
   // (Design II, Check C NC4), so AU_PV_I reads AUSPAC's LIVE states of the same name.
   //
   // NEW DISCLOSURE, the s_gap RESONANCE: production's insulation partly kills the i_gap -> pv -> s_gap
-  // loop (build_pv_var.m:86); AUSPAC closes it at lag 1, gain au_s_uip*0.002967893292/100 = 2.97e-5
+  // loop (build_pv_var.m:86); AUSPAC closes it at lag 1, gain au_s_uip*0.008339733193/100 (ROW BV2, register 1.-1240: the adopted core's
+  // AU_PV_I loading on AU_BS_S_GAP; 1.54e-6 at au_s_uip 0.0185)
   // per quarter of policy gap -- stated with the number, tested by the PILOT/BGP walls, not tuned.
   //
   // ⭐ CORRECTED 2026-09-13 (row 8.2, after Check T failed this claim). [superseded] "STILL NOT
@@ -442,20 +443,21 @@ model;
   // and is filed, not answered. The R-B3(a) forward branch stays OFF (build_joint_mce.m,
   // FIN_DEFAULT = false).
   [name='AU_PV_I']
-  AU_PV_I = +0.184840183326*AU_BS_G_GAP(-1)
-          + 0.002967893292*(AU_BS_S_GAP(-1)/100)
-          - 0.024559316990*(AU_BS_S_GAP_LAG(-1)/100)
-          + 1.314594692433*AU_BS_YHAT_NM(-1)
-          + 0.035919672713*AU_BS_QM_GAP(-1)
-          + 0.040829900866*AU_BS_YHAT_NMK_GAP(-1)
-          + 0.106713367904*AU_BS_YHAT_DW_GAP(-1)
-          + 0.206162049959*AU_BS_I_GAP(-1)
-          + 0.019305785109*AU_BS_PI_GAP(-1)
-          - 4.589843851045*(AU_BS_U_GAP(-1)/100)
-          + 0.125890785884*(AU_BS_YHAT_US(-1)/100)
+  // ROW BV2 (programme OB, register 1.-1238): re-derived on the re-estimated belief core, set A (build/BV/probes/bv_pv.m; auspac/blocks/belief_literals.json)
+  AU_PV_I = +0.221428039226*AU_BS_G_GAP(-1)
+          + 0.008339733193*(AU_BS_S_GAP(-1)/100)
+          - 0.035111415714*(AU_BS_S_GAP_LAG(-1)/100)
+          + 1.588997594551*AU_BS_YHAT_NM(-1)
+          + 0.048497762024*AU_BS_QM_GAP(-1)
+          + 0.057233849249*AU_BS_YHAT_NMK_GAP(-1)
+          + 0.097219283999*AU_BS_YHAT_DW_GAP(-1)
+          + 0.190559647313*AU_BS_I_GAP(-1)
+          + 0.027600663606*AU_BS_PI_GAP(-1)
+          - 6.121115203410*(AU_BS_U_GAP(-1)/100)
+          + 0.272849222121*(AU_BS_YHAT_US(-1)/100)
           + 1.000000000000*(AU_IBAR(-1) - au_iss_dom)
-          + 0.000461181849*(AU_PI_M(-1) - au_pi_ss)
-          + 0.000143220683*(100*AU_DPCOM(-1));
+          + 0.000659332164*(AU_PI_M(-1) - au_pi_ss)
+          + 0.000247448212*(100*AU_DPCOM(-1));
 
   [name='AU_I10Y_GAP']
   AU_I10Y_GAP = AU_PV_I + AU_TP_GAP + res_AU_I10Y;   // ROW 7.6's premium KEPT (au_pac.mod:1263)
@@ -554,21 +556,22 @@ model;
   // au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res_AU_I10Y, and A8 (above) means AU_S_GAP no
   // longer reads it at all, so nothing about this literal depends on row 3.1 landing.
   [name='AU_PV_I_UIP']
+  // ROW BV2 (programme OB, register 1.-1238): re-derived on the re-estimated belief core, set A (build/BV/probes/bv_pv.m; auspac/blocks/belief_literals.json)
   AU_PV_I_UIP = -0.080000000000*(AU_I_US - AU_IBAR_US)
-              + 0.253693928187*AU_BS_G_GAP(-1)
-              + 0.010729372277*(AU_BS_S_GAP(-1)/100)
-              - 0.038491623043*(AU_BS_S_GAP_LAG(-1)/100)
-              + 2.049440936593*AU_BS_YHAT_NM(-1)
-              + 0.055964094429*AU_BS_QM_GAP(-1)
-              + 0.068317768005*AU_BS_YHAT_NMK_GAP(-1)
-              + 0.114143322430*AU_BS_YHAT_DW_GAP(-1)
-              + 0.432276770508*AU_BS_I_GAP(-1)
-              + 0.034114627263*AU_BS_PI_GAP(-1)
-              - 7.892865301408*(AU_BS_U_GAP(-1)/100)
-              - 0.042706705601*(AU_BS_YHAT_US(-1)/100)
+              + 0.261035470952*AU_BS_G_GAP(-1)
+              + 0.025790937262*(AU_BS_S_GAP(-1)/100)
+              - 0.055237729706*(AU_BS_S_GAP_LAG(-1)/100)
+              + 2.149714495658*AU_BS_YHAT_NM(-1)
+              + 0.073995650980*AU_BS_QM_GAP(-1)
+              + 0.089270401918*AU_BS_YHAT_NMK_GAP(-1)
+              + 0.121823527131*AU_BS_YHAT_DW_GAP(-1)
+              + 0.429876063682*AU_BS_I_GAP(-1)
+              + 0.048956484835*AU_BS_PI_GAP(-1)
+              - 8.879991022645*(AU_BS_U_GAP(-1)/100)
+              - 0.058182156220*(AU_BS_YHAT_US(-1)/100)
               - 0.180501838070*AU_PI_US_GAP(-1)
-              + 0.000762089630*(AU_PI_M(-1) - au_pi_ss)
-              + 0.000232911872*(100*AU_DPCOM(-1));
+              + 0.001093643179*(AU_PI_M(-1) - au_pi_ss)
+              + 0.000397329511*(100*AU_DPCOM(-1));
 
   [name='AU_S_GAP']
   AU_S_GAP = au_s_rho*AU_S_GAP(-1)

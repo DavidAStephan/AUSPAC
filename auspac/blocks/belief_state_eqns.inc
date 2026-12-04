@@ -14,6 +14,18 @@
 // realised inputs read AUSPAC's LIVE AU_DPCOM / AU_PI_M / AU_PIBAR; piQ's alpha_pc leg
 // (-0.0002) is DROPPED (DATA-blocked); every law carries its own res_bs_* (four
 // have no innovation in production and are never fired). See make_belief_core.py, ROW B1.
+// ROW BV2 ESTIMATE OVERLAY (set A, auspac/blocks/belief_core_est.json): 10 value(s) re-estimated in
+//   the dd frame (row BV1, bv_est.m; programme OB's adoption rule) REPLACE the reference's; every other value is the reference's:
+//   rho_qm_belief          0.6218355014764111   (reference 0.6301)
+//   lambda_pi_belief       0.2811250312954653   (reference 0.2578)
+//   rho_u_gap              0.9388498005935549   (reference 0.8261)
+//   alpha_i_belief         0.05040890298536618   (reference 0.0294)
+//   beta_u_belief          0.02710449302250936   (reference 0.048)
+//   lambda_q_us_belief     0.9531690168784704   (reference 0.8954)
+//   rho_s_belief           0.9007174256118906   (reference 0.775)
+//   rho_dw                 0.8960836153747483   (reference 0.945)
+//   rho_nmk                0.23435128190927645   (reference 0.2134)
+//   rho_pcom               0.4955302097512829   (reference 0.3839)
 
 
   // b_yhat_nm (:2075). AU_BS_YHAT_US is PERCENT against production's FRACTION b_yhat_us => /100.
@@ -28,7 +40,7 @@
 
   // b_s_gap (:2081) and b_s_gap_lag (:2084). PERCENT, the core's class for the FX pair.
   [name='AU_BS_S_GAP']
-  AU_BS_S_GAP = 0.775*AU_BS_S_GAP(-1) + res_bs_s_gap;
+  AU_BS_S_GAP = 0.9007174256118906*AU_BS_S_GAP(-1) + res_bs_s_gap;
 
   [name='AU_BS_S_GAP_LAG']
   AU_BS_S_GAP_LAG = AU_BS_S_GAP(-1) + res_bs_s_gap_lag;
@@ -36,23 +48,23 @@
   // b_q_m_gap (:2087). psi_qm reads the REALISED dln_pcom: AUSPAC's LIVE AU_DPCOM is FRACTION
   // against production's PERCENT dln_pcom => 100*.
   [name='AU_BS_QM_GAP']
-  AU_BS_QM_GAP = 0.6301*AU_BS_QM_GAP(-1) + 0*(100*AU_DPCOM(-1))
+  AU_BS_QM_GAP = 0.6218355014764111*AU_BS_QM_GAP(-1) + 0*(100*AU_DPCOM(-1))
                + 0.0467*(AU_BS_YHAT_US(-1)/100) + res_bs_qm_gap;
 
   // b_yhat_nmk_gap (:2090). Production has no innovation here; res_bs_yhat_nmk_gap is never fired.
   [name='AU_BS_YHAT_NMK_GAP']
-  AU_BS_YHAT_NMK_GAP = 0.2134*AU_BS_YHAT_NMK_GAP(-1) + 0.08*(AU_BS_YHAT_US(-1)/100)
+  AU_BS_YHAT_NMK_GAP = 0.23435128190927645*AU_BS_YHAT_NMK_GAP(-1) + 0.08*(AU_BS_YHAT_US(-1)/100)
                      + 0.12*AU_BS_YHAT_NM(-1) + res_bs_yhat_nmk_gap;
 
   // b_yhat_dw_gap (:2093).
   [name='AU_BS_YHAT_DW_GAP']
-  AU_BS_YHAT_DW_GAP = 0.945*AU_BS_YHAT_DW_GAP(-1) + res_bs_yhat_dw_gap;
+  AU_BS_YHAT_DW_GAP = 0.8960836153747483*AU_BS_YHAT_DW_GAP(-1) + res_bs_yhat_dw_gap;
 
   // b_i_gap (:2097). Production writes -beta_u_belief*(100*b_u_gap) on a FRACTION b_u_gap; the
   // state here is PERCENT, so the 100 lives in its units (the core's own reading).
   [name='AU_BS_I_GAP']
   AU_BS_I_GAP = 0.93*AU_BS_I_GAP(-1) + 0*AU_BS_I_GAP_LAG(-1)
-              + 0.0294*AU_BS_PI_GAP(-1) - 0.048*AU_BS_U_GAP + res_bs_i_gap;
+              + 0.05040890298536618*AU_BS_PI_GAP(-1) - 0.02710449302250936*AU_BS_U_GAP + res_bs_i_gap;
 
   [name='AU_BS_I_GAP_LAG']
   AU_BS_I_GAP_LAG = AU_BS_I_GAP(-1) + res_bs_i_gap_lag;
@@ -61,7 +73,7 @@
   // as production's) and AU_DPCOM (FRACTION => 100*). ⚠ alpha_pc_belief*(piQ(-1) - pibar_au(-1)) DROPPED:
   // piQ is DATA-blocked, so pibar_au loads -beta_pc_m here against production's -(alpha_pc + beta_pc_m).
   [name='AU_BS_PI_GAP']
-  AU_BS_PI_GAP = 0.2578*AU_BS_PI_GAP(-1)
+  AU_BS_PI_GAP = 0.2811250312954653*AU_BS_PI_GAP(-1)
                + 5.1182*( 0.118*AU_BS_QM_GAP(-1)
                                  + (0.583 + 0.0213)*AU_BS_YHAT_NM(-1)
                                  + 0.1849*AU_BS_YHAT_NMK_GAP(-1)
@@ -72,11 +84,11 @@
   // b_u_gap (:2106), CONTEMPORANEOUS. PERCENT state on FRACTION gaps: the 100* is the VISIBLE bridge.
   // Production has no innovation here; res_bs_u_gap is never fired.
   [name='AU_BS_U_GAP']
-  AU_BS_U_GAP = 0.8261*AU_BS_U_GAP(-1)
+  AU_BS_U_GAP = 0.9388498005935549*AU_BS_U_GAP(-1)
               + 100*(-0.1143)*( 0.006637*AU_BS_QM_GAP + 0.885216*AU_BS_YHAT_NM
                                  + 0.108147*AU_BS_YHAT_NMK_GAP ) + res_bs_u_gap;
 
   // b_yhat_us (:2109). PERCENT, the core's class.
   [name='AU_BS_YHAT_US']
-  AU_BS_YHAT_US = 0.8954*AU_BS_YHAT_US(-1) + res_bs_yhat_us;
+  AU_BS_YHAT_US = 0.9531690168784704*AU_BS_YHAT_US(-1) + res_bs_yhat_us;
 

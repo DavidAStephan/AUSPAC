@@ -37,9 +37,20 @@ def core_vals():
                                  txt, re.M)}
 
 
+EST  = os.path.join(ROOT, 'auspac', 'blocks', 'belief_core_est.json')
+
+
 def prod_params():
+    # ROW BV2 (programme OB, register 1.-1240): consumption.m sets the belief coefficients from the adopted table (bcsrc,
+    # consumption.m:378), i.e. the reference's values with belief_core_est.json's estimates overlaid -- the same overlay
+    # make_belief_core.py applies. Without the file this is the reference's object, as before.
     J = json.load(open(PJ))
-    return {p['name']: p['value'] for p in J['param']}
+    P = {p['name']: p['value'] for p in J['param']}
+    if os.path.exists(EST):
+        for e in json.load(open(EST)).get('estimates', []):
+            assert e['name'] in P, f"nc_m3c_control: the estimate {e['name']} is not a reference parameter"
+            P[e['name']] = float(e['value'])
+    return P
 
 
 def draws(n, seed=20260827):

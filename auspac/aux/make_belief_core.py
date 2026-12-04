@@ -147,6 +147,16 @@ PARAMS = ['lambda_q', 'sigma_q', 'delta', 'phi_g_belief', 'rho_g_belief', 'rho_s
 # control now points this variable at a TEMP COPY instead. Production is never written.
 SAT_FILE = os.environ.get('AUSPAC_SAT_FILE') or os.path.join(ROOT, 'archive', 'aux', 'aux_consumption.mod')
 SAT_PARAMS = ['rho_pm', 'b_pm_s_belief']
+# ⭑ ROW BV2 (programme OB, register 1.-1238; research/model_build/programmes/open_economy_beliefs_2026-12-03/specs/BV_SPEC.md). THE ESTIMATE
+# OVERLAY. auspac/blocks/belief_core_est.json (or $AUSPAC_BC_EST) carries the belief-core coefficients re-estimated in the dd frame (row BV1,
+# build/BV/probes/bv_est.m) that passed the programme's pre-registered adoption rule; each REPLACES the reference's value and every other value
+# stays the reference's. ESTIMABLE is the whole list an estimate may touch: NOT the fiscal pair (the AU_G_GAP frozen-state verdict), a1_i
+# (imposed), a2_i / psi_qm (zero restrictions), the weights (shares), lambda_pibar and the constants (anchors), the US block. With no file the
+# five .inc files are byte-identical to the reference's (the null control).
+ESTIMABLE = ['lambda_q', 'sigma_q', 'delta', 'rho_s_belief', 'rho_qm_belief', 'psi_qm_wd_belief', 'alpha_i_belief', 'beta_u_belief',
+             'lambda_pi_belief', 'kappa_pi_belief', 'gamma_oil_belief', 'beta_pc_m_belief', 'rho_u_gap', 'okun_coeff',
+             'lambda_q_us_belief', 'rho_nmk', 'beta_nmk_xed', 'beta_nmk_c', 'rho_dw', 'rho_pcom', 'rho_pm', 'b_pm_s_belief']
+EST_FILE = os.environ.get('AUSPAC_BC_EST') or os.path.join(OUT, 'belief_core_est.json')
 SAT_CROSSCHECK = {
     # satellite name -> (compiled name, multiplier, what the relation is)
     'rho_pm':         ('rho_pm_ne', 1.0,   'the live NON-ENERGY import-price AR; the satellite matches it'),
@@ -183,6 +193,7 @@ def main():
         return 1
     d = json.load(open(OBJ))
     par = {p['name']: p['value'] for p in d['param']}
+    # ROW BV2 (programme OB, register 1.-1238): the dd-frame estimates are overlaid below, AFTER the satellite reads (par = dict(par, **sat)).
     missing = [n for n in PARAMS if n not in par]
     if missing:
         print("make_belief_core: ABSENT from the compiled model, refusing to emit a default:",
@@ -212,6 +223,28 @@ def main():
     print("make_belief_core: SATELLITE-READ COEFFICIENTS (ruled M4 STEP B; parsed, never typed)")
     print("\n".join(xchk))
     par = dict(par, **sat)
+    # ⭑ ROW BV2: THE ESTIMATE OVERLAY (see ESTIMABLE above). Refused, never defaulted: a name outside ESTIMABLE, a name the model does not
+    # carry, a name given twice, a value that is not finite.
+    est_note, est_names, est_ported, est_set = '', [], {}, None
+    if os.path.exists(EST_FILE):
+        ej = json.load(open(EST_FILE))
+        est_set = ej.get('set', '?')
+        for e in ej.get('estimates', []):
+            n, v = e['name'], float(e['value'])
+            if n not in ESTIMABLE or n not in par or n in est_ported or v != v or abs(v) == float('inf'):
+                print(f"make_belief_core: ROW BV2: the estimate {n} = {v!r} is refused (not estimable, not carried, repeated or not finite)",
+                      file=sys.stderr)
+                return 1
+            est_ported[n] = par[n]
+            par[n] = v
+            est_names.append(n)
+        if est_names:
+            est_note = (f"// ROW BV2 ESTIMATE OVERLAY (set {est_set}, {os.path.relpath(EST_FILE, ROOT)}): {len(est_names)} value(s) re-estimated in\n"
+                        "//   the dd frame (row BV1, bv_est.m; programme OB's adoption rule) REPLACE the reference's; every other value is the reference's:\n" +
+                        "".join(f"//   {n:22} {par[n]!r}   (reference {est_ported[n]!r})\n" for n in est_names))
+    print(f"make_belief_core: ROW BV2 provenance ({'set ' + str(est_set) if est_names else 'no estimate file: every value PORTED'}):")
+    for n in PARAMS + SAT_PARAMS:
+        print(f"  {n:22} {'ESTIMATED' if n in est_ported else 'PORTED   '} {par[n]!r}")
     stamp = d.get('stamp', {})
 
     hdr = (BANNER +
@@ -226,6 +259,7 @@ def main():
            "//   aggregate AU_Y_GAP remains LIVE and unchanged for every reader whose production\n"
            "//   counterpart reads yhat_au. NO SUBSTITUTED ROWS REMAIN IN THIS CORE.\n")
 
+    hdr += est_note   # ROW BV2: empty when no estimate is overlaid (byte-identical files)
     # ---- declarations ---------------------------------------------------------------
     decl = [hdr, "\nvar"]
     for pn, tn, unit in CORE:
@@ -248,7 +282,7 @@ def main():
     # ---- values ---------------------------------------------------------------------
     vals = [hdr, ""]
     for n in PARAMS:
-        vals.append(f"bc_{n:22} = {par[n]!r};")
+        vals.append(f"bc_{n:22} = {par[n]!r};" + (f"  // ESTIMATED (ROW BV2); reference {est_ported[n]!r}" if n in est_ported else ""))
     vals.append("")
     vals.append("// ⭑⭑⭑ SATELLITE-READ (ruled M4 STEP B, DECISION_RULE_M4B.md §0). These two live ONLY in")
     vals.append("// archive/aux/aux_consumption.mod -- production's compiled model carries the LOADING onto")
@@ -259,7 +293,7 @@ def main():
     for n in SAT_PARAMS:
         cn, mult, _ = SAT_CROSSCHECK[n]
         note = f"  // satellite; {cn} x {mult:g} = {par[cn]*mult!r}" if cn in par else "  // satellite"
-        vals.append(f"bc_{n:22} = {par[n]!r};{note}")
+        vals.append(f"bc_{n:22} = {par[n]!r};{note}" + (f"; ESTIMATED (ROW BV2), reference {est_ported[n]!r}" if n in est_ported else ""))
     okun = par['okun_coeff'] * (par['w_okun_m'] + par['w_okun_nm'] + par['w_okun_nmk']) * 100
     vals.append("// DERIVED. AU_U_GAP is PERCENT and AU_YHAT_NM/AU_QM_GAP are FRACTION, so the *100 is")
     vals.append("// the VISIBLE cross-class bridge the two-unit-classes doctrine requires.")
@@ -405,7 +439,7 @@ def main():
     print(f"  {len(CORE)} core states, {len(PARAMS)+1} parameters, model-sha1 {stamp.get('mod_sha1','?')[:12]}")
     print(f"  NOT emitted ({len(BLOCKED)}): " + ", ".join(f"{n} [{w}]" for n, w, _ in BLOCKED))
     print(f"\n  var_model eqtags for a block that includes the core:\n    '{tags}'")
-    emit_belief_states(par, stamp)
+    emit_belief_states(par, stamp, est_note)   # ROW BV2: the overlay note reaches the simulated copy's banner too
     return 0
 
 
@@ -453,7 +487,7 @@ BS = [  # (production b_*, auspac AU_BS_* name, residual) -- class = the CORE ro
 ]
 
 
-def emit_belief_states(par, stamp):
+def emit_belief_states(par, stamp, est_note=''):
     L = lambda n: repr(par[n])                         # the compiled value, bit-exact
     unit = {pn: u for pn, _, u in CORE}
     hdr = (BANNER +
@@ -464,6 +498,7 @@ def emit_belief_states(par, stamp):
            f"// ({L('alpha_pc_belief') if 'alpha_pc_belief' in par else '?'}) is DROPPED (DATA-blocked); "
            "every law carries its own res_bs_* (four\n"
            "// have no innovation in production and are never fired). See make_belief_core.py, ROW B1.\n")
+    hdr += est_note   # ROW BV2
     decl = [hdr, "\nvar"]
     for pn, tn, _ in BS:
         decl.append(f"{tn:20}// {pn:15} {unit[pn]}")

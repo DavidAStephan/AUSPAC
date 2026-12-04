@@ -1,0 +1,60 @@
+[12-04 20:09:13] LAND BV start | tag OBBVL1 | joint b7e77fdc54fb | LAND_FROM=L1 | Now drawing from 'Battery Power'
+[12-04 20:09:13] STOP: not on AC power
+[12-04 20:09:13] LAND BV: STOPPED
+[12-04 20:10:56] LAND BV start | tag OBBVL1 | joint b7e77fdc54fb | LAND_FROM=L1 | Now drawing from 'AC Power'
+[12-04 20:10:56] L1 applied: 18 changed paths under auspac/ and archive/; K-INS holds
+[12-04 20:11:04] L1 checkcode: no parse error in 8 files
+[12-04 20:18:00] L2 pilot PASS, pin NOT NEEDED, joint 0fec66756a3e = set A's workspace joint
+[12-04 20:18:06] L3 BV3 W1 applied (au_ecm_pac_binv 0.08): BV3 EDIT: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tmp/apply_rehearsal_24226/auspac/blocks|BV3 EDIT: /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.m: 2 anchor(s) replaced, each exactly once|
+[12-04 20:18:06] L4 LIGHT OBBVL1 start
+LIGHT OBBVL1 START 2026-12-04 20:18:06 | joint before 0fec66756a3e | record table copied
+L1 pilot PASS -- joint 3f98640d51d05dabee7c50813e1c766de9e32d22 (6 min)
+L2 model_facts: FRESH  mod_sha1=3f98640d51d05dabee7c50813e1c766de9e32d22  generated=2026-12-04T20:24:54  head=abfdcea
+L3 CHECK RC: PASS -- calibration fresh (model md5 bfaf8a844532 = mod_sha1 3f98640d51d0, 2026-12-04 20:30:10): YUP -0.012288037414, NADD -0.000432775191897; terminal AU_Y_GAP +0.000908 %, AU_U_GAP +0.0007 (30 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 1.616e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.120e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  22 /  38 banded scored ( 57.9 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  19 /  38 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  21 /  38 banded scored ( 55.3 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 20 standing, 0 regained)
+L5   SIGN   eps_c          govt_consumption_pct           MCE   +0.0060 ->   -0.0059  (-0.0119)
+L5 CLASS DIFF3: 1 sign, 0 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 3f98640d51d0 | 85 min
+[12-04 21:43:30] L4 CONVERGES; joint 3f98640d51d0; au_ecm_pac_binv = 0.08; 
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-97: this bullet used to read "the Taylor rule:
+  - ⚠ THIS BULLET IS STALE AND IS CORRECTED AT §1.-76: the loop from prices and
+AUSPAC THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+    printed band matches the live file. D2/D3 are readable.
+D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.144 / u-gap -0.001 pp / rate +0.001 | MCE Y-gap +0.107 / u-gap -0.003 pp / rate +0.005 | HY Y-gap +0.143 / u-gap -0.001 pp
+  D0: OPEN -- 87 standing failure(s), each with its owner; no new failure
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+  D1: PASS
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+  D2 (R88): one inside count per regime over ALL banded cells; production a COMPARATOR; not an exit test
+D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 20 standing, 0 regained)
+D4 REGIME ORDERING -- the fan on eps_i.
+   D4: ordering DISCLOSED; anticipation PASS
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+  D5: PASS (every open wall is ratcheted)
+  D0 long-run neutral    OPEN
+  D1 solves              PASS
+  D2' plausibility       PASS
+[12-04 21:53:54] L5 walls (run stamp 2026-12-04 21:43:35): WALL W1 : true|WALL W2 : true|  WALL W3e : true|
+  W3E-R WARN (R462: over R109's bar 0.99288 and under 0.999 -- decaying, with a half-life over 97 quarters; DISCLOSED, does not fail the wall): 0 host(s) 
+  W3E-R SMALL (R492: at or over 0.999 with E(L2) under the floor 9.531e-06 a quarter; DISCLOSED, does not fail the wall): 2 host(s) AU_HH_COR 1.00000 E(L2) 1.34e-06, AU_PQ_NM 1.00000 E(L2) 8.18e-06
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.09e-02 | wedge 2 (R410: lead terminal 'flat' seeded from the control) v2 3.80e-04 -- max >= 3e-3 (the plant's floor, R371
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.53e-03 (bar 5.43e-03 = min(1e-2, half the larger planted wedge), R452); largest absolute move 1.30e-08 a quarter against the 
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+[12-04 21:55:49] L5 R0 long run, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 361 PASS, 12 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[12-04 21:59:05] L5 the same at 400 quarters: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 367 PASS, 6 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[12-04 21:59:05] L5 Q200 against RDRL1: R0, 18 arms: not passing 37 (record) -> 36 (new)
+[12-04 21:59:05] L5 Q400 against RDRL1: R0, 18 arms: not passing 13 (record) -> 13 (new)
+[12-04 21:59:05] LAND BV: DONE (L1-L5 tokens found; the tail -- Check B repin, by-hand pins, disclosures, generated records, glance, guard sweep, register -- is the main session's)

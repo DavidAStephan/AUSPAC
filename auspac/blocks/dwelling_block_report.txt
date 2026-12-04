@@ -1,5 +1,5 @@
 AUSPAC dwelling investment — COMPOSITE (Design II) target
-run stamp: 2026-12-02 20:29:52
+run stamp: 2026-12-04 20:19:05
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
@@ -11,7 +11,7 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
 
 === estimated (ROW SP.L1, R259 -- PAC-consistent concentrated NLS, h re-minted per grid point, ex-2020/21; grid optimum) ===
   au_ecm_pac_ih            = +0.1500000000   (ROW IHT, R466: the profile with a linear target trend in the fit, 95% LR set 0.09..0.22; the no-trend speed 0.05 [superseded] rejected, LR 8.1; production b0_ih 0.5397 rejected, LR 236)
-  au_ih_pac_L1             = +0.2000000000   (95% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 3.88; b2_ih = 0 asserted))
+  au_ih_pac_L1             = +0.2000000000   (95% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 3.86; b2_ih = 0 asserted))
 === CALIBRATED (ROW SP.L1, R261) ===
   au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP), the ported value KEPT (R261): AU OLS 2.24 is mostly the mechanical part
                               (dwellings are inside GDP; predicted bias +1.52); dwelling-free 2SLS -4.45 (t -3.23) wrong-signed ex-2020/21,
@@ -38,13 +38,13 @@ imposed (disclosed):
        sum = 1.000000000000 (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-ih) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_ih native +0.0649344180   live +0.1500000000   ratio 2.31x
-  au_ih_pac_L1  native +0.2214580816   live +0.2000000000
-CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.505367 (t 3.88)
-  au_ih_dy      native +0.4381924455   retired 0
-  ANCHOR TEST au_ecm_pac_ih          native +0.064934  s.e. 0.040880  anchor +0.150000  t vs anchor  -2.08  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_ih_pac_L1           native +0.221458  s.e. 0.069930  anchor +0.200000  t vs anchor  +0.31  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
-  ANCHOR TEST au_ih_dy               native +0.438192  s.e. 0.280334  anchor +0.000000  t vs anchor  +1.56  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  au_ecm_pac_ih native +0.0647263992   live +0.1500000000   ratio 2.32x
+  au_ih_pac_L1  native +0.2208830988   live +0.2000000000
+CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.503574 (t 3.86)
+  au_ih_dy      native +0.4382417334   retired 0
+  ANCHOR TEST au_ecm_pac_ih          native +0.064726  s.e. 0.040884  anchor +0.150000  t vs anchor  -2.09  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_ih_pac_L1           native +0.220883  s.e. 0.069965  anchor +0.200000  t vs anchor  +0.30  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_ih_dy               native +0.438242  s.e. 0.280217  anchor +0.000000  t vs anchor  +1.56  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
   R367 (register §1.-1059): au_ih_uc, au_ih_ph, au_ih_pnew, a_ih_hd_w, au_c_eg_h DELETED with AU_UC_H_GAP, AU_TAU_PROP_GAP and AU_DLN_IH_L1;
   the values printed below are the FROZEN REFERENCE's (pprod), for the record -- none is compiled.
 [superseded 2026-09-03, ladder row 2.3b: all three are ported now] NOT PORTED, S-3, sized: c_eg +0.5481 on dln_ph(-1), a_ih_ph +0.0434, a_ih_pnew +0.1736 — no house-price /
@@ -114,28 +114,28 @@ minted PAC expectation parameters:
   h_pac_ih_component1_var_AU_PIBAR_lag_1               = +0.0000000000000000
   h_pac_ih_component1_var_AU_PI_M_lag_1                = +0.0000000000000000
   pac_ih_component1_pac_growth_neutrality_correction   = +0.0568800588668158
-  h_pac_ih_component2_constant                         = +0.0000351248367516
+  h_pac_ih_component2_constant                         = +0.0000338225045553
   h_pac_ih_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
   h_pac_ih_component2_var_AU_HD_GAP_lag_1              = +0.0000000000000000
   h_pac_ih_component2_var_AU_IH_HAT_lag_1              = -0.1043516425503389
-  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.0287363269521095
-  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0045684320030279
+  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.0303090603036191
+  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0046071040492479
   h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
-  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0012797508779286
-  h_pac_ih_component2_var_AU_U_GAP_lag_1               = +0.0004240190979481
-  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0062821092860599
-  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0055964321542087
-  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0101264901909715
-  h_pac_ih_component2_var_AU_S_GAP_lag_1               = +0.0000063954110994
-  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = -0.0000117231165485
-  h_pac_ih_component2_var_AU_G_GAP_lag_1               = +0.0013102724954695
-  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = +0.0000220919772008
-  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0007807714038557
-  h_pac_ih_component2_var_AU_PIBAR_lag_1               = -0.0000826636390079
-  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000264639002054
+  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0012242673166142
+  h_pac_ih_component2_var_AU_U_GAP_lag_1               = +0.0003668191441113
+  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0061571763244064
+  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0056982143430551
+  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0086922045681278
+  h_pac_ih_component2_var_AU_S_GAP_lag_1               = +0.0000082601613428
+  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = -0.0000112848387072
+  h_pac_ih_component2_var_AU_G_GAP_lag_1               = +0.0014787331979766
+  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = +0.0000270115259471
+  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0008616127825166
+  h_pac_ih_component2_var_AU_PIBAR_lag_1               = -0.0000795618175552
+  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000254458102668
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (02-Dec-2026 20:29:52).
+// This file has been generated by Dynare (04-Dec-2026 20:19:05).
 h_pac_ih_component1_constant+au_ih_hat_w*h_pac_ih_component2_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
  + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
  + (h_pac_ih_component1_var_AU_IH_HAT_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_IH_HAT_lag_1)*AU_IH_HAT(-1)
