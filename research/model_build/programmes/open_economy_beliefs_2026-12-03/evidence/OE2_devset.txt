@@ -1,0 +1,40 @@
+OE2 DEVSET  estimates /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/OE2_P1_estimates.txt
+self-checks: E1 PASS, I1 PASS, OE1_date PASS, T1 PASS
+OE1: form=c verdict=FOR_THE_PRINCIPAL k10=FIRES date 2022Q1 (the dateA token of the DONE line (OE1_SPEC section 10)) pairA=0.3037049988,0.0804000000; OE1 form (c) NOT adoptable provisionally (OE1 verdict=FOR_THE_PRINCIPAL; OE1 K10 FIRES; OE1 printed "IDENTITY: STEP INSIDE THE WINDOW (2023Q3 2023Q4)" (OE1_WINDOW=report)): FOR THE PRINCIPAL
+D1 planted control: au_xnr_gamma 0.5357392081313632 -> 1.071478416262726; launch-neutral au_exp_tar_const 3.22536719309012 -> 3.312306585816867 (window mean of AU_RER_PQ_GAP -0.162279)
+
+--- OE2.X: the non-resource export elasticity (dynamic OLS, E4) ---
+  K1 E1 self-check PASS; K2 gamma_DOLS +0.5663 t 5.55 PASS; differs from 0.535739 at 1.96: t +0.30 FAIL; K3 E5 on E1's residual ADF -4.33 against 5 % -4.05 PASS; the block's trend assert |t| 5.97 PASS
+  OE2.X CANDIDATE: NO
+
+--- OE2.M: the two import price elasticities (I2 / I3), rule M ---
+  form (s): non-energy -0.7583 (t -15.72), energy +0.0726 (t 2.67) -> energy slope insignificant or positive: the COMPOSITE (I3) slope -1.0044 (t -15.52); M1 PASS
+  form (c): non-energy -0.7514 (t -16.54), energy +0.0464 (t 1.70) -> energy slope insignificant or positive: the COMPOSITE (I3) slope -0.9524 (t -17.63); M1 PASS
+  M1 sign and significance of the slopes M1 reads, the same in both forms: PASS
+  M1 NOTE (disclosed, not a kill by this reading): the raw energy slope differs between the forms (s: negative False, |t|>=1.96 True; c: negative False, |t|>=1.96 False) while both route to the same slope set
+  M2/M3 form (s): I4s3 ADF -2.32 against 5 % -3.51: does not reject
+  M2/M3 form (c): I4c3 ADF -4.07 against 5 % -3.95: REJECTS
+  robustness (2019Q4, reported only): non-energy -0.7389 (t -14.89), energy +0.0559 (t 1.80); a sign change against the primary sample is disclosed
+  values (form c, composite): au_gamma_m_ne_w -0.8772359075130426 (record -0.7935240865227273), au_gamma_m_e_w -0.0751469465909575 (record -0.01499178590909091); Tier D launch-neutral constant -0.5201445742614029 (the regression constant -0.531391662611 goes to the pilot only)
+  t against the carried values (provenance change, K2): composite slope -1.68 against the reference non-energy elasticity
+  OE1 date assert at OE2.M's slopes (I3c_lsdate): least-squares date 2022Q1 against OE1's 2022Q1 (control at the imposed slopes 2022Q1): HOLDS
+  OE2.M ADOPTION: FOR_THE_PRINCIPAL (rule M3: falls with OE1's form (c); OE1 (c) is FOR THE PRINCIPAL, provisional decision S2d: OE1 verdict=FOR_THE_PRINCIPAL; OE1 K10 FIRES; OE1 printed "IDENTITY: STEP INSIDE THE WINDOW (2023Q3 2023Q4)" (OE1_WINDOW=report)); D2A / D2B still run as reads
+  OE2.M CANDIDATE: CONDITIONAL_OE1
+
+--- OE2.P: the long-run pass-through into the non-energy import deflator (T2 / T4 form p) ---
+  K2 b +0.5791 in (0, 1] with |t| 11.57: PASS; K3 T4 form (p) ADF -4.09 against 5 % -4.31: FAIL (form (n) -2.41 against -3.35, a read); T3 ecm +0.1544 (t 3.57): PASS; t against the carried 0.56: +0.38 (reported)
+  OE2.P CANDIDATE: NO
+
+--- the runs ---
+D2 (CONDITIONAL on OE1, two variants; after OE1-T1): D2A = au_ecm_pac_m=0.3037049988,au_m_pac_L1=0.0804
+                                                   D2B = au_ecm_pac_m=0.3037049988,au_m_pac_L1=0.0804,au_gamma_m_ne_w=-0.8772359075130426,au_gamma_m_e_w=-0.0751469465909575,au_imp_tar_const=-0.5201445742614029
+theta for the D2 set (M; energy pass-through 1): 0.5847459249, denominator 0.189699, delta-method s.e. 0.0389, t against 0.5894640047: -0.12 -> K7 FAIL (gates adoption, not the read); K8 PASS
+theta for the D3 set (OE2.M out: no elasticity moves): 0.6719462412, t +1.98 -> K7 PASS; the D2 set's theta above is the principal's (D3 on it is not run)
+D3: au_theta_feer=0.6719462411824334,au_feer_qm=0.2794   (K7 t +1.98)
+W1: OE2.M is kept OUT of the provisional W1 set (OE1 (c) FOR THE PRINCIPAL)
+W1 candidates none (theta of that set 0.671946, K7 t +1.98 PASS): apply_OE2.py <root> --rows T --feer-qm __FQ_WEIGHT__   (__FQ_WEIGHT__: oe2_w1.sh runs row FQ's rule at that theta first)
+   W1 runs ONLY for a set that passed its Tier D runs, or that holds OE2.P (no Tier D read); the main session decides on D2/D3/Q4.
+W1_M candidates M (theta of that set 0.584746, K7 t -0.12 FAIL): apply_OE2.py <root> --rows M --m-form c --m-composite --m-break 2022Q1
+   W1_M (with OE2.M, stacked on OE1 (c)): FOR THE PRINCIPAL; the queue never runs it
+env file: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/OE2_devset.env
+OE2 DEVSET: DONE

@@ -1,0 +1,272 @@
+{
+ "final": [
+  {
+   "row": "BV",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "problem": "NIT (stale artefact on a RE-RUN only): R2 and R3 read their DONE tokens from reports the MATLAB probe writes itself (evidence/BV_est.txt, evidence/BV_companion.txt), and neither command deletes the old copy first. In a re-run, if MATLAB dies before the probe's fopen (bv_est.m:34-43; bv_pv.m:42-52, i.e. addpath, dynare_config or mkdir), the previous run's 'PROBE BV-P1/P2: DONE' would read as a pass. In the same way, a re-run of R2 in which set B no longer has an ESTIMATED coefficient skips R3a for B, but a stale evidence/BV_gen_B/ survives, and bv_pv.m (line 89) picks it up as set B. Stale BV_literals_*.json files also survive a K-PV-FAIL re-run. None of this can happen on the first pass, because evidence/ holds only wf1_result.json today, and W2's cmp against BV_gen_<S>/ protects R7/R8.",
+     "evidence": "RUNLIST.md R2 line 74: `grep -q \"PROBE BV-P1: DONE\" $EV/BV_est.txt` with no preceding rm; R3 line 111 is the same for BV_companion.txt. R3a line 100 only writes BV_gen_$S when grep finds ESTIMATED. bv_pv.m:87-95 includes any BV_gen_<S>/belief_core_vals.inc whose tag matches. `ls evidence/` shows only wf1_result.json.",
+     "fix": "Prefix R2 with `rm -f $EV/BV_est.txt $EV/bv_est_*.json $EV/bv_est_resid.mat` and R3 with `rm -f $EV/BV_companion.txt $EV/BV_literals_*.json`. In R3a, add `rm -rf $EV/BV_gen_$S $EV/BV_gen_$S.out` before each set's grep, using a literal path."
+    },
+    {
+     "problem": "NIT: the R6 paths file can mix record and variant paths. dev_panel APPENDS to DEV_PATHS (dev_panel.m:8, 'appended'), and run_dev.sh's PANEL() inherits DEV_PATHS for the record panel too. If the devcache record panel is ever missing, or R6 is re-run, BV_A_lit_paths.txt then holds two blocks. bv_ws.sh W6 already deletes its own paths file first (line 111).",
+     "evidence": "auspac/run_dev.sh:72-80 (PANEL() inherits the environment; it runs the record panel when the cache is absent). RUNLIST R6 line 168 and QUEUE D2 pass DEV_PATHS=$EV/BV_A_lit_paths.txt without an rm.",
+     "fix": "Add `rm -f $EV/BV_A_lit_paths.txt` before R6, and the same for BV_B_lit."
+    },
+    {
+     "problem": "NIT: bv_ws.sh hy can print DONE on an incomplete measurement. H1 accepts any class_table_report.txt newer than ws_joint.sha, but class_table_probe.m opens the report 'w' at the start (line 95) and writes it as it goes. A MATLAB crash mid-table leaves a fresh partial report. bv_signs can then pass on the eps_i block, the scoreboard still prints a verdict line, and 'BV WS <S> hy: DONE' prints. Separately, 'CLASS DIFF3: NOT MEASURED' also satisfies the `^CLASS DIFF3:` check. The scoreboard does flag a truncated table (check_three_regime.py:465), so the risk is mitigated if that line is read.",
+     "evidence": "bv_ws.sh:150 (only an -nt test), :158 and :160. check_three_regime.py:464-467 detects a missing closing 'CLASS TABLE PROBE (' line. class_table_diff3.py:30 prints 'CLASS DIFF3: NOT MEASURED'.",
+     "fix": "After H1, require `grep -q '^CLASS TABLE PROBE (' $EV/${TAG}_class_table.txt`. Also require `grep -q '^CLASS DIFF3: [0-9]' $EV/${TAG}_diff3.txt` before DONE."
+    },
+    {
+     "problem": "NIT: K-LAUNCH (W1 FALSE) and the K-HY legs other than the sign legs (D1, HY no-shock convergence) are kill clauses in BV_SPEC section 7. bv_ws.sh only prints them for the reader and still prints DONE. The RUNLIST does tell the reader to read W1/W2/W3e line by line, so nothing is mis-scored, but no token says 'K-LAUNCH: FAIL'. The house scoreboard and the PF-gate report also read workspace artefacts synced from the record (pf_phase*, monetary reports), so their D0/D4/D5 lines in BV_<S>_scoreboard.txt are not the set's own measurement.",
+     "evidence": "bv_ws.sh:121-122 (the walls are only grepped), :155 (the scoreboard grep includes KILL lines from record-synced artefacts), :162-163. check_three_regime.py:83-91 lists pf0/pf2/pfgates/mon/e2e3/bgp inputs. W1 rsyncs those reports from the record.",
+     "fix": "Print an explicit `K-LAUNCH: PASS|FAIL` from the `WALL W1` line of ${TAG}_pf_gates.txt. In the R7b read notes, say that only D1, D2 and D3 of the workspace scoreboard are this set's measurement."
+    },
+    {
+     "problem": "NIT: runs/QUEUE.md has not caught up with the provisional K-RKBB decision or with the fixer. B6 lists 'K-RKBB A|B: PASS|FAIL'. D5 triggers set B only on 'K-RKBB B: PASS' (REDERIVE is not admitted). B1 still says 'BLOCKED (BV.8): the S4 copy goes to a system temp directory', which the fixer has resolved (S4 now uses build/BV/tmp). RUNLIST.md is correct: R8 accepts PASS|REDERIVE, and bv_ws W0 accepts it.",
+     "evidence": "QUEUE.md:63, :68, :89, :116. RUNLIST.md:221. bv_ws.sh:47-48.",
+     "fix": "In QUEUE.md, read K-RKBB as PASS|REDERIVE (FAIL alone refuses) and clear the BV.x BLOCKED notes that the fixer resolved."
+    },
+    {
+     "problem": "NIT: the print form of a NEGATIVE leading AU_PV_I term is unpredicted. financial.mod's first AU_PV_I term is written '%+.12f*AU_BS_G_GAP(-1)'. If a set flips the G_GAP loading negative (record +0.1848), Dynare may print it as '(-x)*AU_BS_G_GAP', and the MC5 parser (apply_review_rows.m mc5_tm, 13 terms expected) and bv_lib.parse_terms would not recognise it. The pilot would abort at ROW MC5 (a STOP with a clear message, not a mis-read). This is unlikely: G feeds the rate only through phi_g, which stays ported. The other three literals avoid the problem, because apply_review_rows writes them as text.",
+     "evidence": "apply_bv_blocks.py:140 (pvi_block); apply_review_rows.m:960 (the regex `([+-]?[0-9.]+)\\*...`); bv_lib.parse_terms:224-236 (a '(' body falls to 'fixed').",
+     "fix": "Have bv_pv.m print a NOTE when Lit.pv_i.AU_BS_G_GAP < 0, so the pilot abort is expected, or accept '(-x)*' in the bv_lib parser."
+    },
+    {
+     "problem": "NIT: smaller items. (1) bv_pv.m and apply_review_rows.m type au_rkb_wcash as 0.25 rather than reading it. The joint has 0.25 today, so this is correct. (2) The window label [0.1521, 0.2371] rounds the lower edge: w = 0.1521 itself gives rf22 0.03978 < 0.03978 (FAIL). The test uses the exact formula, so only the label is off. (3) The apply scripts default --root to the live repository: every call in the run list passes --root, but a bare call would edit auspac/. (4) If bv_checkb_repin.py --write hits STOP, the live pin has already been rewritten (it prints a restore instruction). (5) A shell with AUSPAC_RKBB, AUSPAC_RKBR, AUSPAC_BC_EST or BV_EV set would change behaviour silently, and bv_ws.sh unsets none of them. (6) The RUNLIST preamble's MATLAB pgrep only echoes STOP; it does not exit (bv_ws.sh does exit).",
+     "evidence": "bv_pv.m:207; joint:2408 au_rkb_wcash = 0.25; computed w=0.1521 \u2192 rf22 0.03978 (wall 0.03978). bv_apply.py:25; bv_checkb_repin.py:100-105; bv_ws.sh:36-38; RUNLIST.md:18.",
+     "fix": "Read au_rkb_wcash from the joint. Print the window as [0.15215, 0.2371]. In bv_ws.sh, `unset AUSPAC_RKBB AUSPAC_RKBR AUSPAC_BC_EST BV_EV` after sourcing the env. Make --root required for a write. Have the re-pin write to a temporary file and replace the pin only after Check B passes."
+    },
+    {
+     "problem": "VERIFIED (PASS legs, for the record): everything a run in the list depends on, checked on today's tree.",
+     "evidence": "(a) `bv_static.py --out build/BV/tmp/v3/out` with BV_SCRATCH under build/BV/tmp/v3: S1 PASS (9/16/34 anchors, both selftests PASS); S2 PASS; S3 GENERATOR NULL 5/5 byte-identical; S4 PASS; S5 PASS (residuals at most 4.3e-13); S6 57 numbers, 66 hit lines, 0 unowned; `BV STATIC: PASS` then `DONE`. `git status` showed auspac/ and archive/ unchanged. A sweep of all of auspac/ for the 57 literals found only generated artefacts and the two probes listed as landing tail. (b) The LAND/W2 order was dry-run on a scratch copy (build/BV/tmp/v3/tree) with a fabricated set A: 5 estimates including root 0.9012345678901234 and rho_pm; REDERIVE, w 0.25, ships 0.0478. In order: apply_bv_generator DONE; patched make_belief_core rc 0, with ESTIMATED markers and the banner; apply_bv_blocks DONE (15 edits, 2 new files); apply_bv_review_rows SELFTEST PASS and DONE (33 edits); a second apply REFUSED. Every edited MATLAB line was read, and quoting, %% escapes, sprintf formats, regexprep replacements, the bv_root scope (421 before 738 and 749-772) and modpath use (the same construction as :756) are valid. The rederived literal lands at business_inv.m:56, apply_review_rows.m:171 and :948. (c) zsh -n bv_ws.sh clean; every .py parses; BSD grep handles `\\|` and `\\s`. (d) Tokens of the house tools exist exactly as bv_ws.sh greps them: PILOT: ABORTED followed by the RV104 text (run_pilot.m:230-231), CHECK RC: PASS, DEV PANEL: DONE, ^LR NEUTRALITY PROBE / T=200, / ARMS (18) (as in RDRL1's reports), 'arms: not passing', CHECK B: PASS, THREE-REGIME SCOREBOARD:, CLASS DIFF3:, CLASS TABLE R0 SCREEN: DONE, and the R0SCREEN eps_i | i10y_ann_pp row. (e) The inputs exist: devcache record_b7e77fdc54fb_R200_M100_R0MCE_all.csv; RDRL1_lr_R0_report.txt and RDRL1_q400_R0_report.txt; lr_diff.py; results_esat_bvar.matport.txt (17 rows parse); dbase.mat and dbase_updated.mat carry every BSMAP series; all GATED state sds lie inside bv_est.m's class bounds (e.g. AU_QM_GAP 0.0248, AU_DPCOM 0.0623, AU_S_GAP 8.01, AU_PI_M about 2.7); decl.inc yields exactly 15 class lines; 15 mint and 12 simulated laws. (f) The live class table reads SIGN LEGS: PASS. bv_checkb_repin dry run on the record gives DRY RUN DONE, 3 of 6 rows, 0 moved by the adoption. (g) Units: the override map (beta_u_belief x100; D = 100 on u_gap, yhat_us, s_gap, s_gap_lag and 1/100 on dln_pcom) and the satellite equations agree cell by cell with local_dd. The bridges in MOD_EXPR, PID_EXPR and the uf kinds are unchanged. eu_c is asserted equal to eu_pid with its bridges. (h) Provisional decisions built: K-RKBB REDERIVE (bv_pv.m:208-214, both apply scripts, W0, K-LIT); G-FREE read only (bv_est.m:214-223); the spectral wall is the only automatic wall, and filter misses go FOR THE PRINCIPAL (bv_pv.m:160-168, local_resp); Check B re-pin (W5 dry run plus the landing-tail --write); BV3 base, both branches in QUEUE stage E. My scratch files are in build/BV/tmp/v3/ (left in place; nothing was removed).",
+     "fix": "None needed."
+    }
+   ]
+  },
+  {
+   "row": "BV3",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "problem": "PASS (verification summary): I found no defect that would abort a run, misread a result or write where it must not. The runs on today's tree reach their tokens, as far as can be shown without MATLAB.",
+     "evidence": "zsh -n passes on bv3_ws_read.sh, bv3_p2.sh, bv3_d0.sh and bv3_bv_base.sh; py_compile passes on all 11 Python files (bytecode written to build/BV3/tmp, since removed). Every edit anchor occurs exactly once in the live blocks: business_inv.m:303 and :317, prices.m:57, :587 and :588, prices.mod:834 (regex), consumption.m:94, dwelling.m:472, employment.m:225, :240 and :245. Dry run of apply_BV3.py --root on copies under build/BV3/tmp: W1,W2,W3,W6,W4K applied together and W4 alone, each anchor once; au_pq_rer = 0.0067 x 0.02378 / 0.2577 = 0.000618262; a second W2 was refused (idempotence). The workspace form of edit_pq drops the literal half and keeps the formula half (the D12 pattern, rv_d12.sh). P1 ran on today's tree, printing to stdout only, and ends 'BV3 NATIVES: DONE' with 'K3 SELF-CHECK ... PASS' (0.660253 x2, 0.214728 x2). bv3_usign.py on RVT0_paths:1/2 against D12_paths:1/1 gives 'K1 (R0+MCE): DOES NOT FIRE', 'CLAUSE 5: PASS', 'BV3 USIGN: DONE'. The digest's WALL, W3e-row, LRROW column 10, LRBASE and LRARM parsers match RDRL1_pf_gates.txt and RDRL1_lr_R0_report.txt (18 R0 SOLVED; final '^PF GATES (auspac' and '^LR NEUTRALITY PROBE' lines present). bv3_digest n1 on an edited copy of the joint passes for the binv speed and h lines, and STOPs when a mining line is changed. Each of P2's hand-built host residuals matches the joint term by term (consumption_joint.mod:2510, :2606, :2705, :2882, :2921, :2951), including the visible /100 bridges on AU_PIW_GAP, AU_PITAR_DEV and au_g_pop. The MC14/MC15 re-derivation matches apply_review_rows.m:987-1008, with au_g_y/100 in fraction. All 13 pe_* and pac_expectation_pac_mining equation tags exist. Every host series and every pe-equation regressor is in auspac/data/dbase_updated.mat (647 names; read-only scipy check). The C-N driver variables exist (business_inv.m:301-302, employment.m:214-215 and xn at :253, prices.m:2285-2288, dwelling.m:451-452, mining.m:465-466), and the ANCHOR TEST lines parse. The record cache ~/AUSPAC_devws/devcache/record_b7e77fdc54fb_R200_M100_R0MCE_all.csv exists. The provisional decisions are built in: both bases are built (BV3_BASE=record|bv2). K-RKBB is covered inside BV's apply scripts (apply_bv_blocks.py:214-215 types business_inv.m:56 from rkbb_ship on REDERIVE). clean_env clears AUSPAC_RKBB, which is safe because the re-derived value is a source default and not an environment value. Writes go only to evidence/, build/BV3/tmp/ and ~/AUSPAC_devws. I removed my temporary files.",
+     "fix": "None. Run in RUNLIST order: P1, D0, P2 and the candidate rule, then the OWED W-reads (BV base: P2b+P1b, then B0, then the W-reads)."
+    },
+    {
+     "problem": "Nit: runs/QUEUE.md stage E is older than both fix rounds. It still marks the BV3 rows BLOCKED and passes BV3_BASE_CMD=\"$BVCMD\", the override that is judged only by its exit status. It lists ~/AUSPAC_bv3_base as an output and says B0 aborts at RV104.",
+     "evidence": "QUEUE.md:140-152 (export BVCMD=..., 'B0 as built aborts at RV104', E2 keeps ~/AUSPAC_bv3_base/consumption_joint.mod). The build's default path is bv3_bv_base.sh, which compares the five .inc files and checks K-INS, and bv3_ws_read.sh:83-91 now repairs an RV104 abort once. RUNLIST.md:255-271 gives corrected rows. A run that used $BVCMD would still be caught by B0's N2 against BV_<S>_ws_joint.sha (bv3_ws_read.sh:116-118) and by N1, so it would not misread.",
+     "fix": "When the queue is regenerated, take stage E's rows from RUNLIST.md 'Rows for the QUEUE (fix round 2)', drop the BVCMD export and the hand N2 line, and remove ~/AUSPAC_bv3_base (empty) by hand."
+    },
+    {
+     "problem": "Nit: bv3_bv_base.sh treats the existence of evidence/BV_<S>_ws_joint.sha as proof that row BV's R7/R8 passed. bv_ws.sh writes that file at step W3, straight after the pilot, before W4 (Check RC), W5 (K-ZERO/K-GN/K-LIT), the walls and the LR legs.",
+     "evidence": "bv_ws.sh: 'git hash-object $WSJ > $EV/${TAG}_ws_joint.sha' is written right after the pilot gate, before run_unconditional/Check RC. bv3_bv_base.sh:24 stops only if the sha file is absent. QUEUE stage D (QUEUE.md:122-128) makes the base decision mechanically on 'BV WS A ws: DONE', Check RC, the walls and 'BV WS A hy: DONE', so an operator who follows the queue is protected.",
+     "fix": "Optionally also require 'BV WS <S> ws: DONE' in evidence/BV_<S>_ws.out and 'BV WS <S> hy: DONE' in BV_<S>_hy.out (or '^K-LIT: PASS' in BV_<S>_param_diff.txt, as bv_ws.sh's hy part does) before applying the BV base."
+    },
+    {
+     "problem": "Nit: some upstream artefacts are checked for presence, not for their token. (a) A record-base W-read needs evidence/BV3_D0_paths.txt but does not check 'BV3 D0: DONE' in bv3_d0.log. (b) The edit scripts read the candidates file without checking it is newer than the P2 outputs or that bv3_p2.log ends 'BV3 P2: DONE'. bv3_natives.py checks each host's own DONE token, so mixed vintages arise only after a partial P2 re-run. (c) The dev_panel_diff.py output (its 'DEV PANEL DIFF:' summary) is not checked before the digest reads K5's inputs from it.",
+     "evidence": "bv3_ws_read.sh:54 is a presence check only ([ -s ]); bv3_ws_read.sh:68 checks only [ -s $CAND ]; bv3_ws_read.sh:139 runs dev_panel_diff.py without a token check. bv3_digest.py:162-165 would print a traceback as the 'last line' with 0 sign lines. The QUEUE reads every upstream token before the next stage, so following the queue avoids each case.",
+     "fix": "Optional hardening: grep 'BV3 D0: DONE' in $EV/bv3_d0.log on the record base; require the candidates file to be newer than bv3_p2<tag>.log and that log to carry 'BV3 P2: DONE'; grep '^DEV PANEL DIFF:' in the panel_diff file, or halt."
+    },
+    {
+     "problem": "Nit (a runtime risk, not a static defect): any one host's P2 STOP blocks the whole candidate rule, mining (a control only) included. C-V reads the grid ENDS (0.002 and 0.60), so if pac.update.expectation failed at either end, that column is NaN and C-V STOPs the host.",
+     "evidence": "bv3_natives.py:163-168 calls stop() on any host file without DONE. bv3_pac_profile.m:206-208 computes cv1/cv2 from H(:,1) and H(:,end); a failed grid point leaves NaN (lines 98-100), and NaN > 1e-3 is false. Precedent: TR2's tr_pac_t0 C-V at 0.002 and 0.600 moved for dwelling and mining (evidence/a3/tr2). The consumption, binv, hours and price hosts have never been run at those ends.",
+     "fix": "None needed to run. If a C-V STOP appears, check the '(n failed)' count on the stage-1 line before calling the tool broken."
+    },
+    {
+     "problem": "Nit: the consumption form K profile holds ROW CO2's au_cyx_* at their speed-0.12 values, while a pilot at another speed recomputes them (apply_review_rows.m:577-594). This is harmless on history: the source states that AU_YHD and AU_YHP are zero on history. The profile also keeps the AUSPAC_IHT/AUSPAC_LK defaults because clean_env clears those variables, which is correct.",
+     "evidence": "apply_review_rows.m:571: 'AU_YHD = AU_YH_RATIO - X_AU_YHPREF ... is zero on history and on the no-shock path, as AU_YHP is' [stated in code]. So the cyx term contributes nothing to the history fit [inferred]. C-L and C-R would show any non-zero contribution.",
+     "fix": "None. Read C-L for consumption in BV3_P2_consumption.txt."
+    },
+    {
+     "problem": "Nit (known open item BV3.7b): the W-reads and B0 do not recalibrate, so the pilot, panel, walls and LR legs run on a STALE launch calibration for an edited joint. RDRL1's base files ran on a matching one, and BV's R7 recalibrates at W4.",
+     "evidence": "bv3_ws_read.sh has no run_unconditional.sh or Check RC step. bv3_digest.py:214-230 prints MATCHES/STALE counts per leg for the read and for its base. RUNLIST.md:249-250 and :273.",
+     "fix": "None for RUN-1. Read the K7 level gaps and the W3e rows beside the digest's CALIBRATION block; the differenced reads are unaffected."
+    }
+   ]
+  },
+  {
+   "row": "OE1",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "problem": "NIT (outside the row's build folder; for the main session): runs/QUEUE.md still has the placeholder `OE1_WINDOW=<the decision>` in rows B7 and F1. It also has stale notes: line 14 says 'one decision is owed', and line 265 (OE1.3) says 'none in the script', although oe1_w1.sh now fixes that.",
+     "evidence": "QUEUE.md:69 `( cd auspac/blocks && env OE1_WINDOW=<the decision> caffeinate ...`; QUEUE.md:183 `OE1_WINDOW=<the decision> OE1_REUSE_P1=1 caffeinate -ims zsh $B1/oe1_queue.sh`. In zsh, `<the` is read as a redirection from a file named 'the', so these lines fail loudly ('no such file') and nothing runs. That is not a silent mis-read. The row's own scripts are correct: oe1_queue.sh:32 `export OE1_WINDOW=${OE1_WINDOW:-report}`, oe1_probe.m:113 defaults to report, and the RUNLIST commands are literal.",
+     "fix": "In QUEUE.md B7 and F1, write `OE1_WINDOW=report` (or drop the assignment, since report is the default), and mark OE1.1 and OE1.3 as resolved."
+    },
+    {
+     "problem": "NIT: oe1_queue.sh does not unset Tier D variables that may already be exported (DEV_PATCH, DEV_SET, DEV_SWEEP, DEV_SKIP_LR, MINI_T, DEV_CERTS, DEV_MCE). A stray export from the calling shell would reach T0, T1 and T2.",
+     "evidence": "oe1_queue.sh:83 `env \"$@\" DEV_MCE=1 ...` and :108 `env \"$@\" MINI_T=400 ...` set only their own names. Three things catch most of the risk: T0's `DEV PANEL DIFF: 0 sign, 0 move` assertion, the lrcopy mark check and the T2 header check. They would not catch MINI_T leaking into T0 or T1, because the Q200 long-run line format still matches.",
+     "fix": "Add `unset DEV_PATCH DEV_SET DEV_SWEEP DEV_SKIP_LR MINI_T DEV_CERTS DEV_MCE DEV_RT DEV_MT DEV_REGIMES` next to `unset AUSPAC_ROOT` at oe1_queue.sh:25."
+    },
+    {
+     "problem": "NIT: a few derived files are overwritten only on success and are not deleted first: `$EV/OE1_T1x_lr_diff.txt` and `OE1_T2x_lr_diff.txt` (queue :122-123), and `OE1_W1_K7_report.txt` and `OE1_W1_panel_diff.txt` (W1-7). An earlier run's copy can stay on disk after a failed run.",
+     "evidence": "None of them can read as a pass. Each failure path adds to MISS (the LR report was not rewritten, or the W1-7 panel did not finish), so the script ends with NO END. W1's K7 is a report only.",
+     "fix": "Optional: add these files to the existing `rm -f` lines (dev()/t2() and W1-7)."
+    },
+    {
+     "problem": "NOTE (not OE1's defect, already logged): in run_dev.sh phase 1, DONE depends on a class-table token that is never deleted. T2's DONE can therefore come from a stale class table.",
+     "evidence": "auspac/run_dev.sh phase 1 greps `CLASS TABLE R0 SCREEN: DONE` in the workspace's class_table_r0_screen.txt without deleting it first. OE1 scores T2 only on the LR report checked by lrcopy against the start mark (oe1_queue.sh:76-79, :111, :115), so OE1's read is protected.",
+     "fix": "None needed for OE1."
+    },
+    {
+     "problem": "VERIFIED PASS: every anchor resolves on today's tree, and the apply scripts edit only the stated lines in the tree passed as their argument.",
+     "evidence": "On a copy under build/OE1/tmp (deleted afterwards): `apply_OE1c.py --date 2022Q1 --dry` printed `OE1c DRY: no file written` with exactly 4 edits to imports.mod (varexo, parameters, value, target) and 4 to imports.m (AU_M_tmp, PASS 1 :184, PASS 2 :196-197, report :323); the cherrypick anchor was found once. The real apply printed `OE1c APPLIED`. A second application printed `REFUSED` (lower-case 'applied' in that message cannot match W1's case-sensitive `grep -q APPLIED`). `--post` failed on the record joint and printed `OE1c POST: PASS` on a mock joint in build_joint's term order (`AU_M_SHIFT*au_imp_tar_shift`). `apply_OE1b.py --dry` gave 6 clean edits, and dyn_ols in Dynare 7 does define `.Yhat`, `.stderr` and `.param_idxs` (ols/dyn_ols.m:149-185). The idioms the step code uses (`dbase.dates == rangeOLS(1)`, `rangeOLS(end)`, `pnames()`, repmat with a logical count) already run in live blocks (consumption.m:399, mining.m:385, auspac/pnames.m, imports.m:225).",
+     "fix": "none"
+    },
+    {
+     "problem": "VERIFIED PASS: every run would execute and produce its token on today's tree.",
+     "evidence": "Syntax: `zsh -n` passes on both scripts and ast.parse on all five Python files. Inputs exist: `git hash-object` of the joint is b7e77fdc54fb; the cached record panel ~/AUSPAC_devws/devcache/record_b7e77fdc54fb_R200_M100_R0MCE_all.csv exists and no live model or data file is newer than it; RVT6.out gives 0.3278 and 0.0971; rv_queue1.sh ARMS has 18 arms; lr_diff.py and RDRL1_q400_R0_report.txt exist. Formats match what the scripts read: run_dev.sh's log naming (`_v1.csv`, `_lr_v1.log`, `_lr.log`, `log /\u2026` on the DONE line), the run_mini header (`  T    : `, `  arms : `), the LR-line regex against NULL_dev_RDRL1.out, and `DEV PANEL DIFF: 0 sign, 0 move` against NULLM_RDRL1.out. The probe's model-object reads work: both JSON param lists are homogeneous {i, name, value} and every name it reads is present (b0_m_ne 0.048, b1_m_ne 0.0804). `model_facts --stamp` emits the `model-sha1: b7e77fdc54fb\u2026` the reuse check greps, and the probe's date-set line ends `; OE1_WINDOW=<mode>`, as the reuse grep requires. oe1_k7.py on the RVT0 -> RVT6 calibration pair gives `K7 T1a: PASS kills=0 cells=30` and the nearest cell R0 eps_i imports C8 -0.0504 -> +0.0090, as the spec states. oe1_identity's re-base regex parses exactly the nine rows of auspac_baseline.m:357-365. Check RC locates its tree through __file__ and prints PASS on its last line, so the W1-5 read of the workspace is correct.",
+     "fix": "none"
+    },
+    {
+     "problem": "VERIFIED PASS: no DONE token can print after a failure, and no stale artefact can read as a pass.",
+     "evidence": "P1: OE1_probe.txt must be newer than a start mark, fopen 'w' empties it, and a self-check failure errors before any token. Reuse also requires the file to be newer than oe1_probe.m, the record hash and the same window mode. T0 is a control and STOPs the queue unless it has DONE, `record dev panel CACHED`, its panel, its paths and a fresh LR report. lrcopy copies the tracked workspace LR report only if it is newer than the run's mark, and run_mini also `rm -f`s it. T2null gates T2a and T2b. `OE1 QUEUE END` needs MISS empty, the assertions ALL PASS and `CONTROL RVT6 ... -> PASS`. In W1, pilot_gate_report.txt and imports_block_report.txt are deleted, must be rewritten after the mark, and the log must reach `PILOT step 8: gates` (run_pilot.m:215). pf_gates_auspac_report.txt (tracked) and its evidence copy are deleted before W1-8. The identity, N1 and K5 files are deleted or truncated before their runs. An assertion failure in candidate mode surfaces as a non-PASS `OE1 IDENTITY:` line, which stops W1.",
+     "fix": "none"
+    },
+    {
+     "problem": "VERIFIED PASS: nothing writes outside the allowed places.",
+     "evidence": "P1 copies the dbase into build/OE1/tmp/ through tempname(fullfile(here,'tmp')) and deletes it with onCleanup. auspac_bgp_rate.m and `model_facts --stamp` only read. Tier D and W1 write only in ~/AUSPAC_devws, the existing run_dev.sh/rv_post.sh pattern: inws unsets AUSPAC_ROOT and re-sources the workspace's own env, run_unconditional.sh changes to its own tree, and the apply scripts write where their root argument points. Logs go to the programme's evidence/. The live tree is only read: W1-0 rsyncs live -> workspace and checks with cmp, and the live Check RC is read-only.",
+     "fix": "none"
+    },
+    {
+     "problem": "VERIFIED PASS: the provisional decisions for OE1 are built.",
+     "evidence": "oe1_probe.m:113 makes OE1_WINDOW default to report, and :114 rejects any other value. The stop mode errors at :115-118, before the simulations. Report mode prints `IDENTITY: STEP INSIDE THE WINDOW`, marks the in-window dates, prints the boundary note when iB == wq (:171-175) and continues. :185 has `k10fires = any(s3f) || formdiff || any(inwin)`, and :251 then downgrades CANDIDATE to FOR_THE_PRINCIPAL. :191-194 print the outside-window K10 line as a report only. :262 adds `inwin=` after `k10=` in the token. oe1_queue.sh:32-33 exports report as the default. oe1_w1.sh still takes form c when K10 fires.",
+     "fix": "none"
+    },
+    {
+     "problem": "VERIFIED PASS: units and signs are right.",
+     "evidence": "The new target term is `au_imp_tar_shift*AU_M_SHIFT`: a log difference (fraction) times a 0/1 series, so no /100 bridge is needed. A positive delta raises M*, which closes the post-2022 gap. The probe's gap `X*b + core - lm` = M* - log M, and yE and the ECM regressors match imports.m:209-211. Identity leg (i): af = window mean of (log M - target), so af moves by -(dconst + dshift), as coded. auspac_baseline holds every exogenous at its launch value (X0 = repmat(Xterm(last)), :155), so AU_M_SHIFT = 1 on the projection, and imports.m's closing `dbase.save` carries its history into dbase_updated.mat. AU_TB_GAP's history comes from BOP data (financial.m:1036-1037), not from AU_M_O, so K8 leg (ii) is not touched by the step. oe1_noshock uses the level AU_YER (joint :3665) and AU_TB_GAP in pp, and K5 is 100*dlog in %.",
+     "fix": "none"
+    }
+   ]
+  },
+  {
+   "row": "OE2",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "problem": "NIT: when the record panel is not already cached, the paths file of standalone D0 (and of D1 and Q4N) holds two panels: the record's and the variant's. dev_panel.m appends to DEV_PATHS, and run_dev.sh's PANEL passes DEV_PATHS to the record call too. OE1's queue avoids this by warming the cache first. Under the recommended Q-b run, D0 comes from OE1-T0, so the problem does not arise. Nothing in OE2 parses the paths files, so no token is misread.",
+     "evidence": "auspac/probes/dev_panel.m:8,88-89 ('appended'); auspac/run_dev.sh:74-82 (PANEL $RCSV inherits DEV_PATHS); oe2_queue.sh:63 always sets DEV_PATHS; OE1's oe1_queue.sh:68-71 warms the cache with OE1_WARM and no DEV_PATHS",
+     "fix": "Optional: when $RC0 is absent, warm the record panel before D0 with DEV_MCE=1 DEV_SKIP_LR=1 and no DEV_PATHS (OE1's OE1_WARM), or note in RUNLIST that OE2D0_paths.txt may hold the record panel first."
+    },
+    {
+     "problem": "NIT: when OE2.M is kept out (m_out) and the rest of the set is OE2.P alone with a launch gap under 0.5 %, D3 reads P at Tier D. Spec section 9 says OE2.P alone is read only in W1. The P-alone check in oe2_devset.py runs before M is removed (line 245), so P survives into d3base.",
+     "evidence": "oe2_devset.py:245-247 (Pset is cleared only if there is no Xset or Mset) and :269-271 (d3base = Xset + Pset once M is out)",
+     "fix": "Optional: after m_out, drop Pset from d3base when Xset is empty, or disclose that D3 carries a Tier D-eligible OE2.P alone."
+    },
+    {
+     "problem": "NIT: evidence/OE2_queue.log is appended to and never truncated, while RUNLIST says the token is its last line. Any new run writes a START line (or a STOP line) before anything else, so an old DONE cannot be the last line of a new run. Still, the log mixes runs.",
+     "evidence": "oe2_queue.sh:38 (tee -a), no ': >' truncation; START say at :45. By contrast, oe2_w1.sh:34 truncates its own log",
+     "fix": "Optional: ': > $EV/OE2_queue.log' before the first say, as oe2_w1.sh does."
+    },
+    {
+     "problem": "NIT: in oe2_w1.sh, step 0 (row FQ's rule, only for a set holding T) syncs only auspac/ and runs extra_arms_probe before data/ and archive/ are synced in step 1. A standalone W1 run after a live data change would read stale WS data in that step.",
+     "evidence": "oe2_w1.sh:55 (auspac/ only) versus :74-75 (data/ and archive/ synced after step 0)",
+     "fix": "Optional: move the data/ and archive/ rsync lines above step 0."
+    },
+    {
+     "problem": "NIT: the hand-run lrkeep in RUNLIST checks the SUMMARY line, the stamp hash and the horizon, but not the 18 arms. The queue's lrcheck does check the arms. The hand-run D1 block does not delete OE2D1_paths.txt before the run.",
+     "evidence": "RUNLIST.md:18-20 (lrkeep) and :179 (rm list for D1)",
+     "fix": "Optional: add the LRARMDEF count to lrkeep, and add $EV/OE2D1_paths.txt to the D1 rm."
+    },
+    {
+     "problem": "VERIFIED (no defect): every anchor applies; the stale-artefact handling, DONE gating, write locations, provisional decision, units and signs are correct.",
+     "evidence": "Anchors: apply_OE2.py on scratch copies under build/OE2/tmp (since removed) applied X,M,P,T in form (s) with two slopes, in form (s) composite, and M with P; a second run was refused (idempotence); form (c) was refused without OE1's edit and applied cleanly after apply_OE1c.py --date 2022Q1 (X,M,T). The diffs were read. Every DEV_SET name has exactly one assignment line in the joint. The OE2.T inputs are all literals in the joint (^name = number;), and the formula reproduces theta 0.6719462412 (oe2_theta.py: reference 0.5894640047, RVT4 0.6747650521). The probe's report regexes match the live exports, imports and prices block reports. Syntax: py_compile OK on 3 files; zsh -n OK on both shell scripts; the oe2_w1 --m-form/--m-break parsing and the QM regex were tested in zsh. The builder's mock harness re-run gives the expected PASS/INCOMPLETE/STOP for every case, and its funcs.zsh matches the queue's dev, nullcheck and lrcheck. Stale artefacts: every step deletes its outputs first; LR reports must be newer than the start stamp, carry a SUMMARY line, the 18 arms and the run's own edited-joint hash at T; gate and wall reports are deleted after the sync and stamp-checked. DONE gating: DONE prints only when MISS / GAPS is empty; nulls, D1, D3, P1, P2, FQ and devset failures all stop. Writes: only evidence/, build/OE2/tmp and ~/AUSPAC_devws (the run_dev/rv_post pattern); apply_OE2.py requires an explicit root. Provisional decision OE1 S2d: oe2_devset.py reads verdict=/k10=/IDENTITY line; FOR_THE_PRINCIPAL keeps M and OE1's pair out of FQ, D3 and W1 and prints W1_ARGS_M; exercised on a synthetic estimates file (env complete for set -u). Units and signs: the M regression is fraction on fraction with slopes asserted negative; P is percent on percent with b in (0,1] and au_pmne_w = 1 - b; the X constant shift is in log units; the launch-neutral constants hold the target at the window mean (c_new = c_rec + (g_rec - g_new) x mean); the FQ root -0.186b/(a-b) is correct.",
+     "fix": "none"
+    }
+   ]
+  },
+  {
+   "row": "OE3",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "problem": "PASS (verified): the patch applies cleanly on today's record b7e77fdc54fb, and each run's edited-line count matches what oe3_dev.sh expects.",
+     "evidence": "I dry-ran DEV_SET and then oe3_pcdv_switch.py on copies under build/OE3/tmp/. Results: N 3 lines (ad05a86dce86), A 3 (471865b93b7e), IO 4 (3a36c742a954), C 4 (428e4807824c). The DEV_SET line printed was 'DEV_SET au_em_a: 0 -> 1.0'. The patch anchors (J:2804 with a tab and two spaces, '\\nparameters\\n', '\\nmodel;\\n') each occur once. AU_PCDV_L has exactly two readers (J:2801 and J:2804). A second application is refused. AU_PCOM_BAR is a random walk on res_AU_PCOM_BAR alone (J:2627), so only eps_tot_perm can be reached, as C3 and C5 assume. The new term au_oe3_k*(AU_PCOM_BAR-AU_PCOM_BAR(-1)) is dimensionless times a log level, so units hold.",
+     "fix": "none"
+    },
+    {
+     "problem": "PASS (verified): no DONE token can print after a failed control, and no stale artefact can read as a pass.",
+     "evidence": "run1 deletes the run's earlier copies before it runs, and the stamp check on the LR report holds: rsync --delete resets the workspace report to the live one, stamped 662c5b76bc38, which is not the edited hash. The mini's closing line 'LR NEUTRALITY PROBE (DIAGNOSTIC...' matches '^LR NEUTRALITY PROBE ('. In step S, the probe prints its DONE only when C2 passes and every arm has paths, and the step checks that the file carries the joint hash ('git hash-object' works outside a repo, tested in ~/AUSPAC_devws). I re-ran step X on scratch copies (OE3_X_RUNS='IO C'): C5 PASS, K1/K2/K3 lines, 'OE3 DEV: DONE (X)', and a controls file the walls gate parses. oe3_walls.sh deletes the earlier report copy and needs a run stamp at or after T0; the workspace report is rsync-reset to the live one. The K4 parser, cut from the script, prints PASS on RDRL1_pf_gates.txt (E(L2) 8.209e-06 against the floor 9.531e-06). pf_gates_auspac.m:804 always prints the floor line.",
+     "fix": "none"
+    },
+    {
+     "problem": "PASS (verified): syntax and anchors hold on today's tree, and nothing writes outside the allowed places.",
+     "evidence": "zsh -n passes on oe3_dev.sh and oe3_walls.sh. py_compile passes on all four Python files (with PYTHONPYCACHEPREFIX under tmp/). A string-literal lint of oe3_probe.m and oe3_spread_probe.m finds 0 issues. The probe's fprintf has 16 conversions for 16 arguments, and its output lines match apply_OE3_labels.py's regexes. The landing anchors in apply_review_rows.m (the au_pcib_theta sprintf, the au_fr_rho comment, MC1's assert) each occur once. provenance_pin.txt has no au_s_tot line. 'UNCLASSIFIED = 35' occurs once. dseries' subsref chains '.data(:)' (subsref.m:318-320). The record cache record_b7e77fdc54fb_R200_M100_R0MCE_all.csv exists. The scripts write only to evidence/, build/OE3/tmp/ and ~/AUSPAC_devws (the run_dev/rv_post pattern). The walls step re-sources env inside the workspace, so run_pf_gates_only's auspac_paths('root') resolves to the workspace. Python imports are stdlib only. evidence/ holds no OE3 file yet. The provisional decisions name no OE3 item, and the RUNLIST says so; the probe reads every compiled value from the live model object.",
+     "fix": "none"
+    },
+    {
+     "problem": "Nit: C3's long-run leg compares rows by exact printed string, while C5 allows a tolerance of 2e-6 for the same two-compile reason. C3's panel leg also counts Q-only (peak-quarter) flags. Either can STOP X falsely; neither can produce a false pass.",
+     "evidence": "oe3_rule_decomp.py c3() counts ARMDIFF rows that differ at the printed precision (oe3_lr_diff.py single(), exact tuple equality) and every flagged dev_panel_diff line outside eps_tot_perm, including 'Q'-only lines. oe3_lr_diff.py pair() uses LR_TOL=2e-6 and treats a peak-quarter difference as a note, not a failure.",
+     "fix": "Optional: before reading any C3 FAIL as 'the switch is in the wrong place', read the differing rows' sizes in OE3_A_vsN_lr_diff.txt and OE3_R_A.txt."
+    },
+    {
+     "problem": "Nit: CC, the checkcode call in the RUNLIST, is not wrapped in caffeinate -ims; the queue's text for H6/OE3.2(a) is stale.",
+     "evidence": "RUNLIST.md:57 is a bare $AUSPAC_MATLAB -batch call; the queue replaces it with A1. QUEUE.md:208 and :273 say a missing AU_PQ_NM row reads KILL, but since fixer pass 1 it reads ABSENT, then INCOMPLETE, then STOP. QUEUE.md:195 still calls the no-argument entry broken, though it is fixed (it is unused by the queue).",
+     "fix": "Text only: prefix CC with caffeinate -ims, and refresh the QUEUE.md notes at the next queue edit."
+    },
+    {
+     "problem": "Nit: step X does not itself check that N and the variant runs sit on the same record. Run on its own after a record change, it would compare joints built on different bases. Step S does catch this: it re-derives every run's hash from the current live joint and stops on a mismatch.",
+     "evidence": "oe3_dev.sh compare() reads OE3_<id>_joint.txt but not the base record hash. In the default order (and the queue's A IO C S X loop) S runs before X.",
+     "fix": "Optional: write REC12 into OE3_<id>_joint.txt and have X refuse on a mismatch, or keep S before X, as the queue does."
+    }
+   ]
+  }
+ ],
+ "fixes": [
+  {
+   "row": "BV",
+   "fixed": 14,
+   "rejected": []
+  },
+  {
+   "row": "BV3",
+   "fixed": 9,
+   "rejected": [
+    "BV3.7a, in part: the claim that 'the annealing draws depend on the RNG state' left by blocks that ran earlier in the pilot session. Every block driver seeds rng(20260820, 'twister') at its top (employment.m:5, prices.m:31, business_inv.m:6, dwelling.m:6, mining.m:6, consumption.m:10), so the draws cannot depend on what ran before. The part kept: the driver's inputs (dbase_updated.mat as the whole pilot left it) can still differ. A C-N STOP therefore stays a stop, and it now prints where to compare (the block's lines in the pilot log) before the tool is called broken. Not changed beyond that message."
+   ],
+   "fixed2": 10
+  },
+  {
+   "row": "OE1",
+   "fixed": 8,
+   "rejected": [],
+   "fixed2": 5
+  },
+  {
+   "row": "OE2",
+   "fixed": 9,
+   "rejected": [
+    "\"OE1's probe must print break_date = YYYYQn for OE2's form c\" is rejected as a needed change. OE2 already reads the dateA= token of OE1's DONE line when no break_date line exists: oe2_trade_probe.m oe1_date and oe2_devset.py oe1_read did so before this round. OE1_SPEC section 10 (line 386) defines that token, and build/OE1/oe1_probe.m:246 prints it. It is also the date apply_OE1c.py --date applies, so OE2 needs no OE1 change. What was wrong was OE2's spec text, which said the last line carries no date; it is corrected in section 11.1."
+   ],
+   "fixed2": 9
+  },
+  {
+   "row": "OE3",
+   "fixed": 5,
+   "rejected": [
+    "OE3.2b (Check V advisory 'can be pruned' for the new PORTED au_s_tot pin line): no change. It is advisory, not a failure, and the generator's PV-TAB count needs the line (the verifier says the same).",
+    "OE3.2d (the disclosure draft lives in build/OE3/, not evidence/): no change. It is already documented in RUNLIST build notes, and the brief confines the build to build/OE3/.",
+    "Spec edit: none. OE3_SPEC.md section 4 asks for the EG t beside MacKinnon's 5 % value, which is still printed. The simulated value is an addition, not a correction of the spec, so section 11 is untouched."
+   ],
+   "fixed2": 11
+  }
+ ],
+ "queue": {
+  "queue_path": "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/QUEUE.md",
+  "total_minutes": 549.5,
+  "blocked": [],
+  "sessions": [
+   "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/session_1.sh",
+   "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/session_2.sh",
+   "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/session_3.sh",
+   "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/session_4.sh",
+   "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/session_5.sh",
+   "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/session_6.sh"
+  ],
+  "notes": "I rewrote runs/QUEUE.md and wrote six session scripts. Nothing is BLOCKED, because all five rows now have a PASS build verdict (evidence/fix_round_result.json). No MATLAB or Dynare was run. I made no git change and wrote nothing outside the programme folder.\n\nWhat changed in QUEUE.md:\n- Every command, token and minute count now comes from the rows' RUNLISTs after the fix rounds. Examples: B7 is 6 min, F1 is 64 with OE1_REUSE_P1, G1 is 24-44 with the Q-b switches, and stage E uses BV3's 'fix round 2' rows (no $BVCMD, no ~/AUSPAC_bv3_base).\n- The provisional decisions are built in where they change the queue:\n  - OE1 runs with OE1_WINDOW=report in B7 and F1. When K10 fires, form (c) is FOR THE PRINCIPAL; OE1-W1 still runs on form c.\n  - K-RKBB PASS or REDERIVE goes on; only FAIL refuses.\n  - G-FREE, the filter misses and the Check B re-pin are reads or landing-tail items.\n  - The BV3 base is the argument to session 3 (bv2 A|B or record).\n- Section 2 now lists the final verifiers' nits and says which ones the sessions cover.\n- I kept the cap, the switches, the interactions, the LAND notes and the totals, and added section 7 on the sessions.\n\nThe six sessions (each one zsh script under one caffeinate -ims, all pass zsh -n):\n- Session 1 (105.5 min): A1, B1-B8, C2, D1-D4.\n- Session 2 (69 min): set B, D5a-c. It runs only if set A failed a clause; the reader passes that clause as the argument.\n- Session 3 (136 min on bv2, 107 on record): BV3's P2b/P1b, then B0 and W1 if W1 is OWED; or on the record, D0, P2 and W1 with N2.\n- Session 4 (119-174 min): F1, G1, OE3 A/IO/C/S/X and H7.\n- Session 5 (up to 124 min): F2, G2 and H6. It needs OB_OE2_W1=run|skip and OB_OE3_K3=PASS|skip.\n- Session 6 (up to 180 min, time-budgeted): the remaining OWED BV3 reads in cap order, with B0 first if it has not run, and optionally OE2-W1NP. It does not use OB_FROM; it can be run again, and a read that already ran is checked, not repeated.\n\nHow every session behaves:\n- It refuses to start if pgrep -f 'MATLAB_R20[2]6a' finds a MATLAB, if a run_dev.sh is running, if another session holds the lock, if pmset does not say AC Power, or if the record is not b7e77fdc54fb.\n- It clears stray AUSPAC_/DEV_/MINI_/BV_/OE*_ variables.\n- Before a step re-runs, it moves that step's old outputs to evidence/superseded/ and requires every report to be newer than the step's start.\n- It stops at the first missing token with a STOP line, and ends 'SESSION N: DONE' only when every token was found. A step skipped by a written rule is listed as such.\n- OB_FROM=<id> resumes sessions 1-5.\n\nStopgaps the sessions add for the verifiers' nits:\n- Old R2/R3/R3a and R6 outputs are moved aside before those steps run again.\n- After the hy steps, the class table must end with its closing CLASS TABLE PROBE line and DIFF3 must give a number.\n- A K-LAUNCH line is printed from WALL W1.\n- A NOTE is printed when a set makes the AU_BS_G_GAP loading negative.\n- BV3 runs on the bv2 base only after 'BV WS <S> ws/hy: DONE' and an ELIGIBLE base check.\n- A record-base read requires BV3 D0's token, and the candidates file must be newer than the P2 log.\n- Each read must leave its DEV PANEL DIFF summary line.\n- The R0 screen BV-R5 copies must have been rewritten after the step started.\n- The OE2 token is read from the .out file, not the appended log.\n\nThe base check (evidence/OB_bv_base_check_<S>.txt) is mechanical: tokens, K-PV/K-RKBB/spectral wall, PLANT I10Y, Check RC, WALL W1/W2/W3e (the R492 floor is part of the W3e verdict, pf_gates_auspac.m:29,:752), no R0 row newly failing at Q200/Q400 by lr_diff.py's rule, SIGN LEGS and scoreboard D1. Choosing the record base while a set is ELIGIBLE requires OB_BASE_NOTE.\n\nChecks I ran:\n- Helper functions on a fake evidence folder under build/BV/tmp/ (removed afterwards): a passing set reads ELIGIBLE; W3e false or planted long-run FAILs read NOT ELIGIBLE; stray variables are cleared; the cap ledger and the OWED parser work; the token regexes match the right lines.\n- Smoke tests of sessions 2-6: each stopped at its first precondition before any MATLAB call, and released the lock. I deleted their logs. Session 1 was not started because its first step calls MATLAB.\n\nTotals: the longest path within the cap is 549.5 min (about 9.2 h over five sessions; add 69 if D5 triggers, and BV3-W2 then drops out). The shortest path is 207.5 min.\n\nStill to do by hand: rmdir ~/AUSPAC_bv3_base (an empty directory left by BV3's build test). On power: pmset showed AC, 100 % at writing."
+ }
+}

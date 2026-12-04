@@ -1,0 +1,116 @@
+CHECK apply_bv_generator: PASS (9 anchors in 1 files, root /Users/davidstephan/Documents/AUSPAC)
+apply_bv_blocks: SELFTEST PASS
+CHECK apply_bv_blocks: PASS (16 anchors in 7 files, root /Users/davidstephan/Documents/AUSPAC)
+apply_bv_review_rows: SELFTEST PASS
+CHECK apply_bv_review_rows: PASS (34 anchors in 2 files, root /Users/davidstephan/Documents/AUSPAC)
+S1 apply anchors and selftests: PASS
+  S2 lambda_q        code assignments 1 (line [50]), satellite 0.6769, 1 x bc_lambda_q = 0.6769  ok
+  S2 sigma_q         code assignments 1 (line [50]), satellite 0.0042, 1 x bc_sigma_q = 0.0042  ok
+  S2 delta           code assignments 1 (line [50]), satellite 0.0033, 1 x bc_delta = 0.0033  ok
+  S2 a1_i            code assignments 1 (line [53]), satellite 0.93, 1 x bc_a1_i = 0.93  ok
+  S2 a2_i            code assignments 1 (line [53]), satellite 0.0, 1 x bc_a2_i = 0.0  ok
+  S2 alpha_i         code assignments 1 (line [52]), satellite 0.0294, 1 x bc_alpha_i_belief = 0.0294  ok
+  S2 beta_u_belief   code assignments 1 (line [53]), satellite 4.8, 100 x bc_beta_u_belief = 4.8  ok
+  S2 lambda_q_us     code assignments 1 (line [54]), satellite 0.8954, 1 x bc_lambda_q_us_belief = 0.8954  ok
+  S2 lambda_pi       code assignments 1 (line [60]), satellite 0.2578, 1 x bc_lambda_pi_belief = 0.2578  ok
+  S2 kappa_pi        code assignments 1 (line [61]), satellite 5.1182, 1 x bc_kappa_pi_belief = 5.1182  ok
+  S2 beta_pc_m       code assignments 1 (line [63]), satellite 0.0193, 1 x bc_beta_pc_m_belief = 0.0193  ok
+  S2 gamma_oil       code assignments 1 (line [57]), satellite 0.0048, 1 x bc_gamma_oil_belief = 0.0048  ok
+  S2 rho_u_gap       code assignments 1 (line [64]), satellite 0.8261, 1 x bc_rho_u_gap = 0.8261  ok
+  S2 okun_coeff      code assignments 1 (line [65]), satellite -0.1143, 1 x bc_okun_coeff = -0.1143  ok
+  S2 rho_qm          code assignments 1 (line [128]), satellite 0.6301, 1 x bc_rho_qm_belief = 0.6301  ok
+  S2 psi_qm_wd       code assignments 1 (line [128]), satellite 0.0467, 1 x bc_psi_qm_wd_belief = 0.0467  ok
+  S2 psi_qm          code assignments 1 (line [128]), satellite 0.0, 1 x bc_psi_qm = 0.0  ok
+  S2 rho_nmk         code assignments 1 (line [128]), satellite 0.2134, 1 x bc_rho_nmk = 0.2134  ok
+  S2 beta_nmk_xed    code assignments 1 (line [128]), satellite 0.08, 1 x bc_beta_nmk_xed = 0.08  ok
+  S2 beta_nmk_c      code assignments 1 (line [128]), satellite 0.12, 1 x bc_beta_nmk_c = 0.12  ok
+  S2 rho_dw          code assignments 1 (line [128]), satellite 0.945, 1 x bc_rho_dw = 0.945  ok
+  S2 w_qn_nm         code assignments 1 (line [128]), satellite 0.6043, 1 x W_QN_NM_SUM = 0.6043  ok
+  S2 rho_g_belief    code assignments 1 (line [133]), satellite 0.7399, 1 x bc_rho_g_belief = 0.7399  ok
+  S2 phi_g_belief    code assignments 1 (line [133]), satellite 0.0284, 1 x bc_phi_g_belief = 0.0284  ok
+  S2 rho_s_belief    code assignments 1 (line [138]), satellite 0.775, 1 x bc_rho_s_belief = 0.775  ok
+  S2 b_pm_s_belief   code assignments 1 (line [139]), satellite 54.9, 1 x bc_b_pm_s_belief = 54.9  ok
+  S2 rho_pm          code assignments 1 (line [101]), satellite 0.223, 1 x bc_rho_pm = 0.223  ok
+  S2 rho_pcom        code assignments 1 (line [101]), satellite 0.3839, 1 x bc_rho_pcom = 0.3839  ok
+  S2 okun_map: satellite okun_coeff x (w_okun sum) x 100 = -11.43 against bc_okun_map -11.43
+  S2 alpha_pc        (read, never overridden) code assignments 1, value -0.0002
+  S2 lambda_pi_us    (read, never overridden) code assignments 1, value 0.6529
+  S2 kappa_pi_us     (read, never overridden) code assignments 1, value 0.0131
+S2 satellite override map: PASS
+GENERATOR NULL: PASS (5 of 5 files byte-identical to auspac/blocks/)
+S3 generator null: PASS
+bv_null_patch: 12 belief laws, 55 literal coefficients in 4 literals and au_uip_us_x (root 0.8954, constant 0.193823687246) rewritten with their own values
+BV NULL PATCH: DONE
+S4 patch-writer null (cmp against the live joint): PASS
+S5 closed forms on the record root 0.8954: ROW UIP 3.85e-13, MC9 4.26e-14, MC2 (FRB) 2.41e-13, MC2 (UIP) 4.24e-13 -> PASS
+  S6 auspac/blocks/consumption.m:818 (1 number(s)) false hit: a comment: 1.000000000000000 is a sum, not a literal
+  S6 auspac/blocks/financial.m:195 (1 number(s)) false hit: a comment quoting the record AU_I_GAP(-1) loading (LANDING TAIL: stale after adoption, listed)
+  S6 auspac/blocks/financial.m:364 (5 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:365 (5 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:366 (4 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:476 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:598 (5 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:599 (5 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:600 (4 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:604 (1 number(s)) false hit: the UIP rule weight 1 - 0.92
+  S6 auspac/blocks/financial.m:686 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:1409 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.m:1721 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:428 (1 number(s)) false hit: a comment quoting the record s_gap loading (LANDING TAIL: stale after adoption, listed)
+  S6 auspac/blocks/financial.mod:445 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:446 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:447 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:448 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:449 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:450 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:451 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:452 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:453 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:454 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:455 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:456 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:457 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:458 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:557 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:558 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:559 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:560 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:561 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:562 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:563 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:564 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:565 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:566 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:567 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:568 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:569 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:570 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/blocks/financial.mod:571 (1 number(s)) owned by apply_bv_blocks
+  S6 auspac/model/apply_review_rows.m:420 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:671 (4 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:672 (4 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:673 (4 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:674 (2 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:762 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:763 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:764 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:765 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:766 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:767 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:768 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:769 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:770 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:771 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:772 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:773 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:774 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:775 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:950 (1 number(s)) false hit: the +1 anchor restriction
+  S6 auspac/model/apply_review_rows.m:952 (1 number(s)) owned by apply_bv_review_rows
+  S6 auspac/model/apply_review_rows.m:954 (1 number(s)) false hit: the +1 anchor restriction
+  S6 auspac/model/apply_review_rows.m:1195 (14 number(s)) owned by apply_bv_review_rows
+S6 literal-site ownership: 57 numbers, 66 hit lines, 0 unowned -> PASS
+   NOT SWEPT, stale after adoption (landing tail, BV_SPEC section 10): auspac/probes/m1_prestage_probe.m, auspac/probes/rkb_channel_probe.m
+S7 wrote /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV_record_literals.json (pv_i 13 terms, pv_i_uip 14 terms, pv_pid 14 terms, pv_frb 14 terms)
+BV STATIC: PASS
+BV STATIC: DONE

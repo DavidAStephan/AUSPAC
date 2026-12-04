@@ -1,0 +1,78 @@
+BV3 BV BASE: applying row BV set A to /Users/davidstephan/AUSPAC_devws (bv_ws.sh W2)
+apply_bv_generator: wrote auspac/aux/make_belief_core.py
+apply_bv_generator: created auspac/blocks/belief_core_est.json
+APPLY apply_bv_generator: DONE (set A, 9 edits in 1 files, 1 new files, root /Users/davidstephan/AUSPAC_devws)
+make_belief_core: SATELLITE-READ COEFFICIENTS (ruled M4 STEP B; parsed, never typed)
+  rho_pm           = 0.223                  satellite  |  rho_pm_ne x 1 = 0.223  ->  EXACT
+                     the live NON-ENERGY import-price AR; the satellite matches it
+  b_pm_s_belief    = 54.9                   satellite  |  b_sr_pm x 100 = 54.94  ->  DIVERGES 0.073 %
+                     the satellite comments it as b_sr_pm x100 (fraction->percent); it is ROUNDED, so a derivation would NOT reproduce production
+make_belief_core: ROW BV2 provenance (set A):
+  lambda_q               PORTED    0.6769
+  sigma_q                PORTED    0.0042
+  delta                  PORTED    0.0033
+  phi_g_belief           PORTED    0.0284
+  rho_g_belief           PORTED    0.7399
+  rho_s_belief           ESTIMATED 0.9007174256118906
+  rho_qm_belief          ESTIMATED 0.6218355014764111
+  psi_qm                 PORTED    0
+  psi_qm_wd_belief       PORTED    0.0467
+  a1_i                   PORTED    0.93
+  a2_i                   PORTED    0
+  alpha_i_belief         ESTIMATED 0.05040890298536618
+  beta_u_belief          ESTIMATED 0.02710449302250936
+  lambda_pi_belief       ESTIMATED 0.2811250312954653
+  kappa_pi_belief        PORTED    5.1182
+  gamma_oil_belief       PORTED    0.0048
+  rho_u_gap              ESTIMATED 0.9388498005935549
+  okun_coeff             PORTED    -0.1143
+  lambda_q_us_belief     ESTIMATED 0.9531690168784704
+  w_okun_m               PORTED    0.006637
+  w_okun_nm              PORTED    0.885216
+  w_okun_nmk             PORTED    0.108147
+  w_qn_m                 PORTED    0.118
+  w_qn_nm                PORTED    0.583
+  w_qn_ag                PORTED    0.0213
+  w_qn_nmk               PORTED    0.1849
+  w_qn_dw                PORTED    0.0928
+  rho_nmk                ESTIMATED 0.23435128190927645
+  rho_dw                 ESTIMATED 0.8960836153747483
+  beta_nmk_xed           PORTED    0.08
+  beta_nmk_c             PORTED    0.12
+  lambda_ibar            PORTED    0.985
+  lambda_pibar           PORTED    0.93
+  lambda_pibar_us        PORTED    0.93
+  lambda_pi_us           PORTED    0.6529
+  kappa_pi_us            PORTED    0.0131
+  i_ss                   PORTED    1.0491
+  pi_ss_au               PORTED    0.625
+  pi_ss_us               PORTED    0.5
+  rho_pcom               ESTIMATED 0.4955302097512829
+  beta_pc_m_belief       PORTED    0.0193
+  rho_pm                 PORTED    0.223
+  b_pm_s_belief          PORTED    54.9
+make_belief_core: wrote 3 .inc files to auspac/blocks/
+  15 core states, 42 parameters, model-sha1 f9bc0279b25e
+  NOT emitted (1): piQ [DATA]
+
+  var_model eqtags for a block that includes the core:
+    'AU_YHAT_NM', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M'
+make_belief_core: wrote belief_state_decl.inc + belief_state_eqns.inc (12 AU_BS_* laws, ROW B1)
+  cherrypick names for the joint model:
+    'AU_BS_YHAT_NM', 'AU_BS_G_GAP', 'AU_BS_S_GAP', 'AU_BS_S_GAP_LAG', 'AU_BS_QM_GAP', 'AU_BS_YHAT_NMK_GAP', 'AU_BS_YHAT_DW_GAP', 'AU_BS_I_GAP', 'AU_BS_I_GAP_LAG', 'AU_BS_PI_GAP', 'AU_BS_U_GAP', 'AU_BS_YHAT_US'
+apply_bv_blocks: SELFTEST PASS
+apply_bv_blocks: wrote auspac/blocks/consumption.m
+apply_bv_blocks: wrote auspac/blocks/dwelling.m
+apply_bv_blocks: wrote auspac/blocks/business_inv.m
+apply_bv_blocks: wrote auspac/blocks/employment.m
+apply_bv_blocks: wrote auspac/blocks/prices.m
+apply_bv_blocks: wrote auspac/blocks/financial.mod
+apply_bv_blocks: wrote auspac/blocks/financial.m
+apply_bv_blocks: created auspac/blocks/belief_core_source.m
+apply_bv_blocks: created auspac/blocks/belief_literals.json
+APPLY apply_bv_blocks: DONE (set A, 14 edits in 7 files, 2 new files, root /Users/davidstephan/AUSPAC_devws)
+apply_bv_review_rows: SELFTEST PASS
+apply_bv_review_rows: wrote auspac/model/apply_review_rows.m
+apply_bv_review_rows: wrote auspac/aux/uf_belief_rows_pin.txt
+APPLY apply_bv_review_rows: DONE (set A, 31 edits in 2 files, 0 new files, root /Users/davidstephan/AUSPAC_devws)
+BV3 BV BASE: DONE (set A)

@@ -1,0 +1,37 @@
+OE3 RULE DECOMP (N) -- /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/OE3_N_paths.txt
+  rule (auspac_model_object.json, joint b7e77fdc54fb): rho 0.92, a_pi 0.0815412, a_u -0.0273056
+  R0 eps_tot_perm#1: policy-rate trough -0.1464 pp a year @Q20; largest |deviation| -0.1464 @Q20
+    Q             L_pi          L_u          sum       policy      closure   (pp a year)
+    Q2         +0.0462      +0.0007      +0.0469      +0.0468      -0.0001
+    Q8         -0.0048      -0.0160      -0.0208      -0.0212      -0.0004
+    Q12        -0.0445      -0.0463      -0.0908      -0.0944      -0.0036
+    Q20        -0.0823      -0.0624      -0.1447      -0.1464      -0.0017
+    Q40        -0.0624      -0.0335      -0.0959      -0.0952      +0.0007
+    at the trough Q20: inflation leg 57 % of the two legs, unemployment leg 43 %; both legs negative from Q8; closure error 2.4 % of the trough -> the legs close the path
+    the lead: policy at Q2 +0.0468 pp a year = L_pi +0.0462 + L_u +0.0007 (CPI at Q1 +0.1416 %/q, unemployment gap at Q1 -0.0068 pp)
+  MCE eps_tot_perm#1: policy-rate trough -0.0772 pp a year @Q16; largest |deviation| -0.0772 @Q16
+    Q             L_pi          L_u          sum       policy      closure   (pp a year)
+    Q2         +0.0456      +0.0010      +0.0466      +0.0464      -0.0002
+    Q8         -0.0052      -0.0244      -0.0297      -0.0308      -0.0011
+    Q12        -0.0367      -0.0344      -0.0711      -0.0728      -0.0017
+    Q16        -0.0507      -0.0265      -0.0772      -0.0772      -0.0000
+    Q20        -0.0509      -0.0144      -0.0652      -0.0644      +0.0008
+    Q40        -0.0231      +0.0196      -0.0036      -0.0028      +0.0008
+    at the trough Q16: inflation leg 66 % of the two legs, unemployment leg 34 %; both legs negative from Q8; closure error 2.1 % of the trough -> the legs close the path
+    the lead: policy at Q2 +0.0464 pp a year = L_pi +0.0456 + L_u +0.0010 (CPI at Q1 +0.1398 %/q, unemployment gap at Q1 -0.0089 pp)
+
+  SIGN LEGS on eps_i (+100 bp), from OE3_N_panel.csv (peak) and the paths grid Q1..Q80 (largest lobe of the other sign)
+SIGNLEG R0 real_exchange_rate_pct: peak -0.8699 @Q6, largest opposite lobe on the grid +0.0000 -> HOLDS
+SIGNLEG R0 unemployment_gap_pp: peak +0.1192 @Q10, largest opposite lobe on the grid -0.0075 -> HOLDS
+SIGNLEG R0 gdp_pct: peak -0.3365 @Q10, largest opposite lobe on the grid +0.0000 -> HOLDS
+SIGNLEG R0 consumption_pct: peak -0.3030 @Q14, largest opposite lobe on the grid +0.0000 -> HOLDS
+SIGNLEG R0 cpi_inflation_yy_pp: peak -0.1280 @Q11, largest opposite lobe on the grid +0.0365 -> HOLDS
+SIGNLEG R0 cpi_inflation_qtr_pp: peak -0.0326 @Q10, largest opposite lobe on the grid +0.0092 -> HOLDS
+SIGNLEG MCE real_exchange_rate_pct: peak -0.8737 @Q5, largest opposite lobe on the grid +0.0000 -> HOLDS
+SIGNLEG MCE unemployment_gap_pp: peak +0.2049 @Q6, largest opposite lobe on the grid -0.0099 -> HOLDS
+SIGNLEG MCE gdp_pct: peak -0.3326 @Q8, largest opposite lobe on the grid +0.0000 -> HOLDS
+SIGNLEG MCE consumption_pct: peak -0.3162 @Q10, largest opposite lobe on the grid +0.0000 -> HOLDS
+SIGNLEG MCE cpi_inflation_yy_pp: peak -0.1929 @Q9, largest opposite lobe on the grid +0.0403 -> HOLDS
+SIGNLEG MCE cpi_inflation_qtr_pp: peak -0.0494 @Q7, largest opposite lobe on the grid +0.0101 -> HOLDS
+K3 exchange-rate leg (eps_i real rate appreciates in R0 and MCE, no opposite lobe as large): PASS (the D3-class reading of banded cells is the adjudicator's)
+OE3 RULE DECOMP (N): DONE -- R0 eps_tot_perm: inflation leg 57 % at the trough, closure error 2.4 %

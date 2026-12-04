@@ -1,0 +1,73 @@
+BV3 DIGEST (W1) | base bv2 | hosts binv | numbers only; the verdict is WF-2's
+  base lr: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_base_lr_R0_report.txt
+  base q400: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_base_q400_R0_report.txt
+  base pf: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_base_pf_gates.txt
+  base paths: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_base_paths.txt:1/1
+
+CLAUSE 2 pilot: log present; "PILOT: ABORTED" absent; gate report "PILOT GATE: ALL PASS" present
+  N1 hosts binv: 21 parameter line(s) changed, 0 line(s) not allowed
+  BV3 N1: PASS
+  C-V binv: 38 h_pac_binv_* parameters, max |h_read - h_base| 6.620e-03 -> moved
+  BV3 C-V: PASS
+
+CLAUSE 3 panel: 403 cells, 0 not ok
+K5 inputs: panel diff last line: DEV PANEL DIFF: 1 sign, 3 move, 3 peak-quarter, 0 one-sided | 403 cells (MCE+R0); 2 line(s) mention a sign change
+    MCE  eps_c            govt_consumption_pct         record   +0.0060 @Q15  variant   -0.0058 @Q51  SIGN, MOVE, Q
+  DEV PANEL DIFF: 1 sign, 3 move, 3 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+walls read (stamp 2026-12-04 14:34:36): W1 true, W2 true, W3e true
+  W3e read AU_HH_COR  ec 0.1200 rho1 1.00000 rho2 0.98472 E(L2) 1.350e-06 SMALL (K4: E(L2) < 9.531e-06 yes)
+  W3e read AU_IB_M    ec 0.0300 rho1 0.96771 rho2 0.96443 E(L2) 1.216e-07 PASS
+  W3e read AU_IB_NM   ec 0.0800 rho1 0.96423 rho2 0.96846 E(L2) 1.194e-06 PASS
+  W3e read AU_IH      ec 0.1500 rho1 0.94882 rho2 0.98941 E(L2) 1.935e-07 PASS
+  W3e read AU_L_MKT   ec 0.3000 rho1 0.96499 rho2 0.97329 E(L2) 6.866e-07 PASS
+  W3e read AU_PQ_NM   ec 0.0500 rho1 1.00000 rho2 0.99954 E(L2) 8.177e-06 SMALL (K4: E(L2) < 9.531e-06 yes)
+  planted control WITNESS-NEG: FIRES
+  planted control NC4: FIRES
+  planted control NC-R: FIRES
+walls base (stamp 2026-12-04 14:06:05): W1 true, W2 true, W3e true
+  W3e base AU_HH_COR  ec 0.1200 rho1 1.00000 rho2 0.98524 E(L2) 1.324e-06 SMALL (K4: E(L2) < 9.531e-06 yes)
+  W3e base AU_IB_M    ec 0.0300 rho1 0.96310 rho2 0.97213 E(L2) 1.400e-07 PASS
+  W3e base AU_IB_NM   ec 0.0700 rho1 0.96354 rho2 0.96861 E(L2) 1.161e-06 PASS
+  W3e base AU_IH      ec 0.1500 rho1 0.94944 rho2 0.98759 E(L2) 1.828e-07 PASS
+  W3e base AU_L_MKT   ec 0.3000 rho1 0.96393 rho2 0.97331 E(L2) 6.533e-07 PASS
+  W3e base AU_PQ_NM   ec 0.0500 rho1 1.00000 rho2 0.99958 E(L2) 8.146e-06 SMALL (K4: E(L2) < 9.531e-06 yes)
+
+CLAUSE 4 Q200: 18 base arms (18 solved in the base, 18 in the read); not passing base 37 -> read 36; NEWLY FAIL 0 (the clause: none); newly not passing in any form 0 (listed)
+CLAUSE 4 Q400: NEWLY MOVING 0 (0 rows newly MOVING, 0 arms NEWLY NOT SOLVED, 0 base rows missing from the read)
+
+CALIBRATION (finding BV3.7b; read beside K7: auspac_baseline's rebase line per leg, counts of MATCHES / STALE / other):
+  base pilot  MATCHES 0 STALE 6 other 0  [BV3_B0_ws_pilot.log]
+  base panel  MATCHES 0 STALE 1 other 0  [BV3_B0_panel.log]
+  base walls  MATCHES 0 STALE 1 other 0  [BV3_B0_pfg.log]
+  base Q200   MATCHES 0 STALE 1 other 0  [BV3_B0_lr_R0_matlab.log]
+  base Q400   MATCHES 0 STALE 1 other 0  [BV3_B0_q400_R0_matlab.log]
+  read pilot  MATCHES 0 STALE 6 other 0  [BV3_W1_ws_pilot.log]
+  read panel  MATCHES 0 STALE 1 other 0  [BV3_W1_panel.log]
+  read walls  MATCHES 0 STALE 1 other 0  [BV3_W1_pfg.log]
+  read Q200   MATCHES 0 STALE 1 other 0  [BV3_W1_lr_R0_matlab.log]
+  read Q400   MATCHES 0 STALE 1 other 0  [BV3_W1_q400_R0_matlab.log]
+
+K6 (Q200, R0, demand arms):
+  eps_g  AU_PQ_NM   base +0.500886 read +0.500147 | same sign True, |read| <= 2 |base| True  [leg applies to the price read and any joint read]
+  eps_g  AU_N       base -0.000270 read -0.000230 | verdict PASS, |Q200| <= 0.010 True  [leg applies to the hours read and any joint read]
+  eps_g  AU_HH_COR  base +0.001840 read +0.001848 | verdict PASS HDEP, |Q200| <= 0.010 True  [leg applies to the consumption read and any joint read]
+  eps_c  AU_PQ_NM   base +0.250534 read +0.250013 | same sign True, |read| <= 2 |base| True  [leg applies to the price read and any joint read]
+  eps_c  AU_N       base -0.000764 read -0.000755 | verdict PASS, |Q200| <= 0.010 True  [leg applies to the hours read and any joint read]
+  eps_c  AU_HH_COR  base -0.006395 read -0.006390 | verdict PASS HDEP, |Q200| <= 0.010 True  [leg applies to the consumption read and any joint read]
+K7 (LRBASE, R0, value at T):
+  AU_U_GAP         base +0.000397 read -0.000175 | |read| < 0.010 True
+  AU_Y_GAP         base +0.000102 read +0.000088 | |read| < 0.010 True
+  AU_YHAT_NM_DEM   base +0.000045 read +0.000052 | |read| < 0.010 True
+
+K1 (R378, relative to the base) and CLAUSE 5:
+  K1 R0 base: Q1 +0.0008 Q2 +0.0053 Q3 +0.0153 Q4 +0.0313 Q6 +0.0735 Q8 +0.1086 Q12 +0.1091 Q16 +0.0550 Q20 +0.0107 Q24 -0.0087 Q32 -0.0112 Q40 -0.0067 Q60 -0.0054 Q80 -0.0042
+  K1 R0 read: Q1 +0.0008 Q2 +0.0053 Q3 +0.0154 Q4 +0.0317 Q6 +0.0746 Q8 +0.1104 Q12 +0.1111 Q16 +0.0553 Q20 +0.0090 Q24 -0.0113 Q32 -0.0127 Q40 -0.0067 Q60 -0.0053 Q80 -0.0042
+  K1 R0 (a) largest |value| +0.1111 at Q12 > 0: True | (b) read >= base - 0.010 at Q1,2,3,4,6,8,12,16,20: True | (c) min Q1..Q40 read -0.0127 >= base -0.0112 - 0.010: True
+  K1 MCE base: Q1 +0.0417 Q2 +0.0969 Q3 +0.1474 Q4 +0.1842 Q6 +0.2049 Q8 +0.1712 Q12 +0.0712 Q16 +0.0191 Q20 +0.0010 Q24 -0.0053 Q32 -0.0088 Q40 -0.0099 Q60 -0.0095 Q80 -0.0066
+  K1 MCE read: Q1 +0.0425 Q2 +0.0988 Q3 +0.1502 Q4 +0.1874 Q6 +0.2080 Q8 +0.1731 Q12 +0.0705 Q16 +0.0171 Q20 -0.0011 Q24 -0.0071 Q32 -0.0097 Q40 -0.0104 Q60 -0.0097 Q80 -0.0067
+  K1 MCE (a) largest |value| +0.2080 at Q6 > 0: True | (b) read >= base - 0.010 at Q1,2,3,4,6,8,12,16,20: True | (c) min Q1..Q40 read -0.0104 >= base -0.0099 - 0.010: True
+  K1 (R0+MCE): DOES NOT FIRE
+  CLAUSE 5 R0: real_exchange_rate_pct -0.8539@Q6 ok | unemployment_rate_pp +0.1111@Q12 ok | gdp_pct -0.3289@Q12 ok | consumption_pct -0.2927@Q16 ok | cpi_inflation_yy_pp -0.1239@Q12 ok
+  CLAUSE 5 MCE: real_exchange_rate_pct -0.8657@Q6 ok | unemployment_rate_pp +0.2080@Q6 ok | gdp_pct -0.3394@Q8 ok | consumption_pct -0.3128@Q12 ok | cpi_inflation_yy_pp -0.1915@Q8 ok
+  CLAUSE 5: PASS
+BV3 DIGEST (W1): DONE

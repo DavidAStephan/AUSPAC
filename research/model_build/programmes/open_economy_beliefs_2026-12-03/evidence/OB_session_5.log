@@ -1,0 +1,25 @@
+[12-04 16:58:51] S5 SESSION 5 START | record b7e77fdc54fb |  -InternalBattery-0 (id=22675555)	100%; charged; 0:00 remain | environment cleared: nothing was set | OB_FROM=none
+[12-04 16:58:51] S5 cap ledger (QUEUE.md section 3): 3 of 6 workspace-pilot reads used (BV_A_ws_pilot BV3_B0_ws_pilot BV3_W1_ws_pilot)
+[12-04 16:58:51] S5 == F2 (about 55 min): OE1-W1: apply form c, the pilot, K8 identity, Check RC, N1/K5, the panel, the walls
+    [12-04 16:59:56] W1-2 OE1c APPLIED to /Users/davidstephan/AUSPAC_devws: imports.mod (4 edits), imports.m (4 edits), step from 2022Q1
+    [12-04 17:06:03] W1-3 OE1c POST: PASS -- AU_M_SHIFT exogenous; AU_M_O carries au_imp_tar_shift*AU_M_SHIFT; au_imp_tar_shift = 0.1044017328
+    [12-04 17:06:31] W1-4 K8: OE1 IDENTITY: PASS daf=-0.089367883297 expected=-0.089367883297 others_max=0.000e+00 launch_gap=-0.027115851309,-0.027115851309 fail=none
+    [12-04 17:31:17] W1-5 CHECK RC: PASS -- calibration fresh (model md5 e80931856101 = mod_sha1 078b2db3d7f4, 2026-12-04 17:11:28): YUP -0.0122910137841, NADD -0.000448952499695; terminal AU_Y_GAP +0.001091 %, AU_U_GAP +0.000
+    [12-04 17:31:50] W1-6 OE1 K5: PASS max_gdp_pct=+0.2085 at Q15
+    [12-04 17:50:29] W1-8 walls (run stamp 2026-12-04 17:37:08): WALL W1 : true|WALL W2 : true|  WALL W3e : true|
+    [12-04 17:50:29] OE1 W1 END
+[12-04 17:50:29] S5 == F2: every token found (51 min)
+[12-04 17:50:29] S5 == G2 (about 35 min): OE2-W1: apply the provisional W1 set, the pilot, Check RC, the panel, the walls, the long run, FQ's control
+    [12-04 17:51:54] 1 APPLY OE2: DONE rows=T root=/Users/davidstephan/AUSPAC_devws
+    [12-04 18:21:15] 3 recalibration: CHECK RC: PASS -- calibration fresh (model md5 939d6b641158 = mod_sha1 cc73b608f802, 2026-12-04 18:04:36): YUP -0.0122795745093, NADD -0.000448767781354; terminal AU_Y_GAP +0.001088 %, AU_U_GAP +0
+    [12-04 18:38:53] 5 walls (run stamp 2026-12-04 18:26:20): WALL W1 : true|WALL W2 : true|  WALL W3e : true|
+    [12-04 18:41:38] 7 R0 long run: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 360 PASS, 13 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes | SUMMARY: 360 wall rows PASS, 13 FAIL, 346 REPORT, 36 arm-regime A
+    [12-04 18:42:13] OE2 W1 OE2W1: DONE
+[12-04 18:42:13] S5 == G2: every token found (51 min)
+[12-04 18:42:13] S5 == H6 (about 25 min): OE3-W: IO's forward walls (run_pf_gates_only on the patched joint; no pilot)
+[12-04 18:42:14] S5 == H6 SKIPPED BY RULE: OB_OE3_K3=skip (K3 not adjudicated PASS)
+[12-04 18:42:14] S5 cap ledger (QUEUE.md section 3): 5 of 6 workspace-pilot reads used (BV_A_ws_pilot OE1_W1_pilot OE2W1_ws_pilot BV3_B0_ws_pilot BV3_W1_ws_pilot)
+[12-04 18:42:14] S5 NEXT: session_6.sh (row BV3's remaining OWED reads within the cap, QUEUE.md stage I)
+[12-04 18:42:14] S5 steps with every token: F2 G2
+[12-04 18:42:14] S5 skipped by rule: H6 (OB_OE3_K3=skip (K3 not adjudicated PASS))
+[12-04 18:42:14] S5 SESSION 5: DONE (103 min)

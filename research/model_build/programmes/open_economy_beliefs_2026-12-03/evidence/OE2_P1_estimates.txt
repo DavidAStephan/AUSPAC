@@ -1,0 +1,276 @@
+# OE2 PROBE  run 2026-12-04 11:04:19
+# CWD /Users/davidstephan/AUSPAC_devws/auspac/blocks
+# dbase_updated.mat 1993Q1..2026Q2 (134 quarters, 647 series); parameters from /Users/davidstephan/AUSPAC_devws/auspac/aux/auspac_model_object.json
+# model_facts --check (status 0): [32mmodel_facts: FRESH[0m  mod_sha1=b7e77fdc54fb9b326ed715d153d72bcaef8b8f2a  generated=2026-12-02T20:35:09  head=bf1ff92 |
+# critical values: 5000 draws per test, seed 20261203
+draws = 5000
+launch_date = 2026Q2
+#  
+# === EXPORTS: the block frame, 1995Q1..2026Q2 (126 quarters) ===
+# E1 c +3.2253671931 (record +3.2253671931), gamma +0.5357392081 (record +0.5357392081) NW t 5.82 (report 5.82), tau -0.4413075435 (record -0.4413075435) NW t -6.80 (report -6.80), n 126 (report 126)
+SELFCHECK E1: PASS
+E1_c = 3.22536719309
+E1_gamma = 0.535739208131
+E1_gamma_se = 0.0920757810377
+E1_gamma_t = 5.81845955683
+E1_tau = -0.441307543523
+E1_tau_se = 0.064867133676
+E1_tau_t = -6.80325333515
+E1_n = 126
+E1_first = 1995Q1
+E1_last = 2026Q2
+launch_AU_RER_PQ_GAP = -0.238611663973
+win12_AU_RER_PQ_GAP = -0.16227931689
+mean_AU_RER_PQ_GAP = -0.0620427279808
+launch_AU_XNR_TR = 1.25
+win12_AU_XNR_TR = 1.195
+# launch 2026Q2: AU_RER_PQ_GAP -0.2386 (12-quarter window mean -0.1623, sample mean -0.0620); AU_XNR_TR 1.2500 (window mean 1.1950)
+E2_bwdr = 0.722083443232
+E2_bwdr_se = 0.164303158248
+E2_bwdr_t1 = -1.69148639461
+E2_gamma = 0.395725787817
+E2_corr_wdr_tr = 0.980876001755
+# E2 free world-demand elasticity +0.7221 (NW s.e. 0.1643; t against 1: -1.69), gamma beside it +0.3957; corr(AU_WDR_L, AU_XNR_TR) 0.9809 -- a READ (growth neutrality imposes 1)
+E3_gamma = 0.61790527961
+E3_gamma_se = 0.0542777140138
+E3_gamma_t0 = 11.3841433973
+E3_gamma_t_rec = 1.5138086224
+E3_ref = 0.811214922389
+E3_gamma_t_ref = -3.56149197312
+E3_tau = -0.374677424158
+E3_tau_t = -6.87596071581
+E3_n = 100
+# E3 1995Q1..2019Q4, no dummies: gamma +0.6179 (NW t 11.38; against the record 0.5357: +1.51; against the re-expressed reference 0.8112: -3.56), tau -0.3747 (t -6.88), n 100
+E4_c = 3.22105082564
+E4_gamma = 0.566263629496
+E4_gamma_se = 0.102012470697
+E4_gamma_t0 = 5.55092554494
+E4_gamma_t_rec = 0.299222449532
+E4_tau = -0.433667604594
+E4_tau_se = 0.0726659376159
+E4_tau_t = -5.96796269094
+E4_n = 124
+E4_first = 1995Q1
+E4_last = 2025Q4
+# E4 dynamic OLS 1995Q1..2025Q4: c +3.221051, gamma +0.566264 (NW s.e. 0.1020, t 5.55; t against the record 0.535739: +0.30), tau -0.433668 (t -5.97), n 124
+E5_E1_adf = -4.33426831513
+E5_E1_lag = 0
+E5_E1_cv5 = -4.04559481928
+E5_E1_cv10 = -3.72599764475
+E5_E1_reject = 1
+# E5_E1 ADF -4.33 (BIC lag 0) against the simulated 5 % -4.05 / 10 % -3.73: REJECTS a unit root at 5 % -- E1 residual (one stochastic regressor; constant, trend, 8 dummies; T 126)
+E5_E3_adf = -3.886772576
+E5_E3_lag = 1
+E5_E3_cv5 = -3.90741020284
+E5_E3_cv10 = -3.60852031784
+E5_E3_reject = 0
+# E5_E3 ADF -3.89 (BIC lag 1) against the simulated 5 % -3.91 / 10 % -3.61: does NOT reject -- E3 residual (one stochastic regressor; constant, trend; T 100)
+#  
+# === IMPORTS: the block frame, range 1995Q1..2026Q2; target rows 1995Q2..2026Q2 (125) ===
+# I1 constant -0.5089133768 (record -0.5089133768), max |target - dbase AU_M_O| 8.88e-16; speeds 0.1515060431 (t 3.59, report 3.59) / 0.1454836544 (t 2.21, report 2.21), T 124 (report 124) [joint OLS 0.151506 (t 3.59) / 0.145484 (t 2.21)]
+SELFCHECK I1: PASS
+I1_const = -0.508913376821
+I1_ecm = 0.151506043114
+I1_ecm_t = 3.58886941944
+I1_lag = 0.145483654355
+I1_lag_t = 2.21399428342
+I1_T = 124
+I1_n = 125
+I1_first = 1995Q2
+I1_last = 2026Q2
+rec_au_gamma_m_ne_w = -0.793524086523
+rec_au_gamma_m_e_w = -0.0149917859091
+rec_au_imp_tar_const = -0.508913376821
+rec_au_wm_ne = 0.921095863636
+rec_au_wm_e = 0.0789041363636
+SELFCHECK OE1_date: PASS
+OE1_break_date = 2022Q1
+# form (c): the step from 2022Q1 (the dateA token of the OE1 PROBE: DONE line, /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/probes/../../../evidence/OE1_probe.txt)
+launch_AU_RPM_NE_GAP = -0.592978920133
+win12_AU_RPM_NE_GAP = -0.575843800407
+mean_AU_RPM_NE_GAP = -0.40658972772
+launch_AU_RPM_E_GAP = 0.946940928254
+win12_AU_RPM_E_GAP = 0.614639463649
+mean_AU_RPM_E_GAP = 0.403244893429
+# launch 2026Q2: AU_RPM_NE_GAP -0.5930 (window mean -0.5758, sample mean -0.4066); AU_RPM_E_GAP +0.9469 (window mean +0.6146, sample mean +0.4032)
+I3_corr_ne_e = -0.721461510296
+# corr(AU_RPM_NE_GAP, AU_RPM_E_GAP) on the target rows -0.7215
+OE1_lsdate_imposed = 2022Q1
+# OE1 in-block date assert replicated at the IMPOSED slopes, rows 1995Q2..2026Q2: least-squares date 2022Q1 (OE1's date 2022Q1; equal or the pre-read is VOID)
+I2s_const = -0.528472342045
+I2s_bne = -0.758313426064
+I2s_bne_se = 0.0482297715361
+I2s_bne_t0 = -15.7229321623
+I2s_bne_trec = 0.730060693568
+I2s_be = 0.0726206444956
+I2s_be_se = 0.0271664316918
+I2s_be_t0 = 2.67317567943
+I2s_be_trec = 3.22502533268
+I2s_cov_ne_e = 0.000736962749891
+I2s_n = 125
+# I2(s) primary: the target rows with one dummy per quarter 2020Q1-2021Q4, the shipped target form: const -0.528472, non-energy -0.7583 (NW s.e. 0.0482, t -15.72; against -0.7935: +0.73), energy +0.0726 (NW s.e. 0.0272, t 2.67; against -0.0150: +3.23), n 125
+I4s_adf = -2.514208681
+I4s_lag = 0
+I4s_cv5 = -4.01179901456
+I4s_cv10 = -3.64576526743
+I4s_reject = 0
+# I4s ADF -2.51 (BIC lag 0) against the simulated 5 % -4.01 / 10 % -3.65: does NOT reject -- I2(s) residual (two stochastic regressors; constant, 8 dummies; T 125)
+I5s_ecm = 0.157601772682
+I5s_ecm_t = 3.18078995664
+I5s_lag = 0.149766538295
+I5s_lag_t = 2.25752952581
+I5s_T = 124
+# I5(s) row E1-m on that gap: EC 0.1576 (t 3.18), lag 0.1498 (t 2.26), T 124 (reported; the pilot re-fits)
+I3s_const = -0.53199768352
+I3s_bc = -1.00435149311
+I3s_bc_se = 0.0647015735187
+I3s_bc_t0 = -15.5228294845
+I3s_bc_trec = -2.20785191676
+I3s_n = 125
+# I3(s) composite gap (weight 0.9211): slope -1.0044 (NW s.e. 0.0647, t -15.52; against the reference non-energy elasticity -0.8615: -2.21) -> au_gamma_m_ne_w -0.9251, au_gamma_m_e_w -0.0792
+I4s3_adf = -2.32275023885
+I4s3_lag = 0
+I4s3_cv5 = -3.51062468859
+I4s3_cv10 = -3.20576898578
+I4s3_reject = 0
+# I4s3 ADF -2.32 (BIC lag 0) against the simulated 5 % -3.51 / 10 % -3.21: does NOT reject -- I3(s) residual (one stochastic regressor; T 125)
+I2c_const = -0.52866128059
+I2c_bne = -0.751441345572
+I2c_bne_se = 0.0454403895788
+I2c_bne_t0 = -16.5368596646
+I2c_bne_trec = 0.926108718275
+I2c_be = 0.0463556483665
+I2c_be_se = 0.0273043027027
+I2c_be_t0 = 1.69774151976
+I2c_be_trec = 2.24680464993
+I2c_cov_ne_e = 0.000853289067132
+I2c_n = 125
+I2c_step = 0.0890636084966
+I2c_step_t = 6.4952638423
+I2c_lsdate = 2022Q1
+# I2(c) OE1's in-block date assert at these two slopes: least-squares date 2022Q1 (OE1's 2022Q1): HOLDS
+# I2(c) primary, plus the 0/1 step from 2022Q1 (OE1 form c): const -0.528661, non-energy -0.7514 (NW s.e. 0.0454, t -16.54; against -0.7935: +0.93), energy +0.0464 (NW s.e. 0.0273, t 1.70; against -0.0150: +2.25), step +0.0891 (t 6.50), n 125
+I4c_adf = -3.73457586267
+I4c_lag = 0
+I4c_cv5 = -4.39377132327
+I4c_cv10 = -4.05208721449
+I4c_reject = 0
+# I4c ADF -3.73 (BIC lag 0) against the simulated 5 % -4.39 / 10 % -4.05: does NOT reject -- I2(c) residual (two stochastic regressors; constant, step, 8 dummies; T 125)
+I5c_ecm = 0.321874318552
+I5c_ecm_t = 5.16347534593
+I5c_lag = 0.0804
+I5c_lag_t = 1.76281191078
+I5c_T = 124
+# I5(c) row E1-m on that gap: EC 0.3219 (t 5.16), lag 0.0804 (t 1.76), T 124 (reported; the pilot re-fits)
+I3c_const = -0.531391662611
+I3c_bc = -0.952382854104
+I3c_bc_se = 0.0540158424015
+I3c_bc_t0 = -17.6315468159
+I3c_bc_trec = -1.68252220206
+I3c_n = 125
+# I3(c) composite gap (weight 0.9211): slope -0.9524 (NW s.e. 0.0540, t -17.63; against the reference non-energy elasticity -0.8615: -1.68) -> au_gamma_m_ne_w -0.8772, au_gamma_m_e_w -0.0751
+I4c3_adf = -4.06774571562
+I4c3_lag = 1
+I4c3_cv5 = -3.94779673679
+I4c3_cv10 = -3.59721722116
+I4c3_reject = 1
+# I4c3 ADF -4.07 (BIC lag 1) against the simulated 5 % -3.95 / 10 % -3.60: REJECTS a unit root at 5 % -- I3(c) residual (one stochastic regressor; T 125)
+I3c_lsdate = 2022Q1
+# I3(c) OE1's in-block date assert at the composite slope: least-squares date 2022Q1 (OE1's 2022Q1): HOLDS
+I2r_const = -0.527472234568
+I2r_bne = -0.738908827927
+I2r_bne_t0 = -14.8868803391
+I2r_be = 0.0558965589575
+I2r_be_t0 = 1.7987299632
+I2r_n = 99
+# I2(s) robustness 1995Q2..2019Q4, no dummies: non-energy -0.7389 (t -14.89), energy +0.0559 (t 1.80), n 99 -- a READ
+I4r_adf = -3.07778519167
+I4r_lag = 0
+I4r_cv5 = -3.86792137437
+I4r_cv10 = -3.5371662192
+I4r_reject = 0
+# I4r ADF -3.08 (BIC lag 0) against the simulated 5 % -3.87 / 10 % -3.54: does NOT reject -- I2(s) to 2019Q4 residual (two stochastic regressors; constant; T 99)
+I4ship_adf = -2.12318524312
+I4ship_lag = 0
+I4ship_cv5 = -2.94355502038
+I4ship_cv10 = -2.62845986359
+I4ship_reject = 0
+# I4ship ADF -2.12 (BIC lag 0) against the simulated 5 % -2.94 / 10 % -2.63: does NOT reject -- the SHIPPED gap AU_M_O - log AU_M at the imposed slopes (a control; T 125)
+I4ship_adf1 = -2.52480173223
+I4ship_adf4 = -2.27152624142
+#    control: ADF(1) -2.52, ADF(4) -2.27 on the shipped gap (DESIGN.md records -2.52 against -2.86)
+#  
+# === PASS-THROUGH: the prices block frame (df_ols, NW(4)), candidate rows from 1994Q1 ===
+# T1 au_pmne_rho    +0.1380038250 (record +0.1380038250) NW t 2.78 (report 2.78), n 130 (report 130)
+T1_pmne_rho = 0.138003824985
+T1_pmne_rho_t = 2.78473321751
+# T1 au_pmne_alpha  +0.2062416673 (record +0.2062416673) NW t 0.79 (report 0.79), n 130 (report 130)
+T1_pmne_alpha = 0.206241667318
+T1_pmne_alpha_t = 0.787324601164
+# T1 au_pmne_sr     +0.6379251761 (record +0.6379251761) NW t 17.50 (report 17.50), n 130 (report 130)
+T1_pmne_sr = 0.637925176055
+T1_pmne_sr_t = 17.4962201643
+# T1 au_pmne_ecm    +0.1567377033 (record +0.1567377033) NW t 3.66 (report 3.66), n 130 (report 130)
+T1_pmne_ecm = 0.156737703331
+T1_pmne_ecm_t = 3.65849429653
+SELFCHECK T1: PASS
+T1_n = 130
+T1_first = 1994Q1
+T1_last = 2026Q2
+T1_ecm_notrend = 0.0181732321038
+T1_ecm_notrend_t = 2.33195109927
+# T1 control: the fit with no target trend gives EC +0.0182 (t 2.33) beside the with-trend +0.1567 (prices_block_report.txt:7 records +0.0182, t 2.33)
+launch_REL = -23.8611663973
+win12_REL = -16.227931689
+rec_pt_ne = 0.56
+# launch 2026Q2: AU_PCM_AUD_L - AU_PQ_NM_CYC -23.861 % (12-quarter window mean -16.228; sample range -35.2 to +27.2)
+T2_b = 0.579140329724
+T2_b_se = 0.0500364040406
+T2_b_t0 = 11.5743795108
+T2_b_trec = 0.382528083113
+T2_n = 128
+T2_first = 1994Q1
+T2_last = 2025Q4
+T2_b_notrend = 1.44099370325
+T2_b_notrend_se = 0.149351518386
+T2_b_notrend_trec = 5.8987930807
+# T2 dynamic OLS 1994Q1..2025Q4 (constant, linear trend, trend to 2011Q3, leads/lags -2..+2): pass-through b +0.5791 (NW s.e. 0.0500, t 11.57; against 0.56: +0.38), n 128
+# T2 read without the trends: b +1.4410 (NW s.e. 0.1494; against 0.56: +5.90) -- the trends and the level loading compete
+T2_d_w = -0.0191403297235
+T2_launch_gap_pct = -0.456710592433
+# T2 implied au_pmne_w 0.4209 (d -0.0191): a Tier D edit would open a launch gap of -0.457 % in the error correction (rule: Tier D only if under 0.5 % in size)
+T3_pmne_rho = 0.135483866476
+T3_pmne_rho_t = 2.73985359263
+T3_pmne_alpha = 0.197301628786
+T3_pmne_alpha_t = 0.75525991218
+T3_pmne_sr = 0.639691583419
+T3_pmne_sr_t = 17.5039053631
+T3_pmne_ecm = 0.154408087325
+T3_pmne_ecm_t = 3.57010324266
+# T3 the short run at b 0.5791: rho +0.1355 (t 2.74), alpha +0.1973 (t 0.76), sr +0.6397 (t 17.50), ecm +0.1544 (t 3.57)
+T4n_adf = -2.40759968943
+T4n_lag = 0
+T4n_cv5 = -3.34800469897
+T4n_cv10 = -3.07349322481
+T4n_reject = 0
+# T4n ADF -2.41 (BIC lag 0) against the simulated 5 % -3.35 / 10 % -3.07: does NOT reject -- static levels, constant only (b 1.3869; two variables, the MacKinnon case; T 130)
+T4p_adf = -4.08559791166
+T4p_lag = 2
+T4p_cv5 = -4.31145744507
+T4p_cv10 = -4.03698163586
+T4p_reject = 0
+# T4p ADF -4.09 (BIC lag 2) against the simulated 5 % -4.31 / 10 % -4.04: does NOT reject -- static levels with row PMT's two trends (b 0.5976; kink fixed at 2011Q3; simulated; T 130)
+T4n_b = 1.38692090563
+T4p_b = 0.597649364425
+T4h_adf = -2.64668125106
+T4h_lag = 0
+T4h_cv5 = -2.85407049728
+T4h_cv10 = -2.58586378559
+T4h_reject = 0
+# T4h ADF -2.65 (BIC lag 0) against the simulated 5 % -2.85 / 10 % -2.59: does NOT reject -- CONTROL: homogeneity at the ported pass-through 0.56, 1994Q1..2026Q2 (register 1.-1158 records EG ADF -2.4 on 1994Q1-2026Q1)
+T4h_adf1 = -2.391232802
+T4h_adf4 = -2.2140672341
+#    control: ADF(1) -2.39, ADF(4) -2.21
+#  
+# every number above is a READ of the dbase histories; the candidates are decided by tools/oe2_devset.py from this file (spec section 4 rule M, K1-K3, K7)
+OE2 PROBE: DONE

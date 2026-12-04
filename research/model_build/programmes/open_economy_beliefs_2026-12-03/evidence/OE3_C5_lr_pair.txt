@@ -1,0 +1,61 @@
+OE3 C5 -- IO against C (they differ only in au_oe3_k, which multiplies the change of the commodity trend); R0 rows; a READ
+  IO: run stamp: 2026-12-04 16:31:37 | consumption_joint.mod 3a36c742a954 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+  C:  run stamp: 2026-12-04 16:38:40 | consumption_joint.mod 428e4807824c | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+  eps_tot_perm    AU_G               IO    +0.290603 REPORT                 | C    +0.311305 REPORT                
+  eps_tot_perm    AU_HH_COR          IO    +0.986562 REPORT                 | C    +0.886121 REPORT                
+  eps_tot_perm    AU_H_GAP           IO    +0.084210 REPORT                 | C    +0.036820 REPORT                
+  eps_tot_perm    AU_I10Y_GAP        IO    +0.017998 REPORT                 | C    -0.001814 REPORT                
+  eps_tot_perm    AU_IB              IO    +1.430071 REPORT                 | C    +1.474591 REPORT                
+  eps_tot_perm    AU_IG              IO    +0.294314 REPORT                 | C    +0.314730 REPORT                
+  eps_tot_perm    AU_IH              IO    -0.031465 REPORT                 | C    +0.007950 REPORT                
+  eps_tot_perm    AU_INC_OUT_GAP     IO    +0.550818 REPORT                 | C    +0.557633 REPORT                
+  eps_tot_perm    AU_I_AU            IO    +0.078082 REPORT                 | C    -0.007872 REPORT                
+  eps_tot_perm    AU_K               IO    +0.809904 REPORT                 | C    +0.865743 REPORT                
+  eps_tot_perm    AU_KB_NM           IO    +0.093705 REPORT                 | C    +0.326664 REPORT                
+  eps_tot_perm    AU_LFP_GAP         IO    +0.034083 REPORT                 | C    -0.003036 REPORT                
+  eps_tot_perm    AU_M               IO    +2.302733 REPORT                 | C    +2.365594 REPORT                
+  eps_tot_perm    AU_N               IO    +0.052553 REPORT                 | C    -0.004758 REPORT                
+  eps_tot_perm    AU_NFA_GDP         IO    -7.943242 REPORT                 | C   -15.588860 REPORT                
+  eps_tot_perm    AU_PI_AU           IO    +0.030560 REPORT                 | C    -0.004027 REPORT                
+  eps_tot_perm    AU_PQ              IO    +1.381243 REPORT                 | C    -0.617345 REPORT                
+  eps_tot_perm    AU_Q_NMK_L         IO    +0.443418 REPORT                 | C    +0.419442 REPORT                
+  eps_tot_perm    AU_RW_L            IO    -0.239837 REPORT                 | C    -0.073594 REPORT                
+  eps_tot_perm    AU_TB_GAP          IO    +0.534345 REPORT                 | C    +0.477330 REPORT                
+  eps_tot_perm    AU_U               IO    -0.034030 REPORT                 | C    +0.003104 REPORT                
+  eps_tot_perm    AU_U_GAP           IO    -0.034030 REPORT                 | C    +0.003104 REPORT                
+  eps_tot_perm    AU_W               IO    +1.714281 REPORT                 | C    -0.250097 REPORT                
+  eps_tot_perm    AU_W_G_GAP         IO    +1.778137 REPORT                 | C    +1.165198 REPORT                
+  eps_tot_perm    AU_X               IO    +1.132834 REPORT                 | C    +0.833527 REPORT                
+  eps_tot_perm    AU_YER             IO    +0.550762 REPORT                 | C    +0.427058 REPORT                
+  eps_tot_perm    AU_YHAT_NM_DEM     IO    +0.168477 REPORT                 | C    +0.035716 REPORT                
+  eps_tot_perm    AU_YSTAR_L         IO    +0.295133 REPORT                 | C    +0.315432 REPORT                
+  eps_tot_perm    AU_Y_GAP           IO    +0.255630 REPORT                 | C    +0.111626 REPORT                
+  eps_tot_perm    RER                IO    -3.173620 REPORT                 | C    -3.730809 REPORT                
+  eps_tot_perm    cpi_infl           IO    +0.030560 REPORT                 | C    -0.004027 REPORT                
+  eps_tot_perm    real_wage          IO    +0.054986 REPORT                 | C    +0.241573 REPORT                
+  eps_tot_perm    relp_g             IO    +0.043984 REPORT                 | C    +0.200953 REPORT                
+  eps_tot_perm    relp_m             IO    +8.187086 REPORT                 | C    +7.471746 REPORT                
+  eps_tot_perm    va_defl_infl       IO    +0.032312 REPORT                 | C    -0.004867 REPORT                
+C5 LR: PASS -- 35 row(s) differ (tolerance 2e-06 on dev@T/2, dev@T-40, dev@T; verdict equal), 0 outside eps_tot_perm
+
+  section 5b, AU_NFA_GDP at Q200 (R0): value and verdict per run
+    eps_c           N    -1.042658 CONVERGING HDEP          | IO    -1.368569 CONVERGING HDEP          | C    -1.368569 CONVERGING HDEP         
+    eps_eff_bar     N    -0.958175 REPORT                   | IO    -1.088087 REPORT                   | C    -1.088087 REPORT                  
+    eps_eff_wdr     N    +0.631357 REPORT                   | IO    +1.098434 REPORT                   | C    +1.098434 REPORT                  
+    eps_g           N    +0.446491 FAIL MOVING HDEP         | IO    -0.133851 CONVERGING HDEP          | C    -0.133851 CONVERGING HDEP         
+    eps_hours_bar   N    -0.078483 REPORT                   | IO    +0.618560 REPORT                   | C    +0.618560 REPORT                  
+    eps_i           N    +0.470539 FAIL MOVING HDEP         | IO    +0.681892 CONVERGING HDEP          | C    +0.681892 CONVERGING HDEP         
+    eps_pQ_nm       N    +1.669388 FAIL MOVING HDEP         | IO    +2.357791 FAIL MOVING HDEP         | C    +2.357791 FAIL MOVING HDEP        
+    eps_part_bar    N    -0.034574 REPORT                   | IO    +0.704194 REPORT                   | C    +0.704194 REPORT                  
+    eps_pibar_au    N    -2.021763 FAIL MOVING HDEP         | IO    -1.619375 CONVERGING HDEP          | C    -1.619375 CONVERGING HDEP         
+    eps_pibar_perm  N    +0.405654 REPORT                   | IO    +0.769041 REPORT                   | C    +0.769041 REPORT                  
+    eps_pop_bar_B   N    -0.044754 REPORT                   | IO    +0.684226 REPORT                   | C    +0.684226 REPORT                  
+    eps_pop_wdr     N    +1.544396 REPORT                   | IO    +2.874274 REPORT                   | C    +2.874274 REPORT                  
+    eps_s           N    -2.152747 FAIL MOVING HDEP         | IO    -0.816331 FAIL MOVING HDEP         | C    -0.816331 FAIL MOVING HDEP        
+    eps_tot_perm    N   -17.342773 REPORT                   | IO    -7.943242 REPORT                   | C   -15.588860 REPORT                  
+    eps_tp          N    +0.694771 FAIL MOVING HDEP         | IO    +0.342109 CONVERGING HDEP          | C    +0.342109 CONVERGING HDEP         
+    eps_ustar_A     N    +0.851739 REPORT                   | IO    +2.037923 REPORT                   | C    +2.037923 REPORT                  
+    eps_ustar_B     N    +0.117405 CONVERGING HDEP          | IO    -0.126727 FAIL MOVING HDEP         | C    -0.126727 FAIL MOVING HDEP        
+    eps_wdr_perm    N    +1.604589 REPORT                   | IO    +2.181921 REPORT                   | C    +2.181921 REPORT                  
+C5 PANEL: PASS -- (tolerance max(1e-06, 1e-05 x |value|); the official C5 instrument is dev_panel_diff.py) 0 of 372 cells outside eps_tot_perm differ at the printed precision
+OE3 C5 PAIR: DONE (C5 LR PASS, C5 PANEL PASS)

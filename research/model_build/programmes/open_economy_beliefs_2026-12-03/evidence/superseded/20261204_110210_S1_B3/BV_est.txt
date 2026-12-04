@@ -1,0 +1,82 @@
+PROBE BV-P1 (bv_est.m) -- row BV1, programme OB (register 1.-1238; specs/BV_SPEC.md). Repository /Users/davidstephan/Documents/AUSPAC
+run 04-Dec-2026 11:01:47
+
+FRAME: auspac/data/dbase.mat + belief_core_dbase (the mint frame), 1993Q1..2026Q2, 134 quarters; dbase_updated for SC1-sim, SC2 and the AU_PI_M FRAME-EXCEPTION (its mint-frame history is its own ported law)
+
+PROVENANCE (state, class, source, first..last finite, sd):
+  AU_YHAT_NM       fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.0108138  in class bounds
+  AU_I_GAP         percent  dbase.mat                                                  1993Q1..2026Q2  sd 0.452147  in class bounds
+  AU_I_GAP_LAG     percent  the exact lag of AU_I_GAP (built here)                     1993Q2..2026Q2  sd 0.453718  in class bounds
+  AU_PI_GAP        percent  dbase.mat                                                  1993Q2..2026Q2  sd 0.579389  in class bounds
+  AU_U_GAP         percent  dbase.mat                                                  1993Q1..2026Q2  sd 0.80955  in class bounds
+  AU_QM_GAP        fraction dbase.mat                                                  1993Q1..2026Q2  sd 0.0248169  in class bounds
+  AU_YHAT_NMK_GAP  fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.0098191  in class bounds
+  AU_YHAT_DW_GAP   fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.00466436  in class bounds
+  AU_S_GAP         percent  dbase.mat                                                  1993Q1..2026Q2  sd 8.00908  in class bounds
+  AU_S_GAP_LAG     percent  belief_core_dbase (its own ported law on observed forcing) 1993Q2..2026Q2  sd 7.94546  in class bounds
+  AU_G_GAP         fraction belief_core_dbase (its own ported law on observed forcing) 1993Q2..2026Q2  sd 0.0547432  in class bounds
+  AU_YHAT_US       percent  dbase.mat                                                  1993Q1..2026Q2  sd 1.82931  in class bounds
+  AU_DPCOM         fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.0623046  in class bounds
+  AU_PIBAR         percent  dbase.mat                                                  1993Q1..2026Q2  sd 0.0393676  WARN: outside the class bounds (not an estimable row state)
+  AU_PI_M          percent  belief_core_dbase (its own ported law on observed forcing) 1993Q1..2026Q2  sd 2.08039  in class bounds
+  (AU_DPCOM upper bound 0.5: a quarterly log change of commodity prices; a x100 error gives sd of order 5)
+
+SELF-CHECK SC1 (the residual identity at the PORTED values, to 1e-10, where both are finite):
+  SC1-mint IS     AU_YHAT_NM       132 quarters, max |e_probe - e_law| 5.20e-18 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 3.47e-18 -> PASS
+  SC2      IS     AU_YHAT_NM       against dbase_updated AU_BS_YHAT_NM: isequaln: PASS
+  SC1-mint QM     AU_QM_GAP        132 quarters, max |e_probe - e_law| 6.94e-18 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 6.94e-18 -> PASS
+  SC2      QM     AU_QM_GAP        against dbase_updated AU_BS_QM_GAP: isequaln: PASS
+  SC1-mint PI     AU_PI_GAP        132 quarters, max |e_probe - e_law| 5.55e-17 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 1.11e-16 -> PASS
+  SC2      PI     AU_PI_GAP        against dbase_updated AU_BS_PI_GAP: isequaln: PASS
+  SC1-mint U      AU_U_GAP         133 quarters, max |e_probe - e_law| 1.11e-16 -> PASS
+           SC1-sim (frame G-OMIT) 133 quarters, 1.11e-16 -> PASS
+  SC2      U      AU_U_GAP         against dbase_updated AU_BS_U_GAP: isequaln: PASS
+  SC1-mint I      AU_I_GAP         132 quarters, max |e_probe - e_law| 1.67e-16 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 1.67e-16 -> PASS
+  SC2      I      AU_I_GAP         against dbase_updated AU_BS_I_GAP: isequaln: PASS
+  SC1-mint US     AU_YHAT_US       133 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+           SC1-sim (frame G-OMIT) 133 quarters, 0.00e+00 -> PASS
+  SC2      US     AU_YHAT_US       against dbase_updated AU_BS_YHAT_US: isequaln: PASS
+  SC1-mint S      AU_S_GAP         133 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+           SC1-sim (frame G-OMIT) 133 quarters, 0.00e+00 -> PASS
+  SC2      S      AU_S_GAP         against dbase_updated AU_BS_S_GAP: isequaln: PASS
+  SC1-mint DW     AU_YHAT_DW_GAP   132 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 0.00e+00 -> PASS
+  SC2      DW     AU_YHAT_DW_GAP   against dbase_updated AU_BS_YHAT_DW_GAP: isequaln: PASS
+  SC1-mint NMK    AU_YHAT_NMK_GAP  132 quarters, max |e_probe - e_law| 1.73e-18 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 1.73e-18 -> PASS
+  SC2      NMK    AU_YHAT_NMK_GAP  against dbase_updated AU_BS_YHAT_NMK_GAP: isequaln: PASS
+  SC1-mint DPCOM  AU_DPCOM         132 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+  SC2      DPCOM  AU_DPCOM         against dbase_updated AU_DPCOM: isequaln: PASS
+  SC1-mint PIM    AU_PI_M          132 quarters, max |e_probe - e_law| 3.55e-15 -> PASS
+  SC2      PIM    AU_PI_M          against dbase_updated AU_PI_M: isequaln: PASS
+  SC1 PLANT nobridge_us  (IS row): max |e_probe - e_law| 2.88e-02 -> FAILS, as required
+  SC1 PLANT lag_pi       (IS row): max |e_probe - e_law| 1.50e-02 -> FAILS, as required
+  law residual (no estimable row) AU_I_GAP_LAG     133 quarters, sd 0, max |e| 0
+  law residual (no estimable row) AU_S_GAP_LAG     133 quarters, sd 0, max |e| 0
+  law residual (no estimable row) AU_G_GAP         132 quarters, sd 0.01701, max |e| 0.0472
+  law residual (no estimable row) AU_PIBAR         133 quarters, sd 0.01222, max |e| 0.0661
+
+E1 OLS, EQUATION BY EQUATION (primary: one dummy per quarter 2020Q1..2021Q4; no intercept; restrictions as the reference)
+  row    coefficient                  ported   estimate        se       t0 t_anchor     t_NW  status    T, window
+  IS     bc_lambda_q                 +0.6769    +0.6769    0.0906    +1.00    -6.47    +1.25  KEPT      132, 1993Q3..2026Q2
+  IS     bc_sigma_q                  +0.0042 -0.0024103   0.00118    -2.04    -5.59    -2.76  ESTIMATED 132, 1993Q3..2026Q2
+  IS     bc_delta                    +0.0033    +0.0033    0.0408    +0.74    +0.66    +0.68  KEPT      132, 1993Q3..2026Q2
+  IS     unrestricted fit: bc_lambda_q +0.090443 (t0 +1.00, t_anchor -6.47); bc_sigma_q -0.0027347 (t0 -2.66, t_anchor -6.74); bc_delta +0.030096 (t0 +0.74, t_anchor +0.66); R2 0.538, DW 1.86; intercept diagnostic -3.612e-05 (t -0.05)   ** A SIGNIFICANT WRONG-SIGNED ESTIMATE: FOR THE PRINCIPAL (never overridden)
+  QM     bc_rho_qm_belief            +0.6301   +0.62184    0.0707    +8.80    -0.12    +9.18  ESTIMATED 133, 1993Q2..2026Q2
+  QM     bc_psi_qm_wd_belief         +0.0467    +0.0467    0.0995    +0.81    +0.34    +0.83  KEPT      133, 1993Q2..2026Q2
+  QM     unrestricted fit: bc_rho_qm_belief +0.62107 (t0 +8.75, t_anchor -0.13); bc_psi_qm_wd_belief +0.080125 (t0 +0.81, t_anchor +0.34); R2 0.439, DW 2.12; intercept diagnostic +0.0004217 (t +0.24)
+  PI     bc_lambda_pi_belief         +0.2578   +0.28113    0.0857    +3.28    +0.27    +1.81  ESTIMATED 132, 1993Q3..2026Q2
+  PI     bc_kappa_pi_belief          +5.1182    +5.1182       8.4    -0.66    -1.27    -0.70  KEPT      132, 1993Q3..2026Q2
+  PI     bc_beta_pc_m_belief         +0.0193    +0.0193    0.0229    +0.59    -0.26    +1.07  KEPT      132, 1993Q3..2026Q2
+  PI     bc_gamma_oil_belief         +0.0048    +0.0048   0.00832    +0.69    +0.11    +0.85  KEPT      132, 1993Q3..2026Q2
+  PI     unrestricted fit: bc_lambda_pi_belief +0.26638 (t0 +2.95, t_anchor +0.09); bc_kappa_pi_belief -5.5422 (t0 -0.66, t_anchor -1.27); bc_beta_pc_m_belief +0.013429 (t0 +0.59, t_anchor -0.26); bc_gamma_oil_belief +0.0056993 (t0 +0.69, t_anchor +0.11); R2 0.256, DW 2.12; intercept diagnostic +0.02874 (t +0.61)
+  U      bc_rho_u_gap                +0.8261   +0.93885    0.0237   +39.69    +4.77   +27.34  ESTIMATED 133, 1993Q2..2026Q2
+  U      bc_okun_coeff               -0.1143    -0.1143    0.0247    -0.99    +3.64    -0.77  KEPT      133, 1993Q2..2026Q2
+  U      unrestricted fit: bc_rho_u_gap +0.92997 (t0 +40.97, t_anchor +4.58); bc_okun_coeff -0.024483 (t0 -0.99, t_anchor +3.64); R2 0.943, DW 1.18; intercept diagnostic -0.01862 (t -1.07)
+  I      bc_alpha_i_belief           +0.0294  +0.050409    0.0163    +3.10    +1.29    +2.47  ESTIMATED 132, 1993Q3..2026Q2
+  I      bc_beta_u_belief             +0.048  +0.027104    0.0125    +2.17    -1.67    +1.53  ESTIMATED 132, 1993Q3..2026Q2
+  I      unrestricted fit: bc_alpha_i_belief +0.050409 (t0 +3.10, t_anchor +1.29); bc_beta_u_belief +0.027104 (t0 +2.17, t_anchor -1.67); R2 0.192, DW 0.84; intercept diagnostic -0.009698 (t -1.17)

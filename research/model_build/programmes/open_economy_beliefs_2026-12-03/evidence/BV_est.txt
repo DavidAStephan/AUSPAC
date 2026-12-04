@@ -1,0 +1,194 @@
+PROBE BV-P1 (bv_est.m) -- row BV1, programme OB (register 1.-1238; specs/BV_SPEC.md). Repository /Users/davidstephan/Documents/AUSPAC
+run 04-Dec-2026 11:02:13
+
+FRAME: auspac/data/dbase.mat + belief_core_dbase (the mint frame), 1993Q1..2026Q2, 134 quarters; dbase_updated for SC1-sim, SC2 and the AU_PI_M FRAME-EXCEPTION (its mint-frame history is its own ported law)
+
+PROVENANCE (state, class, source, first..last finite, sd):
+  AU_YHAT_NM       fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.0108138  in class bounds
+  AU_I_GAP         percent  dbase.mat                                                  1993Q1..2026Q2  sd 0.452147  in class bounds
+  AU_I_GAP_LAG     percent  the exact lag of AU_I_GAP (built here)                     1993Q2..2026Q2  sd 0.453718  in class bounds
+  AU_PI_GAP        percent  dbase.mat                                                  1993Q2..2026Q2  sd 0.579389  in class bounds
+  AU_U_GAP         percent  dbase.mat                                                  1993Q1..2026Q2  sd 0.80955  in class bounds
+  AU_QM_GAP        fraction dbase.mat                                                  1993Q1..2026Q2  sd 0.0248169  in class bounds
+  AU_YHAT_NMK_GAP  fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.0098191  in class bounds
+  AU_YHAT_DW_GAP   fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.00466436  in class bounds
+  AU_S_GAP         percent  dbase.mat                                                  1993Q1..2026Q2  sd 8.00908  in class bounds
+  AU_S_GAP_LAG     percent  belief_core_dbase (its own ported law on observed forcing) 1993Q2..2026Q2  sd 7.94546  in class bounds
+  AU_G_GAP         fraction belief_core_dbase (its own ported law on observed forcing) 1993Q2..2026Q2  sd 0.0547432  in class bounds
+  AU_YHAT_US       percent  dbase.mat                                                  1993Q1..2026Q2  sd 1.82931  in class bounds
+  AU_DPCOM         fraction dbase.mat                                                  1993Q2..2026Q2  sd 0.0623046  in class bounds
+  AU_PIBAR         percent  dbase.mat                                                  1993Q1..2026Q2  sd 0.0393676  WARN: outside the class bounds (not an estimable row state)
+  AU_PI_M          percent  belief_core_dbase (its own ported law on observed forcing) 1993Q1..2026Q2  sd 2.08039  in class bounds
+  (AU_DPCOM upper bound 0.5: a quarterly log change of commodity prices; a x100 error gives sd of order 5)
+
+SELF-CHECK SC1 (the residual identity at the PORTED values, to 1e-10, where both are finite):
+  SC1-mint IS     AU_YHAT_NM       132 quarters, max |e_probe - e_law| 5.20e-18 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 3.47e-18 -> PASS
+  SC2      IS     AU_YHAT_NM       against dbase_updated AU_BS_YHAT_NM: isequaln: PASS
+  SC1-mint QM     AU_QM_GAP        132 quarters, max |e_probe - e_law| 6.94e-18 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 6.94e-18 -> PASS
+  SC2      QM     AU_QM_GAP        against dbase_updated AU_BS_QM_GAP: isequaln: PASS
+  SC1-mint PI     AU_PI_GAP        132 quarters, max |e_probe - e_law| 5.55e-17 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 1.11e-16 -> PASS
+  SC2      PI     AU_PI_GAP        against dbase_updated AU_BS_PI_GAP: isequaln: PASS
+  SC1-mint U      AU_U_GAP         133 quarters, max |e_probe - e_law| 1.11e-16 -> PASS
+           SC1-sim (frame G-OMIT) 133 quarters, 1.11e-16 -> PASS
+  SC2      U      AU_U_GAP         against dbase_updated AU_BS_U_GAP: isequaln: PASS
+  SC1-mint I      AU_I_GAP         132 quarters, max |e_probe - e_law| 1.67e-16 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 1.67e-16 -> PASS
+  SC2      I      AU_I_GAP         against dbase_updated AU_BS_I_GAP: isequaln: PASS
+  SC1-mint US     AU_YHAT_US       133 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+           SC1-sim (frame G-OMIT) 133 quarters, 0.00e+00 -> PASS
+  SC2      US     AU_YHAT_US       against dbase_updated AU_BS_YHAT_US: isequaln: PASS
+  SC1-mint S      AU_S_GAP         133 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+           SC1-sim (frame G-OMIT) 133 quarters, 0.00e+00 -> PASS
+  SC2      S      AU_S_GAP         against dbase_updated AU_BS_S_GAP: isequaln: PASS
+  SC1-mint DW     AU_YHAT_DW_GAP   132 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 0.00e+00 -> PASS
+  SC2      DW     AU_YHAT_DW_GAP   against dbase_updated AU_BS_YHAT_DW_GAP: isequaln: PASS
+  SC1-mint NMK    AU_YHAT_NMK_GAP  132 quarters, max |e_probe - e_law| 1.73e-18 -> PASS
+           SC1-sim (frame G-OMIT) 132 quarters, 1.73e-18 -> PASS
+  SC2      NMK    AU_YHAT_NMK_GAP  against dbase_updated AU_BS_YHAT_NMK_GAP: isequaln: PASS
+  SC1-mint DPCOM  AU_DPCOM         132 quarters, max |e_probe - e_law| 0.00e+00 -> PASS
+  SC2      DPCOM  AU_DPCOM         against dbase_updated AU_DPCOM: isequaln: PASS
+  SC1-mint PIM    AU_PI_M          132 quarters, max |e_probe - e_law| 3.55e-15 -> PASS
+  SC2      PIM    AU_PI_M          against dbase_updated AU_PI_M: isequaln: PASS
+  SC1 PLANT nobridge_us  (IS row): max |e_probe - e_law| 2.88e-02 -> FAILS, as required
+  SC1 PLANT lag_pi       (IS row): max |e_probe - e_law| 1.50e-02 -> FAILS, as required
+  law residual (no estimable row) AU_I_GAP_LAG     133 quarters, sd 0, max |e| 0
+  law residual (no estimable row) AU_S_GAP_LAG     133 quarters, sd 0, max |e| 0
+  law residual (no estimable row) AU_G_GAP         132 quarters, sd 0.01701, max |e| 0.0472
+  law residual (no estimable row) AU_PIBAR         133 quarters, sd 0.01222, max |e| 0.0661
+
+E1 OLS, EQUATION BY EQUATION (primary: one dummy per quarter 2020Q1..2021Q4; no intercept; restrictions as the reference)
+  row    coefficient                  ported   estimate        se       t0 t_anchor     t_NW  status    T, window
+  IS     bc_lambda_q                 +0.6769    +0.6769    0.0906    +1.00    -6.47    +1.25  KEPT      132, 1993Q3..2026Q2
+  IS     bc_sigma_q                  +0.0042 -0.0024103   0.00118    -2.04    -5.59    -2.76  ESTIMATED 132, 1993Q3..2026Q2
+  IS     bc_delta                    +0.0033    +0.0033    0.0408    +0.74    +0.66    +0.68  KEPT      132, 1993Q3..2026Q2
+  IS     unrestricted fit: bc_lambda_q +0.090443 (t0 +1.00, t_anchor -6.47); bc_sigma_q -0.0027347 (t0 -2.66, t_anchor -6.74); bc_delta +0.030096 (t0 +0.74, t_anchor +0.66); R2 0.538, DW 1.86; intercept diagnostic -3.612e-05 (t -0.05)   ** A SIGNIFICANT WRONG-SIGNED ESTIMATE: FOR THE PRINCIPAL (never overridden)
+  QM     bc_rho_qm_belief            +0.6301   +0.62184    0.0707    +8.80    -0.12    +9.18  ESTIMATED 133, 1993Q2..2026Q2
+  QM     bc_psi_qm_wd_belief         +0.0467    +0.0467    0.0995    +0.81    +0.34    +0.83  KEPT      133, 1993Q2..2026Q2
+  QM     unrestricted fit: bc_rho_qm_belief +0.62107 (t0 +8.75, t_anchor -0.13); bc_psi_qm_wd_belief +0.080125 (t0 +0.81, t_anchor +0.34); R2 0.439, DW 2.12; intercept diagnostic +0.0004217 (t +0.24)
+  PI     bc_lambda_pi_belief         +0.2578   +0.28113    0.0857    +3.28    +0.27    +1.81  ESTIMATED 132, 1993Q3..2026Q2
+  PI     bc_kappa_pi_belief          +5.1182    +5.1182       8.4    -0.66    -1.27    -0.70  KEPT      132, 1993Q3..2026Q2
+  PI     bc_beta_pc_m_belief         +0.0193    +0.0193    0.0229    +0.59    -0.26    +1.07  KEPT      132, 1993Q3..2026Q2
+  PI     bc_gamma_oil_belief         +0.0048    +0.0048   0.00832    +0.69    +0.11    +0.85  KEPT      132, 1993Q3..2026Q2
+  PI     unrestricted fit: bc_lambda_pi_belief +0.26638 (t0 +2.95, t_anchor +0.09); bc_kappa_pi_belief -5.5422 (t0 -0.66, t_anchor -1.27); bc_beta_pc_m_belief +0.013429 (t0 +0.59, t_anchor -0.26); bc_gamma_oil_belief +0.0056993 (t0 +0.69, t_anchor +0.11); R2 0.256, DW 2.12; intercept diagnostic +0.02874 (t +0.61)
+  U      bc_rho_u_gap                +0.8261   +0.93885    0.0237   +39.69    +4.77   +27.34  ESTIMATED 133, 1993Q2..2026Q2
+  U      bc_okun_coeff               -0.1143    -0.1143    0.0247    -0.99    +3.64    -0.77  KEPT      133, 1993Q2..2026Q2
+  U      unrestricted fit: bc_rho_u_gap +0.92997 (t0 +40.97, t_anchor +4.58); bc_okun_coeff -0.024483 (t0 -0.99, t_anchor +3.64); R2 0.943, DW 1.18; intercept diagnostic -0.01862 (t -1.07)
+  I      bc_alpha_i_belief           +0.0294  +0.050409    0.0163    +3.10    +1.29    +2.47  ESTIMATED 132, 1993Q3..2026Q2
+  I      bc_beta_u_belief             +0.048  +0.027104    0.0125    +2.17    -1.67    +1.53  ESTIMATED 132, 1993Q3..2026Q2
+  I      unrestricted fit: bc_alpha_i_belief +0.050409 (t0 +3.10, t_anchor +1.29); bc_beta_u_belief +0.027104 (t0 +2.17, t_anchor -1.67); R2 0.192, DW 0.84; intercept diagnostic -0.009698 (t -1.17)
+  US     bc_lambda_q_us_belief       +0.8954   +0.95317    0.0259   +36.75    +2.23   +36.19  ESTIMATED 133, 1993Q2..2026Q2
+  US     unrestricted fit: bc_lambda_q_us_belief +0.95317 (t0 +36.75, t_anchor +2.23); R2 0.929, DW 1.47; intercept diagnostic -0.007021 (t -0.15)
+  S      bc_rho_s_belief              +0.775   +0.90072    0.0393   +22.92    +3.20   +21.10  ESTIMATED 133, 1993Q2..2026Q2
+  S      unrestricted fit: bc_rho_s_belief +0.90072 (t0 +22.92, t_anchor +3.20); R2 0.812, DW 1.52; intercept diagnostic -0.2391 (t -0.75)
+  DW     bc_rho_dw                    +0.945   +0.89608    0.0396   +22.61    -1.23   +23.97  ESTIMATED 132, 1993Q3..2026Q2
+  DW     unrestricted fit: bc_rho_dw +0.89608 (t0 +22.61, t_anchor -1.23); R2 0.811, DW 0.44; intercept diagnostic +2.705e-05 (t +0.14)
+  NMK    bc_rho_nmk                  +0.2134   +0.23435    0.0922    +2.54    +0.23    +1.33  ESTIMATED 132, 1993Q3..2026Q2
+  NMK    bc_beta_nmk_xed               +0.08      +0.08    0.0422    -0.40    -2.29    -0.38  KEPT      132, 1993Q3..2026Q2
+  NMK    bc_beta_nmk_c                 +0.12      +0.12    0.0945    -0.98    -2.25    -0.73  KEPT      132, 1993Q3..2026Q2
+  NMK    unrestricted fit: bc_rho_nmk +0.24377 (t0 +2.67, t_anchor +0.33); bc_beta_nmk_xed -0.016751 (t0 -0.40, t_anchor -2.29); bc_beta_nmk_c -0.092659 (t0 -0.98, t_anchor -2.25); R2 0.394, DW 2.02; intercept diagnostic -0.0003717 (t -0.51)
+  DPCOM  bc_rho_pcom                 +0.3839   +0.49553    0.0789    +6.28    +1.41    +6.56  ESTIMATED 132, 1993Q3..2026Q2
+  DPCOM  unrestricted fit: bc_rho_pcom +0.49553 (t0 +6.28, t_anchor +1.41); R2 0.315, DW 1.85; intercept diagnostic +0.0007215 (t +0.15)
+  PIM    bc_rho_pm                    +0.223     +0.223     0.147    +1.79    +0.28    +1.80  KEPT      132, 1993Q3..2026Q2
+  PIM    bc_b_pm_s_belief              +54.9      +54.9        11    +0.01    -4.99    +0.01  KEPT      132, 1993Q3..2026Q2
+  PIM    unrestricted fit: bc_rho_pm +0.2636 (t0 +1.79, t_anchor +0.28); bc_b_pm_s_belief +0.12757 (t0 +0.01, t_anchor -4.99); R2 0.131, DW 2.00; intercept diagnostic -0.3878 (t -1.62)
+
+ARMS (unrestricted fits; the rule reads the primary arm only):
+  IS     q6 (the reference six dummies 2020Q1..2021Q2)  bc_lambda_q +0.016414 (t +0.18); bc_sigma_q -0.0029971 (t -2.84); bc_delta +0.034358 (t +0.81) (T 132)
+  IS     none (no dummies)                              bc_lambda_q +0.13642 (t +1.46); bc_sigma_q -0.0021249 (t -1.64); bc_delta +0.022961 (t +0.43) (T 132)
+  IS     pre2020 (sample to 2019Q4)                     bc_lambda_q +0.028027 (t +0.29); bc_sigma_q -0.0037491 (t -2.73); bc_delta +0.048611 (t +1.14) (T 106)
+  QM     q6 (the reference six dummies 2020Q1..2021Q2)  bc_rho_qm_belief +0.62301 (t +8.81); bc_psi_qm_wd_belief +0.074558 (t +0.75) (T 133)
+  QM     none (no dummies)                              bc_rho_qm_belief +0.63735 (t +9.41); bc_psi_qm_wd_belief +0.059411 (t +0.66) (T 133)
+  QM     pre2020 (sample to 2019Q4)                     bc_rho_qm_belief +0.63515 (t +8.36); bc_psi_qm_wd_belief +0.087485 (t +0.81) (T 107)
+  PI     q6 (the reference six dummies 2020Q1..2021Q2)  bc_lambda_pi_belief +0.2672 (t +2.96); bc_kappa_pi_belief -8.0465 (t -1.01); bc_beta_pc_m_belief +0.015867 (t +0.70); bc_gamma_oil_belief +0.0054224 (t +0.66) (T 132)
+  PI     none (no dummies)                              bc_lambda_pi_belief +0.21445 (t +2.42); bc_kappa_pi_belief -14.865 (t -2.26); bc_beta_pc_m_belief +0.023753 (t +1.00); bc_gamma_oil_belief +0.0076526 (t +0.92) (T 132)
+  PI     pre2020 (sample to 2019Q4)                     bc_lambda_pi_belief +0.098968 (t +0.96); bc_kappa_pi_belief -13.247 (t -1.56); bc_beta_pc_m_belief +0.012457 (t +0.55); bc_gamma_oil_belief +0.0095642 (t +1.04) (T 106)
+  U      q6 (the reference six dummies 2020Q1..2021Q2)  bc_rho_u_gap +0.92526 (t +40.05); bc_okun_coeff -0.0036768 (t -0.15) (T 133)
+  U      none (no dummies)                              bc_rho_u_gap +0.92901 (t +36.41); bc_okun_coeff -0.11062 (t -5.37) (T 133)
+  U      pre2020 (sample to 2019Q4)                     bc_rho_u_gap +0.92555 (t +38.67); bc_okun_coeff -0.012183 (t -0.47) (T 107)
+  I      q6 (the reference six dummies 2020Q1..2021Q2)  bc_alpha_i_belief +0.049574 (t +3.05); bc_beta_u_belief +0.027053 (t +2.17) (T 132)
+  I      none (no dummies)                              bc_alpha_i_belief +0.037799 (t +2.56); bc_beta_u_belief +0.033798 (t +3.00) (T 132)
+  I      pre2020 (sample to 2019Q4)                     bc_alpha_i_belief +0.047702 (t +2.56); bc_beta_u_belief +0.023432 (t +1.76) (T 106)
+  US     q6 (the reference six dummies 2020Q1..2021Q2)  bc_lambda_q_us_belief +0.95635 (t +36.33) (T 133)
+  US     none (no dummies)                              bc_lambda_q_us_belief +0.83604 (t +17.54) (T 133)
+  US     pre2020 (sample to 2019Q4)                     bc_lambda_q_us_belief +0.95847 (t +34.38) (T 107)
+  S      q6 (the reference six dummies 2020Q1..2021Q2)  bc_rho_s_belief +0.902 (t +23.10) (T 133)
+  S      none (no dummies)                              bc_rho_s_belief +0.89923 (t +23.27) (T 133)
+  S      pre2020 (sample to 2019Q4)                     bc_rho_s_belief +0.88734 (t +20.74) (T 107)
+  DW     q6 (the reference six dummies 2020Q1..2021Q2)  bc_rho_dw +0.90066 (t +22.89) (T 132)
+  DW     none (no dummies)                              bc_rho_dw +0.90113 (t +23.35) (T 132)
+  DW     pre2020 (sample to 2019Q4)                     bc_rho_dw +0.89957 (t +21.07) (T 106)
+  NMK    q6 (the reference six dummies 2020Q1..2021Q2)  bc_rho_nmk +0.23423 (t +2.55); bc_beta_nmk_xed -0.013352 (t -0.32); bc_beta_nmk_c -0.13818 (t -1.51) (T 132)
+  NMK    none (no dummies)                              bc_rho_nmk +0.24833 (t +2.69); bc_beta_nmk_xed -0.047908 (t -1.04); bc_beta_nmk_c -0.27766 (t -3.17) (T 132)
+  NMK    pre2020 (sample to 2019Q4)                     bc_rho_nmk +0.16491 (t +1.64); bc_beta_nmk_xed -0.026854 (t -0.59); bc_beta_nmk_c -0.099866 (t -0.97) (T 106)
+  DPCOM  q6 (the reference six dummies 2020Q1..2021Q2)  bc_rho_pcom +0.48288 (t +6.19) (T 132)
+  DPCOM  none (no dummies)                              bc_rho_pcom +0.5066 (t +6.73) (T 132)
+  DPCOM  pre2020 (sample to 2019Q4)                     bc_rho_pcom +0.55093 (t +6.68) (T 106)
+  PIM    q6 (the reference six dummies 2020Q1..2021Q2)  bc_rho_pm +0.30259 (t +2.05); bc_b_pm_s_belief -0.68504 (t -0.06) (T 132)
+  PIM    none (no dummies)                              bc_rho_pm +0.33501 (t +2.34); bc_b_pm_s_belief -3.2659 (t -0.30) (T 132)
+  PIM    pre2020 (sample to 2019Q4)                     bc_rho_pm +0.19695 (t +1.07); bc_b_pm_s_belief +5.3118 (t +0.40) (T 106)
+
+IS ARMS (the fiscal leg; phi_g and rho_g stay PORTED under the AU_G_GAP frozen-state verdict, frozen_states_pin.txt:34):
+  G-FREE: phi_g -0.010235 (se 0.015, t0 -0.68, t_anchor -2.57 against 0.0284), T 132
+    bc_lambda_q    imposed-phi_g +0.090443, G-FREE +0.08541, shift -0.00503 (0.06 se)
+    bc_sigma_q     imposed-phi_g -0.0027347, G-FREE -0.0017344, shift +0.001 (0.97 se)
+    bc_delta       imposed-phi_g +0.030096, G-FREE +0.072279, shift +0.0422 (1.04 se)   ** SHIFT > 1 SE: FOR THE PRINCIPAL
+  G-OMIT (the simulated copy's frame, AU_BS_G_GAP = 0): bc_lambda_q +0.086744 (t +0.98); bc_sigma_q -0.0019994 (t -1.99); bc_delta +0.061104 (t +1.54) (T 132)
+
+READ (i), FOR THE PRINCIPAL (not adoptable: a1_i is imposed, au_pac.mod:1121-1130): a1_i free +0.95374 (se 0.0204, t against 0.93 +1.16); bc_alpha_i_belief +0.052011 (t +3.19); bc_beta_u_belief +0.023139 (t +1.79)
+
+E2 SUR (feasible GLS, flat prior, unrestricted, primary dummies, common window), READ ONLY:
+  IS     bc_lambda_q SUR +0.094278 (se 0.081) | OLS +0.090443; bc_sigma_q SUR -0.0024712 (se 0.000894) | OLS -0.0027347; bc_delta SUR +0.025544 (se 0.0365) | OLS +0.030096
+  QM     bc_rho_qm_belief SUR +0.61264 (se 0.0672) | OLS +0.62107; bc_psi_qm_wd_belief SUR +0.075214 (se 0.0954) | OLS +0.080125
+  PI     bc_lambda_pi_belief SUR +0.24021 (se 0.0766) | OLS +0.26638; bc_kappa_pi_belief SUR -4.9092 (se 6.97) | OLS -5.5422; bc_beta_pc_m_belief SUR +0.025299 (se 0.0189) | OLS +0.013429; bc_gamma_oil_belief SUR -0.0046488 (se 0.00703) | OLS +0.0056993
+  U      bc_rho_u_gap SUR +0.92187 (se 0.0206) | OLS +0.92997; bc_okun_coeff SUR -0.015804 (se 0.02) | OLS -0.024483
+  I      bc_alpha_i_belief SUR +0.056593 (se 0.0126) | OLS +0.050409; bc_beta_u_belief SUR +0.013391 (se 0.0101) | OLS +0.027104
+  US     bc_lambda_q_us_belief SUR +0.9533 (se 0.0213) | OLS +0.95317
+  S      bc_rho_s_belief SUR +0.9486 (se 0.0222) | OLS +0.90072
+  DW     bc_rho_dw SUR +0.89277 (se 0.0365) | OLS +0.89608
+  NMK    bc_rho_nmk SUR +0.28302 (se 0.0785) | OLS +0.24377; bc_beta_nmk_xed SUR +0.0099802 (se 0.0394) | OLS -0.016751; bc_beta_nmk_c SUR -0.16714 (se 0.0836) | OLS -0.092659
+  DPCOM  bc_rho_pcom SUR +0.43482 (se 0.0722) | OLS +0.49553
+  PIM    bc_rho_pm SUR +0.21387 (se 0.0884) | OLS +0.2636; bc_b_pm_s_belief SUR -7.236 (se 6.6) | OLS +0.12757
+  common window 132 quarters (11 rows)
+
+SC3 COMPARATOR (not a gate): our unrestricted fit on the reference window (to 2024Q4, six dummies) beside data/pac_blocks/results_esat_bvar.matport.txt's OLS column in dd units:
+  lambda_q       ours +0.012789 (t +0.14, T 126) | reference OLS +0.7042 in dd units (t +10.44)
+  sigma_q        ours -0.0017953 (t -1.54, T 126) | reference OLS +1.413e-05 in dd units (t +0.12)   SIGN DIFFERS
+  delta          ours +0.078588 (t +1.70, T 126) | reference OLS +0.0031 in dd units (t +0.86)
+  phi_g_belief   ours -0.01088 (t -0.59, T 126) | reference OLS +0.0043 in dd units (t +0.77)   SIGN DIFFERS
+  rho_qm         ours +0.63645 (t +8.89, T 127) | reference OLS +0.652 in dd units (t +9.35)
+  psi_qm_wd      ours +0.070793 (t +0.71, T 127) | reference OLS +0.0066 in dd units (t +0.69)
+  lambda_pi      ours +0.28555 (t +3.10, T 126) | reference OLS +0.2749 in dd units (t +2.81)
+  kappa_pi       ours -7.5773 (t -0.94, T 126) | reference OLS +13.97 in dd units (t +2.07)   SIGN DIFFERS
+  beta_pc_m      ours +0.015953 (t +0.70, T 126) | reference OLS +0.031 in dd units (t +1.41)
+  gamma_oil      ours +0.005458 (t +0.66, T 126) | reference OLS -0.0052 in dd units (t -0.41)   SIGN DIFFERS
+  rho_u          ours +0.92607 (t +39.47, T 127) | reference OLS +0.8003 in dd units (t +17.76)
+  kappa_okun     ours -0.00077357 (t -0.03, T 127) | reference OLS -0.0839 in dd units (t -3.22)
+  alpha_i        ours +0.049677 (t +2.96, T 126) | reference OLS +0.0257 in dd units (t +1.75)
+  beta_u_belief  ours +0.027568 (t +2.17, T 126) | reference OLS +0.086857 in dd units (t +4.30)
+  lambda_q_us    ours +0.95875 (t +35.84, T 127) | reference OLS +0.9587 in dd units (t +35.84)
+  rho_g_belief   (no dd row: frozen state) | reference OLS +0.5969 in dd units (t +8.19)
+
+ADOPTION SETS (a row is adopted whole):
+  IS     set A: out set B: out -- a significant wrong-signed estimate: FOR THE PRINCIPAL
+  QM     set A: IN  set B: out (no estimate rejects its anchor at 5 %)
+  PI     set A: IN  set B: out (no estimate rejects its anchor at 5 %)
+  U      set A: IN  set B: IN  
+  I      set A: IN  set B: out (no estimate rejects its anchor at 5 %)
+  US     set A: IN  set B: IN  
+  S      set A: IN  set B: IN  
+  DW     set A: IN  set B: out (no estimate rejects its anchor at 5 %)
+  NMK    set A: IN  set B: out (no estimate rejects its anchor at 5 %)
+  DPCOM  set A: IN  set B: out (no estimate rejects its anchor at 5 %)
+  PIM    set A: out set B: out -- no coefficient significant against zero
+  wrote bv_est_A.json: 10 ESTIMATED of 22 coefficients
+  wrote bv_est_B.json: 3 ESTIMATED of 22 coefficients
+  residuals PORTED 124 common quarters (pandemic quarters dropped)
+  residuals A      124 common quarters (pandemic quarters dropped)
+  residuals B      124 common quarters (pandemic quarters dropped)
+
+wrote /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV_est.txt, bv_est_A.json, bv_est_B.json, bv_est_resid.mat (1 s)
+PROBE BV-P1: DONE

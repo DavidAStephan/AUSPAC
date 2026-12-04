@@ -1,0 +1,834 @@
+{
+ "rows": [
+  {
+   "key": "BV",
+   "spec": "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/specs/BV_SPEC.md",
+   "summary": "I revised the BV spec in place; it is now revision 1. I checked all seven of the verifier's findings against the source and all seven hold, so none is rejected. Section 11 records where the revision departs from the fix the verifier proposed.\n\n1. Literal sites. A grep of the 57 twelve-decimal literals in the four PV lines confirmed the pilot would abort, and found more sites than the verifier named:\n   - financial.m:375-386, control C5: asserts the literals against archive/au_pac.mod.\n   - apply_review_rows.m:171-176 (ROW 2.2) and :956-959 (ROW MC5): both check the AU_PV_I weight w against business_inv's 0.0442 within 10 %.\n   - apply_review_rows.m:952 (MC5) and :420 (UIP): assert the exact literal strings.\n   - apply_review_rows.m:425: a companion-derived constant, 0.193823687246/100.\n   - apply_review_rows.m:1195 (ROW EU, eu_c): a second, unasserted copy of the AU_PV_PID coefficients.\n   \n   The apply scripts now own all of these. C5 is re-pointed to a generated belief_literals.json, with the archive parse kept as a printed comparison only. R1 fails on any literal site that no script owns. New kill clause K-RKBB: both walls hold only for w in [0.1521, 0.2371] (record 0.2062; au_rkb_i10y 0.10926 from model_facts). bv_pv.m prints this before any pilot. AUSPAC_RKBB is not allowed as a bypass, because setting it switches both walls off.\n\n2. Satellite names and scale. aux_consumption.mod:53 types beta_u_belief as 4.80, which is 100 times the dd value. Eight other parameters carry different names. Section 4 now has a dd name → satellite name (line) → scale table, with w_qn_nm = bc_w_qn_nm + bc_w_qn_ag, and every satellite assignment is asserted once in code with comments stripped (line 52 has a1_i=0.93 inside a comment). Two new controls:\n   - **Companion check:** the dd 15-state companion, built from the regenerated vals, must equal the satellite's on the shared states to 1e-12 in dd units. The one exception is the documented alpha_pc cell, which must differ by exactly -alpha_pc.\n   - **Planted scale test:** doubling beta_u_belief must move AU_PV_I's U_GAP loading the same way on both companions, within 1 % of the change. A x100 error would show a 99 % disagreement.\n\n3. K-GN was wrong. Every gap component's constant is exactly -0.625*(h_AU_PIBAR + h_AU_PI_M); I computed it on the record for six components, with residuals of 3e-20 or less. So those constants must move under any adoption. K-GN now asserts that identity, plus unchanged growth-neutrality scalars, and reports the MC14/MC15 constants with their own asserts as walls. The section 3 sentence is corrected.\n\n4. SC1 could not fail, because OLS residuals are orthogonal to X for any X. It is replaced by a residual identity: the probe's y - X*b_ported must equal the law text parsed independently from belief_core_eqns.inc (mint frame) and from belief_state_eqns.inc (the res_bs_* history), to 1e-10. Planted bridge and lag errors must make it fail. The sd unit-class bounds come from consumption.m:589-590.\n\n5. HY was untested in stage 1. New runs R7b and R8b in the workspace: recalibration and Check RC, the class table in all three regimes, D1, the HY no-shock reference and the sign legs. New clause K-HY.\n\n6. The automatic drop rule is removed. Spectral radius below 1 is the only automatic wall. A failed 0.99 or monotone filter is reported with the responsible row and goes to the principal (R89; the CLAUDE.md rule against overriding a significant estimate).\n\n7. The fiscal frame is corrected: the mint copy's AU_G_GAP varies (belief_core_dbase.m:38-50). phi_g and rho_g stay ported under the AU_G_GAP frozen-state verdict (frozen_states_pin.txt:34). The primary IS row imposes phi_g on the mint frame, with G-FREE and G-OMIT arms printed beside it.\n\n8. Smaller corrections:\n   - The h_pac lag-1 count is 223, not 211.\n   - §4 4.9 is now described as adjacent, not discharged. I found no dd constant pinned to the belief companion, so the doctrine has nothing to re-pin here.\n   - The null patch's byte-identity check moved into R1.\n   - R4 runs only if the devcache record panel is missing. It exists for b7e77fdc54fb today, so R4 is skipped unless the record changes.\n\nAbout 70 MATLAB minutes if set A passes; R8/R8b add 50 if set B is needed.",
+   "rulings": [
+    "Insulated belief VAR (closed list; register §5 :14662-14664): design closed, magnitudes diagnostic only: K-INS (laws read the same states, same shocks, belief_partner.m untouched, masked .inc identical)",
+    "§4 4.9 (:13777-13803): dd-companion re-mint gated on estimating a DIFF-FORM law; this row is adjacent, not its gate; its pinning rider has no dd counterpart found: bv_param_diff.py lists any parameter that moves",
+    "R89 (§1.-579, :3363): insignificant keeps the family value, a significant estimate is never overridden: per-coefficient |t0|>=1.96 rule, and no automatic system-level drop (0.99/monotone failures go FOR THE PRINCIPAL)",
+    "CLAUDE.md hard rule: never impose a stylised fact against a significant estimate: the reference's retention filters report, they do not drop",
+    "R272 (§1.-900): history is actual data, not proxies: SC2 and no law-generated regressand (SC1 detects an identically zero residual)",
+    "R351/R352 (§1.-1042/-1043): belief states = the data history of their gaps, AU_BS_G_GAP zero, AU_G_GAP verdict not reopened: phi_g/rho_g kept ported, histories unchanged",
+    "AU_G_GAP frozen-state verdict (auspac/aux/frozen_states_pin.txt:34, M5/CLOSED): unit class unsettled, reopening needs a ruling about production: G-FREE arm is a read only; a significant phi_g goes FOR THE PRINCIPAL",
+    "R132 (§1.-669) / row B1b (§1.-391): partnered beliefs are the scenario default: belief_partner.m unchanged",
+    "Row RV104 (§1.-1236; uf_belief_rows_pin.txt:1-3): a changed belief law re-mints the AU_PV_FRB loadings and re-cuts the pin: K-LIT, pin's ten lines equal the new joint's",
+    "Rows 2.2 and MC5 (apply_review_rows.m:171-176, :948-959): business_inv's 0.0442 user-cost literal kept within 10 % of the reduced form: K-RKBB, w in [0.1521, 0.2371]",
+    "Pinning doctrine (CLAUDE.md, 2026-07-25): normalisation constants pin to the companion's own sustained moments: BV_companion.txt reports them; nothing pinned to a live-simulation moment"
+   ],
+   "candidates": [
+    "E1 (primary): OLS equation by equation in the reference's structure, mint frame (dbase.mat after belief_core_dbase), a1_i imposed 0.93, psi_qm=a2_i=0, no intercepts; IS row with phi_g imposed at 0.0284 plus arms G-FREE and G-OMIT",
+    "E2 (read only): SUR / feasible GLS on the same rows",
+    "E3 (not built): Bayesian shrinkage to the ported values (cannot test the anchor)",
+    "Set A: every row estimate passing the per-coefficient rule; Set B: the subset of A with |t_anchor|>=1.96, tried only if A fails a clause; each set gated by K-RKBB before its pilot",
+    "Reads for the principal only: a1_i free; believed rule set to the live rule at belief timing"
+   ],
+   "runs": [
+    {
+     "id": "R1",
+     "kind": "PROBE",
+     "minutes": 1,
+     "what": "BV_static, no MATLAB: apply-script anchors once (dry run), satellite override assignments once in code, generator null overlay and null patch writer byte-identical (cmp), literal-site ownership sweep"
+    },
+    {
+     "id": "R2",
+     "kind": "PROBE",
+     "minutes": 3,
+     "what": "BV_est (BV-P1): provenance + unit-class bounds, SC1 residual identity with planted bridge/lag failures, SC2, SC3, coefficients with t0 and t_anchor, IS arms G-FREE/G-OMIT, sets A and B"
+    },
+    {
+     "id": "R3",
+     "kind": "PROBE",
+     "minutes": 5,
+     "what": "BV_pv (BV-P2): literal controls at ported values, companion-equality control, planted beta_u_belief scale control, eigenvalues, filters reported, moments, re-derived literals + ROW UIP constant for A, B and planted a1_i 0.85, K-RKBB per set"
+    },
+    {
+     "id": "R4",
+     "kind": "TIER_D_MCE",
+     "minutes": 4,
+     "what": "NULL_BV, CONDITIONAL: only if the devcache record panel for the record hash is absent (present for b7e77fdc54fb on 2026-12-03, so skipped)"
+    },
+    {
+     "id": "R5",
+     "kind": "TIER_D",
+     "minutes": 2.5,
+     "what": "BV_plant: planted a1_i 0.85, eps_i 10-year at Q1 against 0.03+0.97*h_i(0.85), must fall"
+    },
+    {
+     "id": "R6",
+     "kind": "TIER_D_MCE",
+     "minutes": 4,
+     "what": "BV_A_lit: set A belief laws and literals with old minted h; R0 literal channel, MCE effect short of host re-estimation"
+    },
+    {
+     "id": "R7",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 30,
+     "what": "BV_A_ws (only if K-RKBB passed): pilot gate, parameter/text diff (K-GN identity, K-LIT, K-ZERO), R0+MCE panel, W1/W2/W3e, eighteen R0 LR arms + Q400"
+    },
+    {
+     "id": "R7b",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 20,
+     "what": "BV_A_hy, same workspace after R7: run_unconditional + Check RC, class table in R0/MCE/HY, check_three_regime D1 + HY no-shock reference, eps_i sign legs in all three regimes, class_table_diff3 vs record (K-HY)"
+    },
+    {
+     "id": "R8",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 30,
+     "what": "BV_B_ws: set B, only if A fails a clause and B passes K-RKBB"
+    },
+    {
+     "id": "R8b",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 20,
+     "what": "BV_B_hy: R7b for set B, only if R8 passes"
+    }
+   ],
+   "open_questions": [
+    "If an adopted set moves AU_PV_I's weight on AU_I_GAP(-1) outside [0.1521, 0.2371], should business_inv.m:56's 0.0442 literal and rkbb_ship be re-derived (re-minting business investment), or the set be left unadopted?",
+    "If the G-FREE arm returns a significant phi_g or shifts lambda_q/sigma_q/delta by more than one standard error, does the AU_G_GAP frozen-state verdict (unit class of the reference's fiscal belief state) still govern?",
+    "If the adopted companion fails the reference's 0.99 spectral-radius or monotone believed-rate filter (the US root may approach 0.96), is it adopted, or is the responsible row held at its ported value?",
+    "Check B's pin and verdicts score the minted h against the reference's frozen literals, so every ratio moves on adoption: what status should the check take afterwards?"
+   ],
+   "spec_verdict": "STOP",
+   "spec_findings": 8,
+   "files": [
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/RUNLIST.md",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/lib/bv_lib.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/lib/bv_apply.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/probes/bv_est.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/probes/bv_pv.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_static.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_gen_scratch.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_ws.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_param_diff.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_pin_recut.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_signs.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/patches/bv_null_patch.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/patches/bv_lit_patch.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/patches/bv_planted_patch.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/apply/apply_bv_generator.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/apply/apply_bv_blocks.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/apply/apply_bv_review_rows.py"
+   ],
+   "not_built": [
+    "Landing-tail items, listed in BV_SPEC section 10 and not built: Check B's pin and verdicts (check_belief_fidelity.py); every ratio moves on adoption and its status needs a ruling",
+    "nc_m3c_control.py and nc_m4b_control.py, which check the generated core against the reference",
+    "Provenance rows for the adopted bc_* values",
+    "The typed literals in auspac/probes/m1_prestage_probe.m and auspac/probes/rkb_channel_probe.m; they stay stale until the landing tail",
+    "The comments quoting record loadings at financial.m:195 and financial.mod:428; R1's sweep classes them as landing tail",
+    "The disclosures",
+    "Read (ii), the believed rule set to the live rule, has no estimator. bv_pv.m computes it only as set READ_LIVE_RULE (companion, literals, K-RKBB), and only if au_taylor_rho/pi_r/u_r are numeric literals in the joint; nothing applies it",
+    "Not re-pointed, flagged for WF-2 and inferred harmless: consumption.m's C-T16b check of the AU_PV_YH legs still reads the reference values (its written belief-state legs are zero); belief_core_dbase.m keeps the reference rho_nmk / rho_dw in branches that are dead today"
+   ],
+   "build_verdict": "STOP",
+   "build_findings": [
+    {
+     "problem": "R5 cannot produce its token. `bv_signs.py i10y` parses the variant table as a full class-table report, looking for a '-- eps_i (' block and a leg line '  i10y_ann_pp ... +x @Qn'. The file R5 copies in, class_table_r0_screen.txt, has a different format: it is pipe-delimited 'R0SCREEN | <cert><arm> | <leg> | +val | q | lead | leadq' rows with no block headers. block() therefore raises AssertionError ('bv_signs: no eps_i block in ...'), and the planted-model control (R5, the gate before R6) never prints 'PLANT I10Y: PASS|FAIL'.",
+     "evidence": "[stated] bv_signs.py:17-21 (block() requires `^-- %s \\(`) and :44-49 (i10y calls block(vtab,'eps_i') then leg(...,'i10y_ann_pp',1,True)). [stated] auspac/probes/class_table_probe.m:276-284 writes the screen as `frep('R0SCREEN | %s%s | %s | %+.6f | %d | %+.6f | %d\\n', sh.cert, sh.arm, cname, v.val, v.q, v.lead, v.leadq)` and returns. auspac/aux/class_table_diff.py:44 parses it by `l.startswith('R0SCREEN |')`. RUNLIST.md:134-135 feeds this file to `bv_signs.py i10y`. The coder's dry runs tested `signs` on the live full report only (RUNLIST.md:248), never `i10y` on a screen file.",
+     "fix": "In bv_signs.i10y, read the variant from the R0SCREEN rows: split on '|' and take the row whose arm field is 'eps_i' and leg field is 'i10y_ann_pp', with value = field 4 and quarter = field 5. Keep block()/leg() for the record's full report. Dry-run it on a screen file from any earlier run_dev phase-1 log before R5.",
+     "line": "research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_signs.py:48-49 (block(vtab,'eps_i')); RUNLIST.md:135"
+    },
+    {
+     "problem": "The one-time RV104 pin re-cut in R7/R8 can never fire. bv_ws.sh looks for 'ROW RV104' in the 8 lines BEFORE 'PILOT: ABORTED'. run_pilot.m prints the error report AFTER that line, so the RV104 assert message ('apply_review_rows ROW RV104: the belief law ... is not the one ...') is never inside the -B8 window. A predicted print-form miss is exactly the case the coder designed bv_pin_recut.py for (departure 8, and every negative-valued slot is flagged 'uncertain'). In that case the pilot aborts and the script goes straight to STOP at :77. The STOP message also uses -B4, so it shows the lines before the abort and not the error.",
+     "evidence": "[stated] auspac/run_pilot.m:230-231: `catch ME; fprintf('PILOT: ABORTED\\n%s\\n', getReport(ME,'extended','hyperlinks','off'))`, so the error text follows the token. [stated] auspac/model/apply_review_rows.m:756-760: the RV104 assert raises with no earlier fprintf. [stated] bv_ws.sh:71 `if grep -B8 \"PILOT: ABORTED\" $PL | grep -q \"ROW RV104\"` and :77 `grep -h -B4 'PILOT: ABORTED'`.",
+     "fix": "Use `grep -A12 \"PILOT: ABORTED\" $PL | grep -q \"apply_review_rows ROW RV104\"` (or grep the whole log for 'apply_review_rows ROW RV104'). In the :77 stop message, print `grep -A8 'PILOT: ABORTED'` so the failing assert is shown.",
+     "line": "research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_ws.sh:71 (and :77)"
+    },
+    {
+     "problem": "apply_bv_review_rows.py will REFUSE at LAND on the live tree. Its selftest compares pin_lines() computed from the LIVE belief_core_vals.inc (L.REPO, not --root) with the live pin. The documented order (apply_bv_generator, then make_belief_core.py, then apply_bv_blocks, then apply_bv_review_rows) regenerates the live vals before this script runs. With --root = the repository, the selftest then compares the new core's laws with the record pin, fails, and bv_apply.main refuses ('selftest False: nothing written'). R7 is unaffected because --root is the workspace while L.REPO still holds the record vals.",
+     "evidence": "[stated] apply_bv_review_rows.py:129-130 `pl, _ = L.pin_lines(L.read_vals(os.path.join(L.REPO, L.VALS_REL)))` and `'\\n'.join(pl)+'\\n' == rec_pin_block(L.REPO)`. anchors() :137 also reads rec_pin_block(L.REPO). [stated] bv_apply.py:41-50: a selftest failure refuses the write. Docstring :5: 'Run AFTER apply_bv_generator.py + make_belief_core.py'.",
+     "fix": "Run the pin part of the selftest only when the vals at --root carry no overlay (L.vals_set_tag(...) is None), or rebuild the record laws from a copy of the record vals saved by apply_bv_generator. Read the pin and vals from --root, not L.REPO.",
+     "line": "research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/apply/apply_bv_review_rows.py:129-130"
+    },
+    {
+     "problem": "K-GN (a) is stricter than the spec and can stop R7 at W5 for a benign reason. The spec allows a moved growth-neutrality scalar if 'the change is traced to a host re-estimate and reported'. The tool marks any change FAIL, and bv_ws.sh stops on it before the panel, the walls and the long-run reads. The pilot does run pac.estimate.nls in dwelling, employment, business_inv, mining and prices. Whether any of those fits feeds a component-1 h or its GN scalar is not established.",
+     "evidence": "[stated] BV_SPEC.md:343-347 (K-GN (a): equal to 1e-12, 'or the change is traced to a host re-estimate and reported'). [stated] bv_param_diff.py:69-72 and :90 (`kg = not ga and not gb and nb > 0`). [stated] bv_ws.sh:93 stops on any non-PASS K-GN. [stated] live `pac.estimate.nls(` calls at dwelling.m:448,458; employment.m:211,260; business_inv.m:298; mining.m:462,488; prices.m:2278. [inferred] the effect on GN scalars is unknown.",
+     "fix": "Split K-GN (a) into a REPORT line that lists each moved scalar with the host parameters that moved beside it (from the 'every other parameter that moved' list), and keep only (b) and the MC14/MC15 pilot asserts as the stop. Alternatively, let bv_ws.sh carry on to W6 to W8 and leave the (a) adjudication to WF-2.",
+     "line": "research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_param_diff.py:90; bv_ws.sh:93"
+    },
+    {
+     "problem": "W8 has no token check. If either run_mini fails, the cp to evidence fails and lr_diff errors, but 'BV WS <S> ws: DONE' still prints. There is no stale pass, because run_mini.sh deletes the report first, but the DONE token then covers an unmeasured adoption-rule item 4.",
+     "evidence": "[stated] bv_ws.sh:111-119: cp and lr_diff run without checking that the report was rewritten or carries 'LR NEUTRALITY PROBE'. [stated] auspac/run_mini.sh:71 `rm -f \"$REP\"`.",
+     "fix": "After each mini, run `grep -q 'LR NEUTRALITY PROBE' $WS/auspac/probes/lr_neutrality_report.txt || stop \"the R0 long-run mini (T=200|400) wrote no report\"` before the cp.",
+     "line": "research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_ws.sh:111-114"
+    },
+    {
+     "problem": "Sleep cover is incomplete under the 1-minute idle-sleep rule. R0's checkcode MATLAB and bv_ws.sh W2's checkcode MATLAB are not wrapped in caffeinate -ims. bv_ws.sh itself is launched bare (R7, R7b), so the rsync, apply and python stretches between the wrapped MATLAB calls are not covered either. No literal MATLAB app name appears in any command line ($AUSPAC_MATLAB is used), and the pgrep pattern 'MATLAB_R2026[a]' cannot match itself.",
+     "evidence": "[stated] RUNLIST.md:42 `$AUSPAC_MATLAB -batch \"fs={$L}; ...checkcode...\"` (no caffeinate). bv_ws.sh:65 (same). RUNLIST.md:160 and :177 `zsh $B/tools/bv_ws.sh A ws|hy` (no caffeinate). CLAUDE.md: 'The Mac sleeps after a minute idle: wrap long runs in caffeinate -ims'.",
+     "fix": "Prefix R0's command and bv_ws.sh:65 with `caffeinate -ims`, and run the two bv_ws.sh calls as `caffeinate -ims zsh $B/tools/bv_ws.sh ...`.",
+     "line": "RUNLIST.md:42; bv_ws.sh:65; RUNLIST.md:160,177"
+    },
+    {
+     "problem": "Unguarded circularity for the DW row: harmless today, with no guard. BV_SPEC §2 excludes a state whose mint-frame history comes from its own ported law, and says SC1 detects it as a zero residual. The AU_YHAT_DW_GAP branch of belief_core_dbase is an rho_dw filter of observed forcing, so its law residual is (1-rho)*d(t-1), not zero, and SC1's law-generated test cannot catch it. bv_est would then estimate rho_dw on its own filter. Today the branch is dead because dbase.mat carries AU_YHAT_DW_GAP. AU_PI_M is not on dbase.mat, so the FRAME-EXCEPTION path will run for it.",
+     "evidence": "[stated] belief_core_dbase.m:88-102 (x(t) = rho*x(t-1) + (1-rho)*d(t-1)). bv_est.m:136 (lawgen only when max|e_law| < 1e-12). [stated] scipy read of auspac/data/dbase.mat NAMES__ (148 series): AU_YHAT_DW_GAP, AU_YHAT_NMK_GAP present; AU_PI_M, AU_G_GAP, AU_S_GAP_LAG, AU_I_GAP_LAG absent.",
+     "fix": "In bv_est, exclude from the sets any estimable row whose SRC is 'belief_core_dbase' (other than PIM under FRAME-EXCEPTION), with the reason printed. Or assert that SRC for AU_YHAT_DW_GAP and AU_YHAT_NMK_GAP is 'dbase.mat'.",
+     "line": "research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/probes/bv_est.m:136 (and :282-284 set logic)"
+    },
+    {
+     "problem": "A minor write outside the allowed folders: bv_static.py S4 copies the live joint into a system temp directory (tempfile.mkdtemp), outside the programme folder and the Tier D workspace. It removes the copy afterwards.",
+     "evidence": "[stated] bv_static.py:119-129 `tmp = tempfile.mkdtemp(prefix='bv_null_')` ... `shutil.rmtree(tmp)`.",
+     "fix": "Put the S4 copy under the BV_SCRATCH folder (~/AUSPAC_devws/bv_scratch/null_joint/).",
+     "line": "research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tools/bv_static.py:119"
+    },
+    {
+     "problem": "No defect: what was verified and holds. Recorded so WF-2 does not repeat it.",
+     "evidence": "[stated] All three apply scripts pass `--check` on today's tree: generator 9 anchors, blocks 15 in 7 files, review rows 32 in 2 files, each exactly once, selftests PASS. bv_static.py, run with --out and BV_SCRATCH redirected to my scratchpad, gives S1 to S7 PASS: generator null 5/5 byte-identical, patch-writer null cmp identical, closed forms max 4.24e-13, ownership sweep 57 numbers / 66 hit lines / 0 unowned. bv_null_patch on a joint copy: cmp identical. Fabricated set A (7 estimates incl. a negative okun_coeff, root 0.9612345678901234, one sign-flipped literal) dry-run on a scratch copy of the targets: K-INS PASS; the workspace make_belief_core output is byte-identical to bv_gen_scratch's (the W2 cmp holds). The diffs touch only the stated lines: five bc_ok blocks plus belmap; financial.mod's AU_PV_I and AU_PV_I_UIP (MC2 loading kept at -0.180501838070); financial.m r31/r32, C5 re-pointed with the archived literal printed, C7 anchor, two fprintfs; apply_review_rows.m 420/421/425/738, ten root sites, 772, eu_pid, eu_c with its equality assert, 12 uf_t rows, 952; the pin header and the ten laws; rkbb_ship and business_inv.m:56 untouched. bv_lit_patch changes only the 12 AU_BS_* laws, the 4 literals and au_uip_us_x. bv_pin_recut on copies of the live pin and model.inc: NOT NEEDED. bv_param_diff record vs record: K-ZERO, K-GN (6 gap components), K-LIT PASS. bv_root is defined at top level (apply_review_rows.m:421) before its MC2/MC9 uses (738-752); eu_pid (671) precedes eu_c (1195). financial.m's r31_coef is in script scope at 1409/1721 (first `function` at 1822). Units and signs: bv_pv local_dd and the D-scaling (100 on u_gap, yhat_us, s_gap, s_gap_lag; 1/100 on dln_pcom) match belief_core_eqns.inc and aux_consumption.mod:157-207 term by term (delta/100, psi_wd/100, beta_nmk_xed/100, 100*gamma_oil, 100*psi_qm, b_pm_s/100, Okun and policy A0 signs). bv_est regressor bridges match the laws, and SC1 with its two plants can fail. The WALL 5/5b frozen-literal bijections read the *_design2.mod companions, which carry their own typed values, so adoption does not move them [inferred].",
+     "fix": "None needed.",
+     "line": "—"
+    }
+   ]
+  },
+  {
+   "key": "BV3",
+   "spec": "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/specs/BV3_SPEC.md",
+   "summary": "I revised BV3_SPEC.md in place and checked each of the verifier's findings against its source. An earlier pass had already taken in findings 1 to 7 and parts of 8, so I re-checked those against the artefacts. K1 is now relative to the base. Its three tests are: (a) P17's own statistic, the sign of the largest-size value; (b) on Q1..Q20 the read stays at or above the base minus 0.010 pp; (c) the read's minimum over Q1..Q40 stays at or above the base's minimum minus 0.010 pp. The base's path is printed beside the read's. I checked the base's late undershoot at RVT0_paths.txt:114 and :316 and D12_paths.txt:114 and :316. PL1 now passes when the reader fires on the plant and does not fire on the null, with the null block of the same sweep as the base. PL1b plants R378's measured fall with no MATLAB. C-D is now a printed comparison, not a stop. The candidate rule is written host by host: dwellings' form K carries R466's constant and linear trend, and the speed must be rejected at 0.15. Hours form K is a candidate only if LR(0.30) > 3.84. Mining is a control only. The price profile re-derives au_pq_rer(s) and au_pq_pitar(s) at every grid point, and control C-P checks the compiled 0.001299961195 and 0.375238221908. K6 uses absolute bars set from the base: AU_PQ_NM within 2x the base, and AU_N and AU_HH_COR within the report's own 0.01 % tolerance. Consumption (b3_c*AU_Y_GAP) is added to the list of hosts with a level leg. K7 drops the inflation leg and reads the LRBASE gaps. P1 takes the shipped value from the report's '=' lines, never from an ANCHOR TEST line. K2 states the condition under which the price stand-in is allowed. This pass added: a run list with D0 redefined as one DEV_SWEEP (null 0.30 plus plant 0.05, DEV_MCE, DEV_PATHS, about 12 min); a base step B0 for the BV2 base that writes evidence/BV3_base_{panel,paths,pf_gates,lr_R0,q400_R0}; the new runs W4K (hours form K) and W6 (dwellings with trend); a 'base files' paragraph so that no read is ever compared with the other base; corrected arm-list citations (rv_chain.sh:51, with the runs at :53 and :55); the edit tools bv3_edit_ih.py (anchor 'iht_ec = 0.15; iht_how = ') and bv3_edit_hours_k.py (a source edit of the AUSPAC_LK default at employment.m:245, not an environment variable); bv3_usign.py splitting the paths file into blocks and asserting the block count, because dev_panel.m:91-92 appends rows with no variant header; the K3 root citation to host_roots_pin.txt; and a note that P17 proper reads AU_U_GAP. Section 11 records the three findings I did not accept, each with evidence. Disclosure 31's current statement is 0.66: the 0.64 is inside the bracket marked superseded, and 0.632 is the pair with L2 and L3 dropped. With all three lags the quartic gives 0.660253, which matches the pin. The 630 s for a null panel is a cumulative lap that includes the 347 s spent caching the record panel. RVT0_paths.txt holds the panel twice, so :114 and :517 are the same row. Headline unchanged: on the evidence now on disk, clause 1 leaves only the price host clearly significant, and it already failed W3e in D12. I expect one to three workspace reads and few or no adoptions [inferred].",
+   "rulings": [
+    "R89 (§1.-579): speeds re-estimated block by block, an insignificant estimate keeps the imposed value, a significant one is never overridden: test |t| >= 1.96 against zero (clause 1; form K uses LR(0.002) > 3.84)",
+    "R201 (§1.-772): keep and disclose the ported speeds the AU data reject: no test of its own, defers to R89; disclosure 30 is refreshed by P1",
+    "R378 (§1.-1075): the hours native set was killed because R0 unemployment fell after +100 bp (-0.035 pp at Q15, walls P12/P17): K1 relative to the base in R0 and MCE on every read; P17 proper at the landing",
+    "R379 (§1.-1076): hours momentum lag calibrated at 0.40 to cure a complex pair of modulus 0.889: K3, the host's roots real or of modulus <= 0.70 (record 0.660)",
+    "R425 (§1.-1155): price speed calibrated at 0.05 against the native 0.0216 (t 2.2), disclosed: K4 (W3e E(L2) under 9.531e-6) and the real-wage rows of clause 4",
+    "R466 (§1.-1202): dwelling speed 0.15 is the with-trend profile optimum: W6 only if LR(0.15) > 3.84 with the trend |t| >= 1.96; the no-trend optimum is never read",
+    "R499 (register line 682): au_binv_k stays; a smaller term-premium excess is a consequence, never a reason to adopt",
+    "R223 (§1.-823): consumption speed calibrated at 0.12: R219's test (exchange-rate response a lobe swap, not a reversal) as K5; K6's AU_HH_COR leg",
+    "R250 (§1.-864): business-investment speed at the top of its interval 0.002..0.070: P2 re-derives the interval; read only if the optimum differs from 0.07 by at least one grid step",
+    "R492/R493: W3e materiality floor applied in K4 and clause 3",
+    "R423 (wage level term, au_ecm_pac_w = 0): out of scope, not re-asked"
+   ],
+   "candidates": [
+    "Price speed at its form K optimum (block native 0.0238 stands in only if within one grid step); OWED on a BV2 re-minted base, on the record base only as the W3e positive control (D12 FAIL expected)",
+    "Business-investment speed at its form K optimum (October evidence about 0.04 to 0.05), alone, if P2 finds it significant and at least 0.01 from 0.07",
+    "Consumption speed at its form K optimum, only if significant and LR(0.12) > 3.84",
+    "Hours form S set (speed, lag, growth leg), only if every |t| >= 1.96 on the adoption sample (not expected)",
+    "Hours form K speed with lags held, only if significant and LR(0.30) > 3.84 (not expected)",
+    "Dwelling speed at the with-trend form K optimum, only if LR(0.15) > 3.84 (not expected)",
+    "Joint read of the hosts that survive alone (K8)"
+   ],
+   "runs": [
+    {
+     "id": "BV3-P1",
+     "kind": "PROBE",
+     "minutes": 1,
+     "what": "bv3_natives.py: natives table, t vs 0 and vs compiled, K3 roots (self-check 0.660253), disclosure 30 refresh; no MATLAB"
+    },
+    {
+     "id": "BV3-D0",
+     "kind": "TIER_D_MCE",
+     "minutes": 12,
+     "what": "Record base only: one DEV_SWEEP 'au_ecm_pac_l=0.30;au_ecm_pac_l=0.05' with DEV_MCE=1 and DEV_PATHS; block 1 = the base paths for K1, block 2 = plant PL1; then bv3_usign.py runs PL1 and PL1b"
+    },
+    {
+     "id": "BV3-B0",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 50,
+     "what": "BV2 base only: sync, apply BV2, pilot (N2), dev panel R0+MCE with DEV_PATHS, run_pf_gates_only, eighteen R0 arms at Q200 and Q400; writes evidence/BV3_base_* (skipped if BV2's own read left them on the same joint hash)"
+    },
+    {
+     "id": "BV3-P2",
+     "kind": "PROBE",
+     "minutes": 15,
+     "what": "bv3_pac_profile.m in the block frame: form K profiles (price with au_pq_rer and au_pq_pitar re-derived; dwellings with constant and trend) and form S sets for six hosts; stops C-H, C-R, C-V, C-N, C-P; printed comparison C-D; applies the per-host candidate rule"
+    },
+    {
+     "id": "BV3-W1",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 55,
+     "what": "business investment alone at its form K value, includes null pilot N2 on the record base; only if its condition holds"
+    },
+    {
+     "id": "BV3-W2",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 45,
+     "what": "price alone at its form K value; owed on the BV2 base; on the record base the W3e positive control, run only if the cap has room"
+    },
+    {
+     "id": "BV3-W3",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 45,
+     "what": "consumption alone at its form K optimum; only if significant and LR(0.12) > 3.84; K5, K6 AU_HH_COR leg"
+    },
+    {
+     "id": "BV3-W4",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 45,
+     "what": "hours form S set; only if a set passes in P2; K1, K3, K6 AU_N leg"
+    },
+    {
+     "id": "BV3-W4K",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 45,
+     "what": "hours form K speed with lags held (bv3_edit_hours_k.py); only if significant and LR(0.30) > 3.84; K1, K3, K6 AU_N leg"
+    },
+    {
+     "id": "BV3-W6",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 45,
+     "what": "dwellings at the with-trend form K optimum (bv3_edit_ih.py); only if LR(0.15) > 3.84 and the trend's |t| >= 1.96"
+    },
+    {
+     "id": "BV3-W5",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 45,
+     "what": "the survivors jointly (K8); only if two or more hosts survive alone"
+    }
+   ],
+   "open_questions": [
+    "Whether BV2's re-mint will be applied when RUN-1 reaches this row; that decides the base, and whether B0 is run or replaced by BV2's own read files",
+    "Whether the six-read programme cap leaves room for W2 on the record base, where it is only the W3e positive control and D12 otherwise stands"
+   ],
+   "spec_verdict": "STOP",
+   "spec_findings": 9,
+   "files": [
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/RUNLIST.md",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_natives.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_pac_profile.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_p2.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_usign.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_d0.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_editlib.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_edit_binv.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_edit_pq.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_edit_cons.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_edit_ih.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_edit_hours_k.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_edit_hours_set.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_ws_read.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/bv3_digest.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV3/tools/apply_BV3.py"
+   ],
+   "not_built": [
+    "The price host's joint ex-2020-21 native (speed, lag, ULC) for form S: prices_xcovid_nls.m returns only the lag and restores oo_, so reading it would mean editing a live block helper. P2 prints only the full-sample price native; the price rule uses form K, so no candidate depends on it.",
+    "No Tier D DEV_PATCH: BV3 needs none (D0 uses DEV_SWEEP with DEV_SET, and every speed read needs a re-mint, so a parameter-only Tier D read is void, spec section 3).",
+    "No end-to-end run of bv3_pac_profile.m, bv3_p2.sh, bv3_d0.sh or bv3_ws_read.sh, and no checkcode on bv3_pac_profile.m: I cannot run MATLAB. bv3_p2.sh runs checkcode first; the .m passed a quote-parity scan and its regexes have no lookahead classes.",
+    "The BV2-base apply command (BV3_BASE_CMD) is not built: it comes from row BV2's build, which did not exist when this was written."
+   ],
+   "build_verdict": "STOP",
+   "build_findings": [
+    {
+     "problem": "STOP. P2's record-exact checks C-H and C-R will fail for four of the six hosts: consumption, business investment, dwellings and mining. The candidate rule then stops, so no candidates file is written and no workspace read can run. Cause: after the mint, the joint builder replaces each of those hosts' component-1 expectation constant with a DERIVED value (rows MC14 and MC15). bv3_pac_profile.m compares the block's MINTED h vector with the joint and builds its expectation from that vector. So at the record point it differs from the joint by the constant: about 1e-3 against a 1e-9 bar for C-H, and the same shift in the residual against a 1e-8 bar for C-R. Separately, at every other grid speed the profile uses a constant the pilot never ships. For specs with no constant regressor (consumption and business investment 'none') the SSR profile, and so the optimum, is then wrong. This is the same 'profile a model the pilot never builds' problem the spec fixes for price only. The precedent tr_pac_t0.m (TR2, 2026-11-22) ran before MC14 and MC15 existed.",
+     "evidence": "[stated] consumption_joint.mod:1384 'h_pac_consumption_component1_constant = 0.0047367796366872; // ROW MC14: DERIVED ... (minted 0.00582402209519065 ...)'; :1505 mining -0.00498 (minted -0.00794); :1526 binv 0.00260 (minted 0.00432); :1648 ih 0.00408 (minted 0.00543). These are written by apply_review_rows.m:987-1007, which build_joint.m:38 calls. bv3_pac_profile.m:69 puts every h_pac_<host>_* into hn, including the constant. :87 H = block-minted values. :106-107 C-H max|P0(ix)-H(:,i0)| < 1e-9, else STOP. :158 Eg = A0 + Bs*H, so :161 Y and :164-167 C-R carry the minted constant. bv3_natives.py:196-197 read_p2 for all six hosts, and :167-168 stops on a missing 'BV3 PROFILE (<host>): DONE'. Hours and price are unaffected: no h_pac_l_* or h_pac_pq_* value is rewritten (grep of apply_*.m and build_joint.m).",
+     "fix": "In bv3_pac_profile.m, after stage 1, re-derive the constant at every grid point exactly as apply_review_rows.m does, from that point's own minted values and au_g_y read from the joint. For consumption, dwellings and business investment: H(const) = (1 - sum of own lags - h_<host>_component1_var_AUX_DIFF_10_lag_1 - GN)*au_g_y/100, where the own lags are au_hh_cor_pac_L1, au_ih_pac_L1, or au_ib_nm_pac_L1 + au_ib_nm_pac_L2. For mining: H(const) = minted + (1 - au_ib_m_pac_L1 - GN)*au_g_y/100. Print the minted and derived values at the record point, so C-H and C-R compare like with like. Also print, per grid point, whether MC14's assert at apply_review_rows.m:993 (0.4*c0 < c1 < c0) holds; the line 'MC14 assert risk' below explains why. Amend spec section 4, which names only price for re-derivation.",
+     "line": "bv3_pac_profile.m:106 (C-H), :166 (C-R), :87/:158 (H used raw)"
+    },
+    {
+     "problem": "STOP for read W3 (consumption). N1 will reject a legitimate consumption read after its pilot (about 10 minutes lost, the read aborted). The joint carries four ROW CO2 coefficients COMPUTED from au_ecm_pac_consumption (d0 = the speed), and they change with any new consumption speed. N1's allow-list for consumption does not include them, so their lines are 'changed line not allowed' and the read halts. The spec's section 6 N1 list misses them too.",
+     "evidence": "[stated] apply_review_rows.m:577 cx_a0 = cx_v('au_ecm_pac_consumption'); :584 cx_d0 = -cx_h(2), asserted equal to cx_a0; :585 au_cyx_y1 = w*(d0-d1) - h_y, y2 = -d0*w, p1, p2; :594 writes them into the joint (consumption_joint.mod:2470-2473, numeric lines that NUM matches). bv3_digest.py:27 ALLOW['consumption'] = ['au_ecm_pac_consumption', 'pac_consumption_component1_pac_growth_neutrality_correction'] plus the prefix 'h_pac_consumption_'. :57-58 any other changed numeric line is bad, so 'BV3 N1: STOP'. bv3_ws_read.sh:89 then halts.",
+     "fix": "Add 'au_cyx_y1', 'au_cyx_y2', 'au_cyx_p1' and 'au_cyx_p2' to ALLOW['consumption'] in bv3_digest.py, marked as derived from the speed (ROW CO2). Amend spec section 6 N1 to name them. On history AU_YHD is zero, so they move no P2 estimate, but the joint diff sees them.",
+     "line": "bv3_digest.py:27"
+    },
+    {
+     "problem": "MC14 assert risk (not a stop by itself) [inferred]. apply_review_rows.m asserts that each derived MC14 constant is a 'modest cut' of its minted constant. At a new consumption, business-investment or dwelling speed both values move, so the assert can fail. The read's pilot would then abort inside build_joint, after about 10 minutes, with a message that names MC14, not BV3.",
+     "evidence": "[stated] apply_review_rows.m:993 assert(mc14_c1 > 0.4*mc14_c0 && mc14_c1 < mc14_c0). [inferred] At the record the ratios are 0.81, 0.60 and 0.75 (joint :1384, :1526, :1648), and the business-investment ratio 0.60 is closest to the 0.4 floor.",
+     "fix": "Print in P2, per grid point, the ratio the assert reads (part of the first fix). Have bv3_natives.py mark an OWED candidate whose ratio is outside (0.4, 1) as FOR THE PRINCIPAL, so RUN-1 does not spend a pilot on it.",
+     "line": "apply_review_rows.m:993 (read by W1/W3/W6 pilots)"
+    },
+    {
+     "problem": "D0 prints its success token after a failed control. If the reader fires on the null against itself, or PL1b does not fire, or bv3_usign.py stops on the block count (a variant panel died, and run_dev.sh moves on with 'continue'), the script prints 'STOP: ...' and still ends with 'BV3 D0: DONE'. A run judged by its token would read as a pass.",
+     "evidence": "[stated] bv3_d0.sh:24-25 say 'STOP: ...' with no exit; :27 say 'BV3 D0: DONE'. run_dev.sh:93 does 'continue' when a variant's panel fails, which leaves one block, and bv3_usign.py:66-67 then exits with a STOP message that only goes into the _PL1/_null/_PL1b files.",
+     "fix": "Make lines 24-25 'exit 1' after the STOP message. Also grep the three outputs for 'bv3_usign: STOP' and exit, so that 'BV3 D0: DONE' prints only when the null does not fire and PL1b fires.",
+     "line": "bv3_d0.sh:24-27"
+    },
+    {
+     "problem": "Writes outside the programme folder and the Tier D workspace. P2 uses a second scratch tree, ~/AUSPAC_bv3_p2. The workspace runner always creates ~/AUSPAC_bv3_base and writes its start stamp there, even on the record base. apply_BV3.py rehearses in the system temp directory. All are outside the repository and harmless, but the task's write contract names only the programme folder and the Tier D workspace.",
+     "evidence": "[stated] bv3_p2.sh:10 SCR=$HOME/AUSPAC_bv3_p2, :14 mkdir; bv3_ws_read.sh:18 BD=$HOME/AUSPAC_bv3_base, :27 mkdir -p $BD; MK=$BD/start_${L}.stamp; apply_BV3.py:60 tempfile.mkdtemp. The TR2 precedent (tr2_t0.sh:5,12) ran its profile in ~/AUSPAC_devws.",
+     "fix": "Either have the principal or the main session accept the two extra scratch trees explicitly, or move them under ~/AUSPAC_devws (for example ~/AUSPAC_devws/bv3_p2 and ~/AUSPAC_devws/bv3_base), and put the start stamp in the same place.",
+     "line": "bv3_p2.sh:10; bv3_ws_read.sh:18,27"
+    },
+    {
+     "problem": "P2 does not clear the block switches that bv3_ws_read.sh clears. If AUSPAC_LK, AUSPAC_IHT, AUSPAC_R1_NATIVE or AUSPAC_CYX is set in the calling shell, the block driver builds a host other than the record's. C-H catches the hours and dwelling cases only after a full driver run.",
+     "evidence": "[stated] bv3_p2.sh:15 and :25 'unset AUSPAC_ROOT' only; bv3_ws_read.sh:23,59 also unset AUSPAC_LK, AUSPAC_IHT and AUSPAC_R1_NATIVE; employment.m:245 reads AUSPAC_LK; dwelling.m:473 reads AUSPAC_IHT.",
+     "fix": "Unset AUSPAC_LK, AUSPAC_IHT, AUSPAC_R1_NATIVE and AUSPAC_CYX in bv3_p2.sh:15 and inside the per-host subshell at :25.",
+     "line": "bv3_p2.sh:15,25"
+    },
+    {
+     "problem": "Two reads may not reproduce exactly (read before trusting a STOP). (a) C-N reruns the block's annealing NLS in a fresh MATLAB in which the block runs first. The report it is compared with came from the pilot session, where other blocks ran first. If the annealing draws depend on the RNG state, values can differ by more than C-N's 1e-4 and 1e-3 tolerances [inferred]. (b) The workspace reads' long-run legs (clause 4, K6, K7) run on the record's launch calibration, which auspac_baseline flags STALE for an edited joint. They are compared with RDRL1 reports made after recalibration, and the spec does not say which applies.",
+     "evidence": "[stated] bv3_pac_profile.m:49 okk = |vdrv - vrep| < 1e-4 && |tdrv - trep| < 1e-3; the drivers call pac.estimate.nls(..., 'annealing') (employment.m:211, prices.m:2294). auspac_baseline.m:423 prints 'rebase_calibration.txt STALE -- calibrated on a DIFFERENT consumption_joint.mod'. bv3_ws_read.sh:110-116 runs run_mini.sh with no run_unconditional.sh before it.",
+     "fix": "(a) If C-N fails, compare its numbers with the pilot log before calling the tool broken. Fixing rng(0) before the driver makes the read repeatable, but it does not reproduce the pilot's state. (b) Have the digest grep each read's lr_R0.log for 'STALE' and print it beside K7, so WF-2 sees which calibration the LR rows used.",
+     "line": "bv3_pac_profile.m:49; bv3_ws_read.sh:110-116"
+    }
+   ]
+  },
+  {
+   "key": "OE1",
+   "spec": "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/specs/OE1_SPEC.md",
+   "summary": "I revised OE1_SPEC.md in place. I checked all six verifier findings against the source and accepted every one; section 11 records each with its evidence. One fact in finding 2 had changed: oe1_scout.py revision 2 now contains the simulation (lines 50-68). I re-ran it read-only.\n\n(1) Long-run arms [stated]. run_dev.sh:57 defaults to four arms. run_dev.sh:87-97 runs the long-run mini after every sweep variant, and dev_panel.m:89-93 appends every variant's paths to one unlabelled file. Section 9 now makes one run_dev.sh call per pair, each with DEV_LR_ARMS set to the 18 arms of rv_queue1.sh:15 and its own DEV_PATHS file. T2, the Q400 read, now always runs: a null plus each (c) pair. The adjudication must find three things before clause 4 or K7 is scored: 'record dev panel CACHED', a long-run line reading 'over 18 arms x 3 regimes' with the same ABSENT count as T0, and 'T : 400' in the T2 mini headers.\n\n(2) Test level and break date [scout, re-run]. Rule A (date by smallest sum of squares, 2022Q1) has 5 % critical values of -3.85 / -3.69 against its statistics of -4.00 / -3.97. Rule B (smallest ADF, 2022Q3) has 5 % values of -4.18 / -4.07 against -4.41 / at most -4.31. (c) clears 5 % under each rule's own value. The first revision's 'short at 5 %' came from setting rule A's statistic against rule B's critical value. The real fragility is the ECM across 2021Q3 to 2023Q1:\n- the R89 pair runs from (0.3343, 0.0804) to (0.2369, 0.1328);\n- R89 holds the lag at three dates and adopts it at four;\n- S3 fails at 2022Q3 (t -1.97) and 2023Q1 (t -2.48).\nThe changes for this are a new S2d date-set read and a new clause K10: if S3 fails at any date in the set, or the R89 form differs across it, the verdict is FOR THE PRINCIPAL. K1 is now scored on rule A against rule A's own values; if rule B disagrees, the row also goes to the principal. K10 is predicted to fire.\n\n(3) K7 is now numeric, on the DEV_PATHS grid (dev_panel.m:91). For 30 cells (eps_i, eps_s, eps_wdr; GDP, imports, unemployment, CPI year-ended and quarterly; R0 and MCE) it is a kill if either of these has the opposite sign to the null and a size of at least 0.02 in the leg's own unit:\n- the variant's value at the null's own peak quarter;\n- the mean of the Q1-Q8 grid values.\nOn the control pair RVT0 to RVT6 the test kills nothing. The nearest case is R0 eps_i imports, whose Q1-Q8 mean goes from -0.0504 to +0.0090.\n\n(4) The identity control is now a new tools/oe1_identity.m. It runs before run_unconditional.sh and passes the record's YUP, NADD and MUP from rebase_calibration.txt in the environment. It asserts res_decay = 1 and window = 12 from desc (auspac_baseline.m:308, :332, :369, :1306) and reads af at %.12f from the innov0 path (:472, :1074). It checks three things:\n- af moves by minus the change in (constant + delta);\n- every other re-base row is unchanged;\n- the data-only launch gap is the same in both trees.\nThe printed 'D =' line has only four decimals, so it is not used.\n\n(5) Section 5 now states separate cells, each from RVT6: MCE eps_pQ_nm imports 15 to 30 % smaller, R0 eps_pQ_nm imports 5 to 20 % larger, MCE eps_eff_bar policy rate 5 to 20 % smaller, and MCE eps_pop_bar CPI 5 to 18 % smaller. Cells of a listed arm that the table does not list are now reported, not scored.\n\n(6) Every rdp_feedback path is now research/audits_reviews/rdp_feedback_2026-12-02/…. The quote '(b) against (c) is the principal's' is cited to register line 638 (§1.-1236).\n\nNothing outside the programme folder was edited, and nothing was run in MATLAB.",
+   "rulings": [
+    "R89 (§1.-579): speeds and lags are re-estimated in the block; an insignificant estimate keeps the imposed or ported value, and a significant one is never overridden. Test: |t| >= 1.96 in the adopted form (K4); K10 also tests whether R89's held/adopted form is stable across the break-date set.",
+    "Row E1-m (§1.-603): conditional on its held speed, the import lag is not significant and 0.0804 stays. Test: this row re-runs the same two-step; under rule-A (c) the lag goes back to 0.0804, under rule-B (c) it is adopted at 0.1311 [scout].",
+    "R127 (§1.-663; DECISIONS_2026-09-27.md:32): the launch rebase moves the no-shock baseline by about 0.5 % of GDP, and the imports launch gap is load-bearing. Test: K5, the no-shock R0 GDP path within 0.5 % to Q40 after recalibration, else FOR THE PRINCIPAL.",
+    "R272 (§1.-900): history is actual data, never proxies; rework specifications with dummies or trends. Test: no history series is replaced; (c) is a dummy in the specification; (b) is held back as FOR THE PRINCIPAL only (K3).",
+    "R201 (§1.-772): keep and disclose ported EC speeds the AU data reject. Not reopened: the import speed is already estimated.",
+    "R69 (§1.-464): au_g_* is the recent-window trend drift. Not reopened; the seam on history is reported.",
+    "Unit index elasticity (principal, 2026-08-20, imports.m:8-11): not reopened; free estimate 1.0975 reported only.",
+    "§1.-1236 D11 (register line 638): option (a) kept on 12-02; '(b) against (c) is the principal's'. Test: K1, K3 and K10 route every case that is not clean to the principal.",
+    "§1.-544 (world-demand response): not reopened; cited only."
+   ],
+   "candidates": [
+    "(c) rule A: target step AU_M_SHIFT from the least-squares date (scout 2022Q1, delta +0.1044), full sample; R89 pair scout (0.3037, 0.0804). The candidate if K1, K2, K9 and K10 pass; W1 takes this form through the pilot.",
+    "(c) rule B: the same step from the smallest-ADF date (scout 2022Q3); R89 pair scout (0.2566, 0.1311). Reported side by side under K10 (Tier D T1b only, no W1).",
+    "(b2): constant and ECM fitted to 2019Q4; pair scout (0.2986, 0.1544). Fallback, FOR THE PRINCIPAL only (K3).",
+    "(b1): ECM to 2019Q4 with the full-sample constant; pair scout (0.3319, 0.0804). Not offered if (b2) passes.",
+    "(a) shipped (0.1515, 0.1455): kept if (c) is NOT ADOPTED and (b) is not ruled."
+   ],
+   "runs": [
+    {
+     "id": "OE1-P1",
+     "kind": "PROBE",
+     "minutes": 12,
+     "what": "oe1_probe.m in the block frame: self-check; S1 rule A (decides) and rule B, each against its own 20,000-draw simulated values with the AIC lag; S2 speeds and S2d over the date set; S3; S4; S5; placebo and planted-step controls. Token gives the form, verdict, dateA/pairA, dateB/pairB, pairB2 and k10."
+    },
+    {
+     "id": "OE1-T0",
+     "kind": "TIER_D_MCE",
+     "minutes": 8,
+     "what": "Null on b7e77fdc54fb: DEV_MCE=1, no edit, DEV_LR_ARMS = 18 arms, own DEV_PATHS. The before for clause 4 and K7; it fixes the ABSENT count every later long-run line must repeat."
+    },
+    {
+     "id": "OE1-T1a",
+     "kind": "TIER_D_MCE",
+     "minutes": 8,
+     "what": "Rule-A (c) pair from P1 as its own DEV_SET call, 18-arm mini, own DEV_PATHS: section 5 bands, K7 numeric test, clause 4 at Q200."
+    },
+    {
+     "id": "OE1-T1b",
+     "kind": "TIER_D_MCE",
+     "minutes": 8,
+     "what": "Rule-B (c) pair from P1, the same way (skipped if it equals rule A's): K10 side-by-side size."
+    },
+    {
+     "id": "OE1-T1c",
+     "kind": "TIER_D_MCE",
+     "minutes": 8,
+     "what": "(b2) pair from P1, the same way: fallback sized for the principal (K3)."
+    },
+    {
+     "id": "OE1-T1d",
+     "kind": "TIER_D_MCE",
+     "minutes": 6,
+     "what": "Planted RVT6 pair (0.3278, 0.0971), DEV_SKIP_LR=1, own DEV_PATHS: positive control (eps_s R0 imports x1.4-1.7, GDP x1.25-1.5)."
+    },
+    {
+     "id": "OE1-T2-null",
+     "kind": "TIER_D",
+     "minutes": 6,
+     "what": "Q400 null: MINI_T=400, 18 arms, R0, no edit. Before for clause 4's Q400 read; sanity read against RDRL1_q400_R0_report.txt."
+    },
+    {
+     "id": "OE1-T2a",
+     "kind": "TIER_D",
+     "minutes": 6,
+     "what": "Q400 read of the rule-A (c) pair, 18 arms, R0; lr_diff.py against T2-null (clause 4, no new drift)."
+    },
+    {
+     "id": "OE1-T2b",
+     "kind": "TIER_D",
+     "minutes": 6,
+     "what": "Q400 read of the rule-B (c) pair if T1b ran; lr_diff.py against T2-null."
+    },
+    {
+     "id": "OE1-W1",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 40,
+     "what": "Rule-A (c) form in ~/AUSPAC_devws: apply, pilot and gate, then oe1_identity.m before run_unconditional.sh (K8 stop on FAIL), then recalibration and Check RC, the R0+MCE dev panel against the cached record, and run_pf_gates_only (W1, W2, W3e). Adoption clauses 2 and 3."
+    },
+    {
+     "id": "OE1-N1",
+     "kind": "PROBE",
+     "minutes": 4,
+     "what": "oe1_noshock.m on the live tree and the W1 workspace: no-shock R0 GDP, imports and trade-gap paths to Q40 and their difference (K5, R127's test)."
+    }
+   ],
+   "open_questions": [
+    "What caused the 2022 level shift in imports relative to the absorption index? The block carries one import volume with no goods and services split.",
+    "If K10 fires as predicted, which pair (if any) does the principal want: (c) at the least-squares date (about 0.30, 0.0804), (c) at the smallest-ADF date (about 0.26, 0.13), or the (b2) sample cut? That is a ruling, not a measurement.",
+    "Where is the principal's 2026-08-20 unit-index-elasticity ruling in the register? Only imports.m:8-11 records it."
+   ],
+   "spec_verdict": "STOP",
+   "spec_findings": 7,
+   "files": [
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/RUNLIST.md",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_probe.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_identity.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_noshock.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/apply_OE1c.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/apply_OE1b.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_queue.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_w1.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_k7.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_k5.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE1/oe1_asserts.py"
+   ],
+   "not_built": [
+    "Tier D DEV_PATCH scripts: none built. Section 3 says the target is never edited in Tier D (a target-constant edit without re-basing is the known artefact trap), so every Tier D run is a DEV_SET of the two speeds.",
+    "No run of the identity control or N1's record read in the live tree itself: both run on the pristine Tier D workspace after a cmp assertion against the live tree. This is a stated deviation; oe1_identity.m and oe1_noshock.m run unchanged in the live tree if the main session prefers that.",
+    "The resolution of the S2d window stop: the coder cannot decide it. The spec's stop is the default; OE1_WINDOW=report is the documented alternative (RUNLIST, 'Decision needed before P1').",
+    "LAND-stage items, by the spec: Check I counts, param_shadow_pin.txt, coverage_map_pin.txt, the Check V provenance tag for au_imp_tar_shift, make_provenance_table.py --check. The HY regime and the 18-arm read on the re-estimated model are the landing battery's.",
+    "MATLAB checkcode and every MATLAB/Dynare run: forbidden to me. The queue runs checkcode first and the W1 script checkcodes the edited imports.m; I substituted Octave parse checks and an Octave arithmetic self-test, which are not evidence."
+   ],
+   "build_verdict": "STOP",
+   "build_findings": [
+    {
+     "problem": "As the run list stands, P1 will abort before writing its token, so the queue stops about 6 minutes in. OE1_WINDOW is unset by default, so the probe takes the spec's S2d stop. Rule B's date (the smallest AIC-lag ADF over the dates) lands on the last date the search allows, and that date is the quarter just before the 12-quarter launch window. The date set {B-2..B+2} therefore contains 2023Q3 and 2023Q4, which are inside the window, and the probe calls error(). The window check sits after the S1 simulations (20,000 draws each), so the minutes are spent before the stop. The coder flagged this in RUNLIST 'Decision needed before P1', but nothing has decided it yet. The rest of the build implements the spec correctly.",
+     "evidence": "[stated] My own read-only Python recomputation on the live auspac/data/dbase_updated.mat, using the probe's own definitions (target rows 1995Q2..2026Q2, T 125, search rows 20..T-12 = 2000Q1..2023Q2, quarter before the window 2023Q2):\n- rule A = 2022Q1, delta +0.1044, AIC-ADF -3.998 (p 1);\n- rule B = 2023Q2, delta +0.0997, AIC-ADF -5.018 (p 2); the next lowest are 2022Q4 at -4.956 and 2022Q3 at -4.411.\nRule B is fixed by the data, not by the draws, so the stop is certain. Code: oe1_probe.m:156-163 (`DS = unique([(iA-2):(iA+2), (iB-2):(iB+2)]); wq = rlast - 12; ... if ~strcmp(wmode,'report') error(...)`). oe1_queue.sh:35-39 then STOPs with 'no DONE token'. RUNLIST.md:18 runs the queue with OE1_WINDOW unset.",
+     "fix": "Before the queue runs, the main session or the analyst decides one of two things.\n(a) Run with `OE1_WINDOW=report zsh $B/oe1_queue.sh`. The memo must then record that rule B sits on the search boundary (2023Q2 = row T-12). It must also record that K10's s3_fail and r89_form then include two dates that are inside the window and outside the search range (2023Q3, 2023Q4). The T1b pair is (0.2297, 0.1369) at 2023Q2, not the spec's 0.2566/0.1311 at 2022Q3, so section 5's 'rule-B at about 0.60 of RVT6' scaling is void.\n(b) The analyst amends S2d, for example by clipping the date set to the search range, and the coder rebuilds lines 156-165.\nThis is not a coder defect.",
+     "line": "build/OE1/oe1_probe.m:159-163 (via oe1_queue.sh:35-39)"
+    },
+    {
+     "problem": "The standalone commands in RUNLIST, meant for re-running one step after a queue stops partway, are broken because P, B and EV are defined as relative paths.\n- The P1 standalone command runs `cd auspac/blocks` first. After that, `> $EV/OE1_P1.log` points at a directory that does not exist, so the redirect fails and nothing runs. `addpath('$PWD/$B')` also resolves to auspac/blocks/research/..., so oe1_probe is undefined.\n- The T0, T1x and T1d standalone commands pass a relative DEV_PATHS. dev_panel runs with CWD $WS/auspac/model, so its fopen returns -1 and the panel aborts.\nThe queue scripts are not affected: they define everything as absolute paths (oe1_queue.sh:14, oe1_w1.sh:18).",
+     "evidence": "[stated] RUNLIST.md:10 defines `P=research/model_build/programmes/open_economy_beliefs_2026-12-03; B=$P/build/OE1; EV=$P/evidence` as relative paths. RUNLIST.md:63: `(cd auspac/blocks && caffeinate -ims $AUSPAC_MATLAB -batch \"addpath('$PWD/$B'); oe1_probe\" > $EV/OE1_P1.log 2>&1)`. RUNLIST.md:84 and :97: `DEV_PATHS=$EV/OE1_T0_paths.txt`. dev_panel.m:89-92 runs `fp = fopen(pf,'a'); fprintf(fp, ...)` with CWD $WS/auspac/model (run_dev.sh:75).",
+     "fix": "In RUNLIST.md:10, set `P=/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03`, so that B and EV are absolute. In the P1 standalone command, use `addpath('$B')` instead of `$PWD/$B`.",
+     "line": "build/OE1/RUNLIST.md:10, :63, :84, :97"
+    },
+    {
+     "problem": "In W1-3 the script judges the pilot gate from $WS/auspac/gates/pilot_gate_report.txt without deleting that file first. W1-0's rsync copies the live record's tracked report, which reads ALL PASS, into the workspace. If MATLAB dies hard between build_joint and pilot_gate without printing 'PILOT: ABORTED', the record's report is read as this pilot's gate pass, and clause 2 passes silently. apply_OE1c --post would still catch a crash that happens before build_joint, but not one in that window. The imports_block_report.txt that W1-3 copies to evidence has the same stale-file risk.",
+     "evidence": "[stated]\n- oe1_w1.sh:42: rsync of auspac/ with no exclusion for gates/.\n- `git ls-files` shows that auspac/gates/pilot_gate_report.txt and auspac/blocks/imports_block_report.txt are tracked.\n- oe1_w1.sh:63-66: pilot, then `grep -q \"PILOT GATE: ALL PASS\" $WS/auspac/gates/pilot_gate_report.txt`, with no rm and no mtime check.\n- run_pilot.m:213-217: build_joint, then pilot_gate, both inside a try block that prints PILOT: ABORTED only for MATLAB errors.\n- Contrast with W1-8, which does `rm -f` its report first (oe1_w1.sh:91).",
+     "fix": "Before the pilot at oe1_w1.sh:63, add `rm -f $WS/auspac/gates/pilot_gate_report.txt $WS/auspac/blocks/imports_block_report.txt`. Alternatively, touch a marker file and require both reports to be newer than it (`-nt`).",
+     "line": "build/OE1/oe1_w1.sh:63-66"
+    },
+    {
+     "problem": "Not a stop, a risk to read correctly. K8's leg (ii) requires the other eight re-base rows' af to be identical to 1e-12 between the record's live dbase and a fresh workspace pilot. That holds only if the pilot reproduces every other block bit for bit. If it does not, W1 stops at W1-4 and blames the build, when the cause may be pilot non-determinism. Everything else in the identity checks out against auspac_baseline:\n- af reads the dbase target history: :441 `tgt = dbase_full{RB{k,3}}(wfirst:last).data`, :443 D = mean(log X - tgt), :466 af = D;\n- AU_M_SHIFT is held at its terminal value 1 (:155-157);\n- the trade-gap and NFA histories are data (financial.m:1036-1037), so they do not move with AU_M_O;\n- the sign Δaf = -(Δconst + Δshift) is correct.",
+     "evidence": "[stated] oe1_identity.m:69 `p2 = omax < 1e-12` over the rows of auspac_baseline.m:357-365 other than res_AU_M_O; the rows are taken from the candidate pilot's dbase_updated.mat and compared with the live tree's.\n[inferred] The pilot is deterministic.",
+     "fix": "No code change is required. If W1-4 prints FAIL on (ii) alone, read OE1_W1_joint_diff.txt, the per-row diffs that oe1_identity.m:70 prints, and their size before calling it a build error.",
+     "line": "build/OE1/oe1_identity.m:69"
+    },
+    {
+     "problem": "Two MATLAB calls are not wrapped in `caffeinate -ims`: the checkcode calls in the queue and in W1-2. The Mac sleeps after one minute idle, so a slow MATLAB start can suspend the run. It cannot abort or corrupt it.",
+     "evidence": "[stated] oe1_queue.sh:29 and oe1_w1.sh:59 run `$AUSPAC_MATLAB -batch \"...checkcode...\"` without caffeinate. Every other MATLAB call in both scripts runs under `caffeinate -ims`.",
+     "fix": "Prefix both calls with `caffeinate -ims`.",
+     "line": "build/OE1/oe1_queue.sh:29; build/OE1/oe1_w1.sh:59"
+    },
+    {
+     "problem": "For the record, what PASSES, so the STOP is read correctly. Everything below was checked and found correct; the build is sound apart from findings 1 to 3.",
+     "evidence": "[stated]\n- Apply anchors: dry runs on a scratch copy (`apply_OE1c.py <copy> --date 2022Q1 --dry`, `apply_OE1b.py <copy> --dry`) both exit 0. Every anchor is found exactly once, and the diff touches only the stated lines.\n- OE1c, imports.mod: varexo AU_M_SHIFT; parameter au_imp_tar_shift with placeholder 0.0; the target line only.\n- OE1c, imports.m: the 0/1 series after :20; the least-squares date assert and the substring guard before PASS 1; :184 and :197 gain au_imp_tar_shift; one report line after :323; the cherrypick list is asserted present and not edited.\n- OE1b: rangeB2 after :31; :184 and :197 on rangeB2; AU_M_O rebuilt on the full range and asserted against dyn_ols's Yhat; :209-211 on rangeB2.\n- Units and signs: the step is a fraction-class log difference on a 0/1 series. A positive delta raises M*, which matches the probe's tgt_fit and closes the post-2019 negative gap.\n- The joint's post-check regex accepts the generated VAR*param order (consumption_joint.mod:3227).\n- The probe's self-check compares against auspac_model_object.json: const -0.5089133768205711, speeds 0.1515060431137472 / 0.1454836543552698, au_g_m via auspac_bgp_rate(), and SC2 for the dbase AU_M_O.\n- The probe's R89 two-step matches imports.m:215-229, and its token format matches spec section 10.\n- run_dev.sh contracts: DEV_SET has exactly one assignment line per name (joint :1917 and :1923). The log path comes from the DONE line. The `_v1.csv`, `_lr_v1.log` and `_lr.log` names match. DEV_PATHS and MINI_T are inherited through `env`. run_mini.sh's header lines match oe1_asserts' regexes. The LR line format matches `NULL_dev_RDRL1.out:7`, and the 30 K7 cells occur exactly once in RVT6_paths.txt. The cached record panel exists (~/AUSPAC_devws/devcache/record_b7e77fdc54fb_R200_M100_R0MCE_all.csv). ARMS reads 18 arms from rv_queue1.sh:15.\n- Writes go only to the programme's evidence folder, the workspace, and the probe's temporary dbase copy. Check RC (`__file__`-rooted) checks the workspace, not the live tree.\n- Guards: one MATLAB (pgrep 'MATLAB_R2026[a]'), no running run_dev.sh, AC power, record b7e77fdc54fb, and no literal MATLAB name in a background command line.\n- The W1 sequence matches rv_post.sh P2, with the identity check before run_unconditional.sh 200 (the record was calibrated at T=200, rebase_calibration.txt).",
+     "fix": "None.",
+     "line": "build/OE1/*"
+    }
+   ]
+  },
+  {
+   "key": "OE2",
+   "spec": "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/specs/OE2_SPEC.md",
+   "summary": "The spec on disk already carried a revision for all six verifier findings. On resume I re-read every piece of evidence at its cited place, and every number reproduces [stated].\n\n- **Theta arithmetic** (my recomputation from auspac_model_object.json, FRESH b7e77fdc54fb): with the live energy pass-through pt_e = 1 the denominator is 0.16508 and theta 0.67195. With pt_e = 0.8 (RVT4's formula) theta is 0.67477, the same number as apply_review_rows.m:1059. The derivatives are -0.452 (export elasticity), -0.743 (non-energy pass-through) and +0.524 (non-energy import elasticity). The s.e. from the export elasticity alone is 0.0416, so t against 0.5895 is 1.98 (2.04 on RVT4's formula).\n- **Long-run rows:** the RVT0, RVT4 and RDRL1 AU_RW_L, real_wage and AU_U_GAP rows match the spec. The slope per unit of theta is -0.37 (-0.39 on eps_ustar_A). Carried to RDRL1 at the live theta, the rows land at -0.046 to -0.048 against the 0.05 tolerance, so the outcome is too close to call and D3 runs unconditionally.\n- **Pass-through evidence:** register 1.-1158 says (1a) has \"no cointegration under any weight (EG ADF -2.4)\"; prices.m:2374 and prices_block_report.txt:7 match (no-trend EC +0.0182, t 2.33).\n- **Energy import deflator:** J:3107 is an identity, and AU_P_M_E_STAR_L (J:3104) is read by no equation.\n- **Price channel:** the chain J:3095 -> 3098 -> 3242 -> 3143 / 3053 / 2975 / 2981 / 3032 holds, and 17 lines read AU_PI_M(-1) or AU_PI_M-au_pi_ss. The class-table CPI cells match.\n- **Instruments:** run_dev.sh honours DEV_REGIMES, DEV_CERTS and DEV_SKIP_LR, and both REGIMES and CERTS are part of the record-cache key (:79). MINI_T reaches run_mini.sh:54.\n- **Section 11 citations:** imports_block_report.txt:30 and :34-35, register 1.-78 and OE1's form (c) as a 0/1 step all match.\n\nThree further edits this pass:\n1. **Break date.** OE1's output contract (last line form=/pair=) carries no break date, and OE1 says (c)'s slopes move with it. OE2's form (c) no longer silently defaults to 2022Q1. It reads a `break_date = YYYYQn` line; without one, form (c) is void (SELFCHECK OE1_date: FAIL) and oe2_devset.py stops. Applied in I2, the P1 row of the run list and the devset contract.\n2. **K4 counter.** RDRL1's \"12 FAIL\" is the SUMMARY counter at RDRL1_lr_R0_report.txt:881: the 11 rows marked FAIL plus eps_g AU_KB_NM MOVING. The same counter is read on D0 and the candidate.\n3. **Header.** It now says all six findings are accepted in substance, with sub-points of findings 1 to 4 not accepted as worded. Section 11 holds the evidence for each:\n   - au_m_abs stays 1 (register 1.-78, and the block's report says that standard error is not a test);\n   - OE1's candidate form is a step, not a share term;\n   - the CPI bands are 0.2 to 1.0 times proportional, because the short-run coefficient is 0.638;\n   - D3 runs at the live 0.67195, with 0.67477 as a labelled control;\n   - form (p) uses a simulated critical value, because MacKinnon tabulates no kinked trend.\n\nExpected outcomes [inferred]:\n- **OE2.P** (pass-through weight) most likely yields no candidate (T4 and K3).\n- **OE2.T** (live theta) passes K7 only at about t 1.98, on the line.\n- **D3's real-wage rows** are too close to call.\n\nUnconditional run time is 45 min (P1, P2, D0, D1, FQ, D3, Q4 with two reads). With D2 it is up to 63 min, with W1 up to 88, and 113 with W1's attribution repeat.",
+   "rulings": [
+    "1.-544 (principal 2026-09-23): exports absorb capacity, resource exports supply-set: test = temporary arms bounded and no-shock path reproduced; not reopened",
+    "1.-518 (row N4.2, R80): FEER with a coefficient from the model's own trade elasticities: test = world-demand arm long-run gaps; OE2.T carries it out on live values",
+    "1.-1161 (R428/R429): FEER reads world demand relative to domestic effective labour: test = supply arms' long run; kept, K4",
+    "1.-1236 RV4/D4: theta 0.5895 kept as a CALIBRATION after nine real-wage LR rows failed at 0.6748 on 547db798bba7: reopened by OE2.T (soft-barrier rule); test = K4 (no newly failing real_wage/AU_RW_L row at Q200, SUMMARY FAIL count not above D0) plus K4b at Q400",
+    "1.-1216 R491: closures judged on permanent supply, commodity and world-demand arms and the walls: applied in K4 and the lower-theta read",
+    "1.-1185 row XT (R450): non-resource target estimated with free competitiveness elasticity and share trend; block assert gamma>0, |t|>=1.96: OE2.X keeps the assert",
+    "1.-1168 review row 1.7a (R434): au_x_fx = 0 (double count): not reopened",
+    "1.-1170 row 1.7b: legs with |t|<2 imposed 0 (au_x_us): reported, not reopened",
+    "R466 (1.-1202, row PMT): non-energy import price fit carries a linear and a 2011Q3-kinked trend: OE2.P keeps them; T2 also reports b without them",
+    "R427 (1.-1158, programme DF Tier 0): non-energy imports do not cointegrate under any weight (EG ADF -2.4): reopened as a measurement; test = T4 Engle-Granger on T2's levels residual, form (p) decides, K3 (no rejection, no OE2.P candidate)",
+    "1.-78: import absorption elasticity imposed at 1: kept in I2, not reopened",
+    "1.-1236 D11: import ECM pre-2020 fit not adopted, the sample cut conflicts with R272: 2019Q4 is a robustness read only; primary sample = block range with 2020Q1-2021Q4 dummies",
+    "R89: speeds re-estimated block by block; export/import speeds re-fit by the pilot on any new target",
+    "R272: history is actual data; probes read dbase histories only"
+   ],
+   "candidates": [
+    "OE2.0 null",
+    "OE2.R reads only (export split, import-target legs, FR-BDF shock shape, record price paths); no model change",
+    "OE2.X au_xnr_gamma (with au_xnr_tau, au_exp_tar_const) by DOLS, only if it differs from 0.5357 at 1.96 and E5 rejects a unit root",
+    "OE2.M au_gamma_m_ne_w / au_gamma_m_e_w estimated in the imports frame, admitted by rule M (both target forms agree in sign and significance on the primary sample; I4 rejects; independent of OE1 if form (s) cointegrates, else conditional on OE1's (c) step; form (c) void without OE1's break_date line)",
+    "OE2.P au_pmne_w estimated by levels DOLS; expected NO candidate (T4/K3); if one exists it is read only in the workspace pilot when the launch gap is at least 0.5 %",
+    "OE2.T au_theta_feer from all live inputs with pt_e = 1 (0.67195 if no elasticity moves) plus au_feer_qm by row FQ's rule on RDRL1; read unconditionally in D3, adopted only if K4, K4b, K6 and K7 pass"
+   ],
+   "runs": [
+    {
+     "id": "OE2-P1",
+     "kind": "PROBE",
+     "minutes": 6,
+     "what": "E1-E5, I1-I5 (two forms), T1-T4, theta table: which candidates exist (K1-K3, rule M, K7). After OE1-P1; reads OE1's form/pair from its last line and the break date from its break_date line"
+    },
+    {
+     "id": "OE2-P2",
+     "kind": "PROBE",
+     "minutes": 3,
+     "what": "OE2.R on the record: export split, import-target split, FR-BDF shock shape, record price paths"
+    },
+    {
+     "id": "OE2-D0",
+     "kind": "TIER_D_MCE",
+     "minutes": 8,
+     "what": "null, R0 + MCE, 18 long-run arms, paths; log must show 0 lines changed"
+    },
+    {
+     "id": "OE2-D1",
+     "kind": "TIER_D",
+     "minutes": 3,
+     "what": "planted control au_xnr_gamma doubled, after D0, DEV_MCE=1 DEV_REGIMES=R0 DEV_SKIP_LR=1 (same dev_panel instrument); pass = eps_s exports -1.6 to -2.2"
+    },
+    {
+     "id": "OE2-D2",
+     "kind": "TIER_D_MCE",
+     "minutes": 14,
+     "what": "only if P1 leaves OE2.X or OE2.M: surviving elasticities with launch-neutral constants, theta at 0.5895; two-variant sweep after OE1-T1 if OE2.M is conditional on OE1 (8 to 14 min)"
+    },
+    {
+     "id": "OE2-FQ",
+     "kind": "PROBE",
+     "minutes": 5,
+     "what": "unconditional: row FQ's rule on RDRL1 at the live theta (from oe2_theta.py, never typed): au_feer_qm"
+    },
+    {
+     "id": "OE2-D3",
+     "kind": "TIER_D_MCE",
+     "minutes": 8,
+     "what": "unconditional: live theta plus its au_feer_qm (on D2's set if any) against D0; K4, K6; reported even if K7 fails"
+    },
+    {
+     "id": "OE2-Q4",
+     "kind": "TIER_D",
+     "minutes": 12,
+     "what": "clause 4's Q400 read, R0 only (MINI_T=400, 18 arms, DEV_REGIMES=R0 DEV_CERTS=eps_s): null, D3, and D2 if it ran (4 min each; 8 without D2); K4b"
+    },
+    {
+     "id": "OE2-W1",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 25,
+     "what": "only for a set that passed Tier D, or one containing OE2.P: pilot gate, re-fitted constants and speeds, re-mint, R0+MCE panel vs the cached record, price paths, forward walls (clauses 2, 3, 5); after OE1-W1 if conditional; one 25-min repeat without OE2.P if a mixed set fails"
+    }
+   ],
+   "open_questions": [
+    "Will OE1's probe print its searched break date as a 'break_date = YYYYQn' line? OE1_SPEC's output contract names only form= and pair=. Without the date, OE2's form (c) is void. OE1's coder decides this, not OE2.",
+    "Does the real-wage slope in theta (-0.37, from one pair on the previous record 547db798bba7) hold on RDRL1? The carried prediction passes by only 0.002 to 0.004, so D3 decides.",
+    "Does T4 form (p) (with row PMT's two trends, simulated critical value) reject a unit root? The register's Tier 0 read had no trends.",
+    "Does I4 reject in either import target form at free slopes on the primary sample?",
+    "Is the launch-neutral constant exact against the pilot's re-based launch (the first projection quarter reads the dbase target as its lag)? W1 is the read of record."
+   ],
+   "spec_verdict": "STOP",
+   "spec_findings": 6,
+   "files": [
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/RUNLIST.md",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/probes/oe2_trade_probe.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/probes/oe2_comp_read.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/tools/oe2_theta.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/tools/oe2_devset.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/tools/apply_OE2.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/tools/oe2_queue.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE2/tools/oe2_w1.sh"
+   ],
+   "not_built": [
+    "The section 4 fallback 'hook at the end of the workspace copy of the block' (for a self-check voided by a later block rewriting dbase_updated) was not built. All three self-checks (E1, I1, T1) reproduce exactly on the current dbase_updated.mat, so it is not needed; if a MATLAB P1 shows a self-check FAIL, it must be built then.",
+    "MacKinnon response-surface critical values were not typed in, because I could not verify the coefficients without the source. Every critical value is simulated as the test is run instead, and the simulation reproduces MacKinnon in the plain cases.",
+    "No DEV_PATCH Tier D patch: every OE2 Tier D run is a parameter change through DEV_SET, and no candidate adds a term or a branch to an equation.",
+    "Not executed anywhere: checkcode (queue step C0 runs it), oe2_comp_read.m (it needs Dynare), and the MATLAB code that apply_OE2.py inserts into exports.m, imports.m, prices.m and apply_review_rows.m. These were parse-checked in Octave only. The OE2.P block code assumes prices.m's local psl / pqnml / pcmA / pqcyc equal the dbase histories the probe reads; an assert after ROW DF stops the pilot if they do not.",
+    "LAND-time items were not built, by the spec's scope: Check V and provenance_pin.txt for au_theta_feer (its pinned verdict says DERIVED with the 0.5895 formula), the DISCLOSURES 12 and 25 restatements, and the generated records. make_provenance_table.py must not be run without --check."
+   ],
+   "build_verdict": "STOP",
+   "build_findings": [
+    {
+     "problem": "The CONDITIONAL_OE1 branch of W1 (rule M3, OE2.M in form c) aborts at the apply step. Spec section 9 says W1 runs 'After OE1-W1 if conditional on OE1', but oe2_w1.sh first re-syncs the workspace from the LIVE tree, which wipes any OE1 edit, and then runs only apply_OE2.py. apply_OE2.py refuses form c unless OE1's AU_M_SHIFT and au_imp_tar_shift are already in imports.m. The branch can be reached: the shipped gap is non-stationary on the full sample (DESIGN.md), so form (s) may well fail I4 while form (c) passes it.",
+     "evidence": "[stated] oe2_w1.sh:49-51 runs `rsync -a --delete ... $LIVE/auspac/ $WS/auspac/` and then `python3 $TOOLS/apply_OE2.py $WS ${=ARGS}`, with no call to build/OE1/apply_OE1c.py. apply_OE2.py:210-211 asserts `'AU_M_SHIFT' in t and 'au_imp_tar_shift' in t` ('apply OE1's apply_OE1c.py first'). oe2_devset.py:245 emits `--m-form c --m-break <date>` for that set, so W1 stops with 'OE2 W1 ... STOP: apply_OE2.py'. Dry run on a scratch copy: apply_OE1c.py --date 2022Q1 followed by apply_OE2.py --rows M,T --m-form c applies cleanly, so stacking the two works. [inferred] A second risk once they are stacked: OE1's in-block assert (the least-squares step date at the slopes in place must equal the named date) runs AFTER OE2.M has replaced the slopes. If the estimated slopes move the least-squares date, the pilot aborts. OE1_SPEC headline 4 reports that this date is sensitive.",
+     "fix": "In oe2_w1.sh, when ARGS contain `--m-form c`, run `python3 $P/build/OE1/apply_OE1c.py $WS --date <the --m-break date>` after the sync and before apply_OE2.py, and stop unless it prints its 'OE1c APPLIED' token. Run `apply_OE1c.py $WS --post` after the pilot, as oe1_w1.sh:70 does. Alternatively, the queue should refuse to print or run a W1 command for a CONDITIONAL set and say that it needs OE1's W1 stack. Grep the pilot log for 'least-squares step date' so the date-assert interaction is read rather than guessed.",
+     "line": "oe2_w1.sh:51"
+    },
+    {
+     "problem": "If any probe self-check fails, the whole queue stops before the null, the planted control, FQ, the unconditional D3 and the Q400 reads. Spec K1 says a failing part 'yields no candidate', not that the row stops, and D3 is UNCONDITIONAL. oe2_theta.py builds every candidate set without checking that the part's keys exist. The probe writes E4_*, I2*_ and T2_* only inside `if okE1`, `if okI1` and `if okT1`, so a void part raises KeyError, 'OE2 THETA: DONE' is never printed, and the queue stops. oe2_devset.py also STOPs when E1 fails, because the export launch window is printed only inside `if okE1`, so a failed E1 loses D3 as well. The hook that the spec's section 4 describes for re-running a voided part is not built.",
+     "evidence": "[stated] oe2_theta.py:118-124 loops over every set (X, M, P and their unions) and calls set_inputs. Line 79 (`I['gx'] = E['E4_gamma']`), line 85 (`E[f'I2{f}_bne']`) and line 87 (`E['T2_b']`) are unguarded. I reproduced the failure: an estimates file with 'SELFCHECK E1: FAIL' and no E4 keys gives `KeyError: 'E4_gamma'` at oe2_theta.py:79. oe2_queue.sh:61 then runs `grep -q '^OE2 THETA: DONE' ... || stop`. oe2_devset.py:88-89 stops on a missing 'win12_AU_RER_PQ_GAP', which oe2_trade_probe.m:100-103 writes only inside `if okE1`.",
+     "fix": "In oe2_theta.py main(), skip any set whose part has a self-check other than PASS or whose keys are absent, and print 'SET <x>: VOID (self-check)'. In oe2_trade_probe.m, move the launch-value and window lines (:99-103, and the import window at :191-195) outside the okE1 and okI1 guards; they are data reads and do not depend on the self-check. The 'no elasticity moves' D3 set then always survives. Each void part is then recorded as no candidate, which is what K1 asks for.",
+     "line": "oe2_theta.py:79"
+    },
+    {
+     "problem": "On a re-run, several steps accept a stale artefact as this run's result, which is the 'crashed run reads as the last run's pass' trap. P2 and W1 step 6 read the token from the comp .txt, which oe2_comp_read.m rewrites only after dynare and the baseline succeed. Both devset calls grep OE2_devset.txt and source OE2_devset.env, which an uncaught Python exception leaves from the previous run. W1 step 2 reads $WS/auspac/gates/pilot_gate_report.txt, which the sync has just copied from the LIVE tree, where it reads ALL PASS for the record. run_pilot.m prints no success token, only 'PILOT: ABORTED'.",
+     "evidence": "[stated] oe2_queue.sh:70 runs `[ \"$(tail -1 $EV/OE2_P2_comp.txt)\" = \"OE2 COMP: DONE\" ]` with no mtime check (compare :58, which uses -nt for P1). oe2_queue.sh:63-66 and :125-127 run the devset call with output to /dev/null and then grep the old .txt and source the old .env. oe2_w1.sh:62 runs `grep -q \"PILOT GATE: ALL PASS\" $WS/auspac/gates/pilot_gate_report.txt` after the rsync at :49, which carries the live report, and run_pilot.m:231 is the only PILOT token. oe2_w1.sh:85 is the same as P2. First run: evidence/ is empty today, so this cannot happen. It needs a re-run after a stop.",
+     "fix": "Before each step, `rm -f` its output (OE2_P2_comp.txt, OE2_devset.txt, OE2_devset.env, ${L}_comp.txt), or require `-nt` against a .start file touched just before the step, as P1 does. In oe2_w1.sh, `touch` a stamp before the pilot and require `$WS/auspac/gates/pilot_gate_report.txt -nt` that stamp before reading ALL PASS.",
+     "line": "oe2_queue.sh:70; oe2_w1.sh:62"
+    },
+    {
+     "problem": "Nits that do not block W1 but affect provenance at LAND: after OE2.P, the prices block report still prints au_pmne_w as 'PORTED from model_object.json via pprod' beside the new ESTIMATED df_rep line, and after OE2.M the imports report keeps an orphaned continuation line ('a dearer import LOWERS desired imports...') under 'imposed'. The probe also writes a transient copy of dbase_updated.mat to the system temp directory (tempname), which is outside the programme folder and the workspace, though it is deleted at once.",
+     "evidence": "[stated] auspac/blocks/prices.m:3039-3042 prints every name in a loop over au_pmne_w with 'PORTED'. The apply_OE2 diff of imports.m removes :330-333 but leaves :334. oe2_trade_probe.m:32 is `tmp = [tempname() '.mat']; copyfile(src, tmp); ... delete(tmp)`.",
+     "fix": "At LAND (or in apply_OE2 edits_P and edits_M), drop au_pmne_w from the PORTED loop at prices.m:3039 and delete the continuation line at imports.m:334. Optionally put the probe's temp copy in OE2_EVIDENCE_DIR, or load the workspace file directly, since it is read-only.",
+     "line": "apply_OE2.py:116"
+    }
+   ]
+  },
+  {
+   "key": "OE3",
+   "spec": "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/specs/OE3_SPEC.md",
+   "summary": "I checked all seven STOP findings against the source and accepted them all. The spec is revised in place, and a new section 11 records the three findings accepted with a correction of detail.\n\n(1) The sign of the eps_i prediction was wrong, and the verifier is right [stated: J:2786 AU_I_SYS has no res_AU_I_GAP; J:2783 AU_SPR with au_em_s 1; J:2795 and J:2774]. After +100 bp the systematic spread is negative, so the integral works AGAINST the appreciation.\n- §1h now states the signs, and headline item 6 is added.\n- The blanket row in §5 is replaced by a new table, §5b, with one row per arm: the early sign of the systematic spread, a real-rate band in R0 and MCE, and the R0 NFA verdict at Q200.\n- The bands are scaled from the one existing measurement of this switch: row SD turned off au_em_a and au_wd_on together between LGL1 and SDL2 [stated, the class tables and LR reports in export_level_nfa_2026-11-27/evidence].\n- eps_i: the appreciation becomes shallower by +0.005 to +0.10 % in R0 and MCE (LGL1 against SDL2: +0.014 in R0, +0.057 in MCE), and the peak stays negative.\n- eps_pQ_nm gets more appreciation (-0.15 to -0.55 % in R0); its NFA row stays FAIL MOVING.\n- eps_c and eps_g get more appreciation; eps_tp, eps_ustar A and B, and eps_pop_bar B get more depreciation.\n- The NFA rows for eps_i, eps_g, eps_pibar_au and eps_tp are predicted to go from FAIL MOVING to CONVERGING (the LGL1 pattern).\n- K3 now reads the +100 bp exchange-rate sign leg explicitly, in R0 and MCE, under both IO and D-C. A lost appreciation kills IO.\n- R475 is added to §8.\n\n(2) DEV_PATHS: oe3_dev.sh now needs an ABSOLUTE path under evidence/ (mkdir -p first, rm -f before each run, because dev_panel appends) [stated: run_dev.sh:74-76; dev_panel.m:89-91]. A further fix found in the same reading: if the record panel is not cached, its paths would be appended to run N's file, so a warm-up run with DEV_PATHS unset now comes first.\n\n(3) C2 is restated: it holds by construction (auspac_baseline.m:1108-1171; pf_emref_attach.m:9-11), and a new R0 probe, OE3-S (tools/oe3_spread_probe.m), now measures it on the N, IO and C joints. The same probe prints the per-arm AU_I_SYS, AU_SPR and AU_SEI_L paths that §5b's signs rest on. The bar is 1e-8, because 1e-10 is below dev_panel's solver tolerance of 1e-9.\n\n(4) Rows are added for eps_pQ_nm and the class eps_wdr arm. The correction: eps_wdr is the same shock as eps_wdr_perm (AU_WDR_L level +0.01).\n\n(5) Line citations corrected: J:2783, J:2786 and sbar_two_part.m:16, plus dev_panel.m:41/43 and run_dev.sh:37-46.\n\n(6) R479 is now attributed as agent-recommended and PROVISIONAL (REG §1.-1210 heading).\n\n(7) Advisories:\n- au_pcib_theta stays CALIBRATED and gains the estimate's citation; it is not relabelled ESTIMATED.\n- Dynamic OLS (DOLS) is now the inference statistic, with t against 0.399552 predicted at +0.5 to +0.9; the levels OLS is the reproduction check.\n- K3 now says how each SIGN line is mapped to class_bands.txt and how the lead lobe is read from the DEV_PATHS grid.\n- K5 now lists what an IO pass leaves unmeasured: pilot and Check RC, HY, Q400, and the landing D-rows.\n\nA new control, C5, requires IO and D-C to give identical results on every arm except eps_tot_perm. OE3-C now runs all eighteen arms. No value changes are proposed.",
+   "rulings": [
+    "R489 (§1.-1214, the principal): fixed neutral rate; follow ECB-BASE/AUS-M/EMMA, no NFA term or learning r*: this row adds neither; the integral reads the rule's rate against a fixed neutral",
+    "R490 (§1.-1215, the principal): public-absorption and private-demand legs off in all regimes: not reopened",
+    "R491 (§1.-1216, the principal): closures judged on the commodity / world-demand / supply arms and the walls; permanent demand residuals are not a test; prefer the simpler spec: K1 and K4; perm:res_AU_HH_OCOR not run",
+    "R492 (§1.-1219): a host at or over 0.999 fails W3e only if its late envelope is at least 1e-4 of the shock a quarter: K4, with the floor as printed by the gate",
+    "R493 (§1.-1221, the principal): apply the floor to the witness and land b: K4's witness line; K5, so any IO pass goes FOR THE PRINCIPAL",
+    "R475 (§1.-1208, the principal): row EU, the integral's spread on the rule's systematic rate AU_I_SYS: K3's exchange-rate sign leg on eps_i in R0 and MCE under IO and D-C",
+    "R470 (§1.-1205, land) and R479 (§1.-1210, agent, PROVISIONAL): the slower commodity part and its calibrated loading 0.185552: E1 (label and citation only; the DOLS t against 0.399552 must stay under 1.96 or the value goes FOR THE PRINCIPAL); D-A is expected to fail R470's test (standing unemployment gap after a permanent commodity rise)",
+    "R478 (§1.-1210, agent, PROVISIONAL): partial adjustment at 0.775 and the leaky integral: E3 a read only; IO's K1 to K4",
+    "R273 (§1.-902, the principal): au_s_rho 0.775 kept: not reopened; P3 is a record",
+    "Closed list beta_s_tot = 0.0003 (CLAUDE.md) and R204 (§1.-781): E2 classifies au_s_tot as PORTED, value not re-litigated; impact commodity term disclosed, not built",
+    "R272 (§1.-900): history is actual data, never proxies: P4's proxy regression can set no value"
+   ],
+   "candidates": [
+    "E1 (recommended): au_pcib_theta stays CALIBRATED (R479) and gains the citation 'total long-run loading 0.3996 not rejected by levels 0.404 (DOLS 0.424)'; no value change",
+    "E2: classify au_s_tot as PORTED (bridged beta_s_tot), unidentified on history; no value change",
+    "E3 (record only): au_fr_rho and au_sp_rho as one AR(2) on history",
+    "E4 (record only): the split 0.214/0.1856 and the speed 0.944 by profile regression; adopt nothing unless identified",
+    "IO: the integral-only variant (au_oe3_k 0, au_em_a 1.0); a pass goes FOR THE PRINCIPAL and is not adoption-complete",
+    "D-A (diagnostic): the slower part's response off, no integral",
+    "D-C (control): the record plus the integral (au_em_a 1.0)"
+   ],
+   "runs": [
+    {
+     "id": "OE3-P",
+     "kind": "PROBE",
+     "minutes": 3,
+     "what": "tools/oe3_probe.m in the financial block's frame: self-checks S1 to S3 (XE1 A0 and DOLS C reproduced, au_sp_rho reproduced), P1 to P4, C4; settles E1 to E4"
+    },
+    {
+     "id": "OE3-WARM",
+     "kind": "TIER_D_MCE",
+     "minutes": 8,
+     "what": "CONDITIONAL, only if the record dev-panel cache is absent: DEV_MCE=1 DEV_SKIP_LR=1, no patch, DEV_PATHS unset, so no record paths get into run N's file"
+    },
+    {
+     "id": "OE3-N",
+     "kind": "TIER_D_MCE",
+     "minutes": 12,
+     "what": "null patch (OE3_K=1, au_em_a 0), eighteen LR arms, absolute DEV_PATHS: C1 and the reference for every other run"
+    },
+    {
+     "id": "OE3-R",
+     "kind": "PROBE",
+     "minutes": 1,
+     "what": "tools/oe3_rule_decomp.py on OE3-N's paths (no MATLAB): the inflation and unemployment legs of the rule (item 3)"
+    },
+    {
+     "id": "OE3-A",
+     "kind": "TIER_D_MCE",
+     "minutes": 12,
+     "what": "D-A (OE3_K=0): item 3's counterfactual and C3"
+    },
+    {
+     "id": "OE3-IO",
+     "kind": "TIER_D_MCE",
+     "minutes": 12,
+     "what": "IO (OE3_K=0, au_em_a=1.0), eighteen arms: K1, K2, K3 including the eps_i exchange-rate sign leg in R0 and MCE, §5b bands"
+    },
+    {
+     "id": "OE3-C",
+     "kind": "TIER_D_MCE",
+     "minutes": 12,
+     "what": "D-C (OE3_K=1, au_em_a=1.0), eighteen arms: what the integral alone adds; sign leg under D-C; C5 (IO = D-C except eps_tot_perm) via dev_panel_diff.py and oe3_lr_diff.py --pair"
+    },
+    {
+     "id": "OE3-S",
+     "kind": "PROBE",
+     "minutes": 6,
+     "what": "tools/oe3_spread_probe.m, R0 only, about 2 min each on the re-applied N, IO and C workspace joints: C2 measured (no-shock AU_SEI_L, AU_SPR, change of AU_PCOM_BAR, AU_S_BAR against N, each under 1e-8) and per-arm AU_I_SYS/AU_SPR/AU_SEI_L/AU_S_BAR paths for the §5b signs"
+    },
+    {
+     "id": "OE3-W",
+     "kind": "WORKSPACE_PILOT",
+     "minutes": 25,
+     "what": "ONLY if IO passes K1 to K3: run_pf_gates_only on the patched workspace joint (no pilot): K4 (W3e, witness, AU_PQ_NM envelope against the floor 9.531e-06)"
+    }
+   ],
+   "open_questions": [
+    "Which parameter R475's '1. use 1.0' names (au_em_a or another): the entry's body was read only at 'How it arose' and 'The row'",
+    "Whether the R0 'rebase' baseline carries a res_AU_PCOM_BAR on the projection (if it does, au_oe3_k is not inert on the no-shock path); OE3-S measures it",
+    "How the LGL1-to-SDL2 change of each real-rate peak splits between au_em_a and au_wd_on, which moved together (au_wdn_on 1 makes AU_FEERW_L read domestic states, J:2780); run C separates the integral's share",
+    "Whether run_pf_gates_only accepts a patched workspace joint without a pilot's side files",
+    "Whether the provenance generator accepts a PORTED pin line for a bridged value without a rule change"
+   ],
+   "spec_verdict": "STOP",
+   "spec_findings": 8,
+   "files": [
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/RUNLIST.md",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/tools/oe3_probe.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/tools/oe3_spread_probe.m",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/tools/oe3_dev.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/tools/oe3_rule_decomp.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/tools/oe3_lr_diff.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/tools/oe3_walls.sh",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/patches/oe3_pcdv_switch.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/patches/apply_OE3_labels.py",
+    "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/OE3_DISCLOSURE_DRAFT.txt"
+   ],
+   "not_built": [
+    "MacKinnon (2010) Table 2 coefficients for N=2 with a constant are typed in oe3_probe.m mk_cv from my own reference. I could not check them (no statsmodels here). Check them against the table before the Engle-Granger line is used.",
+    "C2 for MCE is not measured: only R0 is measured, as the spec says, and the MCE half holds by construction only.",
+    "K3's D3-class lead-lobe reading of banded cells is not mechanised. It stays the adjudicator's (spec section 7). Only the eps_i sign legs and K3's exchange-rate leg are mechanised.",
+    "Not determined at build time: whether run_pf_gates_only.m accepts a patched workspace joint with the record's pilot side files. OE3-W runs it as-is and proves the report new by its run stamp.",
+    "The disclosure draft is in build/OE3/, not evidence/ as the spec says, because the brief confines the build there. It is a template with <...> fields to fill from the evidence after the runs.",
+    "None of the MATLAB code (oe3_probe.m, oe3_spread_probe.m) has been executed: MATLAB is forbidden to the coder. Only static lints and a Python mirror of the probe's arithmetic were run."
+   ],
+   "build_verdict": "STOP",
+   "build_findings": [
+    {
+     "problem": "The one-call Tier D chain stops before it runs anything. In zsh, an unquoted ${@:-N A IO C S X} is not split into words, so with no arguments STEPS holds ONE element, the string 'N A IO C S X'. The case statement does not match it and the script exits with 'OE3 DEV: STOP -- unknown step N A IO C S X'. RUNLIST.md:37-38 documents exactly this command: 'One call runs the whole Tier D part in order (N, A, IO, C, S, X ...)': `caffeinate -ims zsh $B/tools/oe3_dev.sh > $EV/oe3_dev.log 2>&1`. The per-step commands in the RUNLIST table (oe3_dev.sh N, A, IO, C, S, X) pass explicit steps and are not affected. The failure is loud: it happens after the power and pgrep checks and before any MATLAB starts. It still breaks the queue's documented entry point.",
+     "evidence": "[stated] build/OE3/tools/oe3_dev.sh:131 `STEPS=(${@:-N A IO C S X})`, then :132-139 `for s in $STEPS; do case $s in N|A|IO|C) ...; *) say \"OE3 DEV: STOP -- unknown step $s\"; exit 1`. Measured in this machine's zsh: `zsh -c 'f(){ STEPS=(${@:-N A IO C S X}); echo ${#STEPS}; for s in $STEPS; do echo \"[$s]\"; done; }; f; f N S'` printed `1` / `[N A IO C S X]` for the no-argument call, and `2` / `[N]` `[S]` with arguments. The coder's scratch test (scratchpad/oe3/devtest/oe3_dev_test.sh:131) has the same line and was only exercised with explicit steps.",
+     "fix": "Replace oe3_dev.sh:131 with `if (( $# )); then STEPS=(\"$@\"); else STEPS=(N A IO C S X); fi`, or use `STEPS=(${=${@:-N A IO C S X}})`. I tested the first form in zsh: no arguments gives 6 steps N A IO C S X, and `S X` gives 2. Line 28's `${*:-...}` is only used for display and can stay. Nothing else needs to change.",
+     "line": "build/OE3/tools/oe3_dev.sh:131 (exercised by RUNLIST.md:38)"
+    },
+    {
+     "problem": "NIT, not blocking. Everything else was checked and holds. Patch dry run on scratch copies of today's joint (b7e77fdc54fb): exactly 3 '>' lines for OE3_K=1 and for OE3_K=0 (parameters line 478, the assignment before `model;`, and line 2806 `AU_PCDV_L = AU_PCDV_L(-1)+au_oe3_k*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+res_AU_PCDV_L;`). Units are fraction on fraction, so no bridge is needed. AU_PCDV_L is read only by AU_PCIB_L's equation (J:2801) and its own (J:2804). DEV_SET prints `au_em_a: 0 -> 1.0` from J:2475, which adds one line (4 in all). No other tool greps the AU_PCDV_L equation text: PCDV appears only in sbar_two_part.m, apply_review_rows.m and the generated drivers. build_joint_mce.m uses the same `^parameters\\n` / `^model;` idiom. Anchors of apply_OE3_labels.py in today's targets: a1 once (apply_review_rows.m:807), a2 once (:840), the MC1 assertion once (:933), 'ROW OE3' 0 times, `UNCLASSIFIED = 35` once, provenance_pin.txt has no au_s_tot line, and the generator path exists. Probe self-checks compare against shipped values. I reproduced them independently in Python on dbase_updated.mat: S2 AU_S_BAR max 1.4e-14 and RX-C1 1.8e-15 over 134 quarters; S3 0.3544026773 on 132 pairs against the compiled 0.3544026772756249. The coder's mirror gives S1 0.4037/0.0389 n 134 and 0.4238/0.0357 n 129. Every series the probes read exists in the dbase (AU_PV_FRB, AU_P_X_L/AU_P_M_L, AU_PCIB_L, AU_PCDV_L). Both model-object JSONs are homogeneous {i,name,value} with no NaN tokens. The dseries `{name}(dates).data` chaining is supported (dseries/subsref.m:293 plus shiftS). Other formats checked: the LRROW field order, LR stamp `consumption_joint.mod <hash12>`, the `log ...log` extraction, the `edited joint` grep, and the K4 regexes on RDRL1_pf_gates.txt:3/187/190/193/198. The record cache record_b7e77fdc54fb_R200_M100_R0MCE_all.csv exists. Paths: DEV_PATHS is absolute and removed before each run. Nothing writes outside the programme folder and ~/AUSPAC_devws, except apply_OE3_labels.py at the landing (spec-sanctioned) and oe3_probe's deleted tempname() copy of the dbase. The RUNLIST commands use $AUSPAC_MATLAB (no literal app name), caffeinate -ims, pgrep 'MATLAB_R2026[a]' and tokens.",
+     "evidence": "Four minor points. (a) oe3_walls.sh:61-67: if the AU_PQ_NM host row is ever missing from the gate report, el2 is NaN and K4 reads KILL. That errs on the safe side, but read the row before taking a KILL on that leg alone. (b) The new `PORTED au_s_tot` pin line will show in Check V (check_provenance.py:219-221) as an ADVISORY 'can be pruned' entry, because financial_block_report.txt:47 already tags au_s_tot. It is advisory, not a failure, and the generator's PV-TAB count needs the line. (c) RUNLIST setup (lines 8-9) assumes one persistent shell: under the Bash tool, each OE3-P/CC call must carry the `source auspac/aux/auspac_env.sh; B=...; EV=...` prefix. (d) The OE3_DISCLOSURE_DRAFT.txt lives in build/OE3/, not evidence/. This deviation is documented in RUNLIST.md:214-215.",
+     "fix": "None required. Optionally print 'K4 AU_PQ_NM: ABSENT' rather than KILL when the regex misses, and run each RUNLIST command with the env prefix in the same shell call.",
+     "line": "build/OE3/tools/oe3_walls.sh:61-67; build/OE3/patches/apply_OE3_labels.py:70-74; build/OE3/RUNLIST.md:8-9"
+    }
+   ]
+  }
+ ],
+ "queue": {
+  "queue_path": "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/QUEUE.md",
+  "total_minutes": 539.5,
+  "order": [
+   "S0 preamble: AC power (the Mac is on battery now, 81 %), no MATLAB, record b7e77fdc54fb, cache present",
+   "A1 checkcode of all ten new .m files in one call (replaces BV-R0 and OE3-CC), 2 min",
+   "B1 BV-R1 bv_static (python), 1 min",
+   "B2 BV3-P1 natives on the record (python), 1 min",
+   "B3 BV-R2 bv_est, 3 min",
+   "B4 BV-R3a bv_gen_scratch A/B (python), 1 min",
+   "B5 OE3-P oe3_probe, 3 min",
+   "B6 BV-R3 bv_pv (K-PV, K-RKBB), 5 min",
+   "B7 OE1-P1 oe1_probe standalone (needs the OE1_WINDOW decision), 12 min",
+   "B8 OE2-P1 + theta + devset standalone (after B7), 6 min",
+   "C1 BV-R4 SKIPPED (record cache exists)",
+   "C2 OE3-N null patch (oe3_dev.sh N), 8 min",
+   "D1 BV-R5 planted control BV_plant, 2.5 min",
+   "D2 BV-R6 BV_A_lit Tier D MCE, 4 min",
+   "D3 BV-R7 bv_ws.sh A ws [cap 1], 45 min",
+   "D4 BV-R7b bv_ws.sh A hy, immediately after D3, 20 min",
+   "D5 BV-R8/R8b set B, only if A fails a clause other than K-PV/K-INS and K-RKBB B PASS [cap], 65 min",
+   "BASE DECISION for BV3: BV2 base if D3/D4 pass every clause RUN-1 measures, else the record base",
+   "E1 (BV2 branch) BV3-P2b + P1b off R7's workspace right after D4, 41 min",
+   "E2 (BV2 branch) BV3-B0 with BV3_N2=0; N2 = B0 hash vs BV_A_ws_joint.sha; only if a BV3 read is OWED and admitted [cap], 50 min",
+   "E3 (BV2 branch) BV3-W1 business investment [cap], 45 min",
+   "E4 (BV2 branch) BV3-W2 price [cap], 45 min",
+   "E1r (record branch) BV3-D0 null+plant sweep, 12 min",
+   "E2r (record branch) BV3-P2 on the record + candidate rule, 40 min",
+   "E3r (record branch) BV3-W1 with BV3_N2=1 [cap], 55 min; then W5, W3, W6, W4K, W4, W2 (positive control) as the cap allows",
+   "F1 oe1_queue.sh with OE1_REUSE_P1 (T0, T1a, T1b, T1c, T1d, T2null, T2a, T2b, asserts, K7); T0 and T2null are also OE2's nulls, 56 min",
+   "F2 OE1-W1 oe1_w1.sh incl. N1, only if form=c|b2 [cap], 55 min",
+   "G1 oe2_queue.sh with OE2_REUSE_P1 and OE2_NULL_FROM_OE1 (P2, D1, D2, FQ, D3, Q4D3, Q4D2; D0 and Q4N dropped), 43 min",
+   "G2 OE2-W1, only for a set that passed D2/D3/Q4 or holds OE2.P [cap], 35 min",
+   "H1-H5 OE3 A, IO, C, S, X by explicit step (OE3-R inside X), 31 min",
+   "H6 OE3-W walls on IO, only if K1, K2 and K3 pass (no pilot, outside the cap), 25 min",
+   "H7 null cross-read OE1_T0 panel vs OE3_N panel (python), 0 min",
+   "I leftovers within the cap, in section 3's priority order"
+  ],
+  "blocked": [
+   "ALL RUNS: every row's build verdict is STOP (BV, BV3, OE1, OE2, OE3), so every run is BLOCKED until the fix round and a new verifier verdict. Runs marked 'row only' in QUEUE.md were found sound themselves.",
+   "D1 BV-R5: BV.1, bv_signs.py i10y cannot parse the R0SCREEN screen file, so 'PLANT I10Y' never prints. D2 and D3 wait on this gate.",
+   "D3 BV-R7 / D5 BV-R8: BV.2 (the RV104 re-cut never fires: grep -B8 looks before PILOT: ABORTED), BV.4 (K-GN (a) stops on a benign GN move), BV.5 (W8 has no token check). BV.6 caffeinate is covered by the queue's outer caffeinate -ims.",
+   "B3 BV-R2: BV.7, no guard on the DW/NMK filter circularity (harmless today). Stopgap: read PROVENANCE.",
+   "B1 BV-R1: BV.8, a temporary copy written outside the allowed folders (minor).",
+   "E1/E2r BV3-P2 (both bases): BV3.1, C-H and C-R fail for consumption, business investment, dwellings and mining (ROW MC14/MC15 derived constants), so no candidates file is written and every BV3 W-read and B0 is blocked. Also BV3.5, BV3.6 (covered by the preamble's unset) and BV3.7a.",
+   "BV3-W3 consumption: BV3.2, the N1 allow-list misses au_cyx_y1/y2/p1/p2 (ROW CO2), so the read halts after its pilot.",
+   "BV3-W1, W3, W6: BV3.3 risk, the MC14 assert (0.4*c0 < c1 < c0) can abort the pilot; business investment's ratio is 0.60.",
+   "E1r BV3-D0: BV3.4, 'BV3 D0: DONE' prints after a failed control. Stopgap: read the three BV3_D0_*.txt files.",
+   "E2 BV3-B0 and every BV3 W-read: BV3.5 (writes ~/AUSPAC_bv3_base and ~/AUSPAC_bv3_p2) and BV3.7b (STALE launch calibration on the long-run legs).",
+   "B7 OE1-P1 and so F1, F2 and all of row OE2: OE1.1, the S2d window stop fires (rule B at 2023Q2, the search edge). A decision is needed: OE1_WINDOW=report, or the analyst amends S2d.",
+   "F2 OE1-W1: OE1.3, a stale live pilot_gate_report.txt can read as a pass; OE1.4, read K8 (ii) before blaming the build.",
+   "B8 OE2-P1 / G1: OE2.2, a failed probe self-check raises a KeyError in oe2_theta.py and stops the queue before the unconditional D3; OE2.3, a re-run reads stale artefacts.",
+   "G2 OE2-W1: OE2.3, the gate report is the copy synced from the live tree (first run too); OE2.1, when D2MODE=CONDITIONAL_OE1 the apply aborts without OE1's edit.",
+   "H1-H6 OE3: no hard block. Row verdict only. OE3.1 (the no-argument oe3_dev.sh call) is avoided by explicit steps; OE3.2(a): read the AU_PQ_NM row before taking a K4 KILL."
+  ],
+  "notes": "I wrote the queue to /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/runs/QUEUE.md. Nothing else was written, and nothing was run in MATLAB.\n\nHeadline: every row's build verdict is STOP. As the rule stands, the whole queue is blocked until the fix round. The hard blocks that need code are BV.1, BV3.1, BV3.2, OE1.3, OE2.1 and OE2.3; the risks are BV.2, BV.4 and OE2.2. OE1.1 needs a decision (OE1_WINDOW=report, or the analyst amends S2d) before OE1-P1, and rows OE1 and OE2 both wait on it. Row OE3 has no hard block. The Mac is on battery now (81 %, discharging) [stated: pmset]; plug in before any stage.\n\nTime: the longest path within the cap is about 539.5 min (9.0 h); the shortest is about 205.5 min (3.4 h). It runs best as three sessions: A to D, then E, then F to H.\n\nDropped as redundant:\n- BV-R0 and OE3-CC: folded into one checkcode call (A1) on all ten new .m files.\n- BV-R4, OE1_WARM and OE3-WARM: the record cache record_b7e77fdc54fb_R200_M100_R0MCE_all.csv exists.\n- OE2-D0: the same run as OE1-T0 [stated: oe1_queue.sh:56 and oe2_queue.sh:35 use the same 18 arms as rv_queue1.sh:15].\n- OE2-Q4N: the same R0 Q400 mini as OE1-T2null [inferred].\n- B0's own first N2 pilot: R7's pilot plus B0's pilot form the pair.\n- BV3-D0 on the BV2 base (the spec says record base only), record-base BV3-P2 when the BV2 base is taken, and OE2-W1NP unless a slot is free.\n- Two switches are needed in the fix round to realise some of these drops. Q-a: oe1_queue.sh reuses P1. Q-b: oe2_queue.sh reuses P1 and takes its nulls from OE1. Without them the queue costs 19 min more. Re-running OE1-P1 also redraws its simulations; rule A's statistic sits next to its 5 % value, so the verdict could flip [inferred].\n\nKept on purpose:\n- BV3-B0 is not replaced by R7's files. R7 recalibrates before its panel, walls and long-run legs, while B0 and the BV3 W-reads run on the stale record calibration (BV3.7b), so R7's files are not a like-for-like base.\n- E1 (P2b) runs off R7's workspace right after R7b. If nothing is OWED, B0 is never spent.\n\nCap of six, priority fixed in advance: R7; R8 if triggered; OE1-W1; BV3-B0 (only together with a W-read); BV3-W1; OE2-W1; BV3-W2; then W5, W3, W6, W4K, W4. The expected use is R7, OE1-W1, B0, W1, OE2-W1, W2. Dropped by the cap:\n- W5: two surviving hosts are never read jointly (K8).\n- W3: no consumption native, and W3 is also blocked by BV3.2.\n- W6, W4K, W4: the spec does not expect them to be owed.\n- OE2-W1NP: a mixed OE2 set that fails cannot be attributed.\n\nI counted neither R7b nor OE3-W against the cap, because neither runs a pilot or re-mints.\n\nInteractions (section 5 of QUEUE.md lists twelve). The main ones:\n- BV lands first and re-mints every h. Every OE Tier D number is on b7e77fdc54fb, and the BV3 reads on the two bases are mutually void (spec 5.5).\n- au_sp_rho (0.3544026772756249) is re-estimated by BV's pilot, which voids OE3-P's S3 self-check on the BV record.\n- The pair rho_s_belief (BV) and au_fr_rho/au_s_rho 0.775 (OE3's relabel).\n- The exchange-rate sign on eps_i is moved by both BV (AU_PV_FRB loading) and OE3-IO.\n- au_theta_feer and au_feer_qm (OE2): the FQ weight is computed with au_em_a=0 and is void if OE3-IO (au_em_a=1) goes forward.\n- Imports: au_imp_tar_const, au_ecm_pac_m and au_m_pac_L1 are moved by both OE1 and OE2.M. OE2.M form (c) is conditional on OE1, and OE1's date assert runs under OE2's slopes.\n- The AU_PQ_NM W3e headroom (8.209e-06 against the floor 9.531e-06) is shared by BV3-W2, OE2.P and BV.\n- The MC14/MC15 derived constants are moved by both BV and BV3.\n- The shared workspace: R7b and E1 must follow R7 directly.\n- Clause 4's baseline differs by row."
+ }
+}

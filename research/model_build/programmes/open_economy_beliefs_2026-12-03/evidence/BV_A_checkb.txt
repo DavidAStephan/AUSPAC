@@ -1,0 +1,182 @@
+==== CHECK B -- belief-layer fidelity: AUSPAC's EFFECTIVE h vs production's FROZEN LITERALS ====
+     production archive/au_pac.mod (READ-ONLY) | auspac auspac/model/consumption_joint.mod
+     A LOADING IS NOT A VARIANCE CONTRIBUTION (Check J's limit). Sign is the robust reading.
+
+     RESYNC (register §1.-176, ruling (a)): 6 block(s) validated < 1e-12
+
+--- h_pac_c_*  (consumption; auspac host AU_HH_COR) ---
+    comparator: frozen h read at au_pac.mod:2127
+    auspac state      production         auspac EFF  production h    ratio  verdict
+    AUX_DIFF_10       (auspac-only)        0.009443                         EXTRA
+    AU_DPCOM          dln_pcom             0.000002      0.000003     0.46  below-floor
+    AU_G_GAP          g_gap               -0.000153      0.000806    -0.19  SIGN <-- SIGN DISAGREES
+    AU_I_GAP          i_gap                0.000525     -0.002021    -0.26  SIGN <-- SIGN DISAGREES
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au            -0.000018     -0.000035     0.53  below-floor
+    AU_PI_GAP         pi_au_gap           -0.001377      0.000629    -2.19  SIGN <-- SIGN DISAGREES
+    AU_PI_M           pi_m                 0.000004      0.000012     0.39  below-floor
+    AU_QM_GAP         q_m_gap              0.000232      0.003059     0.08  scale
+    AU_S_GAP          s_gap                0.000133      0.000277     0.48  scale
+    AU_S_GAP_LAG      s_gap_lag           -0.000215     -0.000499     0.43  scale
+    AU_TAU_PAYG_GAP   tau_PAYG_gap         0.000000     -0.037216    -0.00  INERT(exp)
+    AU_U_GAP          u_gap                0.012278      0.000199    61.69  scale
+    AU_YHAT_DW_GAP    yhat_dw_gap          0.000394      0.004674     0.08  scale
+    AU_YHAT_NM        yhat_nm             -0.000748      0.016344    -0.05  SIGN <-- SIGN DISAGREES
+    AU_YHAT_NMK_GAP   yhat_nmk_gap         0.000176      0.002904     0.06  scale
+    AU_YHAT_US        yhat_us              0.000010      0.001079     0.01  scale
+    AU_YH_RATIO       yh_ratio_hat        -0.025688      0.112966    -0.23  SIGN <-- SIGN DISAGREES
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 0.0% ** (right sign AND within 2x)  |  SIGN 7/12 (58%)
+
+--- h_pac_ib_nm_*  (business investment; auspac host AU_IB_NM)   ⚖ DORMANT, RESYNCED -- ratcheted separately, NOT in MEAN(LIVE) ---
+    comparator: regenerated at LIVE coefficients -- IDENTICAL to the satellite, resync is a NO-OP | validate 8.3e-17
+    auspac state      production         auspac EFF  production h    ratio  verdict
+    AUX_DIFF_10       (auspac-only)        0.002367                         EXTRA
+    AU_DPCOM          dln_pcom            -0.000000     -0.000001     0.31  below-floor
+    AU_G_GAP          g_gap                0.000796      0.000615     1.29  ok
+    AU_IB_NM_HAT      ib_hat              -0.056506      0.023658    -2.39  SIGN <-- SIGN DISAGREES
+    AU_I_GAP          i_gap               -0.001707     -0.007600     0.22  scale
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au             0.000004      0.000009     0.40  below-floor
+    AU_PI_GAP         pi_au_gap           -0.000046     -0.000203     0.23  scale
+    AU_PI_M           pi_m                -0.000001     -0.000004     0.26  below-floor
+    AU_QM_GAP         q_m_gap             -0.000073     -0.000259     0.28  scale
+    AU_RKB_GAP        rKB_hat             -0.016936     -0.006781     2.50  scale
+    AU_S_GAP          s_gap               -0.000026     -0.000089     0.29  below-floor
+    AU_S_GAP_LAG      s_gap_lag            0.000043      0.000146     0.29  scale
+    AU_U_GAP          u_gap                0.020936      0.073545     0.28  scale
+    AU_YHAT_DW_GAP    yhat_dw_gap         -0.000081     -0.000243     0.33  scale
+    AU_YHAT_NM        yhat_nm              0.012247      0.013740     0.89  ok
+    AU_YHAT_NMK_GAP   yhat_nmk_gap        -0.000127     -0.000455     0.28  scale
+    AU_YHAT_US        yhat_us             -0.000006     -0.000297     0.02  scale
+    MISSING 1 production state(s), worth 0.5% of |h|:
+      tau_CIT_gap (0.49%)
+    STATES PRESENT 99.5% of production's |h|  |  ** REPRODUCED 11.2% ** (right sign AND within 2x)  |  SIGN 11/12 (92%)
+
+--- h_pac_ih_*  (housing investment; auspac host AU_IH)   ⚖ DORMANT, RESYNCED -- ratcheted separately, NOT in MEAN(LIVE) ---
+    comparator: regenerated at LIVE b0_ih 0.2974->0.5397, b1_ih 0.0609->0.291 | validate 4.7e-17
+    auspac state      production         auspac EFF  production h    ratio  verdict
+    AUX_DIFF_10       (auspac-only)        0.007068                         EXTRA
+    AU_DPCOM          dln_pcom             0.000009      0.000004     2.14  below-floor
+    AU_G_GAP          g_gap                0.001479      0.001066     1.39  ok
+    AU_HD_GAP         (auspac-only)        0.000000                         EXTRA
+    AU_IH_HAT         ih_hat              -0.104352      0.329513    -0.32  SIGN <-- SIGN DISAGREES
+    AU_I_GAP          i_gap               -0.004607     -0.003563     1.29  ok
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au            -0.000080     -0.000012     6.60  below-floor
+    AU_PI_GAP         pi_au_gap            0.001224      0.001860     0.66  ok
+    AU_PI_M           pi_m                 0.000025      0.000016     1.56  below-floor
+    AU_QM_GAP         q_m_gap              0.006157      0.023166     0.27  scale
+    AU_S_GAP          s_gap                0.000826      0.000137     6.02  scale
+    AU_S_GAP_LAG      s_gap_lag           -0.001128     -0.000053    21.14  below-floor
+    AU_U_GAP          u_gap                0.036682      0.001879    19.53  scale
+    AU_YHAT_DW_GAP    yhat_dw_gap          0.008692      0.019682     0.44  scale
+    AU_YHAT_NM        yhat_nm              0.030309      0.122424     0.25  scale
+    AU_YHAT_NMK_GAP   yhat_nmk_gap         0.005698      0.030183     0.19  scale
+    AU_YHAT_US        yhat_us              0.002701      0.001434     1.88  ok
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 1.5% ** (right sign AND within 2x)  |  SIGN 10/11 (91%)
+
+--- h_pac_n_nm_*  (employment; auspac host AU_L_MKT)   ⚖ DORMANT, RESYNCED -- ratcheted separately, NOT in MEAN(LIVE) ---
+    comparator: regenerated at LIVE coefficients -- IDENTICAL to the satellite, resync is a NO-OP | validate 4.7e-17
+    auspac state      production         auspac EFF  production h    ratio  verdict
+    AUX_DIFF_10       (auspac-only)       -0.014125                         EXTRA
+    AU_DPCOM          dln_pcom             0.000000      0.000000     0.23  below-floor
+    AU_DPOP_BAR       dln_pop_bar          0.362503      0.588090     0.62  ok
+    AU_G_GAP          g_gap                0.000401      0.002099     0.19  scale
+    AU_I_GAP          i_gap               -0.000048     -0.000284     0.17  scale
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_L_HAT          n_hat               -0.134007      0.322458    -0.42  SIGN <-- SIGN DISAGREES
+    AU_PIBAR          pibar_au             0.000000      0.000001     0.43  below-floor
+    AU_PI_GAP         pi_au_gap            0.000064      0.000317     0.20  scale
+    AU_PI_M           pi_m                 0.000000      0.000001     0.31  below-floor
+    AU_QM_GAP         q_m_gap              0.000067      0.000007     9.30  below-floor
+    AU_S_GAP          s_gap               -0.000007     -0.000028     0.24  below-floor
+    AU_S_GAP_LAG      s_gap_lag            0.000011      0.000047     0.22  below-floor
+    AU_U_GAP          u_gap               -0.185718     -0.000654   283.91  scale
+    AU_YHAT_DW_GAP    yhat_dw_gap         -0.000007     -0.000021     0.33  below-floor
+    AU_YHAT_NM        yhat_nm              0.009641      0.160350     0.06  scale
+    AU_YHAT_NMK_GAP   yhat_nmk_gap         0.000364      0.000049     7.50  below-floor
+    AU_YHAT_US        yhat_us              0.000166      0.000216     0.77  ok
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 54.7% ** (right sign AND within 2x)  |  SIGN 7/8 (88%)
+
+--- h_pac_pQ_nm_*  (VA price; auspac host AU_PQ_NM) ---
+    comparator: frozen h read at au_pac.mod:2207
+    host-unit bridge x100 applied (production host PERCENT, auspac host FRACTION)
+    auspac state      production         auspac EFF  production h    ratio  verdict
+    AUX_DIFF_10       (auspac-only)       -0.000846                         EXTRA
+    AU_DPCOM          dln_pcom             0.000018      0.000089     0.20  below-floor
+    AU_G_GAP          g_gap                0.001045      0.001922     0.54  ok
+    AU_I_GAP          i_gap               -0.001304     -0.006684     0.20  scale
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au            -0.000217     -0.000555     0.39  scale
+    AU_PIW_GAP        pi_w_gap             0.003045      0.053387     0.06  scale
+    AU_PI_GAP         pi_au_gap            0.001923      0.020969     0.09  scale
+    AU_PI_M           pi_m                 0.000049      0.000319     0.15  scale
+    AU_PQ_HAT         piQ_hat             -0.048284      0.033248    -1.45  SIGN <-- SIGN DISAGREES
+    AU_QM_GAP         q_m_gap              0.002813      0.013488     0.21  scale
+    AU_S_GAP          s_gap                0.001538      0.008485     0.18  scale
+    AU_S_GAP_LAG      s_gap_lag           -0.002551     -0.010351     0.25  scale
+    AU_TAU_GST_GAP    tau_GST_gap          0.000000      0.014476     0.00  INERT(exp)
+    AU_U_GAP          u_gap                0.013980      0.024956     0.56  ok
+    AU_YHAT_DW_GAP    yhat_dw_gap          0.004688      0.013981     0.34  scale
+    AU_YHAT_NM        yhat_nm              0.015294      0.078815     0.19  scale
+    AU_YHAT_NMK_GAP   yhat_nmk_gap         0.002371      0.015453     0.15  scale
+    AU_YHAT_US        yhat_us              0.001839      0.002084     0.88  ok
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 9.7% ** (right sign AND within 2x)  |  SIGN 14/15 (93%)
+
+--- h_pac_ib_m_*  (mining investment; auspac host AU_IB_M) ---
+    comparator: frozen h read at au_pac.mod:2395
+    auspac state      production         auspac EFF  production h    ratio  verdict
+    AU_DPCOM          dln_pcom             0.000168      0.001039     0.16  scale
+    AU_IB_M_O         ib_m_hat            -0.030000     -0.126900     0.24  scale
+    AU_PCOM_BAR       pcom_bar             0.000235      0.001263     0.19  scale
+    AU_PCOM_GAP       pcom_gap             0.000110      0.000812     0.14  scale
+    AU_S_GAP          s_gap                0.005980      0.000000      n/a  below-floor
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 0.0% ** (right sign AND within 2x)  |  SIGN 4/4 (100%)
+
+==== SUMMARY ====
+  block       states present   REPRODUCED      sign   missing  comparator
+  c                   100.0%         0.0%      7/12         0  LIVE
+  ib_nm                99.5%        11.2%     11/12         1  DORM-RESYNC
+  ih                  100.0%         1.5%     10/11         0  DORM-RESYNC
+  n_nm                100.0%        54.7%       7/8         0  DORM-RESYNC
+  pQ_nm               100.0%         9.7%     14/15         0  LIVE
+  ib_m                100.0%         0.0%       4/4         0  LIVE
+  MEAN(LIVE)          100.0%         3.2%     25/31         0  <== THE FIDELITY NUMBER
+  MEAN(RESYNC)           99.8%        22.5%     28/31         1  <== the DORMANT three, ratcheted separately
+  (all six)            99.9%        12.8%                      memo only -- NOT the acceptance number
+  ⚖ 3 block(s) DORMANT-RESYNCED (ib_nm, ih, n_nm): the comparator is
+     production's OWN h REGENERATED at production's LIVE PAC coefficients
+     (auspac/aux/regen_prod_h.py, validated < 1e-12 against the frozen literals).
+     ⚠ STILL DORMANT: REGIME=0 runs the analytical kappa_pac_* form, so a perfect
+     score here is NOT evidence that production's live expectation is reproduced.
+     They are RATCHETED (they now have an arithmetically correct acceptance test)
+     but are NEVER averaged into MEAN(LIVE), which stays the headline fidelity number.
+  ** REPRODUCED is the fidelity number. STATES PRESENT is not -- mining is 97.6% present
+     and 0.0% reproduced, because it carries the state with a loading of exactly zero.
+
+==== ADJUDICATED (belief_fidelity_verdicts.txt) -- EXPECTED, never suppressed ====
+  EXPECTED  c/tau_PAYG_gap
+            row TX1: the separate present-value tax term (R229/R373) and its belief component 5 are REMOVED because the consumption target has read actual after-t...
+  EXPECTED  pQ_nm/tau_GST_gap
+            row AU2.F6: the market value-added price is at basic prices and carries no GST, and the reference's loading (a GST gap, a fraction, at a ported 0.05 i...
+  2 adjudicated defect(s) -- counted, printed, and NOT failing the guard.
+  ⚠ EXPECTED licenses nothing: each row names the milestone that pays it.
+
+==== RATCHET (belief_fidelity_pin.txt) ====
+  c          reproduced 0.00% -> 0.00%   sign 6/13 -> 7/12
+  ib_nm      reproduced 11.19% -> 11.19%   sign 11/12 -> 11/12   [DORMANT-RESYNC: ratcheted, not in MEAN(LIVE)]
+  ih         reproduced 0.00% -> 1.48%   sign 10/11 -> 10/11   [DORMANT-RESYNC: ratcheted, not in MEAN(LIVE)]
+  n_nm       reproduced 54.73% -> 54.75%   sign 2/8 -> 7/8   [DORMANT-RESYNC: ratcheted, not in MEAN(LIVE)]
+  pQ_nm      reproduced 9.04% -> 9.68%   sign 14/15 -> 14/15
+  ib_m       reproduced 0.00% -> 0.00%   sign 4/4 -> 4/4
+
+==== NEGATIVE CONTROLS (each must behave as stated) ====
+  NC1 a bogus host name is not found                       : True
+  NC2 a real host name IS found, with components           : True
+  NC3 a bogus component yields no loadings                 : True
+  NC4 a resync that FAILED validation is refused, not used : True
+  NC5 a missing resync file leaves the blocks DORMANT      : True
+  NC6 a below-floor state with NO verdicts row still counts : True
+  NC7 an ABOVE-floor state is NOT excused, even if EXPECTED : True
+
+CHECK B: PASS

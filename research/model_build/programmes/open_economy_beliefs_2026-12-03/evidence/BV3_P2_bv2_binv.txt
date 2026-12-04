@@ -1,0 +1,68 @@
+BV3 PROFILE (binv) | root /Users/davidstephan/AUSPAC_devws/auspac | stamp 2026-12-04 13:52:02
+form K: speed grid, own lag(s) and short-run legs HELD at the shipped values, h and the growth-neutrality correction re-minted per grid point
+block driver business_inv ran in 3 s
+BV3CHK | binv | C-N | au_ecm_pac_binv driver +0.051964 (t +1.9227) vs report +0.051953 (t +1.9221) | PASS
+BV3S | binv | FULL | au_ecm_pac_binv | +0.051964 | t +1.9227
+BV3CHK | binv | C-N | au_ib_nm_pac_L1 driver -0.176944 (t -2.0697) vs report -0.176940 (t -2.0696) | PASS
+BV3S | binv | FULL | au_ib_nm_pac_L1 | -0.176944 | t -2.0697
+BV3CHK | binv | C-N | au_binv_df driver +0.788483 (t +3.3114) vs report +0.788507 (t +3.3115) | PASS
+BV3S | binv | FULL | au_binv_df | +0.788483 | t +3.3114
+stage 1: 39 h parameters re-minted on 38 speed points in 0 s (0 failed); record speed 0.07, own lag 0.33 held
+BV3CHK | binv | C-MC | the own lag au_ib_nm_pac_L1 held in the block 0.33 vs the joint 0.33 (the lag the derivation reads): |d| 0.0e+00 | PASS
+ROWS MC14/MC15: h_pac_binv_component1_constant re-derived at every grid point (au_g_y 0.5536810776, own lag(s) 0.33 0.11); BV3MC | host | speed | minted | derived | assert
+BV3MC | binv | 0.002 | minted +0.000656861541749 | derived -0.000121170148299 | MC14 ratio -0.1845 in (0.4, 1) | FAIL
+BV3MC | binv | 0.005 | minted +0.00138002038649 | derived +0.000415950718668 | MC14 ratio 0.3014 in (0.4, 1) | FAIL
+BV3MC | binv | 0.010 | minted +0.00217986895058 | derived +0.00101003230574 | MC14 ratio 0.4633 in (0.4, 1) | OK
+BV3MC | binv | 0.020 | minted +0.00306869349613 | derived +0.00167020014294 | MC14 ratio 0.5443 in (0.4, 1) | OK
+BV3MC | binv | 0.030 | minted +0.00355058700793 | derived +0.00202812297377 | MC14 ratio 0.5712 in (0.4, 1) | OK
+BV3MC | binv | 0.040 | minted +0.00385242921884 | derived +0.00225231403662 | MC14 ratio 0.5846 in (0.4, 1) | OK
+BV3MC | binv | 0.050 | minted +0.004058873712 | derived +0.00240564915234 | MC14 ratio 0.5927 in (0.4, 1) | OK
+BV3MC | binv | 0.060 | minted +0.00420869644342 | derived +0.0025169288746 | MC14 ratio 0.5980 in (0.4, 1) | OK
+BV3MC | binv | 0.070 | minted +0.00432216636157 | derived +0.0026012078145 | MC14 ratio 0.6018 in (0.4, 1) | OK
+BV3MC | binv | 0.080 | minted +0.00441090969156 | derived +0.00266712126448 | MC14 ratio 0.6047 in (0.4, 1) | OK
+BV3MC | binv | 0.090 | minted +0.00448207276925 | derived +0.00271997711249 | MC14 ratio 0.6069 in (0.4, 1) | OK
+BV3MC | binv | 0.100 | minted +0.00454029021701 | derived +0.00276321768991 | MC14 ratio 0.6086 in (0.4, 1) | OK
+BV3MC | binv | 0.110 | minted +0.00458869930066 | derived +0.00279917317765 | MC14 ratio 0.6100 in (0.4, 1) | OK
+BV3MC | binv | 0.120 | minted +0.00462949944563 | derived +0.00282947718264 | MC14 ratio 0.6112 in (0.4, 1) | OK
+BV3MC | binv | 0.130 | minted +0.0046642783104 | derived +0.00285530892643 | MC14 ratio 0.6122 in (0.4, 1) | OK
+BV3MC | binv | 0.140 | minted +0.00469421065983 | derived +0.00287754095691 | MC14 ratio 0.6130 in (0.4, 1) | OK
+BV3MC | binv | 0.150 | minted +0.0047201843948 | derived +0.00289683275587 | MC14 ratio 0.6137 in (0.4, 1) | OK
+BV3MC | binv | 0.160 | minted +0.0047428830754 | derived +0.00291369203249 | MC14 ratio 0.6143 in (0.4, 1) | OK
+BV3MC | binv | 0.170 | minted +0.00476284150622 | derived +0.00292851600891 | MC14 ratio 0.6149 in (0.4, 1) | OK
+BV3MC | binv | 0.180 | minted +0.00478048411339 | derived +0.0029416199245 | MC14 ratio 0.6153 in (0.4, 1) | OK
+BV3MC | binv | 0.190 | minted +0.00479615202356 | derived +0.00295325714854 | MC14 ratio 0.6158 in (0.4, 1) | OK
+BV3MC | binv | 0.200 | minted +0.00481012254388 | derived +0.00296363364886 | MC14 ratio 0.6161 in (0.4, 1) | OK
+BV3MC | binv | 0.210 | minted +0.00482262341962 | derived +0.00297291858158 | MC14 ratio 0.6165 in (0.4, 1) | OK
+BV3MC | binv | 0.220 | minted +0.004833843433 | derived +0.00298125216328 | MC14 ratio 0.6167 in (0.4, 1) | OK
+BV3MC | binv | 0.230 | minted +0.00484394039373 | derived +0.00298875160595 | MC14 ratio 0.6170 in (0.4, 1) | OK
+BV3MC | binv | 0.240 | minted +0.00485304724055 | derived +0.00299551564887 | MC14 ratio 0.6172 in (0.4, 1) | OK
+BV3MC | binv | 0.250 | minted +0.00486127675507 | derived +0.00300162805972 | MC14 ratio 0.6175 in (0.4, 1) | OK
+BV3MC | binv | 0.260 | minted +0.00486872524264 | derived +0.00300716036861 | MC14 ratio 0.6176 in (0.4, 1) | OK
+BV3MC | binv | 0.270 | minted +0.00487547543511 | derived +0.00301217402399 | MC14 ratio 0.6178 in (0.4, 1) | OK
+BV3MC | binv | 0.280 | minted +0.00488159880069 | derived +0.00301672210834 | MC14 ratio 0.6180 in (0.4, 1) | OK
+BV3MC | binv | 0.290 | minted +0.00488715739775 | derived +0.00302085071507 | MC14 ratio 0.6181 in (0.4, 1) | OK
+BV3MC | binv | 0.300 | minted +0.00489220537409 | derived +0.00302460006204 | MC14 ratio 0.6182 in (0.4, 1) | OK
+BV3MC | binv | 0.350 | minted +0.00491126436404 | derived +0.00303875598544 | MC14 ratio 0.6187 in (0.4, 1) | OK
+BV3MC | binv | 0.400 | minted +0.00492277102141 | derived +0.00304730246983 | MC14 ratio 0.6190 in (0.4, 1) | OK
+BV3MC | binv | 0.450 | minted +0.0049291808825 | derived +0.0030520633466 | MC14 ratio 0.6192 in (0.4, 1) | OK
+BV3MC | binv | 0.500 | minted +0.00493199358759 | derived +0.00305415246244 | MC14 ratio 0.6193 in (0.4, 1) | OK
+BV3MC | binv | 0.550 | minted +0.00493217673842 | derived +0.00305428849636 | MC14 ratio 0.6193 in (0.4, 1) | OK
+BV3MC | binv | 0.600 | minted +0.00493038259454 | derived +0.00305295590931 | MC14 ratio 0.6192 in (0.4, 1) | OK
+BV3CHK | binv | C-H | block h at the record point vs the joint: max|diff| 4.34e-18 (largest at h_pac_binv_component1_constant) | PASS
+data: dbase_updated.mat (restored), 112 model name(s) filled from the baseline's init
+data: AU_HH_TARGET re-evaluated as the baseline does (max change 2.500e-02 at 2022Q2)
+data: the 21 equations of pe_eval_names() re-evaluated on the data base (auspac_baseline.m:114)
+C-L (printed) the expectation at the record h vs A0 + B*h: max|diff| 6.94e-18 over 123 quarters
+host sample 1996Q2..2026Q2 (T 121; the block's rangePAC 1996Q2..2026Q2) | record residual sd 0.050023
+BV3CHK | binv | C-R | hand-built residual at the record point vs the baseline's inverted res_AU_IB_NM: max|diff| 2.78e-17 over 116 quarters | PASS
+BV3CHK | binv | C-V | max|h - h_record| at speed 0.002 4.94e-01, at 0.600 2.04e-01 | PASS
+
+=== FULL (T 121): no dummies
+BV3K | binv | FULL | none | opt 0.090 | set 0.020 0.160 | LR0 6.88 | LRc 0.20 | carried 0.07 | teq +0.45 | edge 0 | T 121 | SSR 0.29985477
+      profile LR: 0.002:6.88  0.005:6.04  0.01:5.02  0.02:3.57  0.03:2.50  0.04:1.67  0.05:1.01  0.07:0.20  0.1:0.12  0.12:0.80  0.15:2.84  0.2:8.79  0.25:17.50  0.3:28.39  0.4:54.40  0.5:83.00  0.6:111.76
+
+=== DUMMIES (T 121): one dummy on each quarter 2020Q1-2021Q4 in the sample
+BV3K | binv | DUMMIES | none | opt 0.080 | set 0.020 0.150 | LR0 4.77 | LRc 0.13 | carried 0.07 | teq +0.36 | edge 0 | T 121 | SSR 0.294497
+      profile LR: 0.002:4.77  0.005:4.43  0.01:3.89  0.02:2.91  0.03:2.07  0.04:1.36  0.05:0.81  0.07:0.13  0.1:0.17  0.12:0.90  0.15:3.01  0.2:9.02  0.25:17.77  0.3:28.67  0.4:54.69  0.5:83.28  0.6:112.02
+
+BV3 PROFILE (binv): DONE

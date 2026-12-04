@@ -1,0 +1,60 @@
+==============================================================================
+MINI BATTERY 'DEV_OE1_T1c_v1'  —  2026-12-04 15:19:57
+  arms : eps_c,eps_eff_bar,eps_eff_wdr,eps_g,eps_hours_bar,eps_i,eps_pQ_nm,eps_part_bar,eps_pibar_au,eps_pibar_perm,eps_pop_bar_B,eps_pop_wdr,eps_s,eps_tot_perm,eps_tp,eps_ustar_A,eps_ustar_B,eps_wdr_perm
+  regimes: R0   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 879400727a01 (git blob hash, as the probe stamps it)
+  swap : total = 5120.00M  used = 4339.94M  free = 780.06M  (encrypted)
+==============================================================================
+
+== MINI 'DEV_OE1_T1c_v1': 111 s wall clock ==
+
+-- solve --
+R0 solved (101 s)
+MCE solved (101 s)
+HY solved (101 s)
+
+-- verdicts per regime (wall rows only) --
+  R0     25 CONVERGING HDEP    4 FAIL    1 FAIL HDEP    6 FAIL MOVING HDEP    1 MOVING HDEP  223 PASS  113 PASS HDEP 
+  MCE  
+  HY   
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+   R0    eps_i          AU_NFA_GDP              Q(T/2)   +0.938243  Q(T-40)   +0.586471  Q(T)   +0.475520    FAIL MOVING HDEP
+   R0    eps_g          AU_KB_NM                Q(T/2)   -0.020046  Q(T-40)   +0.020605  Q(T)   +0.009086    MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              Q(T/2)   -0.141335  Q(T-40)   +0.532671  Q(T)   +0.471884    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -4.088314  Q(T-40)   -2.701963  Q(T)   -2.112809    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_NFA_GDP              Q(T/2)   -3.666566  Q(T-40)   -2.456862  Q(T)   -2.022942    FAIL MOVING HDEP
+   R0    eps_tp         AU_NFA_GDP              Q(T/2)   +1.343693  Q(T-40)   +0.852192  Q(T)   +0.696078    FAIL MOVING HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              Q(T/2)   +2.787017  Q(T-40)   +2.125812  Q(T)   +1.666129    FAIL MOVING HDEP
+
+-- FAIL rows --
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915330    FAIL
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.914289    FAIL
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.914323    FAIL
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.965763    FAIL
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.913694    FAIL HDEP
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.475520    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.471884    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.112809    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.022942    FAIL MOVING HDEP
+   R0    eps_tp         AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.696078    FAIL MOVING HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +1.666129    FAIL MOVING HDEP
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 361 PASS, 12 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [12-04 15:21] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (719 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_c,eps_eff_bar,eps_eff_wdr,eps_g,eps_hours_bar,eps_i,eps_pQ_nm,eps_part_bar,eps_pibar_au,eps_pibar_perm,eps_pop_bar_B,eps_pop_wdr,eps_s,eps_tot_perm,eps_tp,eps_ustar_A,eps_ustar_B,eps_wdr_perm'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_DEV_OE1_T1c_v1_20261204_151957.log

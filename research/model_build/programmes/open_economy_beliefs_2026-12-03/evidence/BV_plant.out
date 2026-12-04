@@ -1,0 +1,37 @@
+DEV BV_plant START 12-04 11:11:06 | record b7e77fdc54fb | sync 1s
+bv_planted_patch: AU_BS_I_GAP law at a1_i 0.85: AU_BS_I_GAP(-1)*0.85+AU_BS_PI_GAP(-1)*0.0294-0.048*AU_BS_U_GAP+res_bs_i_gap
+bv_planted_patch: AU_PV_I loading on AU_I_GAP 0.117729573827 (record 0.206162049959)
+BV PLANT PREDICTION: R0 eps_i i10y_ann_pp at Q1 = 0.03 + 0.97*0.117730 = 0.1442 (band +-0.002; must FALL from the record 0.2296)
+BV PLANTED PATCH: DONE
+edited joint 7d67175b65ba (2 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          govt_consumption_pct         record   -0.0158  screen   -0.0133  MOVE
+  eps_c          govt_investment_pct          record   -0.0219  screen   -0.0187  MOVE
+  eps_c          i10y_ann_pp                  record   +0.0522  screen   +0.0327  MOVE
+  eps_eff_bar    i10y_ann_pp                  record   -0.0248  screen   -0.0156  MOVE
+  eps_g          govt_investment_pct          record   -0.0548  screen   -0.0475  MOVE
+  eps_g          i10y_ann_pp                  record   +0.0811  screen   +0.0509  MOVE
+  eps_i          i10y_ann_pp                  record   +0.2296  screen   +0.1439  MOVE
+  eps_i          imports_pct                  record   -0.3985  screen   -0.3547  MOVE
+  eps_pQ_nm      business_investment_pct      record   -0.2794  screen   -0.2447  MOVE
+  eps_pQ_nm      govt_consumption_pct         record   +0.0148  screen   +0.0124  MOVE
+  eps_pQ_nm      govt_investment_pct          record   +0.0179  screen   +0.0151  MOVE
+  eps_pQ_nm      i10y_ann_pp                  record   +0.0718  screen   +0.0450  MOVE
+  eps_pibar_au   i10y_ann_pp                  record   +0.0258  screen   +0.0161  MOVE
+  eps_pop_barB   i10y_ann_pp                  record   -0.0782  screen   -0.0491  MOVE
+  eps_s          govt_consumption_pct         record   +0.0283  screen   +0.0238  MOVE
+  eps_s          i10y_ann_pp                  record   -0.1176  screen   -0.0739  MOVE
+  eps_tot_perm   i10y_ann_pp                  record   -0.0338  screen   -0.0213  MOVE
+  eps_ustarA     i10y_ann_pp                  record   -0.0859  screen   -0.0539  MOVE
+  eps_ustarB     i10y_ann_pp                  record   -0.0791  screen   -0.0496  MOVE
+  eps_wdr        i10y_ann_pp                  record   -0.0032  screen   -0.0020  MOVE
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 20 move | 208 cells
+R0 panel: 140s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 88 PASS, 4 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.916420    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.916922    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010166    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -4.066879  Q(T-40)   -2.684483  Q(T)   -2.095161    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.095161    FAIL MOVING HDEP
+R0 LR: 187s
+DEV BV_plant: DONE (187s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_BV_plant_20261204_111106.log

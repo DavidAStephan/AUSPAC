@@ -1,0 +1,12 @@
+BV3 USIGN | base /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_base_paths.txt block 1/1 | read /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_W1_paths.txt block 1/1
+K1 R0 base: Q1 +0.0008 Q2 +0.0053 Q3 +0.0153 Q4 +0.0313 Q6 +0.0735 Q8 +0.1086 Q12 +0.1091 Q16 +0.0550 Q20 +0.0107 Q24 -0.0087 Q32 -0.0112 Q40 -0.0067 Q60 -0.0054 Q80 -0.0042
+K1 R0 read: Q1 +0.0008 Q2 +0.0053 Q3 +0.0154 Q4 +0.0317 Q6 +0.0746 Q8 +0.1104 Q12 +0.1111 Q16 +0.0553 Q20 +0.0090 Q24 -0.0113 Q32 -0.0127 Q40 -0.0067 Q60 -0.0053 Q80 -0.0042
+K1 R0 (a) largest |value| +0.1111 at Q12 > 0: True | (b) read >= base - 0.010 at Q1,2,3,4,6,8,12,16,20: True | (c) min Q1..Q40 read -0.0127 >= base -0.0112 - 0.010: True
+K1 MCE base: Q1 +0.0417 Q2 +0.0969 Q3 +0.1474 Q4 +0.1842 Q6 +0.2049 Q8 +0.1712 Q12 +0.0712 Q16 +0.0191 Q20 +0.0010 Q24 -0.0053 Q32 -0.0088 Q40 -0.0099 Q60 -0.0095 Q80 -0.0066
+K1 MCE read: Q1 +0.0425 Q2 +0.0988 Q3 +0.1502 Q4 +0.1874 Q6 +0.2080 Q8 +0.1731 Q12 +0.0705 Q16 +0.0171 Q20 -0.0011 Q24 -0.0071 Q32 -0.0097 Q40 -0.0104 Q60 -0.0097 Q80 -0.0067
+K1 MCE (a) largest |value| +0.2080 at Q6 > 0: True | (b) read >= base - 0.010 at Q1,2,3,4,6,8,12,16,20: True | (c) min Q1..Q40 read -0.0104 >= base -0.0099 - 0.010: True
+K1 (R0+MCE): DOES NOT FIRE
+CLAUSE 5 R0: real_exchange_rate_pct -0.8539@Q6 ok | unemployment_rate_pp +0.1111@Q12 ok | gdp_pct -0.3289@Q12 ok | consumption_pct -0.2927@Q16 ok | cpi_inflation_yy_pp -0.1239@Q12 ok
+CLAUSE 5 MCE: real_exchange_rate_pct -0.8657@Q6 ok | unemployment_rate_pp +0.2080@Q6 ok | gdp_pct -0.3394@Q8 ok | consumption_pct -0.3128@Q12 ok | cpi_inflation_yy_pp -0.1915@Q8 ok
+CLAUSE 5: PASS
+BV3 USIGN: DONE

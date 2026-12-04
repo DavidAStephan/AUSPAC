@@ -1,0 +1,545 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+PROBE BV-P2 (bv_pv.m) -- row BV2, programme OB (register 1.-1238; specs/BV_SPEC.md). Repository /Users/davidstephan/Documents/AUSPAC; scratch /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/BV/tmp/bv_pv_scratch
+run 04-Dec-2026 11:02:28
+
+OVERRIDE MAP: 28 satellite assignments, each once in code, each equal to its dd-derived reference value (beta_u_belief = 100 x bc_beta_u_belief)
+
+==================== SET PORTED
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: nograph nolog noclearall
+Starting preprocessing of the model file ...
+WARNING: Parameter(s) lambda_i beta_i beta_i_belief beta_pac  not used in the model
+Substitution of Diff operator: added 2 auxiliary variables and equations.
+Found 28 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Finding the optimal block decomposition of the static model...
+21 block(s) found:
+  20 recursive block(s) and 1 simultaneous block(s).
+  the largest simultaneous block has 6 equation(s)
+                                 and 6 feedback variable(s).
+Computing dynamic model derivatives (order 2).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+1 block(s) found:
+  1 recursive block(s) and 0 simultaneous block(s).
+  the largest simultaneous block has 0 equation(s)
+                                 and 0 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+
+Parameters declarations and calibrations are saved in aux_bv_ported/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_bv_ported/model/pac-expectations/pac_c-expression.inc.
+Expectation dseries expression is saved in +aux_bv_ported/+pac_expectations/+pac_c/evaluate.m.
+
+Total computing time : 0h00m00s
+Note: 1 warning(s) encountered in the preprocessor
+  satellite: 0 overrides, 23 companion states, spectral radius 0.985000
+  COMPANION CONTROL: max cell excess over tolerance -1.00e-12 (AU_YHAT_NM <- AU_YHAT_NM), the alpha_pc cell -1.22e-18, other states in shared rows 0.00e+00, (pi, piQ) 0.00e+00 -> PASS
+  dd companion: spectral radius 0.945000 (WALL < 1: PASS); the reference's retention filters (reported): < 0.99 yes, kappa_pi >= 0 yes, monotone believed-rate response NO
+  eigenvalues: 0.0000+0.0000i 0.8891-0.0746i 0.8891+0.0746i 0.6850+0.0000i 0.2195-0.0310i 0.2195+0.0310i 0.6301+0.0000i 0.9450+0.0000i 0.2230+0.0000i 0.0000+0.0000i 0.7750+0.0000i 0.7399+0.0000i 0.8954+0.0000i 0.3839+0.0000i 0.9300+0.0000i
+  unconditional sd (Lyapunov; residual covariance of set PORTED, 124 quarters) beside the data sd:
+    AU_YHAT_NM       model 0.014448   data 0.010814
+    AU_I_GAP         model 0.34621   data 0.45215
+    AU_I_GAP_LAG     model 0.34621   data 0.45372
+    AU_PI_GAP        model 0.55211   data 0.57939
+    AU_U_GAP         model 0.55308   data 0.80955
+    AU_QM_GAP        model 0.024857   data 0.024817
+    AU_YHAT_NMK_GAP  model 0.0088525   data 0.0098191
+    AU_YHAT_DW_GAP   model 0.0064687   data 0.0046644
+    AU_S_GAP         model 5.8343   data 8.0091
+    AU_S_GAP_LAG     model 5.8343   data 7.9455
+    AU_G_GAP         model 0.023679   data 0.054743
+    AU_YHAT_US       model 1.1563   data 1.8293
+    AU_DPCOM         model 0.058276   data 0.062305
+    AU_PIBAR         model 0.031377   data 0.039368
+    AU_PI_M          model 4.0543   data 2.0804
+  sustained response (I - Phi)^-1 to a unit rate / exchange-rate innovation:
+    AU_YHAT_NM       rate -0.12418   exchange rate +0
+    AU_I_GAP         rate +9.0114   exchange rate -0
+    AU_I_GAP_LAG     rate +9.0114   exchange rate +0
+    AU_PI_GAP        rate -0.54165   exchange rate +0
+    AU_U_GAP         rate +7.3599   exchange rate -0
+    AU_QM_GAP        rate +0   exchange rate +0
+    AU_YHAT_NMK_GAP  rate -0.018945   exchange rate +0
+    AU_YHAT_DW_GAP   rate +0   exchange rate +0
+    AU_S_GAP         rate -0   exchange rate +4.4444
+    AU_S_GAP_LAG     rate +0   exchange rate +4.4444
+    AU_G_GAP         rate +0   exchange rate +0
+    AU_YHAT_US       rate +0   exchange rate +0
+    AU_DPCOM         rate +0   exchange rate +0
+    AU_PIBAR         rate +0   exchange rate +0
+    AU_PI_M          rate +0   exchange rate +0
+  discounted at 0.92: rate -> I_GAP +5.9712 PI_GAP -0.2476 YHAT_NM -0.06370 U_GAP +2.7305 | exchange rate -> PI_M +0.17713 PI_GAP +0.00424
+  discounted at 0.95: rate -> I_GAP +6.9101 PI_GAP -0.3286 YHAT_NM -0.08092 U_GAP +3.8708 | exchange rate -> PI_M +0.12545 PI_GAP +0.00313
+  discounted at 0.97: rate -> I_GAP +7.6659 PI_GAP -0.4000 YHAT_NM -0.09569 U_GAP +4.9604 | exchange rate -> PI_M +0.08212 PI_GAP +0.00211
+  discounted at 0.98: rate -> I_GAP +8.0866 PI_GAP -0.4422 YHAT_NM -0.10428 U_GAP +5.6415 | exchange rate -> PI_M +0.05725 PI_GAP +0.00149
+  piQ loadings dropped (as the stored literals): AU_PV_I -2.134e-05, AU_PV_I_UIP -2.879e-05, AU_PV_PID -9.023e-05, AU_PV_FRB +9.065e-04
+  literals in their stored timing (12 decimals as typed):
+    AU_PV_I     (lagged, financial.mod; the joint re-dates it by ROW MC5): +0.184840183326*AU_BS_G_GAP+0.002967893292*AU_BS_S_GAP-0.024559316990*AU_BS_S_GAP_LAG+1.314594692433*AU_BS_YHAT_NM+0.035919672713*AU_BS_QM_GAP+0.040829900866*AU_BS_YHAT_NMK_GAP+0.106713367904*AU_BS_YHAT_DW_GAP+0.206162049959*AU_I_GAP+0.019305785109*AU_BS_PI_GAP-4.589843851045*AU_BS_U_GAP+0.125890785884*AU_BS_YHAT_US+1.000000000000*AU_IBAR+0.000461181849*AU_PI_M+0.000143220683*AU_DPCOM
+    AU_PV_I_UIP (lagged; the AU_PI_US_GAP entry is the ported-rule companion value, the joint carries ROW MC2's -0.180501838070): +0.253693928187*AU_BS_G_GAP+0.010729372277*AU_BS_S_GAP-0.038491623043*AU_BS_S_GAP_LAG+2.049440936593*AU_BS_YHAT_NM+0.055964094429*AU_BS_QM_GAP+0.068317768005*AU_BS_YHAT_NMK_GAP+0.114143322430*AU_BS_YHAT_DW_GAP+0.432276770508*AU_I_GAP+0.034114627263*AU_BS_PI_GAP-7.892865301408*AU_BS_U_GAP-0.042706705601*AU_BS_YHAT_US-0.060167279357*AU_PI_US_GAP+0.000762089630*AU_PI_M+0.000232911872*AU_DPCOM
+    AU_PV_PID   (lagged): +0.071562680483*AU_BS_G_GAP+0.040101634678*AU_BS_S_GAP-0.143864614406*AU_BS_S_GAP_LAG+0.652924298682*AU_BS_YHAT_NM+0.115550508608*AU_BS_QM_GAP+0.054426004609*AU_BS_YHAT_NMK_GAP+0.385315463554*AU_BS_YHAT_DW_GAP-0.023401214297*AU_I_GAP+0.010569995831*AU_BS_PI_GAP+0.355721859695*AU_BS_U_GAP+0.095586534056*AU_BS_YHAT_US-0.085398297156*AU_PI_US_GAP+0.001170092152*AU_PI_M+0.000453129969*AU_DPCOM
+    AU_PV_FRB   (this quarter; + rows MC9 / MC2 closed forms on the root 0.8954: AU_BS_YHAT_US -115.088559310983, AU_PI_US_GAP -1.820790720503): +2.094509348596*AU_BS_G_GAP-0.337781017609*AU_BS_S_GAP+1.211789400674*AU_BS_S_GAP_LAG+12.967013075982*AU_BS_YHAT_NM-1.289191363060*AU_BS_QM_GAP-0.786599900937*AU_BS_YHAT_NMK_GAP-3.593448582921*AU_BS_YHAT_DW_GAP+6.240296825252*AU_I_GAP+0.012963261464*AU_BS_PI_GAP-94.858752352689*AU_BS_U_GAP-0.023992028999*AU_PI_M-0.007332508113*AU_DPCOM
+    ROW UIP constant (the reference rule leg of the literal US loading) 0.193823687246 at the root 0.8954
+K-RKBB PORTED: PASS (w 0.206162; ROW 2.2 reduced form 0.04421, ROW MC5 0.04616 against 0.0442 +-10 %; window for w [0.1521, 0.2371]); the set ships 0.0442
+SPECTRAL WALL PORTED: PASS (spectral radius 0.945000, wall < 1; the 0.99 filter is reported, not a wall)
+  CONTROLS at the ported core: AU_PV_I 4.77e-13 (13 terms, 5e-13), AU_PV_I_UIP 3.95e-13 (13, 1e-9), AU_PV_PID 4.94e-13 (14, 1e-9), AU_PV_FRB 4.97e-13 (12, 5e-13);
+    the ported-rule US-inflation loading 0.00e+00, ROW MC2 4.24e-13, ROW UIP constant 3.85e-13, ROW MC9 4.26e-14, MC2 (FRB) 2.41e-13 -> PASS
+
+==================== SET A
+  override alpha_i        0.0294 -> 0.0504089029853662
+  override beta_u_belief  4.8 -> 2.71044930225094
+  override lambda_q_us    0.8954 -> 0.95316901687847
+  override lambda_pi      0.2578 -> 0.281125031295465
+  override rho_u_gap      0.8261 -> 0.938849800593555
+  override rho_qm         0.6301 -> 0.621835501476411
+  override rho_nmk        0.2134 -> 0.234351281909276
+  override rho_dw         0.945 -> 0.896083615374748
+  override rho_s_belief   0.775 -> 0.900717425611891
+  override rho_pcom       0.3839 -> 0.495530209751283
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: nograph nolog noclearall
+Starting preprocessing of the model file ...
+WARNING: Parameter(s) lambda_i beta_i beta_i_belief beta_pac  not used in the model
+Substitution of Diff operator: added 2 auxiliary variables and equations.
+Found 28 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Finding the optimal block decomposition of the static model...
+21 block(s) found:
+  20 recursive block(s) and 1 simultaneous block(s).
+  the largest simultaneous block has 6 equation(s)
+                                 and 6 feedback variable(s).
+Computing dynamic model derivatives (order 2).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+1 block(s) found:
+  1 recursive block(s) and 0 simultaneous block(s).
+  the largest simultaneous block has 0 equation(s)
+                                 and 0 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+
+Parameters declarations and calibrations are saved in aux_bv_a/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_bv_a/model/pac-expectations/pac_c-expression.inc.
+Expectation dseries expression is saved in +aux_bv_a/+pac_expectations/+pac_c/evaluate.m.
+
+Total computing time : 0h00m00s
+Note: 1 warning(s) encountered in the preprocessor
+  satellite: 10 overrides, 23 companion states, spectral radius 0.985000
+  COMPANION CONTROL: max cell excess over tolerance -1.00e-12 (AU_YHAT_NM <- AU_YHAT_NM), the alpha_pc cell -1.22e-18, other states in shared rows 0.00e+00, (pi, piQ) 0.00e+00 -> PASS
+  dd companion: spectral radius 0.953169 (WALL < 1: PASS); the reference's retention filters (reported): < 0.99 yes, kappa_pi >= 0 yes, monotone believed-rate response NO
+  FILTER MISS (set A), row QM     reverted to the ported values (bc_rho_qm_belief): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FILTER MISS (set A), row PI     reverted to the ported values (bc_lambda_pi_belief): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FILTER MISS (set A), row U      reverted to the ported values (bc_rho_u_gap): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> yes
+  FILTER MISS (set A), row I      reverted to the ported values (bc_alpha_i_belief, bc_beta_u_belief): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FILTER MISS (set A), row US     reverted to the ported values (bc_lambda_q_us_belief): spectral radius 0.953169 -> 0.939069, monotone believed-rate response NO -> NO
+  FILTER MISS (set A), row S      reverted to the ported values (bc_rho_s_belief): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FILTER MISS (set A), row DW     reverted to the ported values (bc_rho_dw): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FILTER MISS (set A), row NMK    reverted to the ported values (bc_rho_nmk): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FILTER MISS (set A), row DPCOM  reverted to the ported values (bc_rho_pcom): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FOR THE PRINCIPAL (set A): a retention filter of the reference fails (spectral radius 0.953169 vs 0.99; monotone NO; kappa_pi 5.118); the row that moves the
+    spectral radius most is US (-0.014100 on reversion). REPORTED, NOT DROPPED: the only automatic wall is spectral radius < 1 (R89, BV_SPEC section 7)
+  eigenvalues: 0.0000+0.0000i 0.9368-0.0649i 0.9368+0.0649i 0.7059+0.0000i 0.2402-0.0321i 0.2402+0.0321i 0.6218+0.0000i 0.8961+0.0000i 0.2230+0.0000i 0.0000+0.0000i 0.9007+0.0000i 0.7399+0.0000i 0.9532+0.0000i 0.4955+0.0000i 0.9300+0.0000i
+  unconditional sd (Lyapunov; residual covariance of set A, 124 quarters) beside the data sd:
+    AU_YHAT_NM       model 0.014667   data 0.010814
+    AU_I_GAP         model 0.393   data 0.45215
+    AU_I_GAP_LAG     model 0.393   data 0.45372
+    AU_PI_GAP        model 0.5568   data 0.57939
+    AU_U_GAP         model 0.86668   data 0.80955
+    AU_QM_GAP        model 0.024684   data 0.024817
+    AU_YHAT_NMK_GAP  model 0.0089991   data 0.0098191
+    AU_YHAT_DW_GAP   model 0.004737   data 0.0046644
+    AU_S_GAP         model 8.1866   data 8.0091
+    AU_S_GAP_LAG     model 8.1866   data 7.9455
+    AU_G_GAP         model 0.023679   data 0.054743
+    AU_YHAT_US       model 1.6717   data 1.8293
+    AU_DPCOM         model 0.061457   data 0.062305
+    AU_PIBAR         model 0.031377   data 0.039368
+    AU_PI_M          model 4.0353   data 2.0804
+  sustained response (I - Phi)^-1 to a unit rate / exchange-rate innovation:
+    AU_YHAT_NM       rate -0.10134   exchange rate +0
+    AU_I_GAP         rate +7.3394   exchange rate -0
+    AU_I_GAP_LAG     rate +7.3394   exchange rate +0
+    AU_PI_GAP        rate -0.45694   exchange rate +0
+    AU_U_GAP         rate +17.09   exchange rate -0
+    AU_QM_GAP        rate +0   exchange rate +0
+    AU_YHAT_NMK_GAP  rate -0.015884   exchange rate +0
+    AU_YHAT_DW_GAP   rate +0   exchange rate +0
+    AU_S_GAP         rate -0   exchange rate +10.072
+    AU_S_GAP_LAG     rate +0   exchange rate +10.072
+    AU_G_GAP         rate +0   exchange rate +0
+    AU_YHAT_US       rate +0   exchange rate +0
+    AU_DPCOM         rate +0   exchange rate +0
+    AU_PIBAR         rate +0   exchange rate +0
+    AU_PI_M          rate +0   exchange rate +0
+  discounted at 0.92: rate -> I_GAP +5.9436 PI_GAP -0.2541 YHAT_NM -0.06348 U_GAP +4.7948 | exchange rate -> PI_M +0.29670 PI_GAP +0.00728
+  discounted at 0.95: rate -> I_GAP +6.7052 PI_GAP -0.3294 YHAT_NM -0.07863 U_GAP +7.4923 | exchange rate -> PI_M +0.22926 PI_GAP +0.00586
+  discounted at 0.97: rate -> I_GAP +7.1614 PI_GAP -0.3864 YHAT_NM -0.08954 U_GAP +10.3305 | exchange rate -> PI_M +0.16140 PI_GAP +0.00423
+  discounted at 0.98: rate -> I_GAP +7.3235 PI_GAP -0.4143 YHAT_NM -0.09461 U_GAP +12.1999 | exchange rate -> PI_M +0.11739 PI_GAP +0.00311
+  piQ loadings dropped (as the stored literals): AU_PV_I -3.051e-05, AU_PV_I_UIP -4.132e-05, AU_PV_PID -9.290e-05, AU_PV_FRB +7.931e-04
+  literals in their stored timing (12 decimals as typed):
+    AU_PV_I     (lagged, financial.mod; the joint re-dates it by ROW MC5): +0.221428039226*AU_BS_G_GAP+0.008339733193*AU_BS_S_GAP-0.035111415714*AU_BS_S_GAP_LAG+1.588997594551*AU_BS_YHAT_NM+0.048497762024*AU_BS_QM_GAP+0.057233849249*AU_BS_YHAT_NMK_GAP+0.097219283999*AU_BS_YHAT_DW_GAP+0.190559647313*AU_I_GAP+0.027600663606*AU_BS_PI_GAP-6.121115203410*AU_BS_U_GAP+0.272849222121*AU_BS_YHAT_US+1.000000000000*AU_IBAR+0.000659332164*AU_PI_M+0.000247448212*AU_DPCOM
+    AU_PV_I_UIP (lagged; the AU_PI_US_GAP entry is the ported-rule companion value, the joint carries ROW MC2's -0.180501838070): +0.261035470952*AU_BS_G_GAP+0.025790937262*AU_BS_S_GAP-0.055237729706*AU_BS_S_GAP_LAG+2.149714495658*AU_BS_YHAT_NM+0.073995650980*AU_BS_QM_GAP+0.089270401918*AU_BS_YHAT_NMK_GAP+0.121823527131*AU_BS_YHAT_DW_GAP+0.429876063682*AU_I_GAP+0.048956484835*AU_BS_PI_GAP-8.879991022645*AU_BS_U_GAP-0.058182156220*AU_BS_YHAT_US-0.060167279357*AU_PI_US_GAP+0.001093643179*AU_PI_M+0.000397329511*AU_DPCOM
+    AU_PV_PID   (lagged): +0.073457547277*AU_BS_G_GAP+0.068837591991*AU_BS_S_GAP-0.147432885487*AU_BS_S_GAP_LAG+0.677069191843*AU_BS_YHAT_NM+0.116667034863*AU_BS_QM_GAP+0.061120472813*AU_BS_YHAT_NMK_GAP+0.283852810419*AU_BS_YHAT_DW_GAP-0.024020841505*AU_I_GAP+0.011704244711*AU_BS_PI_GAP+0.412715573545*AU_BS_U_GAP+0.141257721704*AU_BS_YHAT_US-0.085398297156*AU_PI_US_GAP+0.001240739793*AU_PI_M+0.000643105508*AU_DPCOM
+    AU_PV_FRB   (this quarter; + rows MC9 / MC2 closed forms on the root 0.9531690169: AU_BS_YHAT_US -164.783431281871, AU_PI_US_GAP -1.820790720503): +2.157146122264*AU_BS_G_GAP-0.495036529377*AU_BS_S_GAP+1.060244291484*AU_BS_S_GAP_LAG+13.842492733874*AU_BS_YHAT_NM-1.094668514647*AU_BS_QM_GAP-0.622630995297*AU_BS_YHAT_NMK_GAP-2.338305717808*AU_BS_YHAT_DW_GAP+6.219814409647*AU_I_GAP+0.147275730122*AU_BS_PI_GAP-106.866125856184*AU_BS_U_GAP-0.020991611061*AU_PI_M-0.007626423966*AU_DPCOM
+    ROW UIP constant (the reference rule leg of the literal US loading) 0.294788007862 at the root 0.9531690169
+K-RKBB A: PASS (w 0.190560; ROW 2.2 reduced form 0.04293, ROW MC5 0.04492 against 0.0442 +-10 %; window for w [0.1521, 0.2371]); the set ships 0.0442
+SPECTRAL WALL A: PASS (spectral radius 0.953169, wall < 1; the 0.99 filter is reported, not a wall)
+
+==================== SET B
+  override lambda_q_us    0.8954 -> 0.95316901687847
+  override rho_u_gap      0.8261 -> 0.938849800593555
+  override rho_s_belief   0.775 -> 0.900717425611891
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: nograph nolog noclearall
+Starting preprocessing of the model file ...
+WARNING: Parameter(s) lambda_i beta_i beta_i_belief beta_pac  not used in the model
+Substitution of Diff operator: added 2 auxiliary variables and equations.
+Found 28 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Finding the optimal block decomposition of the static model...
+21 block(s) found:
+  20 recursive block(s) and 1 simultaneous block(s).
+  the largest simultaneous block has 6 equation(s)
+                                 and 6 feedback variable(s).
+Computing dynamic model derivatives (order 2).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+1 block(s) found:
+  1 recursive block(s) and 0 simultaneous block(s).
+  the largest simultaneous block has 0 equation(s)
+                                 and 0 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+
+Parameters declarations and calibrations are saved in aux_bv_b/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_bv_b/model/pac-expectations/pac_c-expression.inc.
+Expectation dseries expression is saved in +aux_bv_b/+pac_expectations/+pac_c/evaluate.m.
+
+Total computing time : 0h00m00s
+Note: 1 warning(s) encountered in the preprocessor
+  satellite: 3 overrides, 23 companion states, spectral radius 0.985000
+  COMPANION CONTROL: max cell excess over tolerance -1.00e-12 (AU_YHAT_NM <- AU_YHAT_NM), the alpha_pc cell -1.22e-18, other states in shared rows 0.00e+00, (pi, piQ) 0.00e+00 -> PASS
+  dd companion: spectral radius 0.953169 (WALL < 1: PASS); the reference's retention filters (reported): < 0.99 yes, kappa_pi >= 0 yes, monotone believed-rate response NO
+  FILTER MISS (set B), row U      reverted to the ported values (bc_rho_u_gap): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FILTER MISS (set B), row US     reverted to the ported values (bc_lambda_q_us_belief): spectral radius 0.953169 -> 0.945000, monotone believed-rate response NO -> NO
+  FILTER MISS (set B), row S      reverted to the ported values (bc_rho_s_belief): spectral radius 0.953169 -> 0.953169, monotone believed-rate response NO -> NO
+  FOR THE PRINCIPAL (set B): a retention filter of the reference fails (spectral radius 0.953169 vs 0.99; monotone NO; kappa_pi 5.118); the row that moves the
+    spectral radius most is US (-0.008169 on reversion). REPORTED, NOT DROPPED: the only automatic wall is spectral radius < 1 (R89, BV_SPEC section 7)
+  eigenvalues: 0.0000+0.0000i 0.9404-0.0847i 0.9404+0.0847i 0.6951+0.0000i 0.2195-0.0310i 0.2195+0.0310i 0.6301+0.0000i 0.9450+0.0000i 0.2230+0.0000i 0.0000+0.0000i 0.9007+0.0000i 0.7399+0.0000i 0.9532+0.0000i 0.3839+0.0000i 0.9300+0.0000i
+  unconditional sd (Lyapunov; residual covariance of set B, 124 quarters) beside the data sd:
+    AU_YHAT_NM       model 0.014975   data 0.010814
+    AU_I_GAP         model 0.46166   data 0.45215
+    AU_I_GAP_LAG     model 0.46166   data 0.45372
+    AU_PI_GAP        model 0.55268   data 0.57939
+    AU_U_GAP         model 0.84722   data 0.80955
+    AU_QM_GAP        model 0.024897   data 0.024817
+    AU_YHAT_NMK_GAP  model 0.0089476   data 0.0098191
+    AU_YHAT_DW_GAP   model 0.0064687   data 0.0046644
+    AU_S_GAP         model 8.1866   data 8.0091
+    AU_S_GAP_LAG     model 8.1866   data 7.9455
+    AU_G_GAP         model 0.023679   data 0.054743
+    AU_YHAT_US       model 1.6717   data 1.8293
+    AU_DPCOM         model 0.058276   data 0.062305
+    AU_PIBAR         model 0.031377   data 0.039368
+    AU_PI_M          model 4.0353   data 2.0804
+  sustained response (I - Phi)^-1 to a unit rate / exchange-rate innovation:
+    AU_YHAT_NM       rate -0.075199   exchange rate +0
+    AU_I_GAP         rate +5.4569   exchange rate -0
+    AU_I_GAP_LAG     rate +5.4569   exchange rate +0
+    AU_PI_GAP        rate -0.328   exchange rate +0
+    AU_U_GAP         rate +12.674   exchange rate -0
+    AU_QM_GAP        rate +0   exchange rate +0
+    AU_YHAT_NMK_GAP  rate -0.011472   exchange rate +0
+    AU_YHAT_DW_GAP   rate +0   exchange rate +0
+    AU_S_GAP         rate -0   exchange rate +10.072
+    AU_S_GAP_LAG     rate +0   exchange rate +10.072
+    AU_G_GAP         rate +0   exchange rate +0
+    AU_YHAT_US       rate +0   exchange rate +0
+    AU_DPCOM         rate +0   exchange rate +0
+    AU_PIBAR         rate +0   exchange rate +0
+    AU_PI_M          rate +0   exchange rate +0
+  discounted at 0.92: rate -> I_GAP +5.4295 PI_GAP -0.2251 YHAT_NM -0.05792 U_GAP +4.3729 | exchange rate -> PI_M +0.29670 PI_GAP +0.00709
+  discounted at 0.95: rate -> I_GAP +5.8357 PI_GAP -0.2775 YHAT_NM -0.06833 U_GAP +6.5082 | exchange rate -> PI_M +0.22926 PI_GAP +0.00570
+  discounted at 0.97: rate -> I_GAP +5.9354 PI_GAP -0.3097 YHAT_NM -0.07409 U_GAP +8.5436 | exchange rate -> PI_M +0.16140 PI_GAP +0.00412
+  discounted at 0.98: rate -> I_GAP +5.8839 PI_GAP -0.3217 YHAT_NM -0.07587 U_GAP +9.7795 | exchange rate -> PI_M +0.11739 PI_GAP +0.00303
+  piQ loadings dropped (as the stored literals): AU_PV_I -2.681e-05, AU_PV_I_UIP -3.491e-05, AU_PV_PID -8.995e-05, AU_PV_FRB +8.330e-04
+  literals in their stored timing (12 decimals as typed):
+    AU_PV_I     (lagged, financial.mod; the joint re-dates it by ROW MC5): +0.310346540702*AU_BS_G_GAP+0.007329532960*AU_BS_S_GAP-0.030858334769*AU_BS_S_GAP_LAG+2.182082726346*AU_BS_YHAT_NM+0.048314571738*AU_BS_QM_GAP+0.059912053838*AU_BS_YHAT_NMK_GAP+0.134083404375*AU_BS_YHAT_DW_GAP+0.152641539555*AU_I_GAP+0.024257367585*AU_BS_PI_GAP-8.984244119060*AU_BS_U_GAP+0.355579722188*AU_BS_YHAT_US+1.000000000000*AU_IBAR+0.000579466598*AU_PI_M+0.000179954181*AU_DPCOM
+    AU_PV_I_UIP (lagged; the AU_PI_US_GAP entry is the ported-rule companion value, the joint carries ROW MC2's -0.180501838070): +0.397750358401*AU_BS_G_GAP+0.021789796305*AU_BS_S_GAP-0.046668287640*AU_BS_S_GAP_LAG+3.177829072267*AU_BS_YHAT_NM+0.072079805660*AU_BS_QM_GAP+0.095031212689*AU_BS_YHAT_NMK_GAP+0.138390459592*AU_BS_YHAT_DW_GAP+0.385169879437*AU_I_GAP+0.041361499256*AU_BS_PI_GAP-14.365504252729*AU_BS_U_GAP+0.034427686967*AU_BS_YHAT_US-0.060167279357*AU_PI_US_GAP+0.000923978135*AU_PI_M+0.000282388670*AU_DPCOM
+    AU_PV_PID   (lagged): +0.065070232012*AU_BS_G_GAP+0.066999476358*AU_BS_S_GAP-0.143496102057*AU_BS_S_GAP_LAG+0.602069214913*AU_BS_YHAT_NM+0.114824193062*AU_BS_QM_GAP+0.053222062078*AU_BS_YHAT_NMK_GAP+0.384222674510*AU_BS_YHAT_DW_GAP-0.021278163889*AU_I_GAP+0.010243388106*AU_BS_PI_GAP+0.647435841497*AU_BS_U_GAP+0.131282748906*AU_BS_YHAT_US-0.085398297156*AU_PI_US_GAP+0.001162796033*AU_PI_M+0.000450900110*AU_DPCOM
+    AU_PV_FRB   (this quarter; + rows MC9 / MC2 closed forms on the root 0.9531690169: AU_BS_YHAT_US -164.783431281871, AU_PI_US_GAP -1.820790720503): +3.825821453474*AU_BS_G_GAP-0.519911320608*AU_BS_S_GAP+1.113519865788*AU_BS_S_GAP_LAG+26.528310099580*AU_BS_YHAT_NM-1.095508055117*AU_BS_QM_GAP-0.465549947983*AU_BS_YHAT_NMK_GAP-3.302039431558*AU_BS_YHAT_DW_GAP+5.674152498246*AU_I_GAP+0.100058278221*AU_BS_PI_GAP-172.648811083599*AU_BS_U_GAP-0.022046405832*AU_PI_M-0.006737881553*AU_DPCOM
+    ROW UIP constant (the reference rule leg of the literal US loading) 0.294788007862 at the root 0.9531690169
+K-RKBB B: PASS (w 0.152642; ROW 2.2 reduced form 0.03982, ROW MC5 0.04191 against 0.0442 +-10 %; window for w [0.1521, 0.2371]); the set ships 0.0442
+SPECTRAL WALL B: PASS (spectral radius 0.953169, wall < 1; the 0.99 filter is reported, not a wall)
+
+==================== SET PLANT_A1
+  override a1_i           0.93 -> 0.85
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: nograph nolog noclearall
+Starting preprocessing of the model file ...
+WARNING: Parameter(s) lambda_i beta_i beta_i_belief beta_pac  not used in the model
+Substitution of Diff operator: added 2 auxiliary variables and equations.
+Found 28 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Finding the optimal block decomposition of the static model...
+21 block(s) found:
+  20 recursive block(s) and 1 simultaneous block(s).
+  the largest simultaneous block has 6 equation(s)
+                                 and 6 feedback variable(s).
+Computing dynamic model derivatives (order 2).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+1 block(s) found:
+  1 recursive block(s) and 0 simultaneous block(s).
+  the largest simultaneous block has 0 equation(s)
+                                 and 0 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+
+Parameters declarations and calibrations are saved in aux_bv_plant_a1/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_bv_plant_a1/model/pac-expectations/pac_c-expression.inc.
+Expectation dseries expression is saved in +aux_bv_plant_a1/+pac_expectations/+pac_c/evaluate.m.
+
+Total computing time : 0h00m00s
+Note: 1 warning(s) encountered in the preprocessor
+  satellite: 1 overrides, 23 companion states, spectral radius 0.985000
+  COMPANION CONTROL: max cell excess over tolerance -1.00e-12 (AU_YHAT_NM <- AU_YHAT_NM), the alpha_pc cell -1.22e-18, other states in shared rows 0.00e+00, (pi, piQ) 0.00e+00 -> PASS
+  dd companion: spectral radius 0.945000 (WALL < 1: PASS); the reference's retention filters (reported): < 0.99 yes, kappa_pi >= 0 yes, monotone believed-rate response NO
+  eigenvalues: 0.0000+0.0000i 0.8527-0.0915i 0.8527+0.0915i 0.6780+0.0000i 0.2194-0.0311i 0.2194+0.0311i 0.6301+0.0000i 0.9450+0.0000i 0.2230+0.0000i 0.0000+0.0000i 0.7750+0.0000i 0.7399+0.0000i 0.8954+0.0000i 0.3839+0.0000i 0.9300+0.0000i
+  unconditional sd (Lyapunov; residual covariance of set PORTED, 124 quarters) beside the data sd:
+    AU_YHAT_NM       model 0.014131   data 0.010814
+    AU_I_GAP         model 0.24442   data 0.45215
+    AU_I_GAP_LAG     model 0.24442   data 0.45372
+    AU_PI_GAP        model 0.55198   data 0.57939
+    AU_U_GAP         model 0.54084   data 0.80955
+    AU_QM_GAP        model 0.024857   data 0.024817
+    AU_YHAT_NMK_GAP  model 0.0088467   data 0.0098191
+    AU_YHAT_DW_GAP   model 0.0064687   data 0.0046644
+    AU_S_GAP         model 5.8343   data 8.0091
+    AU_S_GAP_LAG     model 5.8343   data 7.9455
+    AU_G_GAP         model 0.023679   data 0.054743
+    AU_YHAT_US       model 1.1563   data 1.8293
+    AU_DPCOM         model 0.058276   data 0.062305
+    AU_PIBAR         model 0.031377   data 0.039368
+    AU_PI_M          model 4.0543   data 2.0804
+  sustained response (I - Phi)^-1 to a unit rate / exchange-rate innovation:
+    AU_YHAT_NM       rate -0.07216   exchange rate +0
+    AU_I_GAP         rate +5.2364   exchange rate -0
+    AU_I_GAP_LAG     rate +5.2364   exchange rate +0
+    AU_PI_GAP        rate -0.31474   exchange rate +0
+    AU_U_GAP         rate +4.2767   exchange rate -0
+    AU_QM_GAP        rate +0   exchange rate +0
+    AU_YHAT_NMK_GAP  rate -0.011008   exchange rate +0
+    AU_YHAT_DW_GAP   rate +0   exchange rate +0
+    AU_S_GAP         rate -0   exchange rate +4.4444
+    AU_S_GAP_LAG     rate +0   exchange rate +4.4444
+    AU_G_GAP         rate +0   exchange rate +0
+    AU_YHAT_US       rate +0   exchange rate +0
+    AU_DPCOM         rate +0   exchange rate +0
+    AU_PIBAR         rate +0   exchange rate +0
+    AU_PI_M          rate +0   exchange rate +0
+  discounted at 0.92: rate -> I_GAP +4.1482 PI_GAP -0.1720 YHAT_NM -0.04425 U_GAP +1.8969 | exchange rate -> PI_M +0.17713 PI_GAP +0.00426
+  discounted at 0.95: rate -> I_GAP +4.5307 PI_GAP -0.2155 YHAT_NM -0.05305 U_GAP +2.5379 | exchange rate -> PI_M +0.12545 PI_GAP +0.00315
+  discounted at 0.97: rate -> I_GAP +4.8066 PI_GAP -0.2508 YHAT_NM -0.06000 U_GAP +3.1102 | exchange rate -> PI_M +0.08212 PI_GAP +0.00213
+  discounted at 0.98: rate -> I_GAP +4.9490 PI_GAP -0.2706 YHAT_NM -0.06382 U_GAP +3.4526 | exchange rate -> PI_M +0.05725 PI_GAP +0.00150
+  piQ loadings dropped (as the stored literals): AU_PV_I -1.338e-05, AU_PV_I_UIP -2.000e-05, AU_PV_PID -9.062e-05, AU_PV_FRB +1.012e-03
+  literals in their stored timing (12 decimals as typed):
+    AU_PV_I     (lagged, financial.mod; the joint re-dates it by ROW MC5): +0.115896393930*AU_BS_G_GAP+0.001860894768*AU_BS_S_GAP-0.015398904206*AU_BS_S_GAP_LAG+0.824262244228*AU_BS_YHAT_NM+0.022521945519*AU_BS_QM_GAP+0.025600701048*AU_BS_YHAT_NMK_GAP+0.066910204814*AU_BS_YHAT_DW_GAP+0.117729573827*AU_I_GAP+0.012104894270*AU_BS_PI_GAP-2.877871799646*AU_BS_U_GAP+0.078934611784*AU_BS_YHAT_US+1.000000000000*AU_IBAR+0.000289165009*AU_PI_M+0.000089800607*AU_DPCOM
+    AU_PV_I_UIP (lagged; the AU_PI_US_GAP entry is the ported-rule companion value, the joint carries ROW MC2's -0.180501838070): +0.176240096498*AU_BS_G_GAP+0.007453649439*AU_BS_S_GAP-0.026739967361*AU_BS_S_GAP_LAG+1.423737931031*AU_BS_YHAT_NM+0.038878019167*AU_BS_QM_GAP+0.047460063833*AU_BS_YHAT_NMK_GAP+0.079294882237*AU_BS_YHAT_DW_GAP+0.273752645345*AU_I_GAP+0.023699286947*AU_BS_PI_GAP-5.483140066877*AU_BS_U_GAP-0.088843360685*AU_BS_YHAT_US-0.060167279357*AU_PI_US_GAP+0.000529420436*AU_PI_M+0.000161802890*AU_DPCOM
+    AU_PV_PID   (lagged): +0.075053430673*AU_BS_G_GAP+0.040249267530*AU_BS_S_GAP-0.144394247265*AU_BS_S_GAP_LAG+0.681123973737*AU_BS_YHAT_NM+0.116320557283*AU_BS_QM_GAP+0.055366036021*AU_BS_YHAT_NMK_GAP+0.386886040458*AU_BS_YHAT_DW_GAP-0.016256724374*AU_I_GAP+0.011039402579*AU_BS_PI_GAP+0.247118468018*AU_BS_U_GAP+0.097665857106*AU_BS_YHAT_US-0.085398297156*AU_PI_US_GAP+0.001180578270*AU_PI_M+0.000456334765*AU_DPCOM
+    AU_PV_FRB   (this quarter; + rows MC9 / MC2 closed forms on the root 0.8954: AU_BS_YHAT_US -115.088559310983, AU_PI_US_GAP -1.820790720503): +1.163646656989*AU_BS_G_GAP-0.377149608053*AU_BS_S_GAP+1.353024218891*AU_BS_S_GAP_LAG+5.447132248879*AU_BS_YHAT_NM-1.494536788335*AU_BS_QM_GAP-1.037273860162*AU_BS_YHAT_NMK_GAP-4.012267279552*AU_BS_YHAT_DW_GAP+4.335107751761*AU_I_GAP-0.112211329762*AU_BS_PI_GAP-65.897973151293*AU_BS_U_GAP-0.026788315096*AU_PI_M-0.008187116554*AU_DPCOM
+    ROW UIP constant (the reference rule leg of the literal US loading) 0.193823687246 at the root 0.8954
+K-RKBB PLANT_A1: REDERIVE (w 0.117730; ROW 2.2 reduced form 0.03696, ROW MC5 0.03913 against 0.0442 +-10 %; window for w [0.1521, 0.2371]); the set ships 0.0370 -- RE-DERIVED: business_inv.m:56 and rkbb_ship follow the new companion (provisional decision 2026-12-03, disclosed)
+SPECTRAL WALL PLANT_A1: PASS (spectral radius 0.945000, wall < 1; the 0.99 filter is reported, not a wall)
+
+==================== SET PLANT_BU
+  override beta_u_belief  4.8 -> 9.6
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: nograph nolog noclearall
+Starting preprocessing of the model file ...
+WARNING: Parameter(s) lambda_i beta_i beta_i_belief beta_pac  not used in the model
+Substitution of Diff operator: added 2 auxiliary variables and equations.
+Found 28 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Finding the optimal block decomposition of the static model...
+21 block(s) found:
+  20 recursive block(s) and 1 simultaneous block(s).
+  the largest simultaneous block has 6 equation(s)
+                                 and 6 feedback variable(s).
+Computing dynamic model derivatives (order 2).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+1 block(s) found:
+  1 recursive block(s) and 0 simultaneous block(s).
+  the largest simultaneous block has 0 equation(s)
+                                 and 0 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+
+Parameters declarations and calibrations are saved in aux_bv_plant_bu/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_bv_plant_bu/model/pac-expectations/pac_c-expression.inc.
+Expectation dseries expression is saved in +aux_bv_plant_bu/+pac_expectations/+pac_c/evaluate.m.
+
+Total computing time : 0h00m00s
+Note: 1 warning(s) encountered in the preprocessor
+  satellite: 1 overrides, 23 companion states, spectral radius 0.985000
+  COMPANION CONTROL: max cell excess over tolerance -1.00e-12 (AU_YHAT_NM <- AU_YHAT_NM), the alpha_pc cell -1.22e-18, other states in shared rows 0.00e+00, (pi, piQ) 0.00e+00 -> PASS
+  dd companion: spectral radius 0.945000 (WALL < 1: PASS); the reference's retention filters (reported): < 0.99 yes, kappa_pi >= 0 yes, monotone believed-rate response NO
+  eigenvalues: 0.0000+0.0000i 0.8961-0.1105i 0.8961+0.1105i 0.6690+0.0000i 0.2195-0.0311i 0.2195+0.0311i 0.6301+0.0000i 0.9450+0.0000i 0.2230+0.0000i 0.0000+0.0000i 0.7750+0.0000i 0.7399+0.0000i 0.8954+0.0000i 0.3839+0.0000i 0.9300+0.0000i
+  unconditional sd (Lyapunov; residual covariance of set PORTED, 124 quarters) beside the data sd:
+    AU_YHAT_NM       model 0.014694   data 0.010814
+    AU_I_GAP         model 0.45223   data 0.45215
+    AU_I_GAP_LAG     model 0.45223   data 0.45372
+    AU_PI_GAP        model 0.55222   data 0.57939
+    AU_U_GAP         model 0.54503   data 0.80955
+    AU_QM_GAP        model 0.024857   data 0.024817
+    AU_YHAT_NMK_GAP  model 0.008861   data 0.0098191
+    AU_YHAT_DW_GAP   model 0.0064687   data 0.0046644
+    AU_S_GAP         model 5.8343   data 8.0091
+    AU_S_GAP_LAG     model 5.8343   data 7.9455
+    AU_G_GAP         model 0.023679   data 0.054743
+    AU_YHAT_US       model 1.1563   data 1.8293
+    AU_DPCOM         model 0.058276   data 0.062305
+    AU_PIBAR         model 0.031377   data 0.039368
+    AU_PI_M          model 4.0543   data 2.0804
+  sustained response (I - Phi)^-1 to a unit rate / exchange-rate innovation:
+    AU_YHAT_NM       rate -0.091763   exchange rate +0
+    AU_I_GAP         rate +6.659   exchange rate -0
+    AU_I_GAP_LAG     rate +6.659   exchange rate +0
+    AU_PI_GAP        rate -0.40025   exchange rate +0
+    AU_U_GAP         rate +5.4386   exchange rate -0
+    AU_QM_GAP        rate +0   exchange rate +0
+    AU_YHAT_NMK_GAP  rate -0.013999   exchange rate +0
+    AU_YHAT_DW_GAP   rate +0   exchange rate +0
+    AU_S_GAP         rate -0   exchange rate +4.4444
+    AU_S_GAP_LAG     rate +0   exchange rate +4.4444
+    AU_G_GAP         rate +0   exchange rate +0
+    AU_YHAT_US       rate +0   exchange rate +0
+    AU_DPCOM         rate +0   exchange rate +0
+    AU_PIBAR         rate +0   exchange rate +0
+    AU_PI_M          rate +0   exchange rate +0
+  discounted at 0.92: rate -> I_GAP +5.2793 PI_GAP -0.2189 YHAT_NM -0.05631 U_GAP +2.4141 | exchange rate -> PI_M +0.17713 PI_GAP +0.00423
+  discounted at 0.95: rate -> I_GAP +5.8274 PI_GAP -0.2771 YHAT_NM -0.06824 U_GAP +3.2643 | exchange rate -> PI_M +0.12545 PI_GAP +0.00312
+  discounted at 0.97: rate -> I_GAP +6.1917 PI_GAP -0.3231 YHAT_NM -0.07729 U_GAP +4.0065 | exchange rate -> PI_M +0.08212 PI_GAP +0.00210
+  discounted at 0.98: rate -> I_GAP +6.3634 PI_GAP -0.3479 YHAT_NM -0.08206 U_GAP +4.4393 | exchange rate -> PI_M +0.05725 PI_GAP +0.00148
+  piQ loadings dropped (as the stored literals): AU_PV_I -2.600e-05, AU_PV_I_UIP -3.661e-05, AU_PV_PID -8.988e-05, AU_PV_FRB +8.126e-04
+  literals in their stored timing (12 decimals as typed):
+    AU_PV_I     (lagged, financial.mod; the joint re-dates it by ROW MC5): +0.291761152675*AU_BS_G_GAP+0.003616381367*AU_BS_S_GAP-0.029925555808*AU_BS_S_GAP_LAG+2.053622287718*AU_BS_YHAT_NM+0.046479094932*AU_BS_QM_GAP+0.057086306802*AU_BS_YHAT_NMK_GAP+0.130030360698*AU_BS_YHAT_DW_GAP+0.160567030136*AU_I_GAP+0.023524121209*AU_BS_PI_GAP-7.414331737098*AU_BS_U_GAP+0.192444527295*AU_BS_YHAT_US+1.000000000000*AU_IBAR+0.000561950610*AU_PI_M+0.000174514566*AU_DPCOM
+    AU_PV_I_UIP (lagged; the AU_PI_US_GAP entry is the ported-rule companion value, the joint carries ROW MC2's -0.180501838070): +0.437689977563*AU_BS_G_GAP+0.013640492381*AU_BS_S_GAP-0.048935266418*AU_BS_S_GAP_LAG+3.490674478325*AU_BS_YHAT_NM+0.076547883678*AU_BS_QM_GAP+0.102437510384*AU_BS_YHAT_NMK_GAP+0.145112973975*AU_BS_YHAT_DW_GAP+0.372109502427*AU_I_GAP+0.043370693202*AU_BS_PI_GAP-13.956525312605*AU_BS_U_GAP+0.057959577045*AU_BS_YHAT_US-0.060167279357*AU_PI_US_GAP+0.000968861694*AU_PI_M+0.000296106104*AU_DPCOM
+    AU_PV_PID   (lagged): +0.063270201851*AU_BS_G_GAP+0.039970434028*AU_BS_S_GAP-0.143393932074*AU_BS_S_GAP_LAG+0.587969652157*AU_BS_YHAT_NM+0.114622822209*AU_BS_QM_GAP+0.052888269230*AU_BS_YHAT_NMK_GAP+0.383919698946*AU_BS_YHAT_DW_GAP-0.020689548548*AU_I_GAP+0.010152836174*AU_BS_PI_GAP+0.629003657036*AU_BS_U_GAP+0.091049626874*AU_BS_YHAT_US-0.085398297156*AU_PI_US_GAP+0.001160773186*AU_PI_M+0.000450281882*AU_DPCOM
+    AU_PV_FRB   (this quarter; + rows MC9 / MC2 closed forms on the root 0.8954: AU_BS_YHAT_US -115.088559310983, AU_PI_US_GAP -1.820790720503): +4.305827420693*AU_BS_G_GAP-0.302794328935*AU_BS_S_GAP+1.086274655055*AU_BS_S_GAP_LAG+30.288177240936*AU_BS_YHAT_NM-1.041809393102*AU_BS_QM_GAP-0.376538906727*AU_BS_YHAT_NMK_GAP-3.221246297171*AU_BS_YHAT_DW_GAP+5.517189086216*AU_I_GAP+0.124205355828*AU_BS_PI_GAP-167.733583150872*AU_BS_U_GAP-0.021506982162*AU_PI_M-0.006573021448*AU_DPCOM
+    ROW UIP constant (the reference rule leg of the literal US loading) 0.193823687246 at the root 0.8954
+K-RKBB PLANT_BU: PASS (w 0.160567; ROW 2.2 reduced form 0.04047, ROW MC5 0.04254 against 0.0442 +-10 %; window for w [0.1521, 0.2371]); the set ships 0.0442
+SPECTRAL WALL PLANT_BU: PASS (spectral radius 0.945000, wall < 1; the 0.99 filter is reported, not a wall)
+
+==================== SET READ_LIVE_RULE
+  override a1_i           0.93 -> 0.92
+  override alpha_i        0.0294 -> 0.0815412048288683
+  override beta_u_belief  4.8 -> 2.73056
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: nograph nolog noclearall
+Starting preprocessing of the model file ...
+WARNING: Parameter(s) lambda_i beta_i beta_i_belief beta_pac  not used in the model
+Substitution of Diff operator: added 2 auxiliary variables and equations.
+Found 28 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Finding the optimal block decomposition of the static model...
+21 block(s) found:
+  20 recursive block(s) and 1 simultaneous block(s).
+  the largest simultaneous block has 6 equation(s)
+                                 and 6 feedback variable(s).
+Computing dynamic model derivatives (order 2).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+1 block(s) found:
+  1 recursive block(s) and 0 simultaneous block(s).
+  the largest simultaneous block has 0 equation(s)
+                                 and 0 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+
+Parameters declarations and calibrations are saved in aux_bv_read_live_rule/model/pac-expectations/pac_c-parameters.inc.
+Expectation unrolled expression is saved in aux_bv_read_live_rule/model/pac-expectations/pac_c-expression.inc.
+Expectation dseries expression is saved in +aux_bv_read_live_rule/+pac_expectations/+pac_c/evaluate.m.
+
+Total computing time : 0h00m00s
+Note: 1 warning(s) encountered in the preprocessor
+  satellite: 3 overrides, 23 companion states, spectral radius 0.985000
+  COMPANION CONTROL: max cell excess over tolerance -1.00e-12 (AU_YHAT_NM <- AU_YHAT_NM), the alpha_pc cell -1.22e-18, other states in shared rows 0.00e+00, (pi, piQ) 0.00e+00 -> PASS
+  dd companion: spectral radius 0.945000 (WALL < 1: PASS); the reference's retention filters (reported): < 0.99 yes, kappa_pi >= 0 yes, monotone believed-rate response NO
+  eigenvalues: 0.0000+0.0000i 0.8785-0.0572i 0.8785+0.0572i 0.6993+0.0000i 0.2183-0.0322i 0.2183+0.0322i 0.6301+0.0000i 0.9450+0.0000i 0.2230+0.0000i 0.0000+0.0000i 0.7750+0.0000i 0.7399+0.0000i 0.8954+0.0000i 0.3839+0.0000i 0.9300+0.0000i
+  unconditional sd (Lyapunov; residual covariance of set PORTED, 124 quarters) beside the data sd:
+    AU_YHAT_NM       model 0.014389   data 0.010814
+    AU_I_GAP         model 0.34348   data 0.45215
+    AU_I_GAP_LAG     model 0.34348   data 0.45372
+    AU_PI_GAP        model 0.55207   data 0.57939
+    AU_U_GAP         model 0.55436   data 0.80955
+    AU_QM_GAP        model 0.024857   data 0.024817
+    AU_YHAT_NMK_GAP  model 0.0088524   data 0.0098191
+    AU_YHAT_DW_GAP   model 0.0064687   data 0.0046644
+    AU_S_GAP         model 5.8343   data 8.0091
+    AU_S_GAP_LAG     model 5.8343   data 7.9455
+    AU_G_GAP         model 0.023679   data 0.054743
+    AU_YHAT_US       model 1.1563   data 1.8293
+    AU_DPCOM         model 0.058276   data 0.062305
+    AU_PIBAR         model 0.031377   data 0.039368
+    AU_PI_M          model 4.0543   data 2.0804
+  sustained response (I - Phi)^-1 to a unit rate / exchange-rate innovation:
+    AU_YHAT_NM       rate -0.12855   exchange rate +0
+    AU_I_GAP         rate +9.3281   exchange rate -0
+    AU_I_GAP_LAG     rate +9.3281   exchange rate +0
+    AU_PI_GAP        rate -0.56069   exchange rate +0
+    AU_U_GAP         rate +7.6186   exchange rate -0
+    AU_QM_GAP        rate +0   exchange rate +0
+    AU_YHAT_NMK_GAP  rate -0.01961   exchange rate +0
+    AU_YHAT_DW_GAP   rate +0   exchange rate +0
+    AU_S_GAP         rate -0   exchange rate +4.4444
+    AU_S_GAP_LAG     rate +0   exchange rate +4.4444
+    AU_G_GAP         rate +0   exchange rate +0
+    AU_YHAT_US       rate +0   exchange rate +0
+    AU_DPCOM         rate +0   exchange rate +0
+    AU_PIBAR         rate +0   exchange rate +0
+    AU_PI_M          rate +0   exchange rate +0
+  discounted at 0.92: rate -> I_GAP +5.9103 PI_GAP -0.2451 YHAT_NM -0.06305 U_GAP +2.7027 | exchange rate -> PI_M +0.17713 PI_GAP +0.00420
+  discounted at 0.95: rate -> I_GAP +6.8975 PI_GAP -0.3280 YHAT_NM -0.08077 U_GAP +3.8637 | exchange rate -> PI_M +0.12545 PI_GAP +0.00309
+  discounted at 0.97: rate -> I_GAP +7.7282 PI_GAP -0.4033 YHAT_NM -0.09647 U_GAP +5.0007 | exchange rate -> PI_M +0.08212 PI_GAP +0.00207
+  discounted at 0.98: rate -> I_GAP +8.2089 PI_GAP -0.4489 YHAT_NM -0.10586 U_GAP +5.7268 | exchange rate -> PI_M +0.05725 PI_GAP +0.00146
+  piQ loadings dropped (as the stored literals): AU_PV_I -3.555e-05, AU_PV_I_UIP -5.153e-05, AU_PV_PID -8.920e-05, AU_PV_FRB +6.333e-04
+  literals in their stored timing (12 decimals as typed):
+    AU_PV_I     (lagged, financial.mod; the joint re-dates it by ROW MC5): +0.124786425203*AU_BS_G_GAP+0.004943319483*AU_BS_S_GAP-0.040905968720*AU_BS_S_GAP_LAG+0.946378719610*AU_BS_YHAT_NM+0.052367934561*AU_BS_QM_GAP+0.047822022111*AU_BS_YHAT_NMK_GAP+0.177741656712*AU_BS_YHAT_DW_GAP+0.208089199501*AU_I_GAP+0.032155692363*AU_BS_PI_GAP-2.632232368195*AU_BS_U_GAP+0.102237155818*AU_BS_YHAT_US+1.000000000000*AU_IBAR+0.000768143930*AU_PI_M+0.000238548197*AU_DPCOM
+    AU_PV_I_UIP (lagged; the AU_PI_US_GAP entry is the ported-rule companion value, the joint carries ROW MC2's -0.180501838070): +0.169756858999*AU_BS_G_GAP+0.019200746680*AU_BS_S_GAP-0.068882678714*AU_BS_S_GAP_LAG+1.482826011507*AU_BS_YHAT_NM+0.086823782030*AU_BS_QM_GAP+0.083795257235*AU_BS_YHAT_NMK_GAP+0.204265166931*AU_BS_YHAT_DW_GAP+0.426980535345*AU_I_GAP+0.061049826519*AU_BS_PI_GAP-4.444189616482*AU_BS_U_GAP-0.070654659263*AU_BS_YHAT_US-0.060167279357*AU_PI_US_GAP+0.001363797393*AU_PI_M+0.000416807409*AU_DPCOM
+    AU_PV_PID   (lagged): +0.075345622318*AU_BS_G_GAP+0.039719840115*AU_BS_S_GAP-0.142494926412*AU_BS_S_GAP_LAG+0.678460945664*AU_BS_YHAT_NM+0.114159699941*AU_BS_QM_GAP+0.053728452954*AU_BS_YHAT_NMK_GAP+0.381253781402*AU_BS_YHAT_DW_GAP-0.023162519406*AU_I_GAP+0.009356059092*AU_BS_PI_GAP+0.200294232176*AU_BS_U_GAP+0.096846114408*AU_BS_YHAT_US-0.085398297156*AU_PI_US_GAP+0.001142973913*AU_PI_M+0.000444842020*AU_DPCOM
+    AU_PV_FRB   (this quarter; + rows MC9 / MC2 closed forms on the root 0.8954: AU_BS_YHAT_US -115.088559310983, AU_PI_US_GAP -1.820790720503): +1.085729221828*AU_BS_G_GAP-0.235969574502*AU_BS_S_GAP+0.846540848525*AU_BS_S_GAP_LAG+6.157269997198*AU_BS_YHAT_NM-0.918310655978*AU_BS_QM_GAP-0.600586930766*AU_BS_YHAT_NMK_GAP-2.510338026414*AU_BS_YHAT_DW_GAP+6.176645129630*AU_I_GAP+0.336678325414*AU_BS_PI_GAP-53.411564259567*AU_BS_U_GAP-0.016760529986*AU_PI_M-0.005122398031*AU_DPCOM
+    ROW UIP constant (the reference rule leg of the literal US loading) 0.193823687246 at the root 0.8954
+K-RKBB READ_LIVE_RULE: PASS (w 0.208089; ROW 2.2 reduced form 0.04437, ROW MC5 0.04631 against 0.0442 +-10 %; window for w [0.1521, 0.2371]); the set ships 0.0442
+SPECTRAL WALL READ_LIVE_RULE: PASS (spectral radius 0.945000, wall < 1; the 0.99 filter is reported, not a wall)
+
+PLANTED SCALE CONTROL (beta_u_belief x2): the change in AU_PV_I's AU_BS_U_GAP/100 loading, satellite -2.824488e+00, dd companion -2.824488e+00, residual +4.44e-16 (0.00 % of the change) -> PASS
+K-PV: PASS
+wrote BV_literals_PORTED.json (K-RKBB PASS, ships 0.0442, w 0.206162, root 0.8954, spectral radius 0.945000)
+wrote BV_literals_A.json (K-RKBB PASS, ships 0.0442, w 0.190560, root 0.9531690169, spectral radius 0.953169)
+wrote BV_literals_B.json (K-RKBB PASS, ships 0.0442, w 0.152642, root 0.9531690169, spectral radius 0.953169)
+wrote BV_literals_PLANT_A1.json (K-RKBB REDERIVE, ships 0.0370, w 0.117730, root 0.8954, spectral radius 0.945000)
+(3 s)
+PROBE BV-P2: DONE

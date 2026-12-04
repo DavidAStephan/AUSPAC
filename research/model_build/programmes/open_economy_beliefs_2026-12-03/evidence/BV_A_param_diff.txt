@@ -1,0 +1,51 @@
+BV PARAM DIFF set A: record /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint.mod (875 parameters), workspace /Users/davidstephan/AUSPAC_devws (875 parameters)
+  minted loadings (h_pac_*), host by host: moved / total, max |change|
+    h_pac_binv_component1           0 /   19   0.000e+00   <- UNCHANGED while the core moved
+    h_pac_binv_component2          15 /   19   2.750e-04
+    h_pac_consumption_component1    0 /   19   0.000e+00   <- UNCHANGED while the core moved
+    h_pac_consumption_component2   15 /   19   1.668e-02
+    h_pac_consumption_component3   15 /   19   9.223e-03
+    h_pac_consumption_component4    0 /   19   0.000e+00   <- UNCHANGED while the core moved
+    h_pac_ih_component1             0 /   19   0.000e+00   <- UNCHANGED while the core moved
+    h_pac_ih_component2            15 /   19   1.573e-03
+    h_pac_l_component1              0 /   19   0.000e+00   <- UNCHANGED while the core moved
+    h_pac_l_component2             15 /   19   1.535e-04
+    h_pac_mining                    0 /    6   0.000e+00   <- UNCHANGED while the core moved
+    h_pac_pq_component1             2 /   20   6.342e-08
+    h_pac_pq_component2            17 /   20   1.023e-03
+  every other parameter that moved (4):
+    au_pq_pac_L1                                     0.594347602372302 -> 0.594361903384294
+    au_pq_pitar                                      0.375238221907779 -> 0.375231582622872
+    au_s_mom                                         0.237198023293306 -> 0.237145646593821
+    pac_pq_component1_pac_growth_neutrality_correction 0.031473955464159 -> 0.0314698000022889
+K-ZERO: PASS (exactly-zero minted loadings: record 122, workspace 122)
+  K-GN (a) au_gn_on                                                 1 -> 1
+  K-GN (a) au_gn_rho                                                0.95 -> 0.95
+  K-GN (a) au_hh_gn                                                 0.0095 -> 0.0095
+  K-GN (a) pac_binv_component1_pac_growth_neutrality_correction     0.08783032192081 -> 0.08783032192081
+  K-GN (a) pac_consumption_component1_pac_growth_neutrality_correction 0.125050507991034 -> 0.125050507991034
+  K-GN (a) pac_ih_component1_pac_growth_neutrality_correction       0.0568800588668158 -> 0.0568800588668158
+  K-GN (a) pac_l_component1_pac_growth_neutrality_correction        -0.0034491769009668 -> -0.0034491769009668
+  K-GN (a) pac_mining_pac_growth_neutrality_correction              0.268918651290924 -> 0.268918651290924
+  K-GN (a) pac_pq_component1_pac_growth_neutrality_correction       0.031473955464159 -> 0.0314698000022889   CHANGED, TRACED to a host re-estimate (REPORTED): au_pq_pac_L1 0.594347602372 -> 0.594361903384; au_pq_pitar 0.375238221908 -> 0.375231582623
+  K-GN (c) h_pac_binv_component1_constant               0.00260120781449901 -> 0.00260120781449901   (trending / level component: reported; rows MC14 / MC15 wall it in the pilot)
+  K-GN (b) h_pac_binv_component2_constant               -1.53527799982105e-07 -> -1.80766651987861e-06   identity residual record 0.0e+00, workspace 1.5e-21
+  K-GN (c) h_pac_consumption_component1_constant        0.0047367796366872 -> 0.0047367796366872   (trending / level component: reported; rows MC14 / MC15 wall it in the pilot)
+  K-GN (b) h_pac_consumption_component2_constant        0.000188329181228968 -> 0.000272170127323299   identity residual record 0.0e+00, workspace 0.0e+00
+  K-GN (b) h_pac_consumption_component3_constant        0.00100458832214505 -> 0.0010293597652006   identity residual record -2.2e-19, workspace -2.2e-19
+  K-GN (c) h_pac_consumption_component4_constant        0 -> 0   (trending / level component: reported; rows MC14 / MC15 wall it in the pilot)
+  K-GN (c) h_pac_ih_component1_constant                 0.00407537814420069 -> 0.00407537814420069   (trending / level component: reported; rows MC14 / MC15 wall it in the pilot)
+  K-GN (b) h_pac_ih_component2_constant                 3.51248367515687e-05 -> 3.38225045552693e-05   identity residual record -2.7e-20, workspace 0.0e+00
+  K-GN (c) h_pac_l_component1_constant                  0.002189691960962 -> 0.002189691960962   (trending / level component: reported; rows MC14 / MC15 wall it in the pilot)
+  K-GN (b) h_pac_l_component2_constant                  -3.3215418211248e-07 -> -3.92315410927048e-07   identity residual record 0.0e+00, workspace 1.1e-22
+  K-GN (c) h_pac_mining_constant                        -0.00498164122481369 -> -0.00498164122481369   (no AU_PIBAR / AU_PI_M slot: reported)
+  K-GN (c) h_pac_pq_component1_constant                 0.00234435667091663 -> 0.00234429324888987   (trending / level component: reported; rows MC14 / MC15 wall it in the pilot)
+  K-GN (b) h_pac_pq_component2_constant                 0.000103743888288932 -> 0.000105419977315697   identity residual record 1.4e-20, workspace -2.7e-20
+K-GN: PASS ((a) 9 scalars, 1 changed and traced (reported): pac_pq_component1_pac_growth_neutrality_correction, 0 untraced; (b) 6 gap components, 0 fail)
+  K-LIT pv_i      13 terms, max |joint - set| 4.84e-13
+  K-LIT pv_i_uip  14 terms, max |joint - set| 4.39e-13
+  K-LIT pv_pid    14 terms, max |joint - set| 4.36e-13
+  K-LIT pv_frb    14 terms, max |joint - set| 4.97e-13
+  K-LIT exempt (house tolerance): business_inv.m 0.0442 (record 0.0442) -- ROW 2.2 reduced form 0.04293, ROW MC5 0.04492 (au_rkb_i10y 0.109259, w 0.190560; walls 0.0398..0.0486)
+K-LIT: PASS
+BV PARAM DIFF: DONE

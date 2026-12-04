@@ -1,0 +1,8 @@
+1611c1611
+< au_theta_feer = 0.5894640047284505;   // ROW RV4 (register 1.-1236): CALIBRATED, Marshall-Lerner at the frozen reference's trade elasticities (blocks/feer_theta.m); the live elasticities give 0.6748, read and not adopted (D4)
+---
+> au_theta_feer = 0.6719462411824334;   // ROW OE2.T (register 1.-1238): DERIVED, Marshall-Lerner at internal balance on the LIVE trade elasticities, energy pass-through 1 (apply_review_rows ROW OE2.T); the reference elasticities gave 0.5894640047 (ROW RV4, superseded)
+2443c2443
+< au_feer_qm = 0.186;   // ROW FQ: the FEER's weight on a mining-capacity step (0: relative supply only; the resource-export effect runs through the trade balance and net foreign assets)
+---
+> au_feer_qm = 0.2794;   // ROW OE2.T (register 1.-1238): row FQ rule re-run at the live theta (0.186 before); ROW FQ: the FEER's weight on a mining-capacity step (0: relative supply only; the resource-export effect runs through the trade balance and net foreign assets)

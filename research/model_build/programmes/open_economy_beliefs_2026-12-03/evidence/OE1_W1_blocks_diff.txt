@@ -1,0 +1,50 @@
+20a21,26
+> % ROW OE1 (c), programme OB, register 1.-1238 (specs/OE1_SPEC.md section 2 (c)): the import target's level step. ONE named date (P1's rule-A date); asserted before PASS 1 to be the
+> % least-squares date on the target's own rows. History: 0 before it, 1 from it; the projection holds the launch value 1 (auspac_baseline).
+> oe1_break = dates('2022Q1');
+> oe1_kb = find(dbase.dates == oe1_break); assert(numel(oe1_kb) == 1, 'imports ROW OE1: the step date %s is not a quarter of the dbase', char(oe1_break));
+> oe1_s = zeros(dbase.nobs, 1); oe1_s(oe1_kb:end) = 1;
+> dbase.AU_M_SHIFT = dseries(oe1_s, dbase.dates(1), 'AU_M_SHIFT');
+184c190,212
+< dyn_ols(dbase, {}, {'AU_IMP_TARGET'}, {}, {{'au_imp_tar_const', 'au_m_abs'}}, rangeOLS);
+---
+> % ROW OE1 (c), programme OB, register 1.-1238: the date assert. The levels regression of log M less the imposed target terms on a constant and the step, over the target's
+> % own rows (rangeOLS less its first quarter: dyn_ols slices ds(rangeOLS), so the (-1) of that quarter falls outside it -- oe1_probe.m SC7),
+> % dates from row 20 to row T-12 of those rows (oe1_probe.m rule A). The smallest sum of squares must be at oe1_break.
+> assert(abs(pval('au_m_abs') - 1) < 1e-15, 'imports ROW OE1: au_m_abs is not the imposed 1 at the date search');
+> oe1_yh = dbase.AU_YHAT_NM_DEM.data; oe1_yh = [NaN; oe1_yh(1:end-1)];
+> oe1_y = log(dbase.AU_M.data) - (pval('au_m_abs')*dbase.AU_IAD_L.data + pval('au_gamma_m_ne_w')*dbase.AU_RPM_NE_GAP.data ...
+>       + pval('au_gamma_m_e_w')*dbase.AU_RPM_E_GAP.data + pval('chi_m_cyc_w')*oe1_yh);
+> oe1_in = false(dbase.nobs, 1); oe1_in((find(dbase.dates == rangeOLS(1)) + 1):find(dbase.dates == rangeOLS(end))) = true;
+> oe1_r = find(oe1_in & isfinite(oe1_y)); assert(numel(oe1_r) > 60 && all(diff(oe1_r) == 1), 'imports ROW OE1: the target rows are not one contiguous block');
+> oe1_ssr = inf(dbase.nobs, 1);
+> for oe1_i = oe1_r(20):oe1_r(end - 12)
+>     oe1_X = [ones(numel(oe1_r), 1), double(oe1_r >= oe1_i)]; oe1_e = oe1_y(oe1_r) - oe1_X*(oe1_X\oe1_y(oe1_r)); oe1_ssr(oe1_i) = oe1_e'*oe1_e;
+> end
+> [~, oe1_imin] = min(oe1_ssr);
+> assert(oe1_imin == oe1_kb, 'imports ROW OE1: the least-squares step date on the target rows is %s, not the named %s -- re-read oe1_probe.m before changing the date', ...
+>        char(dbase.dates(oe1_imin)), char(oe1_break));
+> oe1_pn = pnames();
+> for oe1_j = 1:numel(oe1_pn)
+>     if strcmp(oe1_pn{oe1_j}, 'au_imp_tar_shift'), continue, end
+>     assert(isempty(strfind(oe1_pn{oe1_j}, 'au_imp_tar_shift')) && isempty(strfind('au_imp_tar_shift', oe1_pn{oe1_j})), ...
+>            'imports ROW OE1: au_imp_tar_shift and %s are in a SUBSTRING relation; dyn_ols resolves by substring (Check D)', oe1_pn{oe1_j});
+> end
+> dyn_ols(dbase, {}, {'AU_IMP_TARGET'}, {}, {{'au_imp_tar_const', 'au_imp_tar_shift', 'au_m_abs'}}, rangeOLS);   % ROW OE1 (c), programme OB, register 1.-1238: the step beside the constant
+197c225,226
+<                 {{'au_imp_tar_const'}}, rangeOLS);
+---
+>                 {{'au_imp_tar_const', 'au_imp_tar_shift'}}, rangeOLS);   % ROW OE1 (c), programme OB, register 1.-1238: the step beside the constant, the elasticity imposed
+> oe1_pi = find(oo_.ols.AU_IMP_TARGET.param_idxs == find(strcmp(M_.param_names, 'au_imp_tar_shift')), 1); oe1_shift_se = oo_.ols.AU_IMP_TARGET.stderr(oe1_pi);   % a SCALE (levels regression)
+323a353
+> fprintf(fid, '  %-24s = %+.10f   (ROW OE1 (c), programme OB, register 1.-1238: the level step on AU_M_SHIFT from %s; classical s.e. %.4f, a SCALE only -- a levels regression)\n', 'au_imp_tar_shift', pval('au_imp_tar_shift'), char(oe1_break), oe1_shift_se);
+92a93
+> AU_M_SHIFT   // ROW OE1 (c), programme OB, register 1.-1238: the import target's level step, 0 before 2022Q1 and 1 from it (fraction class: multiplies a log difference)
+100a102
+> au_imp_tar_shift   // ROW OE1 (c), programme OB, register 1.-1238: the step, estimated with the constant (imports.m)
+130a133
+> au_imp_tar_shift = 0.0;   // ROW OE1 (c), programme OB, register 1.-1238: placeholder, OVERWRITTEN by dyn_ols in imports.m
+300c303
+<   AU_M_tmp = au_imp_tar_const + au_m_abs*AU_IAD_L + au_gamma_m_ne_w*AU_RPM_NE_GAP + au_gamma_m_e_w*AU_RPM_E_GAP
+---
+>   AU_M_tmp = au_imp_tar_const + au_imp_tar_shift*AU_M_SHIFT + au_m_abs*AU_IAD_L + au_gamma_m_ne_w*AU_RPM_NE_GAP + au_gamma_m_e_w*AU_RPM_E_GAP

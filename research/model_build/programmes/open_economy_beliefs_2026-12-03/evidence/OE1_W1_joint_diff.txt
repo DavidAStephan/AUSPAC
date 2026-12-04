@@ -1,0 +1,21 @@
+733a734
+> 	au_imp_tar_shift
+1916c1917
+< au_ecm_pac_m = 0.1515060431137472;
+---
+> au_ecm_pac_m = 0.3037049987822274;
+1920c1921,1922
+< au_imp_tar_const = -0.5089133768205711;
+---
+> au_imp_tar_const = -0.5239472263471677;
+> au_imp_tar_shift = 0.104401732823588;
+1922c1924
+< au_m_pac_L1 = 0.1454836543552698;
+---
+> au_m_pac_L1 = 0.0804;
+2200a2203
+> 	AU_M_SHIFT
+3226c3229
+< 	AU_M_O =  res_AU_M_O+au_imp_tar_const+AU_IAD_L*au_m_abs+AU_RPM_NE_GAP*au_gamma_m_ne_w+AU_RPM_E_GAP*au_gamma_m_e_w+chi_m_cyc_w*AU_YHAT_NM_DEM(-1);
+---
+> 	AU_M_O =  res_AU_M_O+au_imp_tar_const+au_imp_tar_shift*AU_M_SHIFT+AU_IAD_L*au_m_abs+AU_RPM_NE_GAP*au_gamma_m_ne_w+AU_RPM_E_GAP*au_gamma_m_e_w+chi_m_cyc_w*AU_YHAT_NM_DEM(-1);

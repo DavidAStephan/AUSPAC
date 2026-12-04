@@ -1,0 +1,28 @@
+THETA reference = 0.5894640047   feer_theta.m's own formula at the frozen reference's elasticities (auspac/ported/model_object.json): the CALIBRATED value; the joint carries 0.5894640047
+THETA rvt4      = 0.6747650521   CONTROL, NOT THE LIVE THETA: RVT4's formula, energy pass-through at au_pme_w = 0.8 (a parameter no live equation reads); denominator 0.164392
+THETA live      = 0.6719462412   every input live, energy pass-through 1 (the no-elasticity-moves set); denominator 0.165081; live - rvt4 = -0.002819
+derivatives at the live point: d theta/d gx -0.4515, d theta/d g_ne +0.5243, d theta/d g_e +0.9362, d theta/d pt_ne -0.7429
+SELFCHECK E1: PASS
+SELFCHECK I1: PASS
+SELFCHECK T1: PASS
+SET none                                         theta 0.671946  denominator 0.165081  delta-method s.e. 0.0416  t against 0.5894640047: +1.98  K8 PASS
+SET X                                            theta 0.658441  denominator 0.168467  delta-method s.e. 0.0442  t against 0.5894640047: +1.56  K8 PASS
+SET M (imports form s, two slopes)               theta 0.790096  denominator 0.140395  delta-method s.e. 0.0845  t against 0.5894640047: +2.37  K8 PASS
+SET M (imports form s, composite)                theta 0.563625  denominator 0.196808  delta-method s.e. 0.0387  t against 0.5894640047: -0.67  K8 PASS
+SET M (imports form c, two slopes)               theta 0.762109  denominator 0.145551  delta-method s.e. 0.0792  t against 0.5894640047: +2.18  K8 PASS
+SET M (imports form c, composite)                theta 0.584746  denominator 0.189699  delta-method s.e. 0.0389  t against 0.5894640047: -0.12  K8 PASS
+SET P                                            theta 0.658022  denominator 0.168575  delta-method s.e. 0.0535  t against 0.5894640047: +1.28  K8 PASS
+SET X+M (imports form s, two slopes)             theta 0.771490  denominator 0.143781  delta-method s.e. 0.0847  t against 0.5894640047: +2.15  K8 PASS
+SET X+M (imports form s, composite)              theta 0.554093  denominator 0.200194  delta-method s.e. 0.0398  t against 0.5894640047: -0.89  K8 PASS
+SET X+M (imports form c, two slopes)             theta 0.744783  denominator 0.148937  delta-method s.e. 0.0794  t against 0.5894640047: +1.96  K8 PASS
+SET X+M (imports form c, composite)              theta 0.574492  denominator 0.193085  delta-method s.e. 0.0402  t against 0.5894640047: -0.37  K8 PASS
+SET X+P                                          theta 0.645065  denominator 0.171961  delta-method s.e. 0.0545  t against 0.5894640047: +1.02  K8 PASS
+SET M+P (imports form s, two slopes)             theta 0.771745  denominator 0.143734  delta-method s.e. 0.0939  t against 0.5894640047: +1.94  K8 PASS
+SET M+P (imports form s, composite)              theta 0.552199  denominator 0.200880  delta-method s.e. 0.0477  t against 0.5894640047: -0.78  K8 PASS
+SET M+P (imports form c, two slopes)             theta 0.745172  denominator 0.148859  delta-method s.e. 0.0878  t against 0.5894640047: +1.77  K8 PASS
+SET M+P (imports form c, composite)              theta 0.573079  denominator 0.193561  delta-method s.e. 0.0481  t against 0.5894640047: -0.34  K8 PASS
+SET X+M+P (imports form s, two slopes)           theta 0.753984  denominator 0.147120  delta-method s.e. 0.0931  t against 0.5894640047: +1.77  K8 PASS
+SET X+M+P (imports form s, composite)            theta 0.543045  denominator 0.204266  delta-method s.e. 0.0479  t against 0.5894640047: -0.97  K8 PASS
+SET X+M+P (imports form c, two slopes)           theta 0.728600  denominator 0.152245  delta-method s.e. 0.0871  t against 0.5894640047: +1.60  K8 PASS
+SET X+M+P (imports form c, composite)            theta 0.563227  denominator 0.196947  delta-method s.e. 0.0485  t against 0.5894640047: -0.54  K8 PASS
+OE2 THETA: DONE

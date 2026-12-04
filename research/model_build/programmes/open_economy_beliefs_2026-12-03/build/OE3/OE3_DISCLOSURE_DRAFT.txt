@@ -1,0 +1,34 @@
+OE3 DISCLOSURE DRAFT -- programme OB, row OE3 (specs/OE3_SPEC.md section 10; register 1.-1238). Written by the coder at build time,
+BEFORE any run. The spec puts this file at evidence/OE3_DISCLOSURE_DRAFT.txt; the build brief confines the coder to build/OE3/, so it is here.
+Copy it to evidence/ when the adjudicator fills it.
+Fill each <...> from the named evidence file, then append the paragraph as ONE line of auspac/scenario/DISCLOSURES.txt at the landing (batch OE).
+The {shock/leg/REG} pointers are Check DN's (auspac/aux/check_disclosure_numbers.py): each must sit right AFTER the number it checks, and that number
+must be the live class-table peak to two decimals plus 2 % (at build time, on RDRL1: eps_tot_perm policy_rate_ann_pp R0 -0.1463, PF -0.0785, HY -0.1390;
+real_exchange_rate_pct R0 -3.9769, PF -4.0107, HY -3.9672; auspac/probes/class_table_report.txt:495-540). Re-read them on the landed table.
+Delete any clause whose evidence reads otherwise (for example (b) if P1(b) puts b_tot outside the RBA range), and say why in the adjudication.
+
+--- the line (one paragraph) ---
+ROW OE3 (programme OB, register 1.-1238): THE EQUILIBRIUM REAL EXCHANGE RATE, labels only, no value changed. (a) A permanent 10 % rise in commodity
+prices LOWERS the policy rate (by -0.15 {eps_tot_perm/policy_rate_ann_pp/R0} pp a year at its trough in R0, -0.08 {eps_tot_perm/policy_rate_ann_pp/PF}
+in MCE), where the comparison models raise it. The rule is unchanged: its two inputs turn negative because the real exchange rate appreciates in two
+parts (0.214 at once and 0.186 more over a three-year half-life, rows AB and UF), and the larger appreciation lowers inflation and lifts unemployment.
+At the R0 trough the inflation input carries <OE3_R.txt: inflation leg %> % of the cut and the unemployment input the rest (evidence/OE3_R.txt).
+Without the slower part (Tier D read D-A, evidence/OE3_A_vsN_panel_diff.txt) the rate would <rise/fall> by <OE3_A paths: policy_rate_ann_pp R0 peak>
+pp a year. Disclosed, not tuned: the long-run loading 0.40 is what the data give (levels regression of the real TWI on the real US$ commodity price
+<OE3_P.txt P1(a): levels slope> (Newey-West s.e. <s.e.>), dynamic OLS <DOLS slope>, t against 0.40 <t>; evidence/OE3_P.txt). (b) The class band on the
+real rate (-1.0 to -1.5 %, class_bands.txt) and the RBA estimates of 0.63 to 0.98 are TERMS-OF-TRADE loadings; the model's arm is a commodity price.
+A 10 % commodity rise moves the terms of trade by <eta x 10> % (eta <OE3_P.txt P1(c)>), so the model's 0.40 is <0.404/eta> on the terms of trade,
+and the same levels regression on the terms of trade gives <b_tot DOLS> (s.e. <s.e.>). The real rate's -3.98 {eps_tot_perm/real_exchange_rate_pct/R0}
+% therefore sits outside a band drawn for a different regressor. (c) au_s_tot, the commodity-cycle leg of the gap law (3 % of real appreciation per
+1 of the commodity price's gap to its trend), is the ported reference value (beta_s_tot, x100 x100 bridge) and is UNIDENTIFIED on history: the gap is
+identically zero there (sd <OE3_P.txt P4>); a proxy read on the trend's exponential smooth gives <P4 slope> (t against -3 <t>), which sets nothing (R272).
+Classed PORTED (provenance_pin.txt). (d) The integral-only closure (no slower part, the spread integral's input restored; register 1.-1215 to 1.-1221)
+was re-read on this record: <IO verdict line, e.g. 'K1 KILL: the unemployment gap stands at ... pp at Q200 after the commodity arm'>; the record's
+closure (row SD, R493) stands.
+--- end of the line ---
+
+Evidence each <...> comes from (all under research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/):
+  OE3_P.txt     P1(a) the full-sample line 'full  DOLS ... | levels OLS ...'; P1(b) 'full  b_tot DOLS ...'; P1(c) '(c) eta ...'; P4 'sd of ...' and 'PROXY read'
+  OE3_R.txt     'at the trough Q..: inflation leg .. %' for R0 eps_tot_perm (closure error under 10 %, or say 'about')
+  OE3_A_paths.txt / OE3_A_vsN_panel_diff.txt   the D-A policy-rate path (R0 and MCE) after eps_tot_perm
+  OE3_IO_vsN_lr_diff.txt, OE3_IO_vsN_panel_diff.txt, OE3_IO_pf_gates.txt (if run)   the IO verdict

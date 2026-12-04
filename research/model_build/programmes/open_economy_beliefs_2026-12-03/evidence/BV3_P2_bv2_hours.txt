@@ -1,0 +1,31 @@
+BV3 PROFILE (hours) | root /Users/davidstephan/AUSPAC_devws/auspac | stamp 2026-12-04 13:52:27
+form K: speed grid, own lag(s) and short-run legs HELD at the shipped values, h and the growth-neutrality correction re-minted per grid point
+block driver employment ran in 27 s
+BV3CHK | hours | C-N | au_ecm_pac_l driver +0.162844 (t +1.5758) vs report +0.162838 (t +1.5761) | PASS
+BV3S | hours | FULL | au_ecm_pac_l | +0.162844 | t +1.5758
+BV3CHK | hours | C-N | au_l_pac_L1 driver +0.309410 (t +2.3919) vs report +0.309444 (t +2.3927) | PASS
+BV3S | hours | FULL | au_l_pac_L1 | +0.309410 | t +2.3919
+BV3CHK | hours | C-N | au_l_dy driver +1.830207 (t +3.0514) vs report +1.830184 (t +3.0513) | PASS
+BV3S | hours | FULL | au_l_dy | +1.830207 | t +3.0514
+BV3S | hours | XCOVID | au_ecm_pac_l | +0.063896 | t +1.8039
+BV3S | hours | XCOVID | au_l_pac_L1 | +0.270774 | t +2.4571
+BV3S | hours | XCOVID | au_l_dy | +0.474989 | t +2.8189
+stage 1: 39 h parameters re-minted on 38 speed points in 0 s (0 failed); record speed 0.3, own lag 0.4 held
+BV3CHK | hours | C-H | block h at the record point vs the joint: max|diff| 5.55e-17 (largest at h_pac_l_component2_var_AU_DPOP_BAR_lag_1) | PASS
+data: dbase_updated.mat (restored), 112 model name(s) filled from the baseline's init
+data: AU_HH_TARGET re-evaluated as the baseline does (max change 2.500e-02 at 2022Q2)
+data: the 21 equations of pe_eval_names() re-evaluated on the data base (auspac_baseline.m:114)
+C-L (printed) the expectation at the record h vs A0 + B*h: max|diff| 1.73e-18 over 123 quarters
+host sample 1996Q2..2026Q2 (T 121; the block's rangePAC 1996Q2..2026Q2) | record residual sd 0.015524
+BV3CHK | hours | C-R | hand-built residual at the record point vs the baseline's inverted res_AU_L_MKT: max|diff| 1.39e-17 over 116 quarters | PASS
+BV3CHK | hours | C-V | max|h - h_record| at speed 0.002 5.16e-01, at 0.600 3.42e-01 | PASS
+
+=== FULL (T 121): no dummies
+BV3K | hours | FULL | none | opt 0.400 | set 0.250 0.500 | LR0 32.69 | LRc 1.53 | carried 0.3 | teq +1.24 | edge 0 | T 121 | SSR 0.028632319
+      profile LR: 0.002:32.69  0.005:29.49  0.01:26.41  0.02:23.31  0.03:21.54  0.04:20.21  0.05:19.07  0.07:17.05  0.1:14.31  0.12:12.59  0.15:10.16  0.2:6.57  0.25:3.65  0.3:1.53  0.4:0.00  0.5:2.33  0.6:8.37
+
+=== DUMMIES (T 121): one dummy on each quarter 2020Q1-2021Q4 in the sample
+BV3K | hours | DUMMIES | none | opt 0.120 | set 0.010 0.220 | LR0 7.86 | LRc 12.12 | carried 0.3 | teq -3.48 | edge 0 | T 121 | SSR 0.0061989226
+      profile LR: 0.002:7.86  0.005:5.42  0.01:3.71  0.02:2.69  0.03:2.27  0.04:1.92  0.05:1.56  0.07:0.89  0.1:0.18  0.12:0.00  0.15:0.26  0.2:2.25  0.25:6.23  0.3:12.12  0.4:28.67  0.5:49.68  0.6:72.97
+
+BV3 PROFILE (hours): DONE

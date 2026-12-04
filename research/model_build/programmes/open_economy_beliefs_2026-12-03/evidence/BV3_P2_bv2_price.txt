@@ -1,0 +1,33 @@
+BV3 PROFILE (price) | root /Users/davidstephan/AUSPAC_devws/auspac | stamp 2026-12-04 13:53:16
+form K: speed grid, own lag(s) and short-run legs HELD at the shipped values, h and the growth-neutrality correction re-minted per grid point
+pilot prefix replayed (run_pilot.m lines 103 to 169: steps 1 to 7b) in 31 s
+the 12 block reports the replay rewrote are put back
+block driver prices ran in 10 s
+BV3CHK | price | C-N | au_ecm_pac_pq driver +0.023786 (t +2.7221) vs report +0.023786 (t +2.7221) | PASS
+BV3S | price | FULL | au_ecm_pac_pq | +0.023786 | t +2.7221
+BV3CHK | price | C-N | au_pq_pac_L1 driver +0.624425 (t +11.0770) vs report +0.624425 (t +11.0769) | PASS
+BV3S | price | FULL | au_pq_pac_L1 | +0.624425 | t +11.0770
+BV3CHK | price | C-N | au_pq_ulc_sr driver +0.012984 (t +0.6574) vs report +0.012984 (t +0.6575) | PASS
+BV3S | price | FULL | au_pq_ulc_sr | +0.012984 | t +0.6574
+price: au_pq_rer(s) = theta_rer 0.0067 x s / b0_pQ 0.2577 (ported object); au_pq_pitar(s) = 1 - L1 - GN(s) - h_growth(s) - 100 h_PIBAR(s) (prices.m WP3 form)
+stage 1: 41 h parameters re-minted on 38 speed points in 0 s (0 failed); record speed 0.05, own lag 0.594362 held
+BV3CHK | price | C-H | block h at the record point vs the joint: max|diff| 1.73e-18 (largest at h_pac_pq_component2_var_AU_YHAT_NM_lag_1) | PASS
+BV3CHK | price | C-P | au_pq_rer 0.001299961195 vs joint 0.001299961195 (|d| 4.3e-19); au_pq_pitar 0.375231582623 vs joint 0.375231582623 (|d| 5.6e-17) | PASS
+data: dbase_updated.mat (restored), 112 model name(s) filled from the baseline's init
+data: AU_HH_TARGET re-evaluated as the baseline does (max change 2.500e-02 at 2022Q2)
+data: the 21 equations of pe_eval_names() re-evaluated on the data base (auspac_baseline.m:114)
+C-L (printed) the expectation at the record h vs A0 + B*h: max|diff| 8.67e-19 over 132 quarters
+host sample 1996Q2..2026Q2 (T 121; the block's rangePAC 1996Q2..2026Q2) | record residual sd 0.003947
+BV3CHK | price | C-R | hand-built residual at the record point vs the baseline's inverted res_AU_PQ_NM: max|diff| 2.60e-18 over 116 quarters | PASS
+BV3CHK | price | C-V | max|h - h_record| at speed 0.002 2.91e-01, at 0.600 3.90e-01 | PASS
+C-P (printed) max |AU_PITAR_DEV| on the sample 0.000e+00 (expected 0, prices.m:2324)
+
+=== FULL (T 121): no dummies
+BV3K | price | FULL | none | opt 0.030 | set 0.020 0.040 | LR0 51.60 | LRc 4.21 | carried 0.05 | teq -2.05 | edge 0 | T 121 | SSR 0.0018236018
+      profile LR: 0.002:51.60  0.005:27.26  0.01:9.43  0.02:0.42  0.03:0.00  0.04:1.67  0.05:4.21  0.07:10.85  0.1:23.86  0.12:34.19  0.15:51.45  0.2:82.83  0.25:114.89  0.3:145.96  0.4:202.67  0.5:251.76  0.6:294.28
+
+=== DUMMIES (T 121): one dummy on each quarter 2020Q1-2021Q4 in the sample
+BV3K | price | DUMMIES | none | opt 0.020 | set 0.010 0.040 | LR0 20.31 | LRc 6.23 | carried 0.05 | teq -2.50 | edge 0 | T 121 | SSR 0.0017494317
+      profile LR: 0.002:20.31  0.005:8.46  0.01:1.59  0.02:0.00  0.03:1.54  0.04:3.72  0.05:6.23  0.07:12.10  0.1:23.07  0.12:31.68  0.15:46.12  0.2:72.72  0.25:100.44  0.3:127.80  0.4:178.83  0.5:223.89  0.6:263.41
+
+BV3 PROFILE (price): DONE

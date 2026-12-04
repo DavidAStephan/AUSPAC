@@ -1,0 +1,206 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+oe1_probe   2026-12-04 11:02:35
+model_facts --stamp (status 0): <!-- model-sha1: b7e77fdc54fb9b326ed715d153d72bcaef8b8f2a | repo-head: bf1ff92 | flags:  | written: 2026-12-04 -->
+dbase_updated.mat mtime 02-Dec-2026 20:29:59
+compiled: au_imp_tar_const -0.5089133768 | au_ecm_pac_m 0.1515060431 | au_m_pac_L1 0.1454836544 | au_g_m 0.5536810776 %/q | au_m_abs 1.0000 | au_gamma_m_ne_w -0.7935240865 | au_gamma_m_e_w -0.0149917859 | chi_m_cyc_w 0.857633
+ported anchors (auspac/ported/model_object.json): b0_m_ne 0.0480, b1_m_ne 0.0804
+block range (rangeOLS) 1995Q1..2026Q2; target rows 1995Q2..2026Q2 (T 125, contiguous 1); to 2019Q4: 99 rows
+
+=== SELF-CHECK: the shipped coefficients from this frame ===
+  SC0 the two relative import prices equal their level formula (imports.m:22-23): max|diff| 0.00e+00 (wall 1e-12)
+  SC1 au_imp_tar_const = mean over 1995Q2..2026Q2 of (log M - target terms): -0.508913376821 against -0.508913376821, diff 2.2e-16 (wall 1e-10)
+  SC2 the dbase AU_M_O = constant + the four target terms: max|diff| 0.00e+00 (wall 1e-12)
+  SC3 the joint ECM (imports.m:209-213): speed 0.151506043114 (shipped 0.151506043114, diff -5.6e-17), lag 0.145483654355 (shipped 0.145483654355, diff 2.8e-17), T 124 (wall 1e-10)
+  SC4 the R89 two-step as coded reproduces the shipped pair: 0.151506043114, 0.145483654355 (held: 0 0)
+  SC5 auspac_bgp_rate() 0.553681077559 against au_g_m 0.553681077559, diff 0.0e+00 (wall 1e-12)
+  SC6 the simulation's fast ADF equals the copied adf_aic on the shipped gap: AIC lag 1 / 1, t -2.5248017322 / -2.5248017322, ADF(1) -2.5248017322 / -2.5248017322, ADF(4) -2.2715262414 / -2.2715262414
+  SC7 the target rows = rangeOLS less its first quarter, where the target terms are finite (the sample imports.m's date assert uses): 1
+SELF-CHECK: PASS
+
+=== S1: STATIONARITY OF THE GAP (ADF with a constant; lag by AIC on the common sample, at most 6; ADF(1), ADF(4) beside) ===
+  simulated critical values: 20000 draws, seed 20261203, driftless random walks of the sample length; the date searched over the same rows
+  no step, T 125: AIC 5 % -2.98 10 % -2.64 | ADF(1) -2.90 -2.59 | ADF(4) -2.88 -2.57
+  no step, T 99 (to 2019Q4): AIC 5 % -2.99 10 % -2.66 | ADF(1) -2.91 -2.60 | ADF(4) -2.87 -2.56
+  rule A (the date of the smallest sum of squares, then ADF there), T 125: AIC 5 % -4.09 10 % -3.80 | ADF(1) -3.91 -3.63 | ADF(4) -3.75 -3.46
+  rule B (the smallest ADF over all dates), T 125:                       AIC 5 % -4.47 10 % -4.18 | ADF(1) -4.19 -3.92 | ADF(4) -4.10 -3.85
+  a step at the fixed date 2012Q1 (the placebo), T 125:               AIC 5 % -3.56 10 % -3.26 | ADF(1) -3.44 -3.16 | ADF(4) -3.38 -3.10
+  (a) shipped                              ADF(AIC p=1) -2.52 [5 % -2.98, 10 % -2.64: FAIL at 10 %] | ADF(1) -2.52 [-2.90] | ADF(4) -2.27 [-2.88] | sd 0.0521
+  (b1) constant full, ECM to 2019Q4        ADF(AIC p=1) -3.34 [5 % -2.99, 10 % -2.66: PASS at 5 %] | ADF(1) -3.34 [-2.91] | ADF(4) -2.93 [-2.87] | sd 0.0396
+  (b2) constant and ECM to 2019Q4          ADF(AIC p=1) -3.34 [5 % -2.99, 10 % -2.66: PASS at 5 %] | ADF(1) -3.34 [-2.91] | ADF(4) -2.93 [-2.87] | sd 0.0396
+  (c) rule A, step from 2022Q1             ADF(AIC p=1) -4.00 [5 % -4.09, 10 % -3.80: between 5 % and 10 %] | ADF(1) -4.00 [-3.91] | ADF(4) -3.97 [-3.75] | sd 0.0368
+  (c) rule B, step from 2023Q2             ADF(AIC p=2) -5.02 [5 % -4.47, 10 % -4.18: PASS at 5 %] | ADF(1) -4.41 [-4.19] | ADF(4) -4.35 [-4.10] | sd 0.0422
+  rule B: the smallest ADF(1) over the dates is at 2022Q3, the smallest ADF(4) at 2023Q2 (each set against its own simulated value above)
+  RULE A: date 2022Q1, statistic -4.00 against rule A 5 % -4.09, 10 % -3.80 -> between 5 % and 10 %
+  RULE B: date 2023Q2, statistic -5.02 against rule B 5 % -4.47, 10 % -4.18 -> PASS at 5 %
+  the date search (every date; delta, sum of squares, ADF):
+    2000Q1 delta +0.0565 ssr 0.28482 ADF(AIC p=1) -2.70 ADF(1) -2.70 ADF(4) -2.19
+    2000Q2 delta +0.0539 ssr 0.28753 ADF(AIC p=1) -2.69 ADF(1) -2.69 ADF(4) -2.09
+    2000Q3 delta +0.0500 ssr 0.29263 ADF(AIC p=0) -2.38 ADF(1) -2.61 ADF(4) -2.20
+    2000Q4 delta +0.0466 ssr 0.29695 ADF(AIC p=1) -2.72 ADF(1) -2.72 ADF(4) -2.18
+    2001Q1 delta +0.0419 ssr 0.30342 ADF(AIC p=2) -3.06 ADF(1) -2.66 ADF(4) -2.25
+    2001Q2 delta +0.0388 ssr 0.30714 ADF(AIC p=1) -2.78 ADF(1) -2.78 ADF(4) -2.24
+    2001Q3 delta +0.0360 ssr 0.31041 ADF(AIC p=2) -3.07 ADF(1) -2.68 ADF(4) -2.32
+    2001Q4 delta +0.0350 ssr 0.31111 ADF(AIC p=1) -2.70 ADF(1) -2.70 ADF(4) -2.21
+    2002Q1 delta +0.0336 ssr 0.31239 ADF(AIC p=2) -3.03 ADF(1) -2.63 ADF(4) -2.35
+    2002Q2 delta +0.0328 ssr 0.31300 ADF(AIC p=1) -2.66 ADF(1) -2.66 ADF(4) -2.33
+    2002Q3 delta +0.0320 ssr 0.31356 ADF(AIC p=2) -2.99 ADF(1) -2.59 ADF(4) -2.36
+    2002Q4 delta +0.0317 ssr 0.31341 ADF(AIC p=1) -2.65 ADF(1) -2.65 ADF(4) -2.31
+    2003Q1 delta +0.0302 ssr 0.31512 ADF(AIC p=1) -2.65 ADF(1) -2.65 ADF(4) -2.36
+    2003Q2 delta +0.0300 ssr 0.31484 ADF(AIC p=1) -2.73 ADF(1) -2.73 ADF(4) -2.33
+    2003Q3 delta +0.0308 ssr 0.31327 ADF(AIC p=1) -2.73 ADF(1) -2.73 ADF(4) -2.33
+    2003Q4 delta +0.0323 ssr 0.31051 ADF(AIC p=1) -2.70 ADF(1) -2.70 ADF(4) -2.32
+    2004Q1 delta +0.0345 ssr 0.30632 ADF(AIC p=1) -2.67 ADF(1) -2.67 ADF(4) -2.38
+    2004Q2 delta +0.0364 ssr 0.30229 ADF(AIC p=1) -2.64 ADF(1) -2.64 ADF(4) -2.32
+    2004Q3 delta +0.0376 ssr 0.29951 ADF(AIC p=1) -2.67 ADF(1) -2.67 ADF(4) -2.35
+    2004Q4 delta +0.0383 ssr 0.29749 ADF(AIC p=1) -2.72 ADF(1) -2.72 ADF(4) -2.33
+    2005Q1 delta +0.0391 ssr 0.29537 ADF(AIC p=1) -2.74 ADF(1) -2.74 ADF(4) -2.25
+    2005Q2 delta +0.0398 ssr 0.29332 ADF(AIC p=1) -2.79 ADF(1) -2.79 ADF(4) -2.23
+    2005Q3 delta +0.0401 ssr 0.29191 ADF(AIC p=1) -2.78 ADF(1) -2.78 ADF(4) -2.38
+    2005Q4 delta +0.0411 ssr 0.28918 ADF(AIC p=1) -2.76 ADF(1) -2.76 ADF(4) -2.33
+    2006Q1 delta +0.0416 ssr 0.28744 ADF(AIC p=2) -3.15 ADF(1) -2.69 ADF(4) -2.34
+    2006Q2 delta +0.0412 ssr 0.28790 ADF(AIC p=1) -2.79 ADF(1) -2.79 ADF(4) -2.40
+    2006Q3 delta +0.0399 ssr 0.29042 ADF(AIC p=0) -2.48 ADF(1) -2.78 ADF(4) -2.48
+    2006Q4 delta +0.0398 ssr 0.29023 ADF(AIC p=1) -2.87 ADF(1) -2.87 ADF(4) -2.38
+    2007Q1 delta +0.0390 ssr 0.29166 ADF(AIC p=2) -3.25 ADF(1) -2.82 ADF(4) -2.37
+    2007Q2 delta +0.0387 ssr 0.29210 ADF(AIC p=1) -2.87 ADF(1) -2.87 ADF(4) -2.37
+    2007Q3 delta +0.0389 ssr 0.29123 ADF(AIC p=1) -2.83 ADF(1) -2.83 ADF(4) -2.43
+    2007Q4 delta +0.0392 ssr 0.29020 ADF(AIC p=1) -2.74 ADF(1) -2.74 ADF(4) -2.28
+    2008Q1 delta +0.0391 ssr 0.29014 ADF(AIC p=0) -2.37 ADF(1) -2.67 ADF(4) -2.48
+    2008Q2 delta +0.0380 ssr 0.29236 ADF(AIC p=1) -2.68 ADF(1) -2.68 ADF(4) -2.59
+    2008Q3 delta +0.0359 ssr 0.29706 ADF(AIC p=2) -3.12 ADF(1) -2.67 ADF(4) -2.50
+    2008Q4 delta +0.0336 ssr 0.30172 ADF(AIC p=2) -3.30 ADF(1) -2.86 ADF(4) -2.49
+    2009Q1 delta +0.0306 ssr 0.30750 ADF(AIC p=1) -2.93 ADF(1) -2.93 ADF(4) -2.55
+    2009Q2 delta +0.0303 ssr 0.30800 ADF(AIC p=1) -2.93 ADF(1) -2.93 ADF(4) -2.55
+    2009Q3 delta +0.0326 ssr 0.30333 ADF(AIC p=2) -3.36 ADF(1) -2.88 ADF(4) -2.59
+    2009Q4 delta +0.0344 ssr 0.29956 ADF(AIC p=2) -3.19 ADF(1) -2.73 ADF(4) -2.63
+    2010Q1 delta +0.0363 ssr 0.29521 ADF(AIC p=1) -2.75 ADF(1) -2.75 ADF(4) -2.77
+    2010Q2 delta +0.0378 ssr 0.29171 ADF(AIC p=1) -2.81 ADF(1) -2.81 ADF(4) -2.63
+    2010Q3 delta +0.0384 ssr 0.29016 ADF(AIC p=1) -2.85 ADF(1) -2.85 ADF(4) -2.46
+    2010Q4 delta +0.0398 ssr 0.28684 ADF(AIC p=1) -2.97 ADF(1) -2.97 ADF(4) -2.54
+    2011Q1 delta +0.0413 ssr 0.28305 ADF(AIC p=1) -2.93 ADF(1) -2.93 ADF(4) -2.55
+    2011Q2 delta +0.0433 ssr 0.27768 ADF(AIC p=1) -2.88 ADF(1) -2.88 ADF(4) -2.57
+    2011Q3 delta +0.0450 ssr 0.27320 ADF(AIC p=2) -3.30 ADF(1) -2.88 ADF(4) -2.71
+    2011Q4 delta +0.0454 ssr 0.27203 ADF(AIC p=1) -2.92 ADF(1) -2.92 ADF(4) -2.67
+    2012Q1 delta +0.0459 ssr 0.27076 ADF(AIC p=1) -3.02 ADF(1) -3.02 ADF(4) -2.80
+    2012Q2 delta +0.0463 ssr 0.26975 ADF(AIC p=1) -3.09 ADF(1) -3.09 ADF(4) -2.71
+    2012Q3 delta +0.0467 ssr 0.26884 ADF(AIC p=2) -3.55 ADF(1) -3.06 ADF(4) -2.71
+    2012Q4 delta +0.0480 ssr 0.26548 ADF(AIC p=1) -3.21 ADF(1) -3.21 ADF(4) -2.87
+    2013Q1 delta +0.0486 ssr 0.26396 ADF(AIC p=1) -3.08 ADF(1) -3.08 ADF(4) -2.95
+    2013Q2 delta +0.0504 ssr 0.25866 ADF(AIC p=2) -3.51 ADF(1) -3.11 ADF(4) -2.94
+    2013Q3 delta +0.0516 ssr 0.25557 ADF(AIC p=2) -3.65 ADF(1) -3.09 ADF(4) -2.99
+    2013Q4 delta +0.0517 ssr 0.25549 ADF(AIC p=1) -3.18 ADF(1) -3.18 ADF(4) -2.99
+    2014Q1 delta +0.0526 ssr 0.25339 ADF(AIC p=1) -3.30 ADF(1) -3.30 ADF(4) -3.00
+    2014Q2 delta +0.0537 ssr 0.25040 ADF(AIC p=2) -3.77 ADF(1) -3.30 ADF(4) -2.90
+    2014Q3 delta +0.0549 ssr 0.24721 ADF(AIC p=1) -3.29 ADF(1) -3.29 ADF(4) -2.94
+    2014Q4 delta +0.0564 ssr 0.24305 ADF(AIC p=2) -3.63 ADF(1) -3.21 ADF(4) -3.07
+    2015Q1 delta +0.0577 ssr 0.23952 ADF(AIC p=1) -3.21 ADF(1) -3.21 ADF(4) -3.12
+    2015Q2 delta +0.0577 ssr 0.24028 ADF(AIC p=2) -3.59 ADF(1) -3.16 ADF(4) -3.17
+    2015Q3 delta +0.0576 ssr 0.24181 ADF(AIC p=2) -3.74 ADF(1) -3.29 ADF(4) -3.17
+    2015Q4 delta +0.0567 ssr 0.24555 ADF(AIC p=2) -3.87 ADF(1) -3.40 ADF(4) -3.18
+    2016Q1 delta +0.0561 ssr 0.24869 ADF(AIC p=2) -3.86 ADF(1) -3.46 ADF(4) -3.14
+    2016Q2 delta +0.0568 ssr 0.24753 ADF(AIC p=2) -3.94 ADF(1) -3.49 ADF(4) -3.33
+    2016Q3 delta +0.0580 ssr 0.24496 ADF(AIC p=2) -3.87 ADF(1) -3.39 ADF(4) -3.36
+    2016Q4 delta +0.0593 ssr 0.24204 ADF(AIC p=2) -3.87 ADF(1) -3.29 ADF(4) -3.41
+    2017Q1 delta +0.0606 ssr 0.23935 ADF(AIC p=2) -3.89 ADF(1) -3.40 ADF(4) -3.30
+    2017Q2 delta +0.0608 ssr 0.24014 ADF(AIC p=2) -3.84 ADF(1) -3.42 ADF(4) -3.25
+    2017Q3 delta +0.0619 ssr 0.23823 ADF(AIC p=1) -3.52 ADF(1) -3.52 ADF(4) -3.28
+    2017Q4 delta +0.0633 ssr 0.23530 ADF(AIC p=2) -3.86 ADF(1) -3.36 ADF(4) -3.23
+    2018Q1 delta +0.0645 ssr 0.23345 ADF(AIC p=2) -3.87 ADF(1) -3.32 ADF(4) -3.20
+    2018Q2 delta +0.0642 ssr 0.23611 ADF(AIC p=1) -3.38 ADF(1) -3.38 ADF(4) -3.39
+    2018Q3 delta +0.0636 ssr 0.24016 ADF(AIC p=1) -3.45 ADF(1) -3.45 ADF(4) -3.33
+    2018Q4 delta +0.0635 ssr 0.24243 ADF(AIC p=2) -3.93 ADF(1) -3.49 ADF(4) -3.30
+    2019Q1 delta +0.0632 ssr 0.24533 ADF(AIC p=2) -3.94 ADF(1) -3.44 ADF(4) -3.44
+    2019Q2 delta +0.0630 ssr 0.24796 ADF(AIC p=2) -3.89 ADF(1) -3.43 ADF(4) -3.68
+    2019Q3 delta +0.0632 ssr 0.24966 ADF(AIC p=2) -4.07 ADF(1) -3.44 ADF(4) -3.61
+    2019Q4 delta +0.0632 ssr 0.25166 ADF(AIC p=2) -4.20 ADF(1) -3.55 ADF(4) -3.67
+    2020Q1 delta +0.0637 ssr 0.25267 ADF(AIC p=1) -3.68 ADF(1) -3.68 ADF(4) -3.85
+    2020Q2 delta +0.0664 ssr 0.24823 ADF(AIC p=2) -4.24 ADF(1) -3.65 ADF(4) -3.89
+    2020Q3 delta +0.0713 ssr 0.23782 ADF(AIC p=2) -4.54 ADF(1) -3.74 ADF(4) -3.79
+    2020Q4 delta +0.0754 ssr 0.22955 ADF(AIC p=2) -4.41 ADF(1) -3.75 ADF(4) -3.91
+    2021Q1 delta +0.0809 ssr 0.21753 ADF(AIC p=1) -3.97 ADF(1) -3.97 ADF(4) -3.88
+    2021Q2 delta +0.0880 ssr 0.20096 ADF(AIC p=2) -4.42 ADF(1) -3.98 ADF(4) -3.88
+    2021Q3 delta +0.0950 ssr 0.18457 ADF(AIC p=6) -3.86 ADF(1) -3.88 ADF(4) -3.58
+    2021Q4 delta +0.1008 ssr 0.17259 ADF(AIC p=0) -3.71 ADF(1) -3.75 ADF(4) -3.92
+    2022Q1 delta +0.1044 ssr 0.16838 ADF(AIC p=1) -4.00 ADF(1) -4.00 ADF(4) -3.97  <- rule A
+    2022Q2 delta +0.1042 ssr 0.17670 ADF(AIC p=0) -3.93 ADF(1) -3.96 ADF(4) -4.07
+    2022Q3 delta +0.1041 ssr 0.18523 ADF(AIC p=1) -4.41 ADF(1) -4.41 ADF(4) -4.01
+    2022Q4 delta +0.1009 ssr 0.20191 ADF(AIC p=2) -4.96 ADF(1) -4.23 ADF(4) -4.31
+    2023Q1 delta +0.0998 ssr 0.21262 ADF(AIC p=4) -4.19 ADF(1) -4.40 ADF(4) -4.19
+    2023Q2 delta +0.0997 ssr 0.22048 ADF(AIC p=2) -5.02 ADF(1) -4.06 ADF(4) -4.35  <- rule B
+  K9: the least-squares date with the last four quarters dropped is 2022Q1 (full sample 2022Q1; moved 0 quarters)
+
+=== S2: THE SPEEDS (the joint OLS of imports.m:209-213, classical t with Newey-West(4) beside; the R89 two-step of :215-220) ===
+  (a) shipped                              joint: speed 0.1515 (t 3.59, NW4 t 2.42) lag 0.1455 (t 2.21, NW4 t 2.03) T 124
+      R89 speed 0.1515060431  ADOPTED (t 3.59) | t against the value it replaces (0.1515060431) -0.00 | t against the ported 0.0480 +2.45
+      R89 lag   0.1454836544  ADOPTED (t 2.21) | t against the value it replaces (0.1454836544) +0.00 | t against the ported 0.0804 +0.99
+  (b1) constant full, ECM to 2019Q4        joint: speed 0.3278 (t 6.08, NW4 t 4.37) lag 0.0971 (t 1.25, NW4 t 1.30) T 98
+      R89 speed 0.3319393190  ADOPTED (t 6.63) | t against the value it replaces (0.1515060431) +3.60 | t against the ported 0.0480 +5.67
+      R89 lag   0.0804000000  HELD at the ported value (t 1.25 < 1.96 in this form)
+  (b2) constant and ECM to 2019Q4          joint: speed 0.2986 (t 5.18, NW4 t 4.12) lag 0.1544 (t 1.97, NW4 t 2.00) T 98
+      R89 speed 0.2985638302  ADOPTED (t 5.18) | t against the value it replaces (0.1515060431) +2.55 | t against the ported 0.0480 +4.35
+      R89 lag   0.1544015135  ADOPTED (t 1.97) | t against the value it replaces (0.1454836544) +0.11 | t against the ported 0.0804 +0.95
+  (c) rule A, step from 2022Q1             joint: speed 0.2998 (t 5.35, NW4 t 4.21) lag 0.1059 (t 1.68, NW4 t 1.61) T 124
+      R89 speed 0.3037049988  ADOPTED (t 5.52) | t against the value it replaces (0.1515060431) +2.76 | t against the ported 0.0480 +4.64
+      R89 lag   0.0804000000  HELD at the ported value (t 1.68 < 1.96 in this form)
+  (c) rule B, step from 2023Q2             joint: speed 0.2297 (t 4.63, NW4 t 3.05) lag 0.1369 (t 2.14, NW4 t 1.89) T 124
+      R89 speed 0.2296737139  ADOPTED (t 4.63) | t against the value it replaces (0.1515060431) +1.57 | t against the ported 0.0480 +3.66
+      R89 lag   0.1368581833  ADOPTED (t 2.14) | t against the value it replaces (0.1454836544) -0.14 | t against the ported 0.0804 +0.88
+
+=== S3 and S2d: THE ECM'S STABILITY AND THE DATE SET (K10) ===
+  S3 at rule A's date 2022Q1: t on gap(-1) x (after 2019Q4) -0.04 (pass |t| < 1.96: 1); on the shipped target -4.74
+  the date set: 2021Q3 2021Q4 2022Q1 2022Q2 2022Q3 2022Q4 2023Q1 2023Q2 2023Q3 2023Q4; the quarter before the 12-quarter launch window is 2023Q2; OE1_WINDOW=report
+IDENTITY: STEP INSIDE THE WINDOW (2023Q3 2023Q4)
+  OE1_WINDOW=report (provisional decision, 2026-12-03): the dates inside the window are read and marked; section 3 identity does not hold for a step dated there (none of them is taken to Tier D); a date inside the window makes K10 FIRE
+  rule B's date 2023Q2 is the last date the search allows (row T-12 = the quarter before the window): its minimum sits on the search boundary
+  2021Q3 delta +0.0950 ADF(1) -3.88 ADF(4) -3.58 ADF(AIC p=6) -3.86 | joint speed 0.2995 (t 5.68) lag 0.1158 (t 1.87) | R89 0.3036, 0.0804 (speed adopted, lag held) | S3 t 0.08
+  2021Q4 delta +0.1008 ADF(1) -3.75 ADF(4) -3.92 ADF(AIC p=0) -3.71 | joint speed 0.3316 (t 6.16) lag 0.0979 (t 1.60) | R89 0.3343, 0.0804 (speed adopted, lag held) | S3 t 1.67
+  2022Q1 delta +0.1044 ADF(1) -4.00 ADF(4) -3.97 ADF(AIC p=1) -4.00 | joint speed 0.2998 (t 5.35) lag 0.1059 (t 1.68) | R89 0.3037, 0.0804 (speed adopted, lag held) | S3 t -0.04
+  2022Q2 delta +0.1042 ADF(1) -3.96 ADF(4) -4.07 ADF(AIC p=0) -3.93 | joint speed 0.2856 (t 5.24) lag 0.1252 (t 2.00) | R89 0.2856, 0.1252 (speed adopted, lag adopted) | S3 t -0.73
+  2022Q3 delta +0.1041 ADF(1) -4.41 ADF(4) -4.01 ADF(AIC p=1) -4.41 | joint speed 0.2566 (t 4.75) lag 0.1311 (t 2.06) | R89 0.2566, 0.1311 (speed adopted, lag adopted) | S3 t -1.97
+  2022Q4 delta +0.1009 ADF(1) -4.23 ADF(4) -4.31 ADF(AIC p=2) -4.96 | joint speed 0.2578 (t 5.04) lag 0.1371 (t 2.18) | R89 0.2578, 0.1371 (speed adopted, lag adopted) | S3 t -1.78
+  2023Q1 delta +0.0998 ADF(1) -4.40 ADF(4) -4.19 ADF(AIC p=4) -4.19 | joint speed 0.2369 (t 4.69) lag 0.1328 (t 2.08) | R89 0.2369, 0.1328 (speed adopted, lag adopted) | S3 t -2.48
+  2023Q2 delta +0.0997 ADF(1) -4.06 ADF(4) -4.35 ADF(AIC p=2) -5.02 | joint speed 0.2297 (t 4.63) lag 0.1369 (t 2.14) | R89 0.2297, 0.1369 (speed adopted, lag adopted) | S3 t -2.69
+  2023Q3 delta +0.1010 ADF(1) -4.11 ADF(4) -4.23 ADF(AIC p=3) -4.76 | joint speed 0.2167 (t 4.38) lag 0.1395 (t 2.17) | R89 0.2167, 0.1395 (speed adopted, lag adopted) | S3 t -3.10  [INSIDE THE LAUNCH WINDOW]
+  2023Q4 delta +0.1013 ADF(1) -3.79 ADF(4) -4.38 ADF(AIC p=2) -4.37 | joint speed 0.2228 (t 4.62) lag 0.1412 (t 2.22) | R89 0.2228, 0.1412 (speed adopted, lag adopted) | S3 t -2.89  [INSIDE THE LAUNCH WINDOW]
+K10: FIRES s3_fail=2022Q3,2023Q1,2023Q2,2023Q3,2023Q4 r89_form=<lag held at 2021Q3 2021Q4 2022Q1; lag adopted at 2022Q2 2022Q3 2022Q4 2023Q1 2023Q2 2023Q3 2023Q4> speed_range=0.2167..0.3343 inwin=2023Q3,2023Q4
+  K10 read on the 8 dates outside the window only (report, decides nothing): would FIRE s3_fail=2022Q3,2023Q1,2023Q2 r89_form_differs=1 speed_range=0.2297..0.3343
+
+=== S4: THE STEP (a levels regression on trending series: the standard error is a SCALE, not a test) ===
+  rule A 2022Q1: delta +0.1044 (Newey-West(8) s.e. 0.0098), constant -0.523947; rule B 2023Q2: delta +0.0997
+
+=== S5: READS THAT DECIDE NOTHING ===
+  intercept in the host, (a) shipped                              +0.00631 (t 2.94); lag with it 0.0981 (t 1.49)
+  intercept in the host, (b1) constant full, ECM to 2019Q4        +0.00258 (t 1.14); lag with it 0.0775 (t 0.98)
+  intercept in the host, (b2) constant and ECM to 2019Q4          +0.00672 (t 3.04); lag with it 0.0775 (t 0.98)
+  intercept in the host, (c) rule A, step from 2022Q1             +0.00674 (t 3.35); lag with it 0.0541 (t 0.87)
+  intercept in the host, (c) rule B, step from 2023Q2             +0.00649 (t 3.13); lag with it 0.0879 (t 1.38)
+  the seam read (AU_G_IAD set to au_g_m/100 on history): intercept +0.00435 (t 2.03); history means dlog M 0.01351, dIAD 0.00833, AU_G_IAD 0.00750, au_g_m/100 0.00554
+  a short-run term in the change of (M* - c - IAD), (a) shipped                              +0.5283 (t 6.45); speed 0.1151 lag 0.1331
+  the ECM excluding 2020-21, (a) shipped                              speed 0.1464 (t 3.40) lag 0.1992 (t 2.62) T 116
+  a short-run term in the change of (M* - c - IAD), (c) rule A, step from 2022Q1             +0.4891 (t 6.17); speed 0.2344 lag 0.1030
+  the ECM excluding 2020-21, (c) rule A, step from 2022Q1             speed 0.2893 (t 4.97) lag 0.1474 (t 2.00) T 116
+  the free index elasticity: 1.0975; its gap ADF(1) -3.26 ADF(4) -2.71 (closed by the principal, 2026-08-20: read only)
+  the free non-energy price elasticity: -0.8520 against the imposed -0.7935; its gap ADF(1) -2.79 ADF(4) -2.43
+  a linear trend in the target (K6: not growth neutral, never adopted): +0.00084 /q; gap ADF(1) -3.46 ADF(4) -3.03
+  launch 2026Q2, (a) shipped                              raw gap -0.1184 | 12-quarter mean -0.0913 | difference (the re-based gap) -0.0271
+  launch 2026Q2, (b2) constant and ECM to 2019Q4          raw gap -0.1317 | 12-quarter mean -0.1046 | difference (the re-based gap) -0.0271
+  launch 2026Q2, (c) rule A, step from 2022Q1             raw gap -0.0291 | 12-quarter mean -0.0020 | difference (the re-based gap) -0.0271
+  launch 2026Q2, (c) rule B, step from 2023Q2             raw gap -0.0291 | 12-quarter mean -0.0020 | difference (the re-based gap) -0.0271
+  (b2) constant fitted to 2019Q4: -0.5221710905 (shipped -0.5089133768)
+
+=== PROBE CONTROLS ===
+  PLACEBO step 2012Q1: delta +0.0459 | ADF(AIC p=1) -3.02 against the fixed-date 5 % -3.56 (rule A 5 % -4.09), ADF(1) -3.02 ADF(4) -2.80 | S3 t -3.05 | fails S1: 1, fails S3: 1 -> CONTROL HOLDS
+  PLANTED STEP: AR(1) 0.83, innovation s.d. 0.02225 (the rule-A gap's own, at 0.83 -- the spec does not fix the scale; this choice is disclosed), step +0.10 at row 108 of 125, 2000 draws:
+    dated within four quarters 0.817; rule A statistic below rule A 5 % 0.414; both 0.333 -> NO POWER HERE (bar 0.80)
+
+=== K LINES (specs/OE1_SPEC.md section 7) ===
+K1: rule A between 5 % and 10 % (-4.00 against 5 % -4.09, 10 % -3.80); rule B PASS at 5 % (-5.02 against its own 5 % -4.47) -> (c) FOR_THE_PRINCIPAL
+K2: S3 at rule A -0.04 (pass), planted-step power 0.333 (FAIL: the test has no power here) -> FAILS
+K9: PASS (the date moves 0 quarters when the last four are dropped)
+K3: (b2) gap ADF(AIC) -3.34 against 5 % -2.99: pass; (b1) -3.34: pass; (b) is a fallback, FOR THE PRINCIPAL only; (b1) is not offered if (b2) passes
+OE1 VERDICT: form c, FOR_THE_PRINCIPAL; reasons: K1 rule A between 5 % and 10 %; K1 rules A and B disagree at 5 %; K2 fails (my reading: (c) cannot then be a candidate; it goes to the principal); K10 fires (dates of the set inside the launch window: 2023Q3,2023Q4)
+the pairs (R89 as coded, K4): rule A (c) 0.3037049988, 0.0804000000 | rule B (c) 0.2296737139, 0.1368581833 | (b2) 0.2985638302, 0.1544015135 | (b1) 0.3319393190, 0.0804000000
+OE1 PROBE: DONE form=c verdict=FOR_THE_PRINCIPAL dateA=2022Q1 pairA=0.3037049988,0.0804000000 dateB=2023Q2 pairB=0.2296737139,0.1368581833 pairB2=0.2985638302,0.1544015135 k10=FIRES inwin=2023Q3,2023Q4

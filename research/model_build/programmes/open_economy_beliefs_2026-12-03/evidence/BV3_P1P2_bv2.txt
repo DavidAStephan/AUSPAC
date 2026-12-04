@@ -1,0 +1,71 @@
+BV3 NATIVES (P1) | root /Users/davidstephan/AUSPAC_devws | compiled values from the joint of this tree (model_facts.py reads the live tree only)
+host                           param                      compiled     native      s.e.  t vs 0 t vs comp  source
+consumption AU_HH_COR          au_ecm_pac_consumption      +0.1200                                         NOT ESTIMABLE HERE
+consumption AU_HH_COR          au_hh_cor_pac_L1            +0.0100                                         NOT ESTIMABLE HERE
+business investment AU_IB_NM   au_ecm_pac_binv             +0.0700  +0.051953  0.027029   +1.92     -0.67  business_inv_block_report.txt ANCHOR TEST
+business investment AU_IB_NM   au_ib_nm_pac_L1             +0.3300  -0.176940  0.085493   -2.07     -5.93  business_inv_block_report.txt ANCHOR TEST
+business investment AU_IB_NM   au_binv_df                  +0.7762  +0.788507  0.238112   +3.31     +0.05  business_inv_block_report.txt ANCHOR TEST
+dwellings AU_IH                au_ecm_pac_ih               +0.1500  +0.064726  0.040884   +1.58     -2.09  dwelling_block_report.txt ANCHOR TEST
+dwellings AU_IH                au_ih_pac_L1                +0.2000  +0.220883  0.069965   +3.16     +0.30  dwelling_block_report.txt ANCHOR TEST
+dwellings AU_IH                au_ih_dy                    +0.0000  +0.438242  0.280217   +1.56     +1.56  dwelling_block_report.txt ANCHOR TEST
+mining AU_IB_M                 au_ecm_pac_mining           +0.0300  +0.000000  0.001737   +0.00    -17.27  mining_block_report.txt ANCHOR TEST
+mining AU_IB_M                 au_ib_m_pac_L1              +0.1969  +0.071145  0.071963   +0.99     -1.75  mining_block_report.txt ANCHOR TEST
+mining AU_IB_M                 au_ib_m_pcom_sr             +0.3153  +0.259581  0.096876   +2.68     -0.57  mining_block_report.txt ANCHOR TEST
+market hours AU_L_MKT          au_ecm_pac_l                +0.3000  +0.162838  0.103316   +1.58     -1.33  employment_block_report.txt ANCHOR TEST
+market hours AU_L_MKT          au_l_pac_L1                 +0.4000  +0.309444  0.129327   +2.39     -0.70  employment_block_report.txt ANCHOR TEST
+market hours AU_L_MKT          au_l_dy                     +0.2314  +1.830184  0.599800   +3.05     +2.67  employment_block_report.txt ANCHOR TEST
+value-added price AU_PQ_NM     au_ecm_pac_pq               +0.0500  +0.023786  0.008738   +2.72     -3.00  prices_block_report.txt ANCHOR TEST
+value-added price AU_PQ_NM     au_pq_pac_L1                +0.5944  +0.624425  0.056372  +11.08     +0.53  prices_block_report.txt ANCHOR TEST
+value-added price AU_PQ_NM     au_pq_ulc_sr                +0.0000  +0.012984  0.019749   +0.66     +0.66  prices_block_report.txt ANCHOR TEST
+non-resource exports AU_X_NR   au_ecm_pac_x                +0.1853  +0.185300  0.034700   +5.34     -0.00  exports_block_report.txt ex 2020Q1-2021Q4 line (SHIPPED fit)
+non-resource exports AU_X_NR   au_x_pac_L1                 -0.2213                                         no native printed
+imports AU_M                   au_ecm_pac_m                +0.1515  +0.151506  0.042216   +3.59     -0.00  imports_block_report.txt ANCHOR TEST
+imports AU_M                   au_m_pac_L1                 +0.1455  +0.145484  0.065711   +2.21     +0.00  imports_block_report.txt ANCHOR TEST
+public consumption AU_G        au_ecm_pac_g                +0.0500  -0.001285  0.013460   -0.10     -3.81  fiscal_block_report.txt ANCHOR TEST
+public consumption AU_G        au_g_pac_L1                 +0.0000  -0.126108  0.090530   -1.39     -1.39  fiscal_block_report.txt ANCHOR TEST
+market hours, ex 2020-21       set from BV_A_ws_pilot.log (last employment R379 line): EC +0.0632 (t 1.80), L1 +0.2705 (t 2.46), dy +0.4755 (t 2.82) -> set rule (every |t| >= 1.96, EC > 0): FAILS
+
+K3 host roots at the compiled (speed, every lag):
+  consumption AU_HH_COR          0.878618r, 0.011382r  K3 PASS
+  business investment AU_IB_NM   0.846789r, 0.622043r, 0.208832r-  K3 PASS
+  dwellings AU_IH                0.800000r, 0.250000r  K3 PASS
+  mining AU_IB_M                 0.962282r, 0.204622r  K3 PASS
+  market hours AU_L_MKT          0.660253c(period 12.9q), 0.660253c(period 12.9q), 0.214728c(period 3.6q), 0.214728c(period 3.6q)  K3 PASS
+  value-added price AU_PQ_NM     0.815787r, 0.728575r  K3 PASS
+  non-resource exports AU_X_NR   0.852875r, 0.259494r-  K3 PASS
+  imports AU_M                   0.815602r, 0.178376r  K3 PASS
+  public consumption AU_G        0.950000r, 0.000000r  K3 PASS
+K3 SELF-CHECK: the employment roots reproduce host_roots_pin.txt (0.660253, 0.660253, 0.214728, 0.214728) -- PASS
+
+clause 1 at the block NLS (|t vs 0| >= 1.96 on the speed):
+  consumption AU_HH_COR          no native in the block
+  business investment AU_IB_NM   +0.0520 t +1.92 -> not significant; t vs compiled -0.67
+  dwellings AU_IH                +0.0647 t +1.58 -> not significant; t vs compiled -2.09
+  mining AU_IB_M                 +0.0000 t +0.00 -> not significant; t vs compiled -17.27
+  market hours AU_L_MKT          +0.1628 t +1.58 -> not significant; t vs compiled -1.33
+  value-added price AU_PQ_NM     +0.0238 t +2.72 -> significant; t vs compiled -3.00
+  non-resource exports AU_X_NR   +0.1853 t +5.34 -> significant; t vs compiled -0.00
+  imports AU_M                   +0.1515 t +3.59 -> significant; t vs compiled -0.00
+  public consumption AU_G        -0.0013 t -0.10 -> not significant; t vs compiled -3.81
+BV3 NATIVES: DONE
+P2 consumption  MC14/MC15 assert: 38 of 38 grid speeds hold it; at the carried 0.12: MC14 ratio 0.8133 in (0.4, 1) OK
+P2 binv         MC14/MC15 assert: 36 of 38 grid speeds hold it; at the carried 0.07: MC14 ratio 0.6018 in (0.4, 1) OK; FAILS at 0.002, 0.005
+P2 dwelling     MC14/MC15 assert: 38 of 38 grid speeds hold it; at the carried 0.15: MC14 ratio 0.7505 in (0.4, 1) OK
+P2 mining       MC14/MC15 assert: 37 of 38 grid speeds hold it; at the carried 0.03: MC15 share 0.002958 in (0.001, 0.005) OK; FAILS at 0.002
+P2 consumption  adoption spec none         DUMMIES opt 0.050 set 0.020..0.070 LR(0.002) 13.84 LR(carried 0.12) 26.45 t-equiv -5.14 | FULL opt 0.120 set 0.070..0.190
+P2 binv         adoption spec none         DUMMIES opt 0.080 set 0.020..0.150 LR(0.002) 4.77 LR(carried 0.07) 0.13 t-equiv +0.36 | FULL opt 0.090 set 0.020..0.160
+P2 price        adoption spec none         DUMMIES opt 0.020 set 0.010..0.040 LR(0.002) 20.31 LR(carried 0.05) 6.23 t-equiv -2.50 | FULL opt 0.030 set 0.020..0.040
+P2 dwelling     adoption spec const+trend  DUMMIES opt 0.140 set 0.080..0.210 LR(0.002) 14.51 LR(carried 0.15) 0.01 t-equiv -0.08 | FULL opt 0.140 set 0.080..0.210
+P2 hours        adoption spec none         DUMMIES opt 0.120 set 0.010..0.220 LR(0.002) 7.86 LR(carried 0.3) 12.12 t-equiv -3.48 | FULL opt 0.400 set 0.250..0.500
+P2 mining       adoption spec none         DUMMIES opt 0.020 set 0.002..0.050 (grid edge) LR(0.002) 1.40 LR(carried 0.03) 0.22 t-equiv -0.47 | FULL opt 0.020 set 0.002..0.050
+P2 consumption sensitivity (2008Q4 target step, disclosed, not the statistic): opt 0.090 set 0.070..0.120 LR(0.12) 3.73
+CANDIDATE | consumption | W3 | OWED | form K | au_ecm_pac_consumption=0.05 | significant (LR0 13.84) and 0.12 rejected (LR 26.45); ROW MC14 assert at 0.050: MC14 ratio 0.8133 in (0.4, 1) OK | K3 at the candidate: 0.949468r, 0.010532r -> PASS
+CANDIDATE | binv | W1 | OWED | form K | au_ecm_pac_binv=0.08 | significant (LR0 4.77); optimum 0.080 differs from 0.07 by >= 0.01; LR(0.07) 0.13; R250 set re-derived 0.020..0.150; ROW MC14 assert at 0.080: MC14 ratio 0.6047 in (0.4, 1) OK | K3 at the candidate: 0.812903r, 0.646428r, 0.209331r- -> PASS
+CANDIDATE | price | W2 | OWED | form K | au_ecm_pac_pq=0.023786 | significant (LR0 20.31); LR(0.05) 6.23; the block native 0.023786 stands in (within 0.01 of the form K optimum 0.020; K2), labelled form K | K3 at the candidate: 0.934671r, 0.635905r -> PASS
+CANDIDATE | dwelling | W6 | NOT OWED | form K | - | LR0 14.51, LR(0.15) 0.01, trend t -4.00: the condition fails
+CANDIDATE | hours | W4K | FOR THE PRINCIPAL | form K | - | the FULL and DUMMIES 95 % sets do not overlap
+CANDIDATE | hours_set | W4 | NOT OWED | form S | - | ex-2020-21 set: EC +0.0639 (t +1.80), L1 +0.2708 (t +2.46), dy +0.4750 (t +2.82) -- the set rule fails
+CANDIDATE | mining | - | NOT OWED | form K | - | control C-D: LR0 1.40, LR(0.03) 0.22, set 0.002..0.050
+BV3 CANDIDATES: 3 read(s) owed (W3, W1, W2); W5 (joint) is owed iff two or more hosts survive alone
+BV3 CANDIDATES: DONE
+written: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_candidates_bv2.txt
