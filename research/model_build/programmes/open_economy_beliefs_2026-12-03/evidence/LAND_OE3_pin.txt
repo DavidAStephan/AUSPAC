@@ -1,0 +1,9 @@
+CHECK PV-TAB (provenance table): PASS -- 881 parameters: ESTIMATED-AU 69 | DERIVED-FROM-ESTIMATE 2 | PORTED 234 | PORTED-BY-VALUE (unverified) 36 | CALIBRATED 73 | RESTRICTION 30 | LAUNCH/NORMALISATION 97 | MINTED 242 | TYPED/SWITCH 63 | UNCLASSIFIED 35; changed since L166A 271 (a vintage flag, not a class; audit control 109); UNCLASSIFIED pin 35; table written to /Users/davidstephan/Documents/AUS
+Traceback (most recent call last):
+  File "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/patches/apply_OE3_labels.py", line 115, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/patches/apply_OE3_labels.py", line 108, in main
+    stage_pin(root)
+  File "/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/open_economy_beliefs_2026-12-03/build/OE3/patches/apply_OE3_labels.py", line 96, in stage_pin
+    assert nunc == 34 and cls == 'PORTED', f'apply_OE3_labels --stage pin: the check reports UNCLASSIFIED {nunc} and au_s_tot {cls} (expected 34, PORTED); pin NOT edited'
+AssertionError: apply_OE3_labels --stage pin: the check reports UNCLASSIFIED 35 and au_s_tot PORTED (expected 34, PORTED); pin NOT edited

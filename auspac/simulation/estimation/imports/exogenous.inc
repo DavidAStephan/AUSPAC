@@ -10,6 +10,7 @@ varexo
 	AU_IH
 	AU_M
 	AU_M_O
+	AU_M_SHIFT
 	AU_PI_M_E
 	AU_PI_M_NE
 	AU_P_M_E_L

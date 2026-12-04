@@ -18,6 +18,12 @@ rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_M_tmp = log(dbase.AU_M);
+% ROW OE1 (c), programme OB, register 1.-1238 (specs/OE1_SPEC.md section 2 (c)): the import target's level step. ONE named date (P1's rule-A date); asserted before PASS 1 to be the
+% least-squares date on the target's own rows. History: 0 before it, 1 from it; the projection holds the launch value 1 (auspac_baseline).
+oe1_break = dates('2022Q1');
+oe1_kb = find(dbase.dates == oe1_break); assert(numel(oe1_kb) == 1, 'imports ROW OE1: the step date %s is not a quarter of the dbase', char(oe1_break));
+oe1_s = zeros(dbase.nobs, 1); oe1_s(oe1_kb:end) = 1;
+dbase.AU_M_SHIFT = dseries(oe1_s, dbase.dates(1), 'AU_M_SHIFT');
 % ⭐ ROW 3.5m: the two relative import prices' HISTORY, from prices.m's levels (pilot 7c), BEFORE dyn_ols reads the target.
 dbase.AU_RPM_NE_GAP = dseries((dbase.AU_P_M_NE_L.data + dbase.AU_P_STAR_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_NE_GAP');   % ROW PC0-prime (register 1.-564)
 dbase.AU_RPM_E_GAP  = dseries((dbase.AU_P_M_E_L.data  + dbase.AU_P_STAR_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_E_GAP');
@@ -181,7 +187,29 @@ assert(numel(strfind(fileread([mfilename('fullpath') '.m']), '''AU_PI_M''')) >= 
 % THE TARGET ELASTICITY — free first, then imposed (§1.-78 doctrine, unchanged).
 % PASS 1, FREE on the weighted index.
 % ======================================================================
-dyn_ols(dbase, {}, {'AU_IMP_TARGET'}, {}, {{'au_imp_tar_const', 'au_m_abs'}}, rangeOLS);
+% ROW OE1 (c), programme OB, register 1.-1238: the date assert. The levels regression of log M less the imposed target terms on a constant and the step, over the target's
+% own rows (rangeOLS less its first quarter: dyn_ols slices ds(rangeOLS), so the (-1) of that quarter falls outside it -- oe1_probe.m SC7),
+% dates from row 20 to row T-12 of those rows (oe1_probe.m rule A). The smallest sum of squares must be at oe1_break.
+assert(abs(pval('au_m_abs') - 1) < 1e-15, 'imports ROW OE1: au_m_abs is not the imposed 1 at the date search');
+oe1_yh = dbase.AU_YHAT_NM_DEM.data; oe1_yh = [NaN; oe1_yh(1:end-1)];
+oe1_y = log(dbase.AU_M.data) - (pval('au_m_abs')*dbase.AU_IAD_L.data + pval('au_gamma_m_ne_w')*dbase.AU_RPM_NE_GAP.data ...
+      + pval('au_gamma_m_e_w')*dbase.AU_RPM_E_GAP.data + pval('chi_m_cyc_w')*oe1_yh);
+oe1_in = false(dbase.nobs, 1); oe1_in((find(dbase.dates == rangeOLS(1)) + 1):find(dbase.dates == rangeOLS(end))) = true;
+oe1_r = find(oe1_in & isfinite(oe1_y)); assert(numel(oe1_r) > 60 && all(diff(oe1_r) == 1), 'imports ROW OE1: the target rows are not one contiguous block');
+oe1_ssr = inf(dbase.nobs, 1);
+for oe1_i = oe1_r(20):oe1_r(end - 12)
+    oe1_X = [ones(numel(oe1_r), 1), double(oe1_r >= oe1_i)]; oe1_e = oe1_y(oe1_r) - oe1_X*(oe1_X\oe1_y(oe1_r)); oe1_ssr(oe1_i) = oe1_e'*oe1_e;
+end
+[~, oe1_imin] = min(oe1_ssr);
+assert(oe1_imin == oe1_kb, 'imports ROW OE1: the least-squares step date on the target rows is %s, not the named %s -- re-read oe1_probe.m before changing the date', ...
+       char(dbase.dates(oe1_imin)), char(oe1_break));
+oe1_pn = pnames();
+for oe1_j = 1:numel(oe1_pn)
+    if strcmp(oe1_pn{oe1_j}, 'au_imp_tar_shift'), continue, end
+    assert(isempty(strfind(oe1_pn{oe1_j}, 'au_imp_tar_shift')) && isempty(strfind('au_imp_tar_shift', oe1_pn{oe1_j})), ...
+           'imports ROW OE1: au_imp_tar_shift and %s are in a SUBSTRING relation; dyn_ols resolves by substring (Check D)', oe1_pn{oe1_j});
+end
+dyn_ols(dbase, {}, {'AU_IMP_TARGET'}, {}, {{'au_imp_tar_const', 'au_imp_tar_shift', 'au_m_abs'}}, rangeOLS);   % ROW OE1 (c), programme OB, register 1.-1238: the step beside the constant
 free_abs   = pval('au_m_abs');
 free_const = pval('au_imp_tar_const');
 pn         = oo_.ols.AU_IMP_TARGET.param_idxs;
@@ -194,7 +222,8 @@ free_R2    = oo_.ols.AU_IMP_TARGET.R2;
 imposed_abs = 1.00;
 M_.params(strcmp(M_.param_names, 'au_m_abs')) = imposed_abs;
 dbase = dyn_ols(dbase, {'AU_IMP_TARGET', 'AU_M_O'}, {'AU_IMP_TARGET'}, {}, ...
-                {{'au_imp_tar_const'}}, rangeOLS);
+                {{'au_imp_tar_const', 'au_imp_tar_shift'}}, rangeOLS);   % ROW OE1 (c), programme OB, register 1.-1238: the step beside the constant, the elasticity imposed
+oe1_pi = find(oo_.ols.AU_IMP_TARGET.param_idxs == find(strcmp(M_.param_names, 'au_imp_tar_shift')), 1); oe1_shift_se = oo_.ols.AU_IMP_TARGET.stderr(oe1_pi);   % a SCALE (levels regression)
 imp_const = pval('au_imp_tar_const');
 imp_R2    = oo_.ols.AU_IMP_TARGET.R2;
 assert(abs(pval('au_m_abs') - imposed_abs) < 1e-15, 'imports: the imposed elasticity did not stick');
@@ -321,6 +350,7 @@ fprintf(fid, '  driver held open as a possible DATA: row is an object this reads
 
 fprintf(fid, 'estimated:\n');
 fprintf(fid, '  %-24s = %+.10f\n', 'au_imp_tar_const', pval('au_imp_tar_const'));
+fprintf(fid, '  %-24s = %+.10f   (ROW OE1 (c), programme OB, register 1.-1238: the level step on AU_M_SHIFT from %s; classical s.e. %.4f, a SCALE only -- a levels regression)\n', 'au_imp_tar_shift', pval('au_imp_tar_shift'), char(oe1_break), oe1_shift_se);
 fprintf(fid, '  %-24s = %+.10f   (perceived law, standalone-only — not shipped)\n', 'au_m_o_drift', pval('au_m_o_drift'));
 fprintf(fid, '  %-24s = %+.10f   (perceived law, standalone-only — not shipped)\n', 'au_m_o_ar_L1', pval('au_m_o_ar_L1'));
 fprintf(fid, '\nimposed (disclosed):\n');

@@ -171,3 +171,8 @@ IMPOSED  au_alpha_bG_y   # ROW AU2.F1 (2026-11-15, R439, §1.-1177): 0 -- duplic
 IMPOSED  au_pq_hat_gst   # ROW AU2.F6 (2026-11-15, R439, §1.-1177): 0 -- a basic-price deflator carries no GST; set and asserted in prices.m
 DERIVED  au_ags_cx   # ROW AF1 (2026-11-14, §1.-1176): Check IOA's farm export content on the launch quarter of the history, computed in apply_review_rows.m; Check IOA S6 holds it
 IMPOSED  au_pg_eff_on   # ROW PG (2026-11-21, R461, §1.-1198): a switch, 1 -- the non-market price law reads the efficient wage (FR-BDF wp736 eq. 92); set in prices.m, 0 restores the law before the row
+
+# --- ROW OE3 (programme OB, 2026-12-03): au_s_tot, unclassified until now (specs/OE3_SPEC.md E2)
+# --- ROW OE1 (programme OB, ruling R503, 2026-12-04): the import target's step, new in form (c) rule A
+ESTIMATED  au_imp_tar_shift   # ROW OE1 (R503, register 1.-1240): the import target's level step from 2022Q1 (the least-squares date, rule A), OLS beside au_imp_tar_const in imports.m's dyn_ols on AU_IMP_TARGET from rangeOLS (0.104401732823588); the date is fragile (K10) and the gap's ADF -4.00 lies between rule A's 5 % and 10 % values, disclosed (OE1_probe.txt:29)
+PORTED   au_s_tot     # ROW OE3 (register 1.-1238): the bridged port of the reference's beta_s_tot (CLAUDE.md closed list), x100 x100 on (AU_PCOM_L - AU_PCOM_BAR), financial_block_report.txt:47; UNIDENTIFIED on history, the regressor is identically zero there (programme OB evidence/OE3_P.txt P4); disclosed

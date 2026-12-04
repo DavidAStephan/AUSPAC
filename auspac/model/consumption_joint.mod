@@ -732,6 +732,7 @@ parameters
 	au_ih_pop
 	au_ih_ygap_sr
 	au_imp_tar_const
+	au_imp_tar_shift
 	au_iss_dom
 	au_iss_us
 	au_kappa_debt
@@ -1914,13 +1915,14 @@ au_xnr_gamma = 0.5357392081313632;
 au_xnr_tau = -0.4413075435228975;
 au_xnr_wdr = 1;
 au_xres_a = 0.8822066724059119;
-au_ecm_pac_m = 0.1515060431137472;
+au_ecm_pac_m = 0.3037049987822274;
 au_g_m = 0.5536810775594332;
 au_gamma_m_e_w = -0.01499178590909091;
 au_gamma_m_ne_w = -0.7935240865227273;
-au_imp_tar_const = -0.5089133768205711;
+au_imp_tar_const = -0.5239472263471677;
+au_imp_tar_shift = 0.104401732823588;
 au_m_abs = 1;
-au_m_pac_L1 = 0.1454836543552698;
+au_m_pac_L1 = 0.0804;
 au_wm_e = 0.07890413636363636;
 au_wm_ne = 0.9210958636363636;
 chi_m_cyc_w = 0.857633;
@@ -2199,6 +2201,7 @@ varexo
 	AU_IB_AG
 	AU_IV_FARM
 	AU_LSUP_L
+	AU_M_SHIFT
 	AU_NADJ_AG
 	AU_NADJ_M
 	AU_NADJ_NMK
@@ -2413,7 +2416,7 @@ au_ga_on = 0;   // ROW LG (register 1.-1215): OFF, the leg has no reference-mode
 au_ga_theta = 2.15959;   // ROW UF (R479): CALIBRATED on R0's own internal balance (stages/S11.md); [superseded] 0 (ROW EM)   //   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the public-absorption arm (stages/S3E.md) [superseded] 1.8; REVIEW ROW GA: CALIBRATED (not identified on history); % of real appreciation per 1 % of GDP of government consumption above target; ROW GA5 (programme A3, R448 and R452): re-calibrated under the same rule on the model with the investment rows IKN, IQ and IY [superseded] 1.7 (ROW GA4), 1.0 (ROW GA3), 1.2 (ROW GA2)
 au_ga_rho = 0.9;   // REVIEW ROW GA: CALIBRATED, the value of au_rho_wdrcap
 au_ga_sh = 0.2233;   // REVIEW ROW GA: the share of government consumption in GDP (0.228 in the launch quarter)
-au_pcib_theta = 0.185552;   // ROW UF (R479): CALIBRATED on R0's own internal balance (stages/S11.md); [superseded] 0 (ROW EM)   //   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the commodity arm (stages/S3E.md) [superseded] 0.211; REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemployment gap zero at 100 years after a permanent commodity rise); real appreciation per 1 of log commodity trend, the slower part
+au_pcib_theta = 0.185552;   // ROW UF (R479): CALIBRATED on R0's own internal balance (stages/S11.md); ROW OE3 (register 1.-1238): the long-run total with au_theta_rer_com, 0.3996, is not rejected by the levels regression of the real TWI on the real commodity price (0.404, NW s.e. 0.039; DOLS 0.424, NW t against the total +0.68; programme OB evidence/OE3_P.txt); the split between the two parts stays calibrated; [superseded] 0 (ROW EM)   //   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the commodity arm (stages/S3E.md) [superseded] 0.211; REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemployment gap zero at 100 years after a permanent commodity rise); real appreciation per 1 of log commodity trend, the slower part
 au_pcib_rho = 0.944;   // REVIEW ROW AB: CALIBRATED, the speed of the slower part (a three-year half-life)
 au_yp_on = 1;   // REVIEW ROW 2.3: the income expectation counts a sustained change in the income ratio in full (auspac_baseline sets 0 for one no-shock pass)
 au_yp_rho = 0.95;   // REVIEW ROW 2.3: CALIBRATED, the discount factor of the MCE income recursion
@@ -2483,7 +2486,7 @@ au_stc_on = 1;   // ROW ST: the commodity-cycle leg of the exchange-rate gap law
 au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF's real-spread sum (discounted at 0.92) on this quarter's beliefs (0: row EU's gap law)
 au_frs_on = 1;   // ROW UF (R478): the sum, GAP form (auspac_baseline sets 0 for one no-shock simulation)
 au_em_lk = 0.98;   // ROW UF (R478): CALIBRATED, the integral's LEAK (half-life 34 quarters, inside W3e's bar 0.99288); 1 = the pure integral of rows EM/EU
-au_fr_rho = au_s_rho;   // ROW UF (R478): PARTIAL ADJUSTMENT at the gap law's ESTIMATED persistence (financial block); MEASURED NEED: loading 1 with none failed forward walls W1 and W3e (chains UF3-UF6)
+au_fr_rho = au_s_rho;   // ROW UF (R478): PARTIAL ADJUSTMENT at the gap law's PORTED persistence (the reference's rho_s, financial_block_report.txt; native fit 0.866; label corrected by ROW OE3, register 1.-1238); MEASURED NEED: loading 1 with none failed forward walls W1 and W3e (chains UF3-UF6)
 au_sp_rho = 0.3544026772756249;   // ROW UF (R478): ESTIMATED, the risk premium's AR(1) on its history (OLS through the origin; the root block)
 au_pd_on = 0;   // ROW LG (register 1.-1215): OFF, the leg has no reference-model counterpart; [superseded] 1   // ROW UF (R479): the private-demand leg, gap form
 au_pd_theta = 1.06434;   // ROW UF (R479): CALIBRATED on R0's own internal balance (stages/S11.md), % of real appreciation per 1 % shift of the consumption target
@@ -3224,7 +3227,7 @@ model;
 	diff(log(AU_M)) =  au_g_m/100+au_ecm_pac_m*(AU_M_O(-1)-log(AU_M(-1)))+au_m_pac_L1*(diff(log(AU_M(-1)))-au_g_m/100)+diff(AU_IAD_L)-AU_G_IAD+res_AU_M;
 
 	[blockname='',name='AU_M_O', rename='AU_M_tmp->AU_M_O']
-	AU_M_O =  res_AU_M_O+au_imp_tar_const+AU_IAD_L*au_m_abs+AU_RPM_NE_GAP*au_gamma_m_ne_w+AU_RPM_E_GAP*au_gamma_m_e_w+chi_m_cyc_w*AU_YHAT_NM_DEM(-1);
+	AU_M_O =  res_AU_M_O+au_imp_tar_const+au_imp_tar_shift*AU_M_SHIFT+AU_IAD_L*au_m_abs+AU_RPM_NE_GAP*au_gamma_m_ne_w+AU_RPM_E_GAP*au_gamma_m_e_w+chi_m_cyc_w*AU_YHAT_NM_DEM(-1);
 
 	[blockname='',name='AU_IAD_L']
 	AU_IAD_L =  w_iad_c*log(AU_HH_COR)+w_iad_ibnm*log(AU_IB_NM+AU_IB_AG*exp(AU_GSC))+w_iad_ibm*log(AU_IB_M)+w_iad_ih*log(AU_IH)+w_iad_g*log(AU_G)+w_iad_xres*log(AU_X_RES)+w_iad_xnr*log(AU_X_NR)+w_iad_xag*log(AU_X_AG)+w_iad_ig*log(AU_IG)+res_AU_IAD_L;

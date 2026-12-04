@@ -90,6 +90,7 @@ AU_IG          // M5 STEP B+C: the un-folded ig leg of the iad index
 // cherrypicks both, so aggregate() resolves them ENDOGENOUS in the joint model; trap 35/41).
 AU_PI_M_NE
 AU_PI_M_E
+AU_M_SHIFT   // ROW OE1 (c), programme OB, register 1.-1238: the import target's level step, 0 before 2022Q1 and 1 from it (fraction class: multiplies a log difference)
 res_AU_M
 res_AU_M_O
 res_AU_IAD_L
@@ -98,6 +99,7 @@ res_AU_IAD_E_L   // ROW MI6: zero on history BY CONSTRUCTION (build_dbase builds
 
 parameters
 au_imp_tar_const
+au_imp_tar_shift   // ROW OE1 (c), programme OB, register 1.-1238: the step, estimated with the constant (imports.m)
 au_m_o_drift
 au_m_o_ar_L1
 au_m_abs
@@ -128,6 +130,7 @@ mu_iad_xres mu_iad_xag iad_sx_res iad_sx_ag w_iad_xres w_iad_xnr w_iad_xag   // 
 ;
 
 au_imp_tar_const = 0.0;
+au_imp_tar_shift = 0.0;   // ROW OE1 (c), programme OB, register 1.-1238: placeholder, OVERWRITTEN by dyn_ols in imports.m
 au_m_o_drift     = 0.008;
 au_m_o_ar_L1     = 0.30;
 
@@ -297,7 +300,7 @@ model;
   [name='AU_IMP_TARGET', rename='AU_M_tmp->AU_M_O']
   // ⭐ ROW 3.5m (2026-09-15): production's RELATIVE IMPORT PRICES (:3008 ne, :3028 e) weighted by w_m_ne/w_m_e onto the one aggregate volume.
   // [superseded] + gamma_m_w*AU_S_GAP (the cyclical proxy, §1.-439).
-  AU_M_tmp = au_imp_tar_const + au_m_abs*AU_IAD_L + au_gamma_m_ne_w*AU_RPM_NE_GAP + au_gamma_m_e_w*AU_RPM_E_GAP
+  AU_M_tmp = au_imp_tar_const + au_imp_tar_shift*AU_M_SHIFT + au_m_abs*AU_IAD_L + au_gamma_m_ne_w*AU_RPM_NE_GAP + au_gamma_m_e_w*AU_RPM_E_GAP
            // ⭑⭑⭑ M6 STAGE 1: AU_YHAT_NM_DEM, production's own object at :3008
            // (chi_m_cyc*(yhat_nm_dem(-1)/w_qn_nm)); chi_m_cyc_w = 0.5/0.583 already folded.
            // The (-1) timing was ALREADY production's -- the M5E driver's claim that AUSPAC
