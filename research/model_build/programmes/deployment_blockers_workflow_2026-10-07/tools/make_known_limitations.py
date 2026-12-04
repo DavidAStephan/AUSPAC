@@ -26,6 +26,9 @@ def build():
     # PROGRAMME RV close (RV4, register §1.-1064): the newest re-score wins -- RV's, else RI's, else DB9.5's
     rs_rv = os.path.join(HERE, '..', '..', 'review_fixes_workflow_2026-10-27', 'evidence', 'rv4_close', 'READINESS_RESCORE.md')
     if os.path.isfile(rs_rv): rs = rs_rv
+    # PROGRAMME OB row OE4 (register §1.-1241): the open-economy row re-scored on OBOEL1 -- the newest re-score wins
+    rs_ob = os.path.join(HERE, '..', '..', 'open_economy_beliefs_2026-12-03', 'evidence', 'oe4', 'READINESS_RESCORE.md')
+    if os.path.isfile(rs_ob): rs = rs_ob
     rev = open(rs, encoding='utf-8').read() if os.path.exists(rs) else open(os.path.join(ROOT, 'research', 'audits_reviews', 'rba_deployment_readiness_review_2026-10-07', 'REVIEW.md'), encoding='utf-8').read()
     mat = rev[rev.find('| use |'):]; mat = mat[:mat.find('\n\n')].replace('(§3.2b)', '(REVIEW.md §3.2b)').replace('§3.2b', 'REVIEW.md §3.2b') if '(REVIEW.md' not in rev[rev.find('| use | verdict'):] else mat
     lad = os.path.join(ROOT, 'auspac', 'probes', 'scale_ladder_report.txt'); vr = 'not yet measured (DB4.6)'
@@ -66,7 +69,7 @@ register (`research/open project issues.md`); R-numbers are its recorded rulings
 ## 1. The standing disclosures ({len(disc)} lines, auspac/scenario/DISCLOSURES.txt)
 ''' + '\n'.join(disc) + f'''
 
-## 2. Readiness matrix (REVIEW.md §0, 2026-10-07; re-scored at DB9.5, RI.H and the RV4 close)
+## 2. Readiness matrix (REVIEW.md §0, 2026-10-07; re-scored at DB9.5, RI.H and the RV4 close; its open-economy row at programme OB's OE4)
 {mat}
 
 Parked items of the register's §4 (deliberately not started; each has a scope note there):

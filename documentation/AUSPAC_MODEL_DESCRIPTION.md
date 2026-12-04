@@ -1253,7 +1253,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_dis_tax` | -0.39678511 | LAUNCH/NORMALISATION | new |  |
 | `au_dwl_scale` | 1 | TYPED/SWITCH | no |  |
 | `au_dwl_tar_const` | -5.26734662 | LAUNCH/NORMALISATION | yes |  |
-| `au_ecm_pac_binv` | 0.08 | CALIBRATED | yes |  |
+| `au_ecm_pac_binv` | 0.08 | ESTIMATED-AU | yes |  |
 | `au_ecm_pac_consumption` | 0.12 | CALIBRATED | yes |  |
 | `au_ecm_pac_g` | 0.05 | PORTED | no | b0_g |
 | `au_ecm_pac_ih` | 0.15 | ESTIMATED-AU | yes |  |

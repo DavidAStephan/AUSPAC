@@ -350,7 +350,7 @@ fprintf(fid, '\nCALIBRATED (ROW SP.K4, R242-R244 -- FR-BDF 2026''s accelerator; 
 fprintf(fid, '  %-24s = %+.10f   (on dlog(C+I_H+G+I_G+X) - au_g_ib/100; the SP.K4 Tier 0 full-sample estimate, history trend 0.77 %%/q, t 2.20;\n', 'au_binv_df', pval('au_binv_df'));
 fprintf(fid, '                              significant only with 2020-21 in; ex-2020/21 every form is insignificant)\n');
 fprintf(fid, '  %-24s = %+.10f   (R242: the ported lambda_kacc 0.05 rejected, AU estimate -0.035 t -2.35 wrong-signed)\n', 'au_binv_kacc', pval('au_binv_kacc'));
-fprintf(fid, '  %-24s = %+.10f   (ROW SP.K6b, R250: top of the AU PAC-consistent interval 0.002..0.070 with L1 0.33; FR-BDF''s 0.096 rejected, LR 8.5)\n', 'au_ecm_pac_binv', pval('au_ecm_pac_binv'));
+fprintf(fid, '  %-24s = %+.10f   (ESTIMATED since ROW BV3, programme OB, register 1.-1240: the form K profile optimum on belief core set A, LR against zero 4.77, set 0.020..0.150; was ROW SP.K6b''s calibrated 0.07, R250)\n', 'au_ecm_pac_binv', pval('au_ecm_pac_binv'));
 fprintf(fid, 'imposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   the ll component''s target weight, 1 BY CONSTRUCTION; a NAMED parameter so\n', 'au_binv_hat_w', pval('au_binv_hat_w'));
 fprintf(fid, '       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).\n');
