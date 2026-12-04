@@ -1,6 +1,8 @@
 # AUSPAC: A Multi-Industry Semi-Structural Model of the Australian Economy
 
-RDP 2026-XX (abridged)
+David Stephan
+
+December 2026 (abridged)
 
 ## Abstract
 
