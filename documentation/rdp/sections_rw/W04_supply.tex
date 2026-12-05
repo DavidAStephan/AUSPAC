@@ -1,0 +1,101 @@
+%% RW-SKELETON (programme RW Stage 3) -- replace the PENDING blocks; delete this line when the section is drafted.
+\section{Supply: Production and the Industry Structure}
+\label{sec:rw_supply}
+
+% PENDING 4: 4 crosswalk unit(s) move here --
+%   sections/S04_supply.tex:23-24 heading {sec:dd_supply} -- Section heading: Supply Side and Potential Output
+%   sections/S04_supply.tex:26-34 paragraph [HANDTYPED] -- Supply block determines potential, trend employment/NAIRU, five-way partition; no PAC host; same in all regimes; sixty-four equations
+%   sections/S04_supply.tex:36-40 paragraph -- Potential is CES in total capital and trend effective labour; capital endogenous, potential reads actual capital; trends exogenous
+%   main.tex:60 input -- Input S04_supply.
+
+\subsection{Notation and the Five-way Partition of Value Added}
+\label{sec:rw_supply_partition}
+
+% PENDING 4.1: 6 crosswalk unit(s) move here --
+%   sections/S04_supply.tex:208-212 heading {sec:dd_supply_sectors} -- Subsection: The Five-Way Industry Partition
+%   sections/S04_supply.tex:213-218 paragraph -- Real GVA partitioned into mining, non-mining market, non-market, dwellings, agriculture; non-mining market is the residual; add-factors
+%   sections/S02_overview.tex:171-197 table {tab:dd_overview_gva} [HANDTYPED] -- Five-way partition weights and how value added is set per sector
+%   sections/S02_overview.tex:199-201 paragraph -- Defining closure: non-mining market VA is the residual of expenditure GDP
+%   sections/S02_overview.tex:202-205 equation {eq:dd_overview_qnm} -- Q_nm = Y_E less taxes, discrepancy and four other sectors
+%   sections/S02_overview.tex:206-236 paragraph [HANDTYPED] -- Identity consequences: mining output reaches GDP via exports/inventories, farm stock, non-additivity, three market-activity measures and which host reads each
+\input{tables/gen_supply_partition}
+
+\subsection{Technology: the CES Core, Factor Demands and Capital}
+\label{sec:rw_supply_tech}
+
+% PENDING 4.2: 21 crosswalk unit(s) move here --
+%   sections/S04_supply.tex:114-117 heading {sec:dd_supply_capital} -- Subsection: Capital Stocks
+%   sections/S04_supply.tex:119-127 equation {eq:dd_supply_capital} -- Perpetual-inventory laws for non-mining, farm, mining, dwelling and total capital
+%   sections/S04_supply.tex:128-140 paragraph [HANDTYPED] -- Investment hosts, farm flow scaled by e^gsc, depreciation 0.0134 and 0.00718, ABS June benchmarks, stocks entering potential
+%   sections/S04_supply.tex:141-146 equation {eq:dd_supply_km} -- Mining capital growth law linearised around balanced growth
+%   sections/S04_supply.tex:147-154 paragraph [HANDTYPED] -- delta_m 0.0154, g_km 0.5537, residual zero in simulation; linearisation error unmeasured; mining capital feeds mining investment
+%   sections/S04_supply.tex:156-159 heading {sec:dd_supply_ces} -- Subsection: The CES Technology and Potential Output
+%   sections/S04_supply.tex:161-168 equation {eq:dd_supply_ces} -- Normalised CES potential output and output gap definition
+%   sections/S04_supply.tex:169-182 paragraph [HANDTYPED] -- Labour-augmenting technology; sigma 0.5366, alpha 0.35 imposed from reference; pair applied to total capital; sensitivity not established
+%   sections/S04_supply.tex:184-199 paragraph [HANDTYPED] -- Level constant gamma_l -2.4698 as normalisation, base quarter, efficiency inversion, history of output gap, gate wall
+%   sections/S04_supply.tex:220-220 heading -- Paragraph heading: Mining
+%   sections/S04_supply.tex:221-226 equation {eq:dd_supply_mining,eq:dd_supply_qmgap} -- Mining output: capacity cycle with time-to-build, labour leg, utilisation gap
+%   sections/S04_supply.tex:227-245 paragraph [HANDTYPED] -- Time-to-build weights, kappa 0.51, chi 0.49, psi_qm 0, world activity 0.1987, rho 0.6352; China-specific shock limit; commodity price law lambda 0.1
+%   sections/S04_supply.tex:247-247 heading -- Paragraph heading: Ownership of dwellings and agriculture
+%   sections/S04_supply.tex:248-254 equation {eq:dd_supply_dwag} -- Dwelling and agriculture output equations and gap laws
+%   sections/S04_supply.tex:255-258 paragraph [HANDTYPED] -- kappa_qh=1 imposed (reference 0.95), rho_dw 0.945, beta 0.053, rho_ag 0.6766 ported
+%   sections/S04_supply.tex:260-267 paragraph [HANDTYPED] -- Non-market sector: output equals demand content; separate gap state with estimated persistence 0.136 and loading -0.256
+%   sections/S04_supply.tex:269-272 paragraph -- Non-mining market VA is the residual of expenditure GDP; potential is CES on non-mining stock plus world-demand leg
+%   sections/S04_supply.tex:273-279 equation {eq:dd_supply_qnm,eq:dd_supply_qnnm,eq:dd_supply_ynmdem} -- Residual market VA, market potential CES, market effective labour, market demand gap
+%   sections/S04_supply.tex:280-308 paragraph [HANDTYPED] -- Market effective labour netting other sectors' heads; k0 -0.8506; world-demand leg kappa_xq 0.24, rho_w 0.9; history vs shock asymmetry; weight 0.583
+%   sections/S04_supply.tex:599-603 paragraph -- Sector employment shares and VA weight constant; structural change appears as add-factors; CES pair applied to total capital unmeasured
+%   sections/S04_supply.tex:605-608 heading {sec:dd_supply_reference} -- Subsection: Relation to the Feature Reference
+
+\subsection{Trend Labour Input}
+\label{sec:rw_supply_labour}
+
+% PENDING 4.3: 12 crosswalk unit(s) move here --
+%   sections/S04_supply.tex:42-44 heading {sec:dd_supply_labour} -- Subsection: Trend Labour Input, the NAIRU and the Unemployment Gap
+%   sections/S04_supply.tex:47-51 paragraph -- Defines trend labour force, trend hours, efficiency, trend effective labour and trend employment
+%   sections/S04_supply.tex:52-56 equation {eq:dd_supply_els} -- Trend effective labour and trend employment with exact employment-rate margin
+%   sections/S04_supply.tex:57-59 paragraph -- Trend productivity per head read by wage and price blocks; exact logarithm margin
+%   sections/S04_supply.tex:61-62 paragraph -- Effective NAIRU is data trend plus stationary gap
+%   sections/S04_supply.tex:62-66 equation {eq:dd_supply_nairu} -- NAIRU as HP trend plus AR(1) gap
+%   sections/S04_supply.tex:67-81 paragraph [HANDTYPED] -- HP trend lambda 1e5, rho 0.97; two structural NAIRU constructions failed; end-point problem and real-time revision caveats
+%   sections/S04_supply.tex:106-112 paragraph -- Cyclical split heads vs hours enters via employment block; hours-per-worker law; trend participation/hours gaps ported but not wired
+%   sections/S04_supply.tex:310-312 heading -- Paragraph heading: Sector employment, lead-in text
+%   sections/S04_supply.tex:312-316 equation {eq:dd_supply_emp} -- Leaf-sector employment as share of trend employment with intensity term; market trend employment
+%   sections/S04_supply.tex:317-325 paragraph -- Intensity terms, non-market unit long-run elasticity, ABS Labour Account shares, market employment from total market hours
+%   sections/S04_supply.tex:579-582 paragraph -- NAIRU is a statistical trend; both structural constructions degenerate; end-point revision
+
+\subsection{Potential Output, Gaps and Aggregation}
+\label{sec:rw_supply_potential}
+
+% PENDING 4.4: 15 crosswalk unit(s) move here --
+%   sections/S04_supply.tex:83-84 paragraph -- Unemployment gap is an accounting identity, not an estimated Okun law
+%   sections/S04_supply.tex:85-90 equation {eq:dd_supply_ugap,eq:dd_supply_lfp} -- Unemployment gap identity and participation gap law
+%   sections/S04_supply.tex:91-104 paragraph [HANDTYPED] -- First-order form, calibrated phi_lfp 0.5, rho 0.85, alpha -0.15, history residual max 0.87 sd 0.35, readers of the u-gap
+%   sections/S04_supply.tex:201-206 paragraph -- Trend productivity per worker; readers of potential output and of the output gap
+%   sections/S04_supply.tex:327-330 heading {sec:dd_supply_identities} -- Subsection: The Identities that Aggregate Value Added
+%   sections/S04_supply.tex:332-336 paragraph -- Expenditure GDP composition; three exogenous levels scaled by common factor
+%   sections/S04_supply.tex:337-340 equation {eq:dd_supply_gsc} -- Scale factor e^gsc from efficiency plus trend labour supply relative to no-shock path
+%   sections/S04_supply.tex:341-351 paragraph [HANDTYPED] -- Scale factor omits employment-rate margin; inventory change identity, lambda_iv 0.2553, psi_iv 0.1978; farm inventories
+%   sections/S04_supply.tex:352-355 equation {eq:dd_supply_ags} -- In-transit farm stock law
+%   sections/S04_supply.tex:356-366 paragraph [HANDTYPED] -- Farm stock run-down delta 0.48 calibrated; timing not total; double deduction caveat
+%   sections/S04_supply.tex:366-371 equation {eq:dd_supply_wedge} -- Partition wedge: net taxes on products plus statistical discrepancy
+%   sections/S04_supply.tex:372-405 paragraph -- Net taxes by IO weights, zero real discrepancy on projection, nominal layer, ABS benchmark construction, nominal GDP not benchmarked, income side identities, GOS broader than NA
+%   sections/S04_supply.tex:595-599 paragraph -- Farm harvest stock, market-sector margin (disclosure 26), nominal paths beyond ten years (5), non-positive residual demand launch (27)
+%   sections/S02_overview.tex:110-113 equation {eq:dd_overview_ygap} -- Output gap = ln expenditure GDP minus potential
+%   sections/S02_overview.tex:114-116 paragraph -- Definition of expenditure GDP components
+
+\subsection{Long-run Output and the Balanced-growth Path}
+\label{sec:rw_supply_bgp}
+
+% PENDING 4.5: 1 crosswalk unit(s) move here --
+%   sections/S04_supply.tex:407-415 paragraph [STALE] [HANDTYPED] -- Sector probe on no-shock path: real shares 10.6/54.3/17.8/8.7/2.2, wedge 6.4, adding-up residuals, nominal share drift
+
+\subsection{Provenance of the Supply Coefficients}
+\label{sec:rw_supply_prov}
+
+% PENDING 4.6: 3 crosswalk unit(s) move here --
+%   sections/S04_supply.tex:417-421 heading {sec:dd_supply_provenance} -- Subsection: Provenance of the Supply Coefficients
+%   sections/S04_supply.tex:422-438 paragraph [HANDTYPED] -- Which supply coefficients are imposed, ported, estimated (non-market gap OLS, 126 quarters, adoption rule |t|>2), calibrated; coefficient policy
+%   sections/S04_supply.tex:440-479 table {tab:dd_supply_params} [HANDTYPED] -- Table of supply coefficients with names, values and provenance class
+\input{tables/gen_supply_params}
+
+\FloatBarrier

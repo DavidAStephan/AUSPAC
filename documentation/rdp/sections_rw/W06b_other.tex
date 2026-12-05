@@ -1,0 +1,137 @@
+%% RW-SKELETON (programme RW Stage 3) -- replace the PENDING blocks; delete this line when the section is drafted.
+\subsection{The Financial Block}
+\label{sec:rw_other_fin}
+
+% PENDING 6.4: 67 crosswalk unit(s) move here --
+%   sections/S02_overview.tex:133-135 paragraph [HANDTYPED] -- Nominal anchor to inflation target 0.625 per cent a quarter; perceived trend inflation adapts to CPI inflation
+%   sections/S02_overview.tex:136-141 equation {eq:dd_overview_pibar} -- Perceived trend inflation law with lambda and omega
+%   sections/S02_overview.tex:332-337 equation {eq:dd_overview_rule} -- Policy rule: partial adjustment on lagged inflation gap and unemployment gap
+%   sections/S02_overview.tex:338-348 paragraph [HANDTYPED] -- Rule parameters rho 0.92, phi_pi 0.0815, phi_u -0.0273; calibration rejected at 5 per cent; fixed neutral rate; ten-year rate
+%   sections/S02_overview.tex:350-367 paragraph [STALE] [HANDTYPED] -- Real exchange rate equilibrium plus gap: commodity trend two-part, trade term 0.186, persistence 0.775, risk premium 0.354, no NFA or absorption term, costs
+%   sections/S11_properties.tex:246-249 equation -- Opening sentence and displayed inertial policy rule on lagged inflation and unemployment gaps, line 2585 of the joint model.
+%   sections/S11_properties.tex:250-259 paragraph [HANDTYPED] -- Rule variables, coefficients (rho 0.92, 0.0815, -0.0273), inflation anchor weights, definition of the +100 bp shock with belief partner.
+%   sections/S08_prices.tex:528-530 heading {sec:dd_prices_fx} -- Subsection: The nominal exchange rate
+%   sections/S08_prices.tex:532-534 paragraph -- Financial block determines real exchange-rate gap; price block converts to nominal effective level
+%   sections/S08_prices.tex:535-539 equation {eq:dd_prices_fx} -- Nominal effective rate level from real gap, de-drifted price and foreign competitor price
+%   sections/S08_prices.tex:540-544 paragraph -- Real rate moves one for one with equilibrium plus gap; no separate PPP correction
+%   sections/S08_prices.tex:545-548 equation {eq:dd_prices_fuel} -- A$ fuel price from US-dollar real fuel price at total real exchange rate
+%   sections/S08_prices.tex:549-556 paragraph -- US-dollar fuel price is real; foreign price rise leaves A$ fuel unchanged; scenario conditions the real gap
+%   sections/S09_trade.tex:37-39 paragraph -- Unit conventions: S_GAP in per cent, negative is appreciation, log volumes fractions, /100 bridges
+%   sections/S09_trade.tex:340-342 heading {sec:dd_trade_fx} -- Subsection: The exchange rate
+%   sections/S09_trade.tex:344-350 paragraph -- Real gap as FR-BDF UIP benchmark discounted (Gali), partial adjustment as RBA ECM, commodity leg and premium
+%   sections/S09_trade.tex:351-357 equation {eq:dd_trade_sgap,eq:dd_trade_sprem} -- Real exchange-rate gap law and premium AR
+%   sections/S09_trade.tex:359-366 paragraph [STALE] [HANDTYPED] -- PV definition; persistence 0.775 is reference value held as calibration; free fits 0.87 to 0.98; belief partner carries same value
+%   sections/S09_trade.tex:367-375 paragraph [STALE] [HANDTYPED] -- Commodity-cycle loading 3, zero on history, scenario example, historical commodity moves are trend moves
+%   sections/S09_trade.tex:376-385 paragraph [HANDTYPED] -- Premium persistence 0.3544 estimated; interest-leg loading rejected but kept; no inflation, NFA or long-rate legs
+%   sections/S09_trade.tex:387-390 heading -- Paragraph heading: Expectations, real interest differential and belief partner, with lead-in
+%   sections/S09_trade.tex:390-394 equation {eq:dd_trade_pvfrb} -- Forward recursion of real interest differential, discount 0.92
+%   sections/S09_trade.tex:396-416 paragraph [STALE] [HANDTYPED] -- Gap-form terms, R0 literals from reference belief companion, loadings 6.24, belief partner b^s persistence 0.775
+%   sections/S09_trade.tex:418-421 paragraph -- Heading The equilibrium rate; equilibrium real rate is two-part commodity trend plus trade term
+%   sections/S09_trade.tex:422-431 equation {eq:dd_trade_sbar,eq:dd_trade_pcib,eq:dd_trade_feer} -- Equilibrium real rate, slow commodity smooth, FEER leg
+%   sections/S09_trade.tex:433-448 paragraph [HANDTYPED] -- Two-part commodity law parameters 0.214, 0.944, 0.1856; long-run elasticity 0.40 vs RBA 0.60-0.98; calibrated internal-balance
+%   sections/S09_trade.tex:450-454 paragraph -- FEER trade term: world demand de-drifted against relative effective labour, references fixed on projection
+%   sections/S09_trade.tex:455-458 paragraph [STALE] [HANDTYPED] -- theta_feer 0.5895 calibrated from reference trade elasticities (comment plus lead-in)
+%   sections/S09_trade.tex:459-464 equation {eq:dd_trade_feer_theta} -- FEER coefficient formula from trade elasticities
+%   sections/S09_trade.tex:466-477 paragraph [STALE] [HANDTYPED] -- Elasticity values, Marshall-Lerner condition, alternative 0.6748, rho_wdrcap 0.9, global productivity leaves rate unchanged
+%   sections/S09_trade.tex:479-485 paragraph [HANDTYPED] -- Mining-output trend term weight omega_qm 0.186 calibrated, zero on standard shocks
+%   sections/S09_trade.tex:487-492 paragraph -- Four zero-weight legs, follows FR-BDF/ECB-BASE/RBA, standing unemployment gap cost, ECB-BASE constant equilibrium rate
+%   sections/S09_trade.tex:494-496 paragraph -- Heading The nominal rate; e_t is level at which price-deflated real rate equals gap law (lead-in)
+%   sections/S09_trade.tex:497-502 equation {eq:dd_trade_e} -- Nominal effective exchange rate identity
+%   sections/S09_trade.tex:504-513 paragraph [HANDTYPED] -- Real and nominal rates one object in simulation, history drifts 11 points, scenario conditions real gap
+%   sections/S10_fiscal_monetary.tex:342-344 heading {sec:dd_fiscal_monetary_policy} -- Subsection: Monetary Policy
+%   sections/S10_fiscal_monetary.tex:346-347 heading {sec:dd_fiscal_monetary_rule} -- Subsubsection: The policy rule
+%   sections/S10_fiscal_monetary.tex:349-351 paragraph -- Policy-rate gap partial-adjustment rule on inflation and unemployment gaps, MARTIN convention
+%   sections/S10_fiscal_monetary.tex:352-355 equation {eq:dd_fiscal_monetary_taylor} -- Policy rule
+%   sections/S10_fiscal_monetary.tex:356-369 paragraph [HANDTYPED] -- Calibrated smoothing 0.92 vs estimate 0.960, long-run responses 1.02 and -0.34, estimate excluding lower bound 0.9435
+%   sections/S10_fiscal_monetary.tex:370-380 paragraph -- Slack leg sign, inflation gap against target path, gap against anchor for other readers; DISCLOSE comment
+%   sections/S10_fiscal_monetary.tex:381-388 equation {eq:dd_fiscal_monetary_iau} -- Policy rate level and nominal neutral anchor
+%   sections/S10_fiscal_monetary.tex:390-405 paragraph [HANDTYPED] -- Provenance: smoothing 0.9600, inflation weight 0.0407, unemployment weight carried from reference, anchor tests, two-sided gap
+%   sections/S10_fiscal_monetary.tex:409-440 table {tab:dd_fiscal_monetary_smoothing} [STALE] [HANDTYPED] -- Policy-rate smoothing sensitivity and response to 100bp rise at four smoothing values
+%   sections/S10_fiscal_monetary.tex:445-469 paragraph [HANDTYPED] -- Long-run properties: Taylor response 1.02, no neutral-rate term, nominal stability, scenario tool refuses rule changes
+%   sections/S10_fiscal_monetary.tex:471-480 paragraph [STALE] -- Expectations of the rule in R0, MCE, HY: belief VAR, live gap, optimal-control mode
+%   sections/S10_fiscal_monetary.tex:482-483 heading {sec:dd_fiscal_monetary_anchor} -- Subsubsection: The inflation anchor
+%   sections/S10_fiscal_monetary.tex:485-486 paragraph -- Anchor adapts slowly to realised inflation around target
+%   sections/S10_fiscal_monetary.tex:486-493 equation {eq:dd_fiscal_monetary_pibar} -- Perceived inflation anchor and effective target
+%   sections/S10_fiscal_monetary.tex:494-502 paragraph [HANDTYPED] -- Anchor parameters 0.93, 0.30, 0.625 ported; timing of target change
+%   sections/S10_fiscal_monetary.tex:504-506 heading {sec:dd_fiscal_monetary_financial} -- Subsection: Financial Conditions
+%   sections/S10_fiscal_monetary.tex:508-509 heading {sec:dd_fiscal_monetary_tenyear} -- Subsubsection: The ten-year yield
+%   sections/S10_fiscal_monetary.tex:511-513 paragraph [STALE] [HANDTYPED] -- Ten-year yield is expected policy path plus term premium; R0 uses belief present value at discount 0.97
+%   sections/S10_fiscal_monetary.tex:514-519 equation {eq:dd_fiscal_monetary_i10y_r0} [STALE] [HANDTYPED] -- R0 ten-year yield on present value of policy rate
+%   sections/S10_fiscal_monetary.tex:521-529 paragraph [STALE] [HANDTYPED] -- Belief states and loadings; yield moves in rate-shock quarter by 0.23; MCE and HY expectations hypothesis
+%   sections/S10_fiscal_monetary.tex:530-533 equation {eq:dd_fiscal_monetary_i10y_fwd} -- Forward-regime ten-year yield as forty-quarter average
+%   sections/S10_fiscal_monetary.tex:535-536 paragraph [HANDTYPED] -- Forty-quarter average of decaying impulse about 0.30 of the impulse
+%   sections/S10_fiscal_monetary.tex:537-540 equation {eq:dd_fiscal_monetary_tp} -- Term premium law
+%   sections/S10_fiscal_monetary.tex:541-547 paragraph [HANDTYPED] -- Term premium coefficients ported 0.8807, 0.3, 0; yield readers; exchange rate does not read it
+%   sections/S10_fiscal_monetary.tex:549-550 heading {sec:dd_fiscal_monetary_mortgage} -- Subsubsection: Bank and equity rates
+%   sections/S10_fiscal_monetary.tex:552-554 paragraph -- Mortgage rate follows policy-rate level with full pass-through and spread
+%   sections/S10_fiscal_monetary.tex:555-558 equation {eq:dd_fiscal_monetary_ilh} -- Mortgage rate law
+%   sections/S10_fiscal_monetary.tex:559-574 paragraph [HANDTYPED] -- Mortgage coefficients ported; deposit and equity rates; household interest flows; credit spreads read by nothing
+%   sections/S10_fiscal_monetary.tex:607-608 heading {sec:dd_fiscal_monetary_us} -- Subsubsection: United States rates
+%   sections/S10_fiscal_monetary.tex:610-616 paragraph [HANDTYPED] -- US inflation autoregression and US policy rule anchors
+%   sections/S10_fiscal_monetary.tex:617-620 equation {eq:dd_fiscal_monetary_ius} -- US policy rate rule
+%   sections/S10_fiscal_monetary.tex:621-633 paragraph [HANDTYPED] -- US coefficients 0.2108 estimated, 1.5 imposed at Taylor principle versus reference 0.5; DISCLOSE comment; US term premium
+
+\subsection{Fiscal Policy and Public Finances}
+\label{sec:rw_other_fiscal}
+
+% PENDING 6.5: 33 crosswalk unit(s) move here --
+%   sections/S10_fiscal_monetary.tex:16-17 heading {sec:dd_fiscal_monetary} -- Section heading: Fiscal and Monetary Policy
+%   sections/S10_fiscal_monetary.tex:19-39 paragraph [HANDTYPED] -- Overview of fiscal, policy and financial blocks, equation counts, none PAC hosts, expectations in ten-year yield only
+%   sections/S10_fiscal_monetary.tex:41-71 table {tab:dd_fiscal_monetary_notation} -- Notation table for fiscal, policy and financial blocks mapped to model names
+%   sections/S10_fiscal_monetary.tex:73-75 heading {sec:dd_fiscal_monetary_fiscal} -- Subsection: Fiscal Policy
+%   sections/S10_fiscal_monetary.tex:77-78 heading {sec:dd_fiscal_monetary_gc} -- Subsubsection: Government consumption
+%   sections/S10_fiscal_monetary.tex:80-82 paragraph -- Government consumption as policy instrument with error-correction to a share-stable target
+%   sections/S10_fiscal_monetary.tex:83-87 equation {eq:dd_fiscal_monetary_g} -- Government consumption ECM
+%   sections/S10_fiscal_monetary.tex:88-92 paragraph -- Target is constant plus potential anchor with unit elasticity imposed; anchor nets out relative potential change
+%   sections/S10_fiscal_monetary.tex:93-98 equation {eq:dd_fiscal_monetary_gctarget} -- Government consumption anchor with netting of non-market wedge
+%   sections/S10_fiscal_monetary.tex:99-113 paragraph [HANDTYPED] -- Non-market potential growth, composition weight, drifts equal 0.5537, no output-gap leg, stabilisers in budget
+%   sections/S10_fiscal_monetary.tex:115-128 paragraph [HANDTYPED] -- Speed 0.05 carried, data reject it; momentum zero; shock scaled to 1 per cent GDP; persistence not compared; NARROW comment
+%   sections/S10_fiscal_monetary.tex:130-131 heading {sec:dd_fiscal_monetary_ig} -- Subsubsection: Public investment and public capital
+%   sections/S10_fiscal_monetary.tex:133-134 paragraph -- Public investment follows same form toward anchor of aggregate potential growth
+%   sections/S10_fiscal_monetary.tex:135-139 equation {eq:dd_fiscal_monetary_ig} -- Public investment ECM
+%   sections/S10_fiscal_monetary.tex:140-154 paragraph [HANDTYPED] -- Speeds estimated (0.435, -0.137), trend in fit excluded from simulated law, momentum exception, perpetual inventory
+%   sections/S10_fiscal_monetary.tex:155-159 equation {eq:dd_fiscal_monetary_kg} -- Public capital growth-rate law relative to trend
+%   sections/S10_fiscal_monetary.tex:160-170 paragraph [HANDTYPED] -- Depreciation 0.01229 ported, linearisation accuracy, growth rates equal on projection, public capital enters non-market potential
+%   sections/S10_fiscal_monetary.tex:171-175 equation {eq:dd_fiscal_monetary_ystarnmk} -- Non-market potential growth with public capital at cost share
+%   sections/S10_fiscal_monetary.tex:176-190 paragraph [HANDTYPED] -- Non-market trend shock; level cancels from non-market value added; public capital no direct supply effect; two measures differ
+%   sections/S10_fiscal_monetary.tex:191-192 paragraph -- Data limit: public investment one quarter late in database (disclosure 27)
+%   sections/S10_fiscal_monetary.tex:194-195 heading {sec:dd_fiscal_monetary_debt} -- Subsubsection: Taxes, transfers and the debt rule
+%   sections/S10_fiscal_monetary.tex:197-201 paragraph -- Government sector ported in deviation form; net transfer-rate gap follows FR-BDF debt-stabilising rule
+%   sections/S10_fiscal_monetary.tex:202-206 equation {eq:dd_fiscal_monetary_taug} -- Debt-stabilising transfer-rate rule
+%   sections/S10_fiscal_monetary.tex:207-212 paragraph [HANDTYPED] -- Rule coefficients ported 0.1, 0.1, 0.05, 0.25; closes half a deficit in two years
+%   sections/S10_fiscal_monetary.tex:213-221 equation {eq:dd_fiscal_monetary_bg} -- Government net lending identity
+%   sections/S10_fiscal_monetary.tex:222-226 equation {eq:dd_fiscal_monetary_wg} -- Government net-worth gap accumulation
+%   sections/S10_fiscal_monetary.tex:227-232 paragraph -- History of net lending, net financial position, transfers; residuals zero in simulation
+%   sections/S10_fiscal_monetary.tex:234-262 paragraph [HANDTYPED] -- Spending term shares, reference output-gap leg zero, interest term, tax-rate gaps, budget semi-elasticity 0.44
+%   sections/S10_fiscal_monetary.tex:264-271 paragraph -- Resource revenue and its twin stabiliser; windfall reaches households once via transfer income
+%   sections/S10_fiscal_monetary.tex:272-278 equation {eq:dd_fiscal_monetary_trh} -- Real household transfer-income gap
+%   sections/S10_fiscal_monetary.tex:279-293 paragraph [HANDTYPED] -- Pass-through 0.743 derived, timing mismatch, income-tax leg zero, fiscal consolidation reaches spending through income
+%   sections/S10_fiscal_monetary.tex:295-308 paragraph [HANDTYPED] -- Unread sovereign premium, fourth-sector balance zero, government interest paid to no private account, omission disclosed
+%   main.tex:66 input -- Input S10_fiscal_monetary.
+
+\subsection{Accounting Framework, Income Accounts and the External Position}
+\label{sec:rw_other_acc}
+
+% PENDING 6.6: 15 crosswalk unit(s) move here --
+%   sections/S09_trade.tex:226-228 heading {sec:dd_trade_external} -- Subsection: The external position
+%   sections/S09_trade.tex:230-234 paragraph -- Trade-balance gap defined as export and import target gaps plus commodity and foreign-owner valuation
+%   sections/S09_trade.tex:235-242 equation {eq:dd_trade_tb} -- Trade-balance gap equation
+%   sections/S09_trade.tex:244-248 paragraph -- Share definitions; gap reported but not accumulated; nominal trade balance against reference path
+%   sections/S09_trade.tex:250-253 equation {eq:dd_trade_tbeff} -- Effective trade-balance flow
+%   sections/S09_trade.tex:255-258 paragraph -- Flow equals nominal balance less reference path; primary-income outflow gap introduced
+%   sections/S09_trade.tex:259-268 equation {eq:dd_trade_inc} -- Primary-income outflow gap: foreign mining owners plus net interest
+%   sections/S09_trade.tex:270-283 paragraph [HANDTYPED] -- Definitions of commodity AUD price, owners' share, depreciation 0.0154, company-tax pass, current-account gap
+%   sections/S09_trade.tex:284-288 equation {eq:dd_trade_nfa} -- NFA ratio law of motion with dilution and revaluation
+%   sections/S09_trade.tex:290-294 paragraph -- History of external accounts, NFA anchor decay
+%   sections/S09_trade.tex:295-298 equation {eq:dd_trade_nfabar} -- NFA anchor law
+%   sections/S09_trade.tex:300-307 paragraph -- Commodity terms cancel from accumulated flows; direct accounting effect of commodity rise (disclosure 63)
+%   sections/S09_trade.tex:308-313 paragraph [STALE] [HANDTYPED] -- Dilution 0.0118 and ported coefficients for NFA accounts, tax and royalty rates
+%   sections/S09_trade.tex:315-321 paragraph [HANDTYPED] -- Linearisation of external accounts omits level effects; consumption target is the only reader of the stock
+%   sections/S09_trade.tex:323-338 paragraph [STALE] [HANDTYPED] -- Two forces pull NFA back; slow external balance; Q200/Q400 values on older model; beyond ten years not fit for use
+
+\subsection{Trends and Exogenous Processes}
+\label{sec:rw_other_trends}
+
+% PENDING 6.7: no crosswalk unit moves here; draft new text from the generated fragments and the model.
+
+\FloatBarrier

@@ -1,0 +1,135 @@
+%% RW-SKELETON (programme RW Stage 3) -- replace the PENDING blocks; delete this line when the section is drafted.
+
+% PENDING 5: 2 crosswalk unit(s) move here --
+%   sections/S05_households.tex:14-15 heading {sec:dd_households} -- Section heading: Households
+%   sections/S06_investment.tex:16-17 heading {sec:dd_investment} -- Section heading: Business Investment
+
+\subsection{The Non-mining Value-added Price}
+\label{sec:rw_pac_pq}
+
+\paragraph{Variables.}
+% PENDING 5.1-vars: 1 crosswalk unit(s) move here --
+%   sections/S08_prices.tex:56-70 paragraph -- The observable: VA price built by Denton-Cholette benchmarking of ABS 5204 to 5206; last four quarters extension
+\input{tables/gen_vars_pq}
+
+\paragraph{Target.}
+% PENDING 5.1-target: 12 crosswalk unit(s) move here --
+%   sections/S08_prices.tex:39-46 paragraph -- Two organising features: markup over trend ULC (FR-BDF), deflators on FR-BDF templates; both disclosed
+%   sections/S08_prices.tex:52-54 heading {sec:dd_prices_host} -- Subsection: the non-mining value-added price host
+%   sections/S08_prices.tex:72-75 paragraph [HANDTYPED] -- Target: markup over trend ULC; inflation target 0.625 per quarter
+%   sections/S08_prices.tex:76-79 equation {eq:dd_prices_cyc,eq:dd_prices_o,eq:dd_prices_target} -- De-drifted cycle c, long-run price o from W/prod net of capital deepening, target with belief component
+%   sections/S08_prices.tex:81-92 paragraph -- Definitions of c, o, target; real-wage measure is negative markup gap; dd and dl kinds in PAC taxonomy
+%   sections/S08_prices.tex:94-94 paragraph [STALE] -- Belief component is the reference's auxiliary equation for desired VA-price inflation
+%   sections/S08_prices.tex:95-99 equation {eq:dd_prices_hat} [STALE] -- Belief component AR with output, rate, inflation, unemployment, wage-gap and GST states
+%   sections/S08_prices.tex:100-102 paragraph -- Definitions of states entering the belief equation
+%   sections/S08_prices.tex:103-106 equation {eq:dd_prices_piw} -- Wage-inflation gap at trend productivity relative to target path
+%   sections/S08_prices.tex:107-117 paragraph [STALE] [HANDTYPED] -- Residual on wage gap; belief coefficients phi_h 0.334, a_w 0.4367 etc.; unit-class bridges; wage gap dominates
+%   sections/S08_prices.tex:233-253 paragraph [STALE] -- What the data say about the markup target and speed: mixed cointegration evidence, native speed half of FR-BDF, price level not anchored
+%   main.tex:64 input -- Input S08_prices.
+
+\paragraph{Short-run equation.}
+% PENDING 5.1-shortrun: 7 crosswalk unit(s) move here --
+%   sections/S08_prices.tex:119-120 paragraph -- The adjustment equation: host equation follows
+%   sections/S08_prices.tex:121-129 equation {eq:dd_prices_host} -- VA price PAC equation: PV terms, EC, lag, growth neutrality, ULC, target anchor, RER, demand, user-cost legs
+%   sections/S08_prices.tex:130-142 paragraph [HANDTYPED] -- Host terms; FR-BDF inflation-anchor term a_tar 0.382 derived; homogeneity in R0 and MCE; ULC leg imposed zero
+%   sections/S08_prices.tex:143-145 equation {eq:dd_prices_rer} -- Real exchange rate gap q and q^eq net of equilibrium move
+%   sections/S08_prices.tex:146-157 paragraph [HANDTYPED] -- RER leg, share-weighted market demand gap weight 0.583, composite user-cost gap regressor
+%   sections/S08_prices.tex:178-194 paragraph [STALE] [HANDTYPED] -- Provenance: speed calibrated to FR-BDF, lag estimated, ULC imposed zero, demand leg 0.09 calibrated to FR-BDF Table 4.4.3
+%   sections/S08_prices.tex:199-231 table {tab:dd_prices_host} [STALE] [HANDTYPED] -- VA price host coefficients, provenance and native fits, with notes
+\input{tables/gen_est_pq}
+
+\paragraph{Expectations.}
+% PENDING 5.1-expectations: 1 crosswalk unit(s) move here --
+%   sections/S08_prices.tex:159-176 paragraph [STALE] [HANDTYPED] -- Expectations: belief-VAR PV loadings, companion states, AR with drift for target growth, small loadings, MCE m=1 recursion differences, HY keeps belief
+\input{tables/gen_pac_policy_pq}
+
+\paragraph{Dynamic contributions.}
+% PENDING 5.1-contrib: no crosswalk unit moves here; draft new text from the generated fragments and the model.
+%% G7 (dynamic contributions) is built after the restructure lands (R507 (4)).
+
+
+\subsection{Market Hours: Labour Demand}
+\label{sec:rw_pac_l}
+
+\paragraph{Variables.}
+% PENDING 5.2-vars: 1 crosswalk unit(s) move here --
+%   sections/S07_labour.tex:32-63 table {tab:dd_labour_notation} -- Labour block notation table (symbols, model names, units)
+\input{tables/gen_vars_l}
+
+\paragraph{Target.}
+% PENDING 5.2-target: 9 crosswalk unit(s) move here --
+%   sections/S07_labour.tex:15-16 heading {sec:dd_labour} -- Section heading: Labour Market and Wages
+%   sections/S07_labour.tex:18-30 paragraph [HANDTYPED] -- Overview: hours PAC host, hours per worker, other employment, backward Phillips curve, unemployment identity; equation counts
+%   sections/S07_labour.tex:65-67 heading {sec:dd_labour_employment} -- Subsection: Market Employment
+%   sections/S07_labour.tex:69-70 paragraph -- The target: sum of trending and cyclical components
+%   sections/S07_labour.tex:71-75 equation {eq:dd_labour_target} -- Hours target = trend component plus omega times hat; trend component with s_n and c_n
+%   sections/S07_labour.tex:76-84 paragraph -- Trend component scales with trend market hours; trend market employment net of three industries; normalisation constant
+%   sections/S07_labour.tex:86-93 equation {eq:dd_labour_hat} -- Cyclical labour-demand state (hat): AR with market demand gap over weight, real-wage and population legs
+%   sections/S07_labour.tex:94-107 paragraph [STALE] [HANDTYPED] -- Hat reads market sector gap (weight 0.583); real-wage leg zero; population leg persistence 0.5579 ported
+%   main.tex:63 input -- Input S07_labour.
+
+\paragraph{Short-run equation.}
+% PENDING 5.2-shortrun: 7 crosswalk unit(s) move here --
+%   sections/S07_labour.tex:124-125 paragraph -- Host: market hours follow equation
+%   sections/S07_labour.tex:126-134 equation {eq:dd_labour_host} -- PAC equation for market hours with EC, three lags, PV of trend and hat, growth neutrality, gap legs
+%   sections/S07_labour.tex:135-157 paragraph [STALE] [HANDTYPED] -- Hours per worker law, heads identity, Labour Account history, h_rel, PV terms as linear combinations at discount 0.98, dd and dl kinds
+%   sections/S07_labour.tex:167-181 paragraph [STALE] [HANDTYPED] -- Provenance: calibrated EC speed, lag 0.40, growth leg 0.231; conditional estimates and t-stats; hours slope
+%   sections/S07_labour.tex:183-216 table {tab:dd_labour_coef} [STALE] [HANDTYPED] -- Market employment coefficients and provenance table with notes on sample and anchor tests
+%   sections/S07_labour.tex:218-230 paragraph [STALE] [HANDTYPED] -- Error-correction speed disputed by data: 0.157 native vs 0.5034, calibrated 0.30; roots at lag 0.40; alternatives not adopted
+%   sections/S07_labour.tex:232-243 paragraph [HANDTYPED] -- Launch add-factor on hours target, launch swing in unemployment gap, second-order effect unmeasured
+\input{tables/gen_est_l}
+
+\paragraph{Expectations.}
+% PENDING 5.2-expectations: 2 crosswalk unit(s) move here --
+%   sections/S07_labour.tex:109-122 paragraph [STALE] -- Belief companion law for the hat, Okun projection forcing, loadings applied to live economy
+%   sections/S07_labour.tex:159-165 paragraph [HANDTYPED] -- MCE m=1 recursion replaces belief terms; no growth-neutrality term in MCE; hybrid keeps belief expectation
+\input{tables/gen_pac_policy_l}
+
+\paragraph{Dynamic contributions.}
+% PENDING 5.2-contrib: no crosswalk unit moves here; draft new text from the generated fragments and the model.
+%% G7 (dynamic contributions) is built after the restructure lands (R507 (4)).
+
+
+\subsection{Household Consumption}
+\label{sec:rw_pac_c}
+
+\paragraph{Variables.}
+% PENDING 5.3-vars: 1 crosswalk unit(s) move here --
+%   sections/S05_households.tex:40-76 table {tab:dd_households_notation} -- Notation table for household blocks: consumption, account and dwelling symbols with model names
+\input{tables/gen_vars_consumption}
+
+\paragraph{Target.}
+% PENDING 5.3-target: 13 crosswalk unit(s) move here --
+%   sections/S05_households.tex:17-28 paragraph [HANDTYPED] -- Two household hosts in PAC form; roadmap of consumption and dwelling blocks; equation counts 36 and 13
+%   sections/S05_households.tex:78-81 heading {sec:dd_households_consumption} -- Subsection heading: Consumption
+%   sections/S05_households.tex:128-137 equation {eq:dd_households_c_target} -- Composite consumption target: income anchor, present value of income, real rate, wealth stocks, NFA term
+%   sections/S05_households.tex:139-155 equation {eq:dd_households_c_pv} [HANDTYPED] -- Income present value in R0/HY with permanent-income state P, omega 0.570, rho 0.95; MCE forward form
+%   sections/S05_households.tex:157-161 paragraph [HANDTYPED] -- Real-rate term: equal and opposite weights, a_i=-0.0115, expected inflation with reference wedge, MCE next-quarter
+%   sections/S05_households.tex:163-181 paragraph [HANDTYPED] -- Wealth part: three stocks at propensity 0.0095, net-worth gap, tested larger propensities, disclosure 87
+%   sections/S05_households.tex:183-194 paragraph [HANDTYPED] -- NFA term a_nfa=0.0197 as consumption half of external closure; zero-coefficient tax and relative-price terms; reference tilts dropped
+%   sections/S05_households.tex:196-241 equation {eq:dd_households_wealth} [HANDTYPED] -- Household account: net lending flow, liquid assets, illiquid financial assets, housing, effective rates; launch ratios
+%   sections/S05_households.tex:243-272 equation {eq:dd_households_c_anchor,eq:dd_households_c_ypot} [HANDTYPED] -- Income anchor with trading gain and import mirror; household potential income net of foreign-owned mining capacity
+%   sections/S05_households.tex:274-290 paragraph [HANDTYPED] -- Trading gain tg: public share of commodity windfall, reference path, transfer channel untested, import mirror zero
+%   sections/S05_households.tex:292-323 equation {eq:dd_households_c_aux} [STALE] [HANDTYPED] -- Income ratio and PAYG gap laws, non-property income, tax loadings, perceived law of yh at 0.9636 from reference companion
+%   sections/S05_households.tex:659-678 paragraph [STALE] -- What the two hosts keep from the reference and what changes in form: income anchor, stocks, expected-inflation real rate, dwelling target
+%   main.tex:61 input -- Input S05_households.
+
+\paragraph{Short-run equation.}
+% PENDING 5.3-shortrun: 4 crosswalk unit(s) move here --
+%   sections/S05_households.tex:83-112 equation {eq:dd_households_c_host} [HANDTYPED] -- Consumption PAC host equation, its terms, live short-run legs, cash-flow legs carried at zero with t-stats
+%   sections/S05_households.tex:113-126 equation {eq:dd_households_c_total} [HANDTYPED] -- Total consumption including rent as growth adjustment by rent share and dwelling-services gap; feeds demand indices not GDP
+%   sections/S05_households.tex:378-389 paragraph [STALE] [HANDTYPED] -- Provenance of consumption coefficients: speed calibrated 0.12 vs reference 0.2006, momentum 0.01, host-frame estimates
+%   sections/S05_households.tex:391-418 table {tab:dd_households_c_prov} [HANDTYPED] -- Consumption block coefficients and provenance table
+\input{tables/gen_est_consumption}
+
+\paragraph{Expectations.}
+% PENDING 5.3-expectations: 2 crosswalk unit(s) move here --
+%   sections/S05_households.tex:325-350 paragraph {eq:dd_households_c_pe} [STALE] [HANDTYPED] -- R0 expectation: h-loadings on belief states, kind dd and dl components, extra terms for income present value
+%   sections/S05_households.tex:352-376 equation {eq:dd_households_mce} [HANDTYPED] -- MCE recursion m=1 with growth-neutrality term, labour leg in MCE, balanced-path check, HY keeps belief expectations
+\input{tables/gen_pac_policy_consumption}
+
+\paragraph{Dynamic contributions.}
+% PENDING 5.3-contrib: no crosswalk unit moves here; draft new text from the generated fragments and the model.
+%% G7 (dynamic contributions) is built after the restructure lands (R507 (4)).
+
+

@@ -1,0 +1,102 @@
+%% RW-SKELETON (programme RW Stage 3) -- replace the PENDING blocks; delete this line when the section is drafted.
+\section{Expectations: the Belief VAR and the PAC Framework}
+\label{sec:rw_var}
+
+% PENDING 3: 3 crosswalk unit(s) move here --
+%   sections/S03_expectations.tex:22-23 heading {sec:dd_expectations} -- Section heading: Expectations, the Belief Layer, PAC and Three Regimes
+%   sections/S03_expectations.tex:25-39 paragraph -- Opening: belief layer plus PAC form; three regimes R0, MCE, HY; pointers to appendices
+%   main.tex:59 input -- Input S03_expectations.
+
+\subsection{Specification of the Belief VAR}
+\label{sec:rw_var_spec}
+
+% PENDING 3.1: 13 crosswalk unit(s) move here --
+%   sections/S03_expectations.tex:41-48 paragraph -- Notation and the two unit classes with visible x100 bridges
+%   sections/S03_expectations.tex:51-52 heading {sec:dd_expectations_belief} -- Subsection: The belief layer
+%   sections/S03_expectations.tex:54-66 paragraph {eq:dd_expectations_pe} -- Perceived laws versus realised states; expectation term pe=h'z; insulated meaning
+%   sections/S03_expectations.tex:67-92 paragraph [STALE] [HANDTYPED] -- Live inputs differ from perceived rows: demand-growth filter substitution, expected inflation, no-shock deviations
+%   sections/S03_expectations.tex:94-114 paragraph [STALE] -- Shared belief core ported from the reference's insulated VAR; mining companion smaller; state definitions
+%   sections/S03_expectations.tex:115-131 equation {eq:dd_expectations_core_is,eq:dd_expectations_core_rate,eq:dd_expectations_core_pc,eq:dd_expectations_core_okun} [STALE] [HANDTYPED] -- Core rows: demand growth IS, cash rate, Phillips, Okun with ported coefficients
+%   sections/S03_expectations.tex:132-144 equation {eq:dd_expectations_core_closers} [STALE] [HANDTYPED] -- Core sectoral and external rows: mining, dwellings, non-market, US, fiscal, exchange-rate gap
+%   sections/S03_expectations.tex:145-157 paragraph [STALE] -- Lag copies; three realised series in inflation row; triangular contemporaneous structure; weights
+%   sections/S03_expectations.tex:212-237 paragraph [STALE] [HANDTYPED] -- Belief states AU_BS_* in the joint model; no live gap feeds them; three readers; PV sums defined
+%   sections/S03_expectations.tex:284-300 paragraph [STALE] -- Why the layer is insulated: resonance loop in small open economy; backward model has no lead
+%   sections/S03_expectations.tex:302-317 paragraph -- Cost of insulation: shocks reach beliefs only via partnered rate/FX innovations and realised price series
+%   sections/S03_expectations.tex:434-452 paragraph -- Companions brought closer to live laws: investment user cost, hours hat, dwelling and consumption expectations
+%   sections/S02_overview.tex:263-292 paragraph [STALE] -- Minted loadings, component kinds dd/ll/dl, insulated belief VARs carried from the reference, realised series, alignment of belief laws with live equations, what regimes forecast
+\input{tables/gen_belief_core_system}
+\input{tables/gen_belief_core_matrix}
+
+\subsection{Estimation of the Belief Core}
+\label{sec:rw_var_est}
+
+% PENDING 3.2: 2 crosswalk unit(s) move here --
+%   sections/S03_expectations.tex:159-186 paragraph [STALE] [HANDTYPED] -- Provenance: all core coefficients ported, reference estimation sample, dropped Phillips leg, live versus perceived rate rule
+%   sections/S03_expectations.tex:188-210 table {tab:dd_expectations_rules} [STALE] [HANDTYPED] -- Perceived versus live cash-rate rule: smoothing, gains, gap definitions
+\input{tables/gen_belief_core_estimates}
+
+\subsection{Estimation Results and Impulse Responses}
+\label{sec:rw_var_irf}
+
+% PENDING 3.3: no crosswalk unit moves here; draft new text from the generated fragments and the model.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{dd_belief_irf_rate}
+\caption{The Belief Core: Response to a Cash-rate Shock}\label{fig:rw_core_irf_rate}
+\par\smallskip{\footnotesize\emph{Notes:} Responses of the belief core alone (no live model) to a 100 basis point annualised cash-rate innovation, deviations from zero.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{dd_belief_irf_world}
+\caption{The Belief Core: Response to a US Output Gap Shock}\label{fig:rw_core_irf_world}
+\par\smallskip{\footnotesize\emph{Notes:} Responses of the belief core alone to a 1 per cent US output gap innovation, deviations from zero.}
+\end{figure}
+
+
+\subsection{From Beliefs to PAC Expectations}
+\label{sec:rw_var_pac}
+
+% PENDING 3.4: 18 crosswalk unit(s) move here --
+%   sections/S03_expectations.tex:238-243 equation {eq:dd_expectations_pvi} [STALE] [HANDTYPED] -- 10-year yield gap as belief present value with weights 0.03/0.97 and loading 0.2062
+%   sections/S03_expectations.tex:244-282 paragraph [STALE] [HANDTYPED] -- 10-year and exchange-rate PV loadings; expected inflation wedge; income PV outside belief layer; fiscal state decay
+%   sections/S03_expectations.tex:320-321 heading {sec:dd_expectations_pac} -- Subsection: PAC hosts, composite targets, minted loadings, growth neutrality
+%   sections/S03_expectations.tex:323-326 paragraph -- Six PAC hosts listed
+%   sections/S03_expectations.tex:327-334 equation {eq:dd_expectations_host} -- General PAC host equation with ec, momentum lags, pe terms, GN
+%   sections/S03_expectations.tex:335-341 paragraph -- Terms defined; Dynare pac_expectation form; mining has one component
+%   sections/S03_expectations.tex:343-357 paragraph -- Composite targets, kinds dd/ll/dl, mining narrower mint expression
+%   sections/S03_expectations.tex:359-394 table {tab:dd_expectations_hosts} [HANDTYPED] -- Six hosts: target components, ec, lags, GN, with provenance notes
+%   sections/S03_expectations.tex:396-407 paragraph [HANDTYPED] -- Only dwelling speed estimated; native fits slower; sensitivity to speeds not established
+%   sections/S03_expectations.tex:409-432 paragraph [HANDTYPED] -- Belief weights versus live target; consumption, investment, dwelling differences; what is forecast per regime
+%   sections/S03_expectations.tex:454-465 paragraph -- Why gap components are kind dl: avoids double count with error correction
+%   sections/S03_expectations.tex:467-480 paragraph [STALE] -- Minted loadings from Dynare; match reference to machine precision; constants; pointer to h tables
+%   sections/S03_expectations.tex:482-516 table {tab:dd_expectations_hvec} [STALE] [HANDTYPED] -- Selected minted belief loadings per host component
+%   sections/S03_expectations.tex:518-524 paragraph -- Loadings multivariate because of shared core; trend expectations load constant and own growth
+%   sections/S03_expectations.tex:526-543 paragraph -- Growth neutrality: GN attached to dd growth, constants set to balanced-path growth, coherence only at vintage drift
+%   sections/S02_overview.tex:246-253 equation {eq:dd_overview_pac} -- Generic PAC host equation with ECM, lags, expectation terms, growth-neutrality, short-run legs
+%   sections/S02_overview.tex:254-258 paragraph -- Definitions of target, speed, momentum lags, growth-neutrality correction; expectation terms as linear combos of belief VAR states
+%   sections/S02_overview.tex:259-262 equation {eq:dd_overview_pe} -- pe = h' z_{t-1}: expectation term as loadings on belief states
+
+\subsection{Three Expectation Regimes}
+\label{sec:rw_var_regimes}
+
+% PENDING 3.5: 19 crosswalk unit(s) move here --
+%   sections/S03_expectations.tex:546-547 heading {sec:dd_expectations_regimes} -- Subsection: The three expectation regimes
+%   sections/S03_expectations.tex:549-556 paragraph -- Regimes are three generated models from one; generator build_joint_mce.m
+%   sections/S03_expectations.tex:558-587 table {tab:dd_expectations_regimes} [HANDTYPED] -- What each regime uses: PAC expectations, 10-year yield, FX spread, income PV, expected inflation, solution
+%   sections/S03_expectations.tex:589-601 paragraph -- R0 backward forecasting mode, simul_backward_model, stability evidence tolerance-based
+%   sections/S03_expectations.tex:603-605 paragraph -- MCE replaces backward expectation block by one forward recursion
+%   sections/S03_expectations.tex:606-610 equation {eq:dd_expectations_mce} [HANDTYPED] -- MCE one-lead recursion PE_t with beta 0.98
+%   sections/S03_expectations.tex:611-615 paragraph -- Reference's recursion; MCE changes what is forecast; limiting value of recursion under permanent growth
+%   sections/S03_expectations.tex:616-619 equation {eq:dd_expectations_mce_gn} -- MCE growth-neutrality loading GN^mce
+%   sections/S03_expectations.tex:620-647 paragraph [HANDTYPED] -- Four hosts carry GN^mce; hours offset 1.37g/1.24; price host re-derived; financial and income PV forward; PF T=200
+%   sections/S03_expectations.tex:649-666 paragraph [STALE] -- One-lead filter versus Dynare native order-m PAC form; three differences; compared only on-path on an earlier build
+%   sections/S03_expectations.tex:668-673 paragraph [HANDTYPED] -- HY: PAC hosts on beliefs; 10-year yield 40-quarter average; real rate spread forward
+%   sections/S03_expectations.tex:674-679 equation {eq:dd_expectations_frb} [HANDTYPED] -- Forward recursion for expected real rate spread PV^r with discount 0.92
+%   sections/S03_expectations.tex:680-695 paragraph [HANDTYPED] -- Reference flow netting; R0 level offset; RER partial adjustment 0.775; user cost rate leg; ramp warm start
+%   sections/S03_expectations.tex:697-722 paragraph [HANDTYPED] -- Deviations only: forward no-shock paths are not forecasts; announced vs surprise paths; no uniqueness claim
+%   sections/S02_overview.tex:455-465 paragraph -- R0 backward and MCE definitions; builder rewrites each host's expectation block into one forward recursion
+%   sections/S02_overview.tex:466-469 equation {eq:dd_overview_mce} -- m=1 forward recursion pe_t = (1-alpha)beta pe_{t+1} + alpha d tgt
+%   sections/S02_overview.tex:470-484 paragraph [HANDTYPED] -- beta=0.98, growth-neutrality loading in four hosts, price-host anchor negative, HY definition: ten-year and exchange-rate forward
+%   sections/S02_overview.tex:486-504 table {tab:dd_overview_regimes} -- Three regimes: host expectations, financial markets, solution and publication
+%   sections/S02_overview.tex:506-518 paragraph [STALE] [HANDTYPED] -- Perfect foresight to T=200, deviations only; m=1 vs native order-m difference 1e-4 on earlier build; hours/price hosts' own drifts
+
+\FloatBarrier

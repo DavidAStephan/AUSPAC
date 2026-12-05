@@ -1,0 +1,90 @@
+%% main_rw.tex — AUSPAC RDP document shell, programme RW (the FR-BDF-ordered rewrite, R507, register §1.-1244).
+%% Replaces main.tex at landing (Stage 6), when sections_rw/ replaces sections/ and the guards are re-pointed in the same commit.
+%% DESIGN §2: \input each section; compile with tectonic main.tex
+\input{preamble}
+
+\begin{document}
+
+%% =========================================================================
+%% FRONT MATTER
+%% =========================================================================
+\maketitle
+\thispagestyle{empty}
+
+%% --- Abstract (DESIGN §1: ~100 words, 5 sentences, third person) ---------
+%% Written 2026-12-02 against the model of record, compiled joint 547db798bba7 (commit 9694741ec).  Dimensions from
+%% auspac/aux/auspac_model_object.json (Check I); responses from auspac/probes/class_table_report.txt (run 2026-12-01 19:57:36):
+%% eps_i GDP -0.3235 / -0.3143 / -0.3426 (class band -0.68..-0.147), CPI y/y -0.1961 / -0.2502 / -0.2098 (class band -0.157..-0.054;
+%% RBA comparator -0.10..-0.25); eps_tot_perm real exchange rate -2.25 at Q1 and -3.99 / -4.07 / -4.01 long run (band -1.5..-1.0),
+%% GDP +0.4619 / +0.4864 / +0.5271 (band 0.33..0.35).  Speeds (model_facts): only the dwelling host's 0.15 is estimated; consumption
+%% 0.12, business 0.07, mining 0.03, hours 0.30, VA price 0.05 calibrated.  Tightened toward DESIGN's ~100 words: the dimensions clause
+%% (570/244/880, Check I, carried in S02) and the frozen-reference sentence (S01) were dropped from the abstract.
+%% eps_tot_perm GDP measures (same report): R0 +0.4619 is the Q200 value; MCE +0.4864 @Q75 and HY +0.5271 @Q87 are peaks;
+%% the early dip (LEAD) is R0 -0.1694 @Q5 and HY -0.1700 @Q5, none in MCE.  The class band's peers are temporary shocks (S11).
+\begin{abstract}
+\noindent
+We document AUSPAC, a quarterly semi-structural model of the Australian economy in the FR-BDF
+and ECB-MC tradition.  Six polynomial-adjustment-cost equations, estimated or calibrated block by
+block on Australian data, with most adjustment speeds calibrated, sit on a five-way industry
+partition that separates mining, non-mining market output, non-market services, dwellings and
+agriculture, and are solved under backward, hybrid and fully model-consistent expectations.
+A 100 basis-point tightening lowers GDP by 0.31 to 0.34 per cent at its trough, inside the range
+of comparable models, and year-ended inflation by 0.20 to 0.25 percentage points, at or beyond the
+deep end of that range.  The real exchange rate adjusts towards the discounted expected real-interest differential
+around an equilibrium that follows the commodity-price trend, so a permanent 10 per cent rise in
+commodity prices appreciates it by about 4 per cent.  The appreciation weighs on GDP at first in
+the backward and hybrid regimes; as mining investment and capacity build, GDP rises by about half
+a per cent, measured at the 50-year horizon in the backward regime and at peaks some 20 years out
+in the forward-looking ones.  Both exceed what comparable models report for temporary commodity-price shocks.
+\end{abstract}
+
+\vspace{1em}
+\noindent
+\textbf{JEL Classification:} C51, C53, E17, E32, E37, E52, F41, Q33\\[0.3em]
+{\sloppy\noindent
+\textbf{Keywords:} semi-structural model; polynomial adjustment costs; industry disaggregation;
+model-consistent expectations; commodity currency; monetary policy transmission; Australian
+economy\par}
+
+\clearpage
+
+%% --- Table of contents ---------------------------------------------------
+\tableofcontents
+\clearpage
+
+%% =========================================================================
+%% MAIN TEXT SECTIONS
+%% =========================================================================
+\input{sections_rw/W01_intro}
+\input{sections_rw/W02_glance}
+\input{sections_rw/W03_expectations}
+\input{sections_rw/W04_supply}
+\input{sections_rw/W05_pac}
+\input{sections_rw/W06_other}
+\input{sections_rw/W07_properties}
+\input{sections_rw/W08_conclusion}
+
+%% =========================================================================
+%% APPENDICES
+%% =========================================================================
+\appendix
+%% Equation numbering resets automatically per section via \numberwithin (DESIGN §7)
+
+\input{appendix/A_pac}
+\input{appendix/B_dd_equations}
+\input{appendix/C_dd_variables}
+\input{appendix/D_dd_parameters}
+\input{appendix/E_data}
+\input{appendix/F_solution}
+\input{appendix/G_oos}
+\input{appendix/H_record}
+\input{appendix/R_reference}   %% ROW DB6.2 (R193, register §1.-777): the feature reference's block economics, archived verbatim
+
+%% =========================================================================
+%% REFERENCES
+%% =========================================================================
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
