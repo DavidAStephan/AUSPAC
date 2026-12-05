@@ -1,0 +1,66 @@
+RW TODO PROBE | model f6c35d675e6f | R0, T = 400, launch after 2026Q2 | run 2026-12-05 17:40
+Post-compile parameter switches only; the compiled model is untouched. Q k = the k-th projection quarter.
+
+(A) STANDING GAPS ON THE R0 NO-SHOCK PATH
+object                                               Q1 Q20 Q100 Q200 Q400 
+AU_RKB_GAP (level, its own unit)                        +0.0618    +0.0996    +0.0967    +0.0703    +0.0646
+100*(log AU_IB_NM - AU_IB_NM_TARGET) (+ = over target)    +7.9238    +0.4057    -0.0204    +0.1162    +0.1688
+100*(AU_IB_M_O - log AU_IB_M) (+ = under target)        -2.6990   +28.7486   +11.7889   +14.1678   +14.0366
+
+(B) MINING  log AU_Q_M: each term less log AU_YER's share of it is not separable, so terms are printed in log levels, x100; the share is 100*Q/YER
+term                                             Q1       Q100       Q200   chg Q1-100 chg Q100-200
+AU_QNM_CYC                                  +48.900    +36.996    +37.800      -11.903       +0.804
+(1-x)*AU_QM_TREND, x=0.4900                  +0.282    +28.238    +56.475      +27.955      +28.238
+x*AU_ELS_L                                 +443.858   +470.717   +497.847      +26.859      +27.130
+AU_QM_GAP                                    +1.131     +0.000     +0.000       -1.131       +0.000
+AU_QADJ_M                                   -63.513    -63.513    -63.513       +0.000       +0.000
+log AU_YER (x100)                                                              +55.240      +55.653
+share 100*Q/YER                             +10.568     +9.237     +9.285
+identity check max |log Q - sum of terms| = 1.78e-15
+mean growth %/q, Q161-200: Q +0.5506, YER +0.5546
+
+(B) DWELLING  log AU_Q_DW: each term less log AU_YER's share of it is not separable, so terms are printed in log levels, x100; the share is 100*Q/YER
+term                                             Q1       Q100       Q200   chg Q1-100 chg Q100-200
+k*AU_KDW_L(-1), k=1.0000                   +806.224   +853.325   +906.265      +47.101      +52.940
+(1-k)*AU_ELS_L                               +0.000     +0.000     +0.000       +0.000       +0.000
+AU_YHAT_DW_GAP                               -0.466     -0.062     +0.003       +0.404       +0.065
+AU_QADJ_DW                                 -395.294   -395.294   -395.294       +0.000       +0.000
+log AU_YER (x100)                                                              +55.240      +55.653
+share 100*Q/YER                              +8.636     +7.993     +7.784
+identity check max |log Q - sum of terms| = 0.00e+00
+mean growth %/q, Q161-200: Q +0.5386, YER +0.5546
+mean growth %/q of AU_QM_TREND and AU_ELS_L, Q1-100 / Q101-200: +0.5537 +0.5537 / +0.5537 +0.5537
+dwelling stock: mean growth %/q of AU_KDW_L Q161-200 +0.5389; AU_IH/AU_KH at Q1, Q100, Q200: 0.01180 0.01222 0.01255 (au_delta_h 0.00718)
+
+(C) RESOURCE SHARE OF EXPORTS at 2026Q2 (last history) / Q1 / Q40
+real     AU_X_RES/AU_X                   0.5422   0.5434   0.4875   (sum of the three parts / AU_X: 1.000000)
+nominal  AU_EN_X_RES/(RES+AG+NR)         0.4555   0.4623   0.4136
+
+(D) HISTORY RESIDUAL OF AU_E_L (per cent; res = dE - d(S_GAP+S_BAR) - dPQ_NM_CYC + dPCM_F_L)
+finite from 1997Q3 to 2026Q2 (116 quarters, 0 gaps): cumulated +5.842; mean |res| 0.406; max |res| 2.563
+from 1993Q1: cumulated +5.842 over 116 quarters
+
+(E) PERMANENT COMMODITY PRICE +10 % (lr_probe.m eps_tot_perm: res_AU_PCOM_BAR + res_AU_PCOM_STEP, log(1.10) at Q1)
+au_beta_fp = 0.9253: CPI qtr dev Q1 +0.1350 Q2 +0.0108 pp; CPI y/y Q4 +0.0996; min y/y Q1..Q40 -0.1586; GDP extremum Q1..Q200 +0.4552 @Q96
+  CONTROL vs class_table_paths.csv R0: CPI qtr Q1 +0.1350 (CT +0.1416), GDP Q20 -0.0702 (CT -0.0730), Q80 +0.4436 (CT +0.4663)
+  AU_NFA_GDP deviation (its own unit): Q1 -0.735 Q20 -0.716 Q100 -7.075 Q200 -17.461 Q400 -26.885 | Q4 -0.564 Q40 -2.197 Q80 -5.184 | min -26.885 @Q400
+au_beta_fp = 0.0000: CPI qtr dev Q1 -0.0667 Q2 -0.0290 pp; CPI y/y Q4 -0.1506; min y/y Q1..Q40 -0.1647; GDP extremum Q1..Q200 +0.5144 @Q99
+
+(F) HOME SUPPLY ARMS (permanent level shifts, lr_probe.m:98-102): AU_KB_NM deviation %, shipped and with au_rkb_rpk = 0 (shipped 0.2703)
+arm             |      Q100      Q160      Q200      Q400 | rpk0 Q100      Q160      Q200      Q400
+eps_pop_bar_B   |   +0.9563   +0.9249   +0.9138   +0.9028 |   +0.9855   +0.9868   +0.9790   +0.9618
+eps_part_bar    |   +0.9578   +0.9239   +0.9128   +0.9027 |   +0.9874   +0.9858   +0.9778   +0.9615
+eps_hours_bar   |   +0.9566   +0.9238   +0.9128   +0.9027 |   +0.9848   +0.9851   +0.9776   +0.9616
+eps_ustar_A     |   +1.0060   +0.9733   +0.9636   +0.9557 |   +1.0256   +0.9983   +0.9793   +0.9555
+eps_eff_bar     |   +0.9100   +0.9165   +0.9123   +0.9030 |   +0.9167   +0.9655   +0.9705   +0.9621
+
+(G) +100 BP FOR ONE QUARTER (res_AU_I_GAP + its belief partner, 0.25 at Q1), R0, four settings of the live rule; the belief core's rate law is unchanged
+long-run responses of the shipped rule: inflation +1.0193, unemployment -0.3413
+setting                          rho   phi_pi    phi_u |  GDP min   @Q    C min   IB min CPIyy min    u max |    i Q8   i Q16   i Q32
+calibrated (shipped)          0.9200  0.08154 -0.02731 |  -0.3400    9  -0.2985  -1.3806   -0.1331  +0.1300 | +0.4873 +0.1306 +0.0593
+  CONTROL vs class_table_paths.csv R0: GDP min Q1..Q40 -0.3400 (CT -0.3400), u max +0.1300 (CT +0.1300)
+excl. lower bound, rescaled   0.9435  0.05759 -0.01928 |  -0.3815   10  -0.3560  -1.6458   -0.1505  +0.1420 | +0.6112 +0.2728 +0.0967
+full sample, rescaled         0.9600  0.04073 -0.01364 |  -0.4250   12  -0.4308  -1.9199   -0.1651  +0.1523 | +0.7108 +0.4182 +0.1788
+full sample, as estimated     0.9600  0.04073 -0.02731 |  -0.4162   12  -0.4020  -1.8436   -0.1630  +0.1513 | +0.6933 +0.3575 +0.1408
+
+RW TODO PROBE: DONE

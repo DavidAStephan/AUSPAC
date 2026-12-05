@@ -47,7 +47,7 @@ $\tau^G_t$ & \texttt{AU\_TAU\_G\_GAP} & Net transfer-rate gap of general governm
 $b^G_t$, $w^G_t$ & \texttt{AU\_B\_G}, \texttt{AU\_W\_G\_GAP} & Government net lending; net-worth gap (ratios to quarterly GDP) \\
 $\mathit{tr}^H_t$ & \texttt{AU\_TR\_H\_REAL\_GAP} & Real household transfer-income gap \\
 $Y_t$, $Y^n_t$ & \texttt{AU\_YER}, \texttt{AU\_YEN} & Real and nominal GDP \\
-$tb^e_t$, $io_t$, $f_t$ & \texttt{AU\_TB\_EFF}, \texttt{AU\_INC\_OUT\_GAP}, \texttt{AU\_NFA\_GDP} & Effective trade-balance flow; primary-income outflow gap; accumulated external-balance gap \\
+$tb^e_t$, $io_t$, $f_t$ & \texttt{AU\_TB\_EFF}, \texttt{AU\_INC\_OUT\_GAP}, \texttt{AU\_NFA\_GDP} & Effective trade-balance flow; primary-income outflow gap; net foreign asset stock (per cent of quarterly GDP, from its sample mean) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -123,7 +123,9 @@ The full-sample estimate lies 2.3 to 2.5 standard errors above the calibrated va
 bound (2020Q2 to 2022Q1), the smoothing is $0.9435$ (standard error $0.0200$, $T=117$), which does not reject the calibrated value
 ($t=1.17$ against $0.92$).  We keep the calibration for the timing of the simulated transmission, not because the data fail to identify the
 smoothing: with the full-sample estimate the policy rate stays above baseline for longer after a tightening and the real-side troughs come
-later and are deeper.  \TODO{re-measure the size of that difference on the model of record: the sensitivity table of the earlier text was run on joint 547db798bba7, and its transmission rows are not reused here.}
+later and are deeper.  With the full-sample smoothing, rescaled to the calibrated rule's long-run responses, the R0 GDP trough after a 100 basis point
+rise is $-0.43$ per cent at quarter 12 against $-0.34$ at quarter 9, and the policy rate is still $0.42$ points above its no-shock path at quarter 16
+against $0.13$ (Table~\ref{tab:dd_fiscal_monetary_smoothing}).
 % policy_block_report.txt:40 (0.9435, s.e. 0.0200, T 117, t +1.17); the full-sample 0.9600 s.e. 0.0176 (anchor test) / 0.0162 (conditional) gives 2.3 / 2.5.
 The unemployment weight is carried from the reference's structural rule, $\phi_u=-(1-\lambda_i)\beta_u$ with its smoothing $\lambda_i=0.9576$ and
 slack response $\beta_u=0.644$, and is one of the model's calibrated legs; the long-run unemployment response is therefore
@@ -153,16 +155,29 @@ Smoothing $\rho_i$ & 0.92 & 0.9435 & 0.960 & 0.960 \\
 \midrule
 Long-run inflation response & $1.02$ & $1.02$ & $1.02$ & $1.02$ \\
 Long-run unemployment response & $-0.34$ & $-0.34$ & $-0.34$ & $-0.68$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Response to a 100 basis point rise for one quarter, R0}} \\
+GDP trough (\%) & $-0.34$ (Q9) & $-0.38$ (Q10) & $-0.43$ (Q12) & $-0.42$ (Q12) \\
+Consumption trough (\%) & $-0.30$ & $-0.36$ & $-0.43$ & $-0.40$ \\
+Business investment trough (\%) & $-1.38$ & $-1.65$ & $-1.92$ & $-1.84$ \\
+Year-ended CPI inflation trough (pp) & $-0.13$ & $-0.15$ & $-0.17$ & $-0.16$ \\
+Unemployment rate peak (pp) & $+0.13$ & $+0.14$ & $+0.15$ & $+0.15$ \\
+Policy rate at Q8 (pp, annualised) & $+0.49$ & $+0.61$ & $+0.71$ & $+0.69$ \\
+Policy rate at Q16 (pp, annualised) & $+0.13$ & $+0.27$ & $+0.42$ & $+0.36$ \\
+Policy rate at Q32 (pp, annualised) & $+0.06$ & $+0.10$ & $+0.18$ & $+0.14$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \parbox{0.92\linewidth}{\footnotesize In the first three columns the inflation and unemployment weights are rescaled so that both long-run
 responses are those of the calibrated rule; the last column is the full-sample rule as estimated, with the inflation weight $0.0407$ and the
-ported unemployment weight.  \TODO{the response rows of the earlier table (troughs of GDP, consumption, business investment, inflation and
-unemployment, and the policy rate at Q8, Q16 and Q32, R0, one-quarter 100 basis point rise) were measured on joint 547db798bba7; re-run
-Tier D at each smoothing on the model of record before they are printed.}}
+ported unemployment weight.  The response rows are deviations from the no-shock path of the same rule, troughs and peaks within 40 quarters;
+only the live rule changes, and the belief core's own rate law is held.}
 \end{table}
 % Long-run rows: phi_pi/(1-rho) = 0.0815412/0.08 = 1.019; phi_u/(1-rho) = -0.0273056/0.08 = -0.341 and -0.0273056/0.04 = -0.683 (arithmetic on model_facts values).
+% Response rows: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (G), joint f6c35d675e6f, R0, res_AU_I_GAP + belief partner 0.25 at Q1, post-compile switches of
+% au_taylor_rho/pi_r/u_r (rho and pi_r parsed from policy_block_report.txt:52 and :40): GDP -0.3400@9/-0.3815@10/-0.4250@12/-0.4162@12; C -0.2985/-0.3560/-0.4308/-0.4020;
+% IB -1.3806/-1.6458/-1.9199/-1.8436; CPIyy -0.1331/-0.1505/-0.1651/-0.1630; u +0.1300/+0.1420/+0.1523/+0.1513; i Q8 +0.4873/+0.6112/+0.7108/+0.6933, Q16 +0.1306/+0.2728/+0.4182/+0.3575,
+% Q32 +0.0593/+0.0967/+0.1788/+0.1408. Shipped row = class table (CONTROL line: GDP -0.3400, u +0.1300).
 
 \paragraph{Long-run properties.}
 At these values the rule's long-run response to a sustained inflation gap is just above one, and the estimation chain stops if a calibration
@@ -421,7 +436,16 @@ term at a weight of $\omega_{qm}$ = \texttt{au\_feer\_qm} $=0.186$ and appreciat
 cent of the trend ($\theta_{feer}\,\omega_{qm}$).  % 0.5895 x 0.186 = 0.1096
 The weight is below one because mining output is not the whole economy's supply.  The term is zero on every standard shock.  Capacity built by
 mining investment raises mining output but not this trend, so it does not enter the equilibrium rate.
-\TODO{state the source of $\omega_{qm}$: the provenance table lists \texttt{au\_feer\_qm} as UNCLASSIFIED, and the earlier text called it a calibration to the value at which long-run external balance did not move after a step in the trend; confirm from the estimation record before printing.}
+The weight is calibrated, not estimated: no historical episode separates a step in mining capacity, so the data cannot identify it.  It is set,
+by a rule written before the model was read, at the value in the unit interval at which long-run net foreign assets do not move after a permanent
+step in the mining trend, read in the backward regime at quarter 200.  Read at four weights, the response is linear in the weight and is zero at
+$0.186$.
+% research/open project issues.md §1.-1192 ("The weight: CALIBRATED, rule before the read": four weights -12.32 / -4.76 / -0.97 / +2.82 at 1 / 0.5 / 0.25 / 0,
+% the run at 0.186 reads -0.002; evidence research/model_build/programmes/close_out_2026-11-13/evidence/a3/fq/qm_trend_w*.txt; spec .../specs/a3/FQ.md);
+% ruling R456, confirmed by the principal R460 (§1.-1196); auspac/scenario/DISCLOSURES.txt:91 (item 85, "CALIBRATED"); auspac/model/apply_review_rows.m:461-469.
+% The weight is tied to the trade and NFA blocks as they stood at FQL1 (DISCLOSURES item 85); OE2.T (R504, register :653) re-read it and kept 0.186.
+% The provenance table (research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db2/provenance.tsv:54, model f6c35d675e6f) reads
+% UNCLASSIFIED because it classifies from the joint's inline comments and consumption_joint.mod:2447 carries no class tag; the register and disclosure say CALIBRATED.
 
 Four further legs are coded in $\trend{s}_t$ and carry no weight in the model: public absorption, private demand, a separate world-demand
 correction (each behind a switch that is off) and a leaky integral of the policy-rate spread (whose input weights are set to zero, the term
@@ -456,7 +480,9 @@ the real rate of the exchange-rate law are one object, up to a launch constant, 
 history the residual carries the difference between the measured nominal index and the measured real index, and it is non-zero in almost every
 quarter, so on history the two measures are not one object; on history $\gap{s}_t$ is the real trade-weighted index the Reserve Bank publishes
 (table F15) net of $\trend{s}_t$, and $e_t$ is the nominal trade-weighted index.
-\TODO{the earlier text put the cumulated history residual at about 11 percentage points over 1993 to 2026; re-measure it before quoting.}
+Over the 116 quarters from 1997Q3, where the series it reads begin, to 2026Q2 the residual cumulates to $+5.8$ per cent, with a mean absolute
+value of $0.41$ per cent a quarter and a largest quarter of $2.6$ per cent.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (D), joint f6c35d675e6f: res = dE_L - d(S_GAP+S_BAR) - dPQ_NM_CYC + dPCM_F_L (.mod:3089), finite 1997Q3-2026Q2, 0 gaps, cumulated +5.842, mean |res| 0.406, max 2.563. The earlier text's 'about 11 points over 1993 to 2026' is superseded.
 Two consequences follow.  A scenario that conditions the exchange rate conditions the real gap $\gap{s}_t$, and with it the price-deflated real
 rate, and the nominal path follows from domestic and foreign prices.  And because $c_t$ is net of the inflation-target path, $e_t$ is a level on
 de-drifted prices: under a change of the target it is not the published nominal rate.
@@ -530,7 +556,9 @@ to 1 per cent of GDP at its peak.  The scaling matches the comparators' fiscal s
 by the class speed the data reject, and it has not been compared with the persistence of the comparators' spending paths, so a difference between the
 model's fiscal responses and theirs may reflect the path of spending as well as its transmission.
 % 'a rise in G of about 4.4 per cent' of the earlier text was measured on joint 547db798bba7 and is not repeated.
-\TODO{re-read the size of the class spending shock (the earlier text gave a rise in $G$ of about 4.4 per cent for 1 per cent of GDP at the peak) from the class table on the model of record, or leave it to Section~\ref{sec:rw_prop_irf}.}
+On the model of record the class shock raises government consumption by $4.4$ per cent in the impact quarter, and the rise is $1.7$ per cent by
+quarter 20 and $0.6$ per cent by quarter 40.
+% auspac/probes/class_table_paths.csv eps_g govt_consumption_pct (run 2026-12-05 11:49, joint f6c35d675e6f): R0 +4.3730 @Q1, +1.6570 @Q20, +0.5687 @Q40; MCE and HY +4.3730 @Q1.
 
 \subsubsection{Public Investment and Public Capital}
 \label{sec:dd_fiscal_monetary_ig}
@@ -649,8 +677,11 @@ these corrections the budget's response to a 1 per cent output gap is about 0.44
 with the stabiliser's response to the deficit active but government net worth and its interest held fixed.  It is a conditional semi-elasticity, not
 the response of net lending after the debt rule has also moved the stock; it sits a little above the 0.3 to 0.4 usually quoted, a comparison that
 holds only as far as those figures are computed under a similar fiscal closure.
-% 0.44: scenario/DISCLOSURES.txt line 81 (item 75), measured on an earlier record; the 0.3 to 0.4 comparator is carried from the earlier text. Not re-measured on f6c35d675e6f.
-\TODO{re-measure the budget semi-elasticity (about 0.44 per cent of GDP per 1 per cent output gap) on the model of record.}
+% 0.44: scenario/DISCLOSURES.txt line 81 (item 75); re-derived on f6c35d675e6f below (0.4397); the 0.3 to 0.4 comparator is carried from the earlier text.
+% Re-derived 12-05 on f6c35d675e6f from model_facts: with the government net-worth gap held, AU_TAU_G_GAP (.mod:3296) settles at r1*tau = -tauGy*Y + r2*B and
+% AU_B_G (.mod:3302) at B = k*Y - tau, so B/Y = (k*r1 + tauGy)/(r1 + r2); k = au_she_gx0 0.274388 + au_alpha_bG_y 0 + au_w_bG_payg 0.47 x alpha_tau 0.05/(1 - rho_tau_PAYG 0.776152)
+% = 0.379366 (GST and company-tax loadings 0); r1 = au_rho_stab_1 0.1, r2 = au_rho_stab_2 0.1, tauGy = au_tauG_ygap 0.05: B/Y = (0.0379366 + 0.05)/0.2 = 0.4397.
+% Method: close_out_2026-11-13/evidence/audit2/FINDINGS.md:141-143 ('0.5*k + 0.25').
 
 \paragraph{Resource revenue and the household transfer leg.}
 Resource revenue $\mathit{rev}^{res}_t$ (\texttt{AU\_REV\_RES\_GAP}) is company tax and royalties on mining operating surplus and mining value added
@@ -772,10 +803,23 @@ Its anchor (\texttt{AU\_NFA\_BAR}) decays at its own rate, with a residual that 
 The dilution $\theta_{nfa}$ = \texttt{au\_theta\_nfa} $=0.0118$ a quarter is the accounting dilution of a ratio to nominal GDP, and the revaluation
 loading is $\kappa_{rev}$ = \texttt{au\_nfa\_reval} $=0.45$.  % model_facts (au_theta_nfa class LAUNCH/NORMALISATION; au_nfa_reval PORTED).
 
-\emph{What the stock is.}  The stock is an accumulated external-balance gap, not Australia's published net foreign asset position.  Its law
-accumulates the effective trade-balance gap less the primary-income outflow gap, a valuation term and a decay, and it is therefore a model object whose
-level on the projection need not match the published position; we do not quote it as the net foreign asset ratio.  Its flows are in per cent of nominal GDP, so the stock is in the same class.
-\TODO{AU\_NFA\_GDP has no unit declaration; its class is inferred from its flows. Quote no level of the stock until confirmed. The baseline path on joint f6c35d675e6f (\texttt{auspac/probes/baseline\_paths.csv}) runs from $-7.8$ in 1997Q2 to $+101.9$ at the 2026Q2 launch and decays to $+36.9$ by 2076Q2, which is not Australia's position.}
+\emph{What the stock is.}  The stock is the published net foreign asset position measured from its sample mean, not the position's level.  On the
+projection its law accumulates the effective trade-balance gap less the primary-income outflow gap, a valuation term and a decay, so its projected
+level is a model object and is not a forecast of the published ratio.  The stock is measured in per cent of quarterly nominal GDP.  Its flows are one hundred times ratios to the same quarter's nominal GDP, and the
+consumption target divides the stock's shortfall from its anchor by 400, which turns per cent of quarterly GDP into a fraction of annual GDP.
+% consumption_joint.mod:2834 (AU_TB_GAP), :3851 (AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M)), :2852 (AU_TB_EFF), :2837 and :2840/:2843 (AU_INC_OUT_GAP, AU_OWN_GAP, AU_OWN_N, 100 x ratios to AU_YEN);
+% :2528 (au_c_nfa*AU_NFD_L/400); auspac/model/apply_review_rows.m:619 ("The visible /400 bridges % of QUARTERLY GDP to a fraction of ANNUAL GDP").
+On history the stock is the published position measured from its sample mean: the negative of the ABS net international investment position, as a
+ratio to quarterly GDP, less its 1993Q1 to 2026Q1 mean of $-197.9$ (about $-49$ per cent of annual GDP), and its anchor is the Hodrick--Prescott
+trend of the same ratio less the same mean.  The launch value of $+101.9$ is therefore the 2026Q1 position of $-96.0$ per cent of quarterly GDP,
+about $-24$ per cent of annual GDP, carried to the 2026Q2 launch, and on the no-shock baseline the stock falls back towards its sample mean, to
+$+36.9$ by 2076Q2.
+% data/build_bop_nfa_q.py:2-9, :49-50 (nfa = -NIIP, nfa_pct = 100*nfa/GDP, nfa_lev = nfa_pct - mean over 1993Q1+, nfa_bar = HP(1600) - mean);
+% data/bop_nfa_q.csv row 2026Q1 (nfa_pct -96.041136, nfa_lev 101.852469); mean -197.894 over the 133 quarters 1993Q1-2026Q1 (arithmetic on that file);
+% auspac/blocks/financial.m:1032-1046 (history read in % of QUARTERLY GDP, carried flat to the launch); auspac/probes/baseline_paths.csv
+% (R0 no-shock, mod_sha1 f6c35d675e6f): AU_NFA_GDP 101.852469 at 2026Q2, 36.896931 at 2076Q2.  Annual equivalents are the quarterly figures / 4.
+% Open unit question, not settled here: au_nfa_reval 0.45 is PORTED from the reference, whose comment reads "pp of GDP per 1% real depreciation"
+% (archive/au_pac.mod:1298) without saying which GDP; in this stock's unit it is 0.45 per cent of quarterly GDP per 1 per cent depreciation.
 
 With the reference paths fixed, the commodity-price terms of $tb_t$ and $o_t$ cancel from the flows the stock accumulates, which are the nominal trade
 balance and the foreign owners' share of mining income as the nominal sector accounts measure it; the anchor carries no commodity leg.  The direct
@@ -797,11 +841,15 @@ stock from its anchor enters inside one private net-worth aggregate at the stock
 Two forces pull the stock back.  The first is the dilution $\theta_{nfa}$, the slow root of the external accounts, with a half-life of about 58
 quarters.  % ln 0.5 / ln(1-0.0118) = 58.0 (arithmetic)
 The second runs through households, as above.  The exchange-rate law carries no external-position leg: it was not identified on Australian data and the
-Reserve Bank's small-model exchange-rate equations carry none.  External balance is therefore slow.  After a permanent commodity rise the stock falls well
-below its no-shock path and, was still falling at quarter 400, because the equilibrium real exchange rate is calibrated on internal
-balance and external balance is the residual (Section~\ref{sec:dd_trade_fx}).  After several temporary shocks the stock was still moving at 50 years in R0.  Fiscal-sustainability and external-balance paths beyond about
+Reserve Bank's small-model exchange-rate equations carry none.  External balance is therefore slow.  After a permanent ten per cent commodity rise the stock is $17.5$ per cent of quarterly GDP below its no-shock path at quarter 200 in R0 ($22.6$ in MCE,
+$18.3$ in HY) and $26.9$ below at quarter 400, still falling, because the equilibrium real exchange rate is calibrated on internal
+balance and external balance is the residual (Section~\ref{sec:dd_trade_fx}).  After temporary shocks the stock is still moving at 50 years: at quarter 200 in R0 it is $0.44$ per cent of quarterly GDP above its no-shock path
+after the government-spending shock and $0.69$ above after the term-premium shock, and at quarter 400 $0.17$ and $0.22$ above; a permanent one-point
+rise in the inflation target leaves it $0.40$ above at quarter 200 and $0.17$ above at quarter 400.  Fiscal-sustainability and external-balance paths beyond about
 ten years are listed as not fit for use.
-\TODO{the quarter-200 and quarter-400 values of the stock after the government-spending, inflation-target, term-premium and commodity shocks were measured on joints 8340e96bf712 and 547db798bba7; re-read them from the long-run probe on f6c35d675e6f before any is quoted.}
+% auspac/probes/lr_neutrality_report.txt (2026-12-05, joint f6c35d675e6f) AU_NFA_GDP dev@T: eps_g R0 +0.4396 (MCE -1.2728, HY +0.3085), eps_tp R0 +0.6854 (MCE +0.6942, HY +0.8133),
+% eps_pibar_perm R0 +0.3992 (MCE -0.4315, HY +0.1728), eps_tot_perm R0 -17.4612 (MCE -22.6393, HY -18.2974); evidence/lr_R0_q400_report.txt R0 dev@Q400: eps_g +0.1706, eps_tp +0.2197,
+% eps_pibar_perm +0.1689, eps_tot_perm -26.8847. Unit: per cent of quarterly GDP (above).
 % earlier text S09:323-338 (stale flag); only the qualitative reading is kept. KNOWN_LIMITATIONS.md carries the 'not fit for use beyond about ten years' entry.
 
 %% ================================================================================================================
@@ -839,7 +887,16 @@ quantity adjustment factors, the statistical discrepancy, which is set to zero s
 reference paths written $X^{\cdot}_t$ throughout the paper, which equal their object on history and on the regime's own no-shock path.  A deviation of
 any of them from its launch value is therefore a scenario input, not part of the baseline.  The treatment of the residuals on the projection is part of the baseline's definition and is described with the solution method in
 Appendix~\ref{app:solution}.
-\TODO{state the residual-carry convention of the baseline (the \texttt{res\_carry} option of \texttt{auspac\_baseline.m}: default, window and decay) after reading the \texttt{desc} output; it is not described here because it was not re-read.}
+The baseline's residual convention is the launch re-base.  No equation's history residual is carried onto the projection as such: the residuals
+are set to zero, and the target of each real demand component carries instead a constant add-factor equal to the component's mean distance from its
+target over the last 12 quarters of history, less the launch output gap.  That add-factor does not decay.  Two launch holds decay at their own rates:
+the real exchange-rate gap at 0.92 a quarter and the employment target's launch distance at 0.9 a quarter.  The baseline returns the convention,
+window and decay it applied with every call.  The alternative conventions, which carry the error-correcting hosts' own residuals or carry none, are
+kept as diagnostic sensitivities.
+% auspac/parity/auspac_baseline.m:281 (res_carry = 'rebase', the default since row N1.6d, register §1.-492), :332 (res_window = 12), :369 (the rebase
+% window = res_window), :308 (res_decay = 1.0, ruled by the principal §1.-120), :472 (add-factor af * res_decay^k), :157 (every res_* zero on the
+% projection before the add-factors), :535 (exchange-rate hold, 0.92), :548 (employment target, AUSPAC_REBASE_NTGT_DECAY default 0.9, R184),
+% :562 ('none'/'targets'/'hosts'/'hosts_real'/'all' are the other modes), :1306 (desc returns res_carry, res_window, res_decay as resolved).
 
 \paragraph{Stochastic exogenous processes.}
 A small number of exogenous or quasi-exogenous series follow their own laws and are shocked in the impulse responses.  The US output gap

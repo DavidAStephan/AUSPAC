@@ -9,7 +9,7 @@
 %% auspac/ledger/IHEL1.done (the light
 %% battery that certified 547db798bba7: convergence in R0/MCE/HY, class table read; the LR probe and pf_phase2 NOT run);
 %% auspac/probes/pf_phase2_report.txt and lr_neutrality_report.txt (the last full battery, UFF1, joint 662c5b76bc38: LEG B/C, the terminal
-%% fixed point, 1,032 PASS / 87 FAIL of 1,119 LR wall rows); auspac/probes/system_roots_report.txt and extra_arms_report.txt (reads, 2026-11-13);
+%% fixed point; its LR run 1,032 PASS / 87 FAIL [superseded]); lr_neutrality_report.txt re-run 2026-12-05 on f6c35d675e6f (programme RW): 1,064 PASS / 55 FAIL; auspac/probes/system_roots_report.txt and extra_arms_report.txt (reads, 2026-11-13);
 %% auspac/parity/auspac_baseline.m and parity/rebase_calibration.txt (the launch rebase, YUP/NADD/MUP); auspac/model/build_joint_mce.m and the
 %% generated consumption_joint_mce.mod / consumption_joint_hyb.mod (the PE_MCE recursions, the MCE growth-neutrality terms, the forward
 %% objects of each regime); auspac/scenario/scenario_run.m (C-EQ, C-CT, C-RANGE); auspac/BATTERY_TIERS.md. The reference's own diagnostics
@@ -195,15 +195,14 @@ capital--output ratio, the output gap, the non-mining market demand gap, the une
 must return to baseline, within a tolerance scaled to the row's peak response; the price and wage
 levels, inflation and the policy rate are reported and not scored, because a temporary shock may leave
 the price level permanently shifted.  The permanent world-demand and commodity-price arms are reported
-only.  Of the 1,119 scored rows, 1,032 pass.  The target arm
+only.  Of the 1,119 scored rows, 1,064 pass on the model of record.  The target arm
 passes in all three regimes.  In the permanent supply arms every scored row passes except those of two
 variables.  The
 non-mining business capital stock falls short of its required move in every regime in the population,
-participation, hours, efficiency and NAIRU arms, by 7 to 11 per cent of that move (it ends 0.90 to 0.93
-per cent higher after a 1 per cent shock, against a tolerance of 0.05 percentage points), and settles
-within tolerance when world demand moves with the supply shock.  Exports after the joint efficiency and
-world-demand arm end 1.06 per cent higher in R0 and HY.  The remaining failures are rows after temporary shocks, 19
-in R0, 19 in MCE and 32 in HY.  Each failing row is pinned and disclosed, and a
+participation, hours, efficiency and NAIRU arms, by 6 to 17 per cent of that move (it ends 0.91 to 0.93
+of the move in R0, 0.83 to 0.86 in MCE and 0.88 to 0.94 in HY, against a tolerance of 0.05 percentage points), and settles
+within tolerance in R0 and HY when world demand moves with the supply shock, while in MCE it then overshoots, to 1.06 and 1.05.
+The remaining failures are rows after temporary shocks, 7 in R0, 16 in MCE and 15 in HY.  Each failing row is pinned and disclosed, and a
 new failure stops the battery.  Seven further R0 arms that the class table does not carry (a transitory
 commodity-price rise, a farm harvest, the mining gap and trend, the bulk-price wedge, the world farm
 price and a trend-growth ramp) are read, not walled (\texttt{auspac/probes/extra\_arms\_report.txt}).

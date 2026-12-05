@@ -4,7 +4,8 @@
 Source: auspac/probes/baseline_paths.csv, written by auspac/probes/run_baseline_paths_dump.m (the R0 no-shock baseline: auspac_baseline +
 auspac_simul_bw, history and T quarters of projection). Units are each variable's own (CLAUDE.md): AU_Y_GAP fraction; AU_U, AU_U_GAP pp;
 AU_PI_AU, AU_I_AU per cent a quarter; AU_S_GAP per cent; AU_YER, AU_HH_COR, AU_IB, AU_IH, AU_X, AU_M real levels; AU_YSTAR_L log.
-AU_NFA_GDP is dumped but NOT plotted: its unit is unverified (it moves from -7.8 to +94 between 1997 and 2029).
+AU_NFA_GDP is dumped but NOT plotted. Its unit is per cent of QUARTERLY GDP: on history it is the published ABS position, sign-reversed,
+less its 1993Q1-2026Q1 mean of -197.9 (data/build_bop_nfa_q.py; programme RW STAGE5_TODOS.md, 2026-12-05).
 Writes documentation/rdp/figures/dd_baseline_convergence.pdf and figures/baseline_manifest.txt.
   --check  PASS iff the paths are the compiled joint's and the manifest matches the CSV.
 """

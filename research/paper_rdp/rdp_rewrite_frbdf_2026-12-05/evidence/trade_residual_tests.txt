@@ -1,0 +1,44 @@
+trade_residual_tests  2026-12-05 16:44:33
+database auspac/data/dbase_updated.mat sha1 6b6d3b1e484b (mtime 2026-12-04 23:18), 1993Q1..2026Q2; consumption_joint.mod sha1 d6f19e1ed0dc
+
+=== 1. EXPORTS: the non-resource target regression of auspac/blocks/exports.m:96-112 (ROW XT) ===
+  reproduced: c +3.225367  gamma +0.535739 (NW(8) t 5.82)  tau -0.441308 (NW(8) t -6.80)  126 obs 1995Q1..2026Q2
+  block report: gamma +0.5357392081  tau -0.4413075435  126 obs
+  MATCH to 3 decimals: True (|diff| gamma 3.1e-11, tau 2.3e-11)
+
+=== 2. EXPORTS: Engle-Granger ADF on the target residual (no constant in the ADF regression; the residual is mean zero) ===
+  regression with the pandemic quarters left in (no dummies): gamma +0.4580  tau -0.5057
+  (A) record fit, 2020Q1-2021Q4 dummied (their residuals are zero), T 126          ADF(4) -3.85 | ADF(1) -3.96 | ADF(AIC, max 12) -3.96 at p=1
+  (B) record coefficients, 2020Q1-2021Q4 removed and the series spliced, T 118     ADF(4) -3.81 | ADF(1) -4.06 | ADF(AIC, max 12) -4.47 at p=0
+  (C) pandemic quarters left in: OLS without the dummies, T 126                    ADF(4) -3.69 | ADF(1) -3.06 | ADF(AIC, max 12) -3.69 at p=4
+  MacKinnon (2010) N=2, constant and trend: T 126 1% -4.45 5% -3.86 10% -3.55 | T 118 1% -4.46 5% -3.86 10% -3.56
+  Monte Carlo of the exact procedure under no cointegration (20000 draws, seed 20261205, rows 100-107 = 2020Q1-2021Q4):
+    (A) ADF(4) 1% -4.33 5% -3.74 10% -3.46 | ADF(AIC) 1% -4.81 5% -4.12 10% -3.80
+    (B) ADF(4) 1% -4.26 5% -3.68 10% -3.38 | ADF(AIC) 1% -4.70 5% -4.03 10% -3.71
+    (C) ADF(4) 1% -4.24 5% -3.68 10% -3.39 | ADF(AIC) 1% -4.63 5% -4.01 10% -3.68
+  VERDICTS (ADF(4) against the simulated values of its own procedure):
+    (A) ADF(4) -3.85 rejects no cointegration at 5 %; ADF(AIC p=1) -3.96 at 10 %
+    (B) ADF(4) -3.81 rejects no cointegration at 5 %; ADF(AIC p=0) -4.47 at 5 %
+    (C) ADF(4) -3.69 rejects no cointegration at 5 %; ADF(AIC p=4) -3.69 at 10 %
+  record artefact for comparison: research/model_build/programmes/close_out_2026-11-13/evidence/a3/tr_exports_t0.txt:25-27 (A2, GOVERNING: block ADF(4) -3.85, full -3.69, to 2019Q4 -3.16; approximate 5 % values -3.78 with trend)
+
+=== 3. IMPORTS: the speed regression of auspac/blocks/imports.m:236-249 and the target of :212-226 (ROW OE1 (c)) ===
+  reproduced on the record target AU_M_O: joint EC +0.299806 (t 5.35), lag +0.105924 (t 1.68); two-step EC +0.303705 (t 5.52); T 124
+  block report: joint EC +0.299806; two-step EC +0.303705; T 124
+  MATCH to 3 decimals: True
+  target constant -0.523947, step +0.104402 (block report -0.5239472263, +0.1044017328); max|AU_M_O - fitted| 9.8e-12
+  no-step constant (full rows) -0.508913; constant fitted to 2019Q4 -0.522171 (OE1_probe.txt:188 -0.5221710905)
+
+=== 4. IMPORTS: ADF of the target gap (constant; AIC lag on the common sample, at most 6), OE1_probe.txt S1 frame ===
+  (c) the record target, step from 2022Q1, 1995Q2..2026Q2        ADF(AIC p=1) -4.00 | ADF(1) -4.00 | ADF(4) -3.97 | T 125 | mean gap 2022Q1-2026Q2 +0.0000
+  (a) no step, constant on the full rows, 1995Q2..2026Q2         ADF(AIC p=1) -2.52 | ADF(1) -2.52 | ADF(4) -2.27 | T 125 | mean gap 2022Q1-2026Q2 -0.0894
+  (b2) no step, constant and gap to 2019Q4, 1995Q2..2019Q4       ADF(AIC p=1) -3.34 | ADF(1) -3.34 | ADF(4) -2.93 | T 99 | mean gap 2022Q1-2026Q2 n/a
+  simulated critical values, OE1_probe.txt:21-23 (20,000 draws): no step T 125 5 % -2.98 10 % -2.64; T 99 5 % -2.99 10 % -2.66; rule A (date searched, then ADF) T 125 5 % -4.09 10 % -3.80
+
+  the speed on samples ending 2019Q4 (joint; the two-step holds the lag at 0.0804, which R89 does only when the lag has |t| < 1.96):
+    record target (step zero before 2022)        joint EC +0.2895 (t 5.01), lag +0.1633 (t 2.08); two-step EC +0.3054 (t 5.47); T 98
+    target constant re-fitted to 2019Q4 (b2)     joint EC +0.2986 (t 5.18), lag +0.1544 (t 1.97); two-step EC +0.3135 (t 5.66); T 98
+  the post-2019 slope (OE1_probe.txt S3: the joint ECM plus gap(-1) x 1[after 2019Q4]):
+    (c) record target      full-sample joint EC +0.2998 | interaction -0.0074 (t -0.04); EC to 2019Q4 +0.3005, after it +0.2931
+    (a) no-step target     full-sample joint EC +0.1515 | interaction -0.3904 (t -4.74); EC to 2019Q4 +0.3407, after it -0.0496
+TRADE RESIDUAL TESTS: DONE

@@ -38,6 +38,12 @@ Every generator lives in `documentation/rdp/tools/`. Each has a `--check`, and e
    2026Q2 launch, then decays to +36.9 by 2076Q2 (`auspac/probes/baseline_paths.csv`), whereas Australia's net foreign liabilities are about
    40 per cent of GDP. Section 6.6 must call it an accumulated external-balance gap, not quote it as the NFA ratio. Its unit, percentage
    points of GDP, is [inferred] from the revaluation leg's per-cent exchange-rate terms.
+   **RESOLVED 2026-12-05 (Stage 5 TODOs; this item's first reading is [superseded]):**
+   - On history the series IS the published ABS position:
+     - net international investment position, sign-reversed, in per cent of QUARTERLY GDP;
+     - measured from its 1993Q1–2026Q1 mean of −197.9 (`data/build_bop_nfa_q.py`; the /400 bridge at `apply_review_rows.m:619`).
+   - The launch value +101.9 is therefore −96.0 per cent of quarterly GDP, about −24 per cent of annual GDP.
+   - The paper (W02, W05a, W06b, W07) now says this. See `STAGE5_TODOS.md`.
 3. **Appendix A's two tables are the archived model's:** `tables/tab_hvectors.tex` and `tables/tab_pac_blocks.tex` (August, au_pac.mod).
    Replace them with `gen_pac_policy_*` and a generated host summary, or drop them.
 4. **Undisclosed expectation terms.** The consumption income expectation `pe_yh` carries four live income terms outside the belief VAR

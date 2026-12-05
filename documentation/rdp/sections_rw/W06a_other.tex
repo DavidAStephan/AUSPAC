@@ -115,8 +115,8 @@ The block also carries a wage norm (\texttt{AU\_W\_O}), the log wage level impli
 unit loadings (\texttt{au\_w\_hom}, \texttt{au\_w\_prod\_tr}) and a constant that the block estimates by least squares (\texttt{au\_wage\_tar\_const}, Table~\ref{tab:rw_est_wages}). No equation reads
 it, and it serves for reporting only.
 % Dropped as unverified (no artefact cited by the old text): the per-employee against per-person wage-share trends (+4 against +12 points; half-lives 8 against 26 quarters) and the
-% employee-share range (0.85 to 0.92). TODO owed: re-derive from data/ if the comparison is wanted.
-\TODO{wage-share concept comparison (per employee against per person employed, trends and half-lives) was typed in the old text with no artefact; re-derive or leave out}
+% employee-share range (0.85 to 0.92). Left out (2026-12-05): the old text gave no definition of the trend or half-life it measured, so a re-derivation
+% from data/ could not be checked against it; the sentence above states what the model's measure is.
 
 \paragraph{Short-run equation.}
 The wage equation is a backward Phillips curve with no forward expectation and no growth-neutrality term. A PAC encoding of it diverges the perfect-foresight seed at the lag
@@ -217,7 +217,19 @@ The world-demand loading $\beta^{nr}_{wdr} = 1$ (\texttt{au\_xnr\_wdr}) is a uni
 for each quarter from 2020Q1 to 2021Q4 and Newey--West errors: $\gamma^{nr}_x = 0.5357$ (\texttt{au\_xnr\_gamma}, $t = 5.82$, 126 observations), against the reference's re-expressed $0.8112$, and $\tau_x = -0.4413$ per 100 quarters on the trend (\texttt{au\_xnr\_tau}, $t = -6.80$), a fall in the share of about 1.8 per cent a year that is frozen on the projection.
 % exports_block_report.txt:80-83; model_facts au_xnr_gamma 0.5357, au_xnr_tau -0.4413, au_xnr_wdr 1, au_exp_tar_const 3.2254.
 The export share and the competitiveness measure both behave as integrated series, so these $t$-statistics are not a test of the long-run relation: the elasticity rests on the target residual being stationary, and the estimated elasticity moves with the treatment of the pandemic quarters.
-\TODO{the old text said a residual-based test supports stationarity at five per cent without the pandemic quarters and is borderline with them; no artefact found in exports\_block\_report.txt, so the statement is withheld}
+An Engle--Granger test on the target residual, with four lags, rejects no cointegration at five per cent, narrowly when the pandemic
+quarters are left in.  The statistic is $-3.85$ on the residual of the estimated equation, whose pandemic quarters are dummied, and $-3.81$ with
+those quarters removed, against simulated five per cent critical values of $-3.74$ and $-3.68$ for the same procedure.  Fitted without the
+dummies, the elasticity falls to $0.46$ and the statistic is $-3.69$ against $-3.68$.  With the lag length chosen by the Akaike criterion the
+evidence is weaker: the test rejects at five per cent only with the pandemic quarters removed ($-4.47$ against $-4.03$), and at ten per cent
+otherwise.  Against the tabulated response-surface value, $-3.86$, which makes no allowance for the lags, none of the four-lag statistics rejects
+at five per cent.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/trade_residual_tests.txt:5-7 (the regression of exports.m:96-112 reproduced in Python
+% from auspac/data/dbase_updated.mat: gamma 0.535739, tau -0.441308, 126 obs, |diff| to the block report < 1e-10), :10-22 (ADF on the residual,
+% no constant; critical values from 20,000 draws of two independent random walks through the same regression, dummies and lag rule); tool
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/tools/trade_residual_tests.py.  The four-lag statistics agree with the row XT Tier 0 record,
+% research/model_build/programmes/close_out_2026-11-13/evidence/a3/tr_exports_t0.txt:25-27 (block -3.85, full -3.69).  The tabulated MacKinnon (2010)
+% five per cent value for two variables with a trend, which ignores the lag augmentation, is -3.86 at T 126 (evidence :14).
 
 \paragraph{Short-run equation, non-resource exports.}
 The target gap $x^{nr*}_t - x^{nr}_t$ is \texttt{AU\_X\_NR\_GAP}, and growth follows the growth-form ECM of the reference:
@@ -321,8 +333,22 @@ term, and with it the target gap, is zero with no residual offset.
 The speed $\beta^{m}_{ec}$ (\texttt{au\_ecm\_pac\_m}) is estimated jointly with the lag by least squares in the equation's form over 1995Q1 to 2026Q2 ($T = 124$), and then re-estimated conditional on the held lag: $0.3037$ ($t = 5.52$; the joint estimate is $0.2998$, s.e.\ $0.0561$, $t = 5.35$). It differs from the reference's $0.048$ at the five per cent level ($t = 4.49$ against it) and is adopted under the project's rule.
 The lag $\beta^{m}_{1}$ (\texttt{au\_m\_pac\_L1}) takes the reference's $0.0804$: the joint estimate is $0.1059$ ($t = 1.68$), short of the adoption threshold, and it cannot be distinguished from the reference's value ($t = 0.41$ against it).
 % imports_block_report.txt:10-14, :24 (EC +0.299806 t 5.35; after the two-step +0.303705 t 5.52; lag +0.105924 t 1.68; anchor tests t +4.49 and +0.41; T 124). The old text (speed 0.1515, lag 0.1455) is the previous record.
-\TODO{state why the speed rises with the level step (a decomposition of the post-2021 gap); the block report records the step and the estimates only}
-\TODO{the old text tested the stationarity of the import target gap (full sample against to 2019) and the sensitivity of the speed to a sample ending in 2019; those results were measured with the previous speed and no artefact for the current record was found, so they are withheld}
+The speed rises with the step because the step removes a level shift that imports never closed.  Without it, imports sit above the target
+from 2022, by 0.089 in logs on average over 2022Q1 to 2026Q2, and the gap does not close: in that form the error-correction slope is $0.34$ to 2019
+and $-0.05$ after it (the difference has $t=-4.74$), and the full-sample speed is $0.15$.  With the step, the slope after 2019 does not differ
+from the slope before it ($t=-0.04$), and the full-sample speed is the one the data give on the sample to 2019.  On a sample ending in 2019Q4
+the joint estimate of the speed is $0.29$ ($t=5.01$) on the model's target and $0.30$ ($t=5.18$) with the target's constant re-fitted to that
+sample.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/trade_residual_tests.txt:34 (no-step gap, mean -0.0894 over 2022Q1-2026Q2; gap = target - log M),
+% :39-40 (speeds to 2019Q4: joint 0.2895 t 5.01, lag 0.1633 t 2.08; re-fitted constant 0.2986 t 5.18, lag 0.1544 t 1.97), :41-43 (slope interaction:
+% no step 0.3407 / -0.0496, t -4.74, full 0.1515; step t -0.04); the same reads on record b7e77fdc54fb, research/model_build/programmes/
+% open_economy_beliefs_2026-12-03/evidence/OE1_probe.txt:132, :138, :149.  The Python reproduction matches the block report to 1e-6 (evidence :26-29).
+The target gap is stationary with the step at ten per cent but not at five: its augmented Dickey--Fuller statistic, with the lag chosen by the
+Akaike criterion, is $-4.00$ against simulated critical values, which allow for the choice of the step's date, of $-4.09$ at five per cent and
+$-3.80$ at ten.  Without the step the statistic is $-2.52$ on the full sample, short of the ten per cent value of $-2.64$, and $-3.34$ on the
+sample to 2019Q4, beyond the five per cent value of $-2.99$.
+% evidence/trade_residual_tests.txt:33-36 (ADF with a constant, AIC lag on the common sample, at most 6: step -4.00, no step -2.52, to 2019Q4 -3.34);
+% critical values OE1_probe.txt:21-23 (20,000 draws, seed 20261203; rule A searches the date and then tests), verdicts :26-29; OE1_ADJUDICATION.md:20-22.
 Two simplifications are accepted: the energy import \emph{volume} is folded into one aggregate series, though energy and non-energy import \emph{prices} are separate and combine at the ABS import shares (Section~\ref{sec:rw_other_prices}), and there are no within-component import intensities. The import price also enters household income: the consumption target reads real after-tax
 income deflated by a consumption deflator that carries import prices, so that a change in the terms of trade reaches households through real income (Section~\ref{sec:rw_pac_c}).
 \input{tables/gen_est_imports}

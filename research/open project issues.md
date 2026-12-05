@@ -622,6 +622,49 @@ for the claim's CONSEQUENCE, not just for its wording.**
 - **Progress 2026-12-05 afternoon: Stages 1 and 2 DONE** (`research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/STAGE2_WORKLIST.md`). Crosswalk: 837 units, every line and label placed, 37 DROPPED with reasons, 246 stale, 318 with hand-typed numbers. Generators G1-G6, G8 and G9 built in `documentation/rdp/tools/`, each with a check in the guard sweep (BELIEF-CORE, PAC-POLICY, EQ-EST, EQ-VARS, SUPPLY-TAB, BASELINE-FIG); EQ-VARS is ALLOWED until 2026-12-19 for undescribed variables only (`auspac/aux/guard_sweep_allow.txt`). One MATLAB run, the R0 no-shock baseline dump (`auspac/probes/run_baseline_paths_dump.m`; no model file touched). The generators surfaced a worklist: 9 UNCLASSIFIED parameters in principal equations and 5 supply labels that disagree with the old text (provenance pin); `AU_NFA_GDP`'s unit unverified; Appendix A's two archived tables; the consumption income expectation's four live terms outside the belief VAR (row CO2) undisclosed in the paper; the belief core's activity law kept at reference values (wrong-signed native estimates). Guard sweep 49 PASS / 1 non-PASS (W, standing) / 2 allowed of 52.
 - **Progress 2026-12-05 evening: Stage 4 DRAFTED** (commit 231ee61b9). Ten drafters rewrote the paper into `documentation/rdp/sections_rw/` (`main_rw.tex`): 625 crosswalk units moved, 788 numbers reported verified, 76 `\TODO`s left in the text, 103 findings where the current paper is wrong against the record (`research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/STAGE4_FINDINGS.json`). The build is clean with no undefined reference; the glossary is complete (EQ-VARS PASS, its allowance removed); Check G passes on every added line after `sections_rw/` was made dd scope and six verified paper symbols were allowlisted. Provenance worklist item 1 done (07470bc26: UNCLASSIFIED 34 -> 23). Next: Stage 5, independent verification.
 - **Progress 2026-12-05 night: Stage 5 DONE.** Nine fresh verifiers and a content-loss critic (`research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/STAGE5_VERIFY.json`): about 1,240 numbers and 133 equations checked, 93 issues (21 error, 32 misleading, 19 voice, 21 resolvable TODOs) and 2 lost caveats. Nine fixers re-checked and applied them (none rejected; the agent re-check was light, so the riskiest corrections were re-read by hand: the exchange-rate belief persistence 0.9007, the appreciation sign in 5.6, the mining expectation's narrower expression, `.mod:2606`/`:2612`). The build is clean, with no undefined or duplicate label; 25 TODOs remain, each needing a measurement on the record (`STAGE5_TODOS.md`). Next: Stage 6, the principal's read of `documentation/rdp/main_rw.pdf`; then landing (swap `sections_rw/` in, re-point the five guards of `STAGE3_GUARDS.md`).
+- **Progress 2026-12-05 late: the Stage 5 TODOs filled by measurement** (the principal: "run the probes to fill the TODOs"). No model change; every run is on f6c35d675e6f; the record of each item is `research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/STAGE5_TODOS.md`.
+  - **Runs.**
+    - Chain A (`tools/todo_chain_a.sh`):
+      - the LR probe in R0 at T=400 with its dump;
+      - the LR probe in three regimes at T=200: **1,064 PASS / 55 FAIL** (it was 1,032 / 87 on 662c5b76bc38). It is now `auspac/probes/lr_neutrality_report.txt`;
+      - the calibrated-leg sensitivity;
+      - the BGP coherence probe: WALLS PASS.
+    - Chain B (`tools/todo_chain_b.sh`):
+      - `tools/rw_todo_probe.m`, R0 with M_.params switches only;
+      - a +100 bp rate rise announced for Q20, in MCE and HY: WALLS PASS;
+      - the seven `PHASE_OC_*` examples: all WALLS PASS. The HY multipliers took 6,635 s, against 2,697 s on 11-04.
+  - **Findings that changed the paper** (every number carries a `%` source comment):
+    - **AU_NFA_GDP's unit.** It is the published ABS position, sign-reversed, in per cent of quarterly GDP, measured from its 1993Q1–2026Q1 mean (−197.9). The launch +101.9 is −96 % of quarterly GDP. This closes STAGE2_WORKLIST item 2.
+    - **E_L history residual.** It cumulates to +5.8, not about 11.
+    - **Cost-push price level.** It ends below its path, not permanently higher.
+    - **User-cost strip.** It explains about three-quarters of the KB_NM shortfall, not all of it.
+    - **Q400 NFA rows.** They are CONVERGING, not PASS.
+    - **Business investment after the announced rate rise:**
+      - MCE: −1.38 % at Q16; HY: −0.79 %; both trough at −2.0 %. The earlier build's figure was −2.1 % at Q16.
+      - The m=1 against native-form difference was not re-measured; the paper says so.
+    - **Optimal control.** The loss falls 34 / 37 / 40 % (R0 / MCE / HY).
+      - ⚠ `PHASE_OC_EXAMPLE_SCN_MCE_FLOOR`'s 2 % floor NO LONGER BINDS (optimum trough 3.54 %, against the 1.41 % it was set above).
+      - The spec is the principal's to re-set; it was not changed.
+  - **Left open.**
+    - G7's two contribution charts (W06a, deferred by R507).
+    - W08's recursive OOS evaluation and episode replays. The TODO is now a `%` note. Re-running takes a few hours of forecasting and is the principal's decision.
+  - **Checks.**
+    - `main_rw.pdf` builds with no undefined reference.
+    - Check G: the added prose agrees with the live model.
+    - Guard sweep 49 PASS / 2 non-PASS / 1 allowed, of 52:
+      - W is standing;
+      - SCN is allowed (row TX1). This run refreshed 7 of its 10 PHASE reports;
+      - ⚠ **Check RP FAILS, NEW.** It is the first LR run on the model of record since UFF1. Five relative-price rows have grown past the UFF1 pin:
+
+        | row | now | pin |
+        |---|---|---|
+        | eps_tot_perm relp_g, R0 | 0.224 | 0.118 |
+        | eps_tot_perm relp_g, HY | 0.237 | 0.117 |
+        | eps_wdr_perm relp_m, R0 | 0.731 | 0.627 |
+        | eps_wdr_perm relp_m, MCE | 0.693 | 0.617 |
+        | eps_wdr_perm relp_m, HY | 0.723 | 0.625 |
+
+        This is a disclosure ratchet, not a wall, and no paper claim reads these rows. It was **NOT re-pinned**: a re-pin must carry its battery token (Check PP), so the re-pin belongs to the next battery.
 
 ### 1.-1243 ✅⭐⭐ 2026-12-05: [dd-form production] **ROW RDP-IRF (the principal, 2026-12-05: "Can you regen the IRFS used in the RDP? They look a lot different to the 'at a glance' ones"): THE PAPER'S §11 NOW PLOTS THE MODEL OF RECORD'S IMPULSE RESPONSES (eight figures, R0 / MCE / HY), GENERATED FROM THE CLASS TABLE'S OWN PATHS AND GUARDED (Check DD-IRF). No model change.**
 - **Why they differed.** Every impulse-response figure in the RDP was the archived levels model's (`documentation/rdp/figures/irf_*.pdf`, drawn 2026-08-18 by `archive/paper/make_rdp_irf_figs.m`, in Appendix R, `appendix/reference/R10_fiscal_monetary.tex` and `R11_properties.tex`); §11 carried the model of record as tables only, and no figure generator existed for it. Regenerating the Appendix R figures would redraw the frozen reference, so they are left as they are (Appendix R says every number in it is the reference's).

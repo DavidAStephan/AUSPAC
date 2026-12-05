@@ -219,8 +219,10 @@ capital goods converges on its own price law after the launch, and the persisten
 times, $1/(1-\rho_r)$.  The expectation reads the user-cost gap and the belief component against their no-shock-path values
 (equation~\eqref{eq:dd_investment_pvh}), so it does not forecast a return to zero that does not happen.  Scenarios publish deviations from
 the no-shock path, which removes this standing gap from the published figures.
-\TODO{the size of the standing user-cost gap and of non-mining investment's distance from its target after 100 years on the R0 no-shock
-path of the model of record (the published values, +0.086 and 0.14 per cent, are from an earlier version and are not quoted)}
+After 100 years on the R0 no-shock path the user-cost gap stands at $+0.065$ (against $+0.097$ at quarter 100) and non-mining investment is
+$0.17$ per cent above its target.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (A), joint f6c35d675e6f: AU_RKB_GAP Q100 +0.0967, Q200 +0.0703, Q400 +0.0646;
+% 100*(log AU_IB_NM - AU_IB_NM_TARGET) Q100 -0.0204, Q200 +0.1162, Q400 +0.1688. The earlier published +0.086 and 0.14 (joints cae916264bbe, 547db798bba7) are superseded.
 % Mechanism: DISCLOSURES.txt line 112 (item 106(b)) and line 113 (item 107(b)), traced on joints cae916264bbe and 547db798bba7. 1/(1-0.8907) = 9.15.
 % The equation is unchanged on f6c35d675e6f [stated: .mod:2753]; the magnitudes are not re-measured (baseline_paths.csv carries neither series).
 
@@ -230,7 +232,10 @@ with home supply it reaches its full proportional rise.  These are known long-ru
 Their source is inferred, not measured: a home-only supply rise leaves a permanently weaker real exchange rate, which would make imported
 capital goods dearer in the user cost.  The stock term and the capital scale in the target deepen the shortfall: on an earlier version of the
 model, strips of them, singly and together, moved the non-mining capital stock's rise in the population arm at 50 years between about 0.90 and
-0.95 of the proportional rise.  The legs of the user cost have not been decomposed.  \TODO{the same rows in MCE and HY on the model of record}
+0.95 of the proportional rise.  The legs of the user cost have not been decomposed.  The shortfall is larger in the forward regimes: at quarter 200 the stock stands at $0.83$
+of its proportional rise after the four one per cent arms in MCE and $0.88$ to $0.89$ in HY, and at $0.86$ (MCE) and $0.94$ (HY) of the required
+$1.04$ after the NAIRU fall.
+% lr_neutrality_report.txt (2026-12-05, joint f6c35d675e6f) AU_KB_NM dev@T: MCE pop .8315, part .8270, hours .8267, eff .8246, ustar_A .8902 (/1.0383 = .857); HY .8878/.8845/.8846/.8805, ustar_A .9745 (/1.0383 = .939).
 % Q400 R0 on f6c35d675e6f: LAND_OBOEL1_q400_R0_report.txt lines 42/88 (AU_KB_NM +0.9138 at T/2, +0.9028 at T).
 % R0 on f6c35d675e6f: research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/LAND_OBOEL1_lr_R0_report.txt:42 (pop +0.9138),
 % :88 (part +0.9128), :134 (hours +0.9128), :226 (eff +0.9123), :180 (ustar_A 0.9636 against 1.0383, ratio 0.928) -- all FAIL;
@@ -417,12 +422,23 @@ In HY the anticipation comes from the live yield alone: the investment expectati
 user-cost gap once the yield has moved it but does not foresee the announced path.  The MCE expectation is the $m{=}1$ recursion on the
 composite target $\tgt{ib}_t$ at the speed $b_0$, rather than Dynare's native order-$m$ form, and the MCE equation carries the
 growth-neutrality loading $1 - b_1 - b_2 - b_0/(1-\beta(1-b_0))$ on $\Delta o_{t-1}$, with $\beta = 0.98$ the discount factor.
-\TODO{the response of business investment to a 100 basis point rise announced for quarter 20, in MCE and HY, on the model of record (the
-earlier value, $-2.1$ per cent by quarter 16 in MCE, is from an early version); and the on-path difference between the $m{=}1$ recursion and
-the native order-$m$ form}
+On the model of record, a policy rate held 100 basis points (annualised) above its rule in quarter 20, announced at the launch and fully
+credible, with the rule free in every other quarter, lowers business investment by 1.4 per cent by quarter 16 in MCE and by 0.8 per cent in HY,
+and by 1.7 and 1.0 per cent in quarter 20, when the rise arrives.  The rule eases a little before then as activity weakens (the
+policy rate is 0.23 percentage points below its path at quarter 16 in MCE, 0.08 in HY), so the anticipation runs through the ten-year yield,
+which is 0.13 (MCE) and 0.18 (HY) percentage points higher in the first quarter.  Investment troughs after the rise, at $-2.0$ per cent in
+quarter 27 (MCE) and quarter 31 (HY).  The anticipation is slower in HY because, as above, its investment expectation does not foresee the
+path: in HY investment is barely moved in the first year ($-0.07$ per cent at quarter 4, against $-0.36$ in MCE).  The earlier figure,
+$-2.1$ per cent by quarter 16 in MCE, was measured on an early version of the model.  The on-path difference between the $m{=}1$ recursion and
+Dynare's native order-$m$ form was measured on that early version ($6.3\times10^{-5}$ a quarter) and has not been measured again on the model
+of record.
 % consumption_joint_mce.mod:3465 (PE_MCE_AU_IB_NM = (1-au_ecm_pac_binv)*0.98*PE_MCE_AU_IB_NM(+1) + au_ecm_pac_binv*(AU_IB_NM_TARGET - AU_IB_NM_TARGET(-1)))
 % and :2513 (au_gn_mce_ib_nm = 1-(L1+L2)-ec/(1-0.98*(1-ec)); at ec 0.08: 1-0.44-0.8130 = -0.2530, derived not printed).
 % -2.1 % by Q16: DISCLOSURES.txt line 24 (item 21, register 1.-723); the native-form diff 6.3e-5 a quarter: S06:731 (disclosure 9, an earlier build).
+% Model of record (f6c35d675e6f, 2026-12-05): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/out_RW_announced_q20_{MCE,HY}/
+% (report.txt WALLS PASS; deviations.csv): business_investment_pct Q4 -0.3593/-0.0690, Q16 -1.3765/-0.7939, Q20 -1.6919/-1.0084,
+% trough -2.0169 @Q27 / -2.0418 @Q31; policy_rate_ann_pp Q16 -0.228/-0.083, Q20 +1.000; i10y_ann_pp Q1 +0.128/+0.176 (MCE/HY).
+% Spec: evidence/specs/RW_announced_q20_{MCE,HY}.json (AU_I_GAP delta +0.25 %/q via res_AU_I_GAP, window Q20-Q20).
 \input{tables/gen_pac_policy_binv}
 
 \paragraph{Dynamic contributions.}
@@ -470,8 +486,9 @@ moved several responses, so it is kept and the standing gap disclosed.  The line
 unique balanced-path ratio of capital to investment, so part of the gap is set by the launch conditions and can differ across data vintages.
 Scenarios publish deviations from the no-shock path, which removes the standing gap from the published figures but not the responses'
 dependence on the baseline: the no-shock mining share, which the constant sets, weights mining's part of the percentage response of total
-business investment.  \TODO{mining investment's distance below its target after 100 years on the R0 no-shock path of the model of record
-(the published 14 per cent, of which about one point is set by the launch, is from an earlier version)}
+business investment.  After 100 years on the R0 no-shock path of the model of record mining investment stands $14.0$ per cent below its target ($14.2$ per cent at
+quarter 200).
+% rw_todo_probe_report.txt (A): 100*(AU_IB_M_O - log AU_IB_M) Q100 +11.79, Q200 +14.17, Q400 +14.04 (joint f6c35d675e6f). The launch share of the gap ('about one point') is not re-measured and is not quoted.
 % c_k = au_km_tgap_c = -3.6721 (.mod:1485), the sample mean of AU_IB_M_O - AU_KM_L (mining_block_report.txt:16).
 % Mechanism and 14 per cent: DISCLOSURES.txt line 111 (item 105(a),(c)), joint 216f8258abee; "one of its fourteen points": S06:694. Not re-measured.
 

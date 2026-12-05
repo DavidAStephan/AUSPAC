@@ -243,7 +243,10 @@ consumption raises non-market value added and public employment in the same quar
 response on impact is public hiring.  Net foreign assets feed back only through the consumption target.  Section~\ref{sec:rw_other_acc}
 treats the external accounts.
 % NFA leakage 1.18 per cent a quarter: au_theta_nfa 0.0118 (.mod:1614), used in AU_NFA_GDP at .mod:2846.
-% \TODO{AU\_NFA\_GDP's unit is unverified (STAGE2\_WORKLIST item 2); no NFA number is quoted here.}
+% AU_NFA_GDP unit (settled 2026-12-05): per cent of QUARTERLY nominal GDP, on history ABS -NIIP / quarterly GDP less its 1993Q1-2026Q1 mean
+% (data/build_bop_nfa_q.py:6-8, :49-50; auspac/blocks/financial.m:1032-1041); its flows AU_TB_EFF / AU_INC_OUT_GAP are 100 x ratios to the same
+% quarter's GDP (consumption_joint.mod:2834 AU_TB_GAP, :2852 AU_TB_EFF, :3851 AU_TBN_GDP, :2837 AU_INC_OUT_GAP); the consumption target reads AU_NFD_L/400, "% of QUARTERLY GDP to a fraction of
+% ANNUAL GDP" (consumption_joint.mod:2528; auspac/model/apply_review_rows.m:619).  No NFA number is quoted in this section.
 
 %---------------------------------------------------------------------------
 \subsection{Accounting Framework and Public Finances}
@@ -262,7 +265,14 @@ transfer rule with a resource-revenue counterpart, in which the public share of 
 (Section~\ref{sec:rw_other_fiscal}).  The terms in gap form are zero on history and along the no-shock path, so they leave the baseline
 unchanged and act only on deviations from it.
 % Source: AUSPAC_MODEL_DESCRIPTION.md section 1.10 (AU_G, AU_IG, AU_K_G_G, AU_B_*, AU_TR_H_FISC, AU_REV_RES_GAP).
-% \TODO{name the institutional sectors behind AU\_B\_F, AU\_B\_G, AU\_B\_H, AU\_B\_N, AU\_B\_ROW from the fiscal block's own text before the full-sector description in 6.6 is written}
+% Sector balances (net lending, ratio to quarterly GDP; consumption_joint.mod:3299-3335, auspac/blocks/fiscal.mod:596-723):
+% AU_B_F firms (fiscal.mod:627 "[S10] firms"; reference b_F "firms' net lending / GDP", archive/au_pac.mod:3245); AU_B_G general government
+% (ABS 5232 net lending on history, W06b_other.tex:623); AU_B_H households (fiscal.mod:615 "[S9] households"; reference initval "households =
+% residual", archive/au_pac.mod:3624); AU_B_ROW rest of the world, minus the sum of the other four (consumption_joint.mod:3335).  AU_B_N's
+% sector is named inconsistently in the record: the reference's initval calls it NPISH (archive/au_pac.mod:3623, :3639), fiscal.mod:636 calls
+% its leg of AU_B_ROW "the financial-sector leg"; it is identically zero because au_w_N_ss = 0 (consumption_joint.mod:2021), so name it only
+% as the fourth private sector until the 6.6 description settles which.  AU_B_H, AU_B_ROW and the AU_W_*_GAP stocks other than AU_W_G_GAP
+% are reporting-only (R367, fiscal.mod:621, :721).
 
 %---------------------------------------------------------------------------
 \subsection{The Long Run}
@@ -278,8 +288,10 @@ about 0.55 per cent a quarter).  Two targets have a different trend: the market-
 labour supply alone, and the value-added price target carries a nominal drift.  Each PAC host carries a growth-neutrality correction,
 written by the mint, so that the host grows with its target's trend component with no residual drift.  Section~\ref{sec:rw_supply_bgp}
 describes the balanced-growth path and Section~\ref{sec:rw_prop_lr} reports how the unconditional baseline converges to it.
-% au_g_y = 0.5536810775594332 (model_facts, .mod:1976); probe read-back g_y* = +0.5537 %/q (auspac/probes/bgp_coherence_probe_report.txt:8).
-% \TODO{the coherence probe's late-window growth rates (potential 0.5531, expenditure GDP 0.5533 per cent a quarter) come from a run on joint 662c5b76bc38, not the model of record, and from R0 only; re-run on f6c35d675e6f before they are quoted. They are not quoted here.}
+Over the last forty quarters of a 400-quarter R0 projection, potential output grows at 0.5528 per cent a quarter and expenditure GDP at
+0.5527 per cent, against the assumed rate of 0.5537 per cent; the two differ by 0.0001 points a quarter, against a wall of 0.013.
+% au_g_y = 0.5536810775594332 (model_facts, .mod:1976); auspac/probes/bgp_coherence_probe_report.txt (run 2026-12-05 17:39, joint f6c35d675e6f; programme RW chain A):
+% line 8 (g_y* +0.5537), 11 (AU_YSTAR_L +0.5528), 15 (AU_YER +0.5527), 30 (|potential - expenditure| 0.0001, walled 0.013). R0 only.
 
 The nominal side is anchored to the inflation target, 0.625 per cent a quarter (2.5 per cent a year).  Perceived trend inflation adapts
 to realised CPI inflation around the target.  Inflation is stabilised but the price level is not, in the sense in which
@@ -359,7 +371,10 @@ inflation anchor but re-derives the rule's inflation weight on the Australian es
 % S10_fiscal_monetary.tex:763-783, S11_properties.tex:653-666, S01_intro.tex:314-325.  The earlier S03 sentence that the belief VAR keeps
 % 'every coefficient' of the reference no longer holds (ten coefficients re-estimated, set A); it is replaced by the pointer in Section 2.2.
 % Dropped as a duplicate: the Section 1 and Section 11 versions of this paragraph; per-block detail is in the footnote and Appendix R.
-% \TODO{S07/S08/S09/S10 reference notes list further per-equation numbers (wage lags 0.14, US rule inflation response 1.5 against 0.5, forty-quarter yield average, etc.); they are not repeated here and should be re-verified where each block is drafted (Sections 6.1 to 6.5).}
+% Per-equation numbers are not repeated here; they are stated in Sections 6.1 to 6.5 and were checked there against the model (2026-12-05):
+% au_w_pac_L1 = au_w_index = 0.14 (model_facts); au_alpha_i_us 1.5 against the reference's alpha_i_us 0.5 (model_facts --prod, archive/au_pac.mod:4077);
+% the forward ten-year yield is the 1/40 sum over AU_I_GAP(+0..+39) (consumption_joint_mce.mod:2675, consumption_joint_hyb.mod:2651); every
+% \texttt{au\_*} = value pair and model_facts comment in W06a_other.tex / W06b_other.tex agrees with auspac_model_object.json.
 
 %---------------------------------------------------------------------------
 \subsection{Estimation Approach}

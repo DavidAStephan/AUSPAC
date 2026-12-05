@@ -659,8 +659,17 @@ balanced-growth rate itself. The real shares are not constant, however: over the
 % auspac/probes/sector_layer_report.txt (A), lines 3-9 (run 2026-12-05 02:01, model_md5 510a4a246a91 = current .mod):
 % shares Q1 10.568/54.387/17.777/8.636/2.221, wedge 6.411; Q200 9.285/56.402/17.966/7.784/2.213; growth last 40 q GDP 0.5546,
 % sectors 0.5386 (dwellings) .. 0.5566 (market, non-market), agriculture 0.5537.
-\TODO{The cause of the dwelling and mining shares' decline on the no-shock projection (sector\_layer\_report.txt section (A)) has
-not been traced; trace it (dwelling stock growth below $g$; mining trend growth) or state it as unexplained.}
+Both falls come from the capital stocks.  Mining output reads mining capacity, which accumulates the mining capital stock's growth in excess of
+its trend after the build lags; capacity falls by about 12 log points relative to trend over the first 100 quarters and is then steady, and the
+mining share with it, while the trend and effective-labour terms of the mining law grow at the balanced rate.  Dwelling output is proportional to
+the dwelling stock, and the stock grows below trend because dwelling investment at the launch is $1.18$ per cent of the stock a quarter, below the
+$1.27$ per cent that trend growth plus depreciation requires; the ratio is still rising at quarter 200 ($1.26$ per cent), so the stock grows at
+$0.539$ per cent a quarter over the last 40 quarters against GDP's $0.555$.  That the capacity fall reflects the mining investment shortfall of
+Section~\ref{sec:rw_pac_m} is inferred, not decomposed.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (B), joint f6c35d675e6f: mining log-terms x100, change Q1->Q100: AU_QNM_CYC -11.903, (1-x)*AU_QM_TREND +27.955,
+% x*AU_ELS_L +26.859, AU_QM_GAP -1.131, log AU_YER +55.240; Q100->Q200 AU_QNM_CYC +0.804 (identity residual 1.8e-15). AU_QNM_CYC .mod:2690 (lagged AU_DLN_KM), AU_KM_L .mod:2618 (AU_DLN_KM = growth over au_g_km).
+% Dwelling: au_kappa_qh = 1 (model_facts, .mod:2054), so log AU_Q_DW = AU_KDW_L(-1) + gap + adj (.mod:3704); AU_IH/AU_KH 0.01180/0.01222/0.01255 at Q1/Q100/Q200, au_delta_h 0.00718,
+% g_y 0.5537: g+delta = 1.272 %/q; AU_KDW_L growth Q161-200 0.5389, AU_YER 0.5546.
 The adding-up residual is at most $4\times10^{-13}$ billion dollars, the nominal value-added and expenditure shares sum to one to machine precision, and
 the real statistical discrepancy stays below $5\times10^{-16}$ of GDP on the no-shock path and after temporary shocks to the farm,
 dwelling and non-market gaps, against an enforced limit of $10^{-12}$. The wedge's share of GDP moves by $-0.06$ percentage points over the 200 quarters, all of it in net
