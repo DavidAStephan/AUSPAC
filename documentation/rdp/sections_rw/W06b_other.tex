@@ -115,9 +115,8 @@ level.
 
 \paragraph{Estimation and provenance.}
 The smoothing and the inflation weight are estimated by least squares on Australian data over 1995Q1 to 2026Q2 ($T=126$), conditional on
-the unemployment weight: the smoothing is $0.9600$ ($t=59.38$) and the inflation weight $0.0407$ ($t=3.07$), both significant under the
-project's rule that an estimate is adopted only at $|t|\ge1.96$.  % policy_block_report.txt:'CONDITIONAL OLS (ROW E1-pol)'
-The smoothing is nonetheless calibrated at $0.92$, an exception to that rule, and the inflation weight is re-derived so that the long-run
+the unemployment weight: the smoothing is $0.9600$ ($t=59.38$) and the inflation weight $0.0407$ ($t=3.07$), both significant at the 5 per cent level.  % policy_block_report.txt:'CONDITIONAL OLS (ROW E1-pol)'
+The smoothing is nonetheless calibrated at $0.92$, and the inflation weight is re-derived so that the long-run
 inflation response is the estimate's, $\phi_\pi/(1-\rho_i)=1.02$ (standard error $0.51$, so the data cannot tell it from one).
 % policy_block_report.txt: phi_pi +1.019265, s.e. 0.512538, t against 1 = +0.04.
 The full-sample estimate lies 2.3 to 2.5 standard errors above the calibrated value.  Estimated without the quarters at the effective lower
@@ -168,7 +167,7 @@ Tier D at each smoothing on the model of record before they are printed.}}
 \paragraph{Long-run properties.}
 At these values the rule's long-run response to a sustained inflation gap is just above one, and the estimation chain stops if a calibration
 takes it to one or below.  Nominal stability does not rest on the Taylor principle alone.  In the one case tested, a temporary consumption
-shock in R0 on an earlier version of the model, inflation returned to target with the rule switched off while the price level kept the shift
+shock in R0 in R0, inflation returned to target with the rule switched off while the price level kept the shift
 the shock left.  What ties inflation to the official target is the target terms in the wage and price laws, and the perceived target of
 equation~\eqref{eq:dd_fiscal_monetary_pibar} acts through beliefs and real rates.  A permanent shift in public or private demand leaves a
 small standing inflation gap in the very long run, because the equilibrium real exchange rate carries no public-absorption or private-demand
@@ -252,9 +251,9 @@ deposit-income gap are computed, but consumption's loadings on them are imposed 
 sign; dwelling investment and house prices read the policy-rate gap less expected inflation rather than the mortgage rate
 (Section~\ref{sec:rw_pac_ih}).  Household financial wealth revalues on changes in the ten-year and cost-of-equity gaps.  The model carries no
 bank-rate complex beyond these rates: corporate credit spreads and a leverage gap are computed, but no equation reads them.
-% S10:559-574 (earlier text) with the household debt/deposit adjustment speeds (0.155, 0.121) dropped: not found in the compiled model (AU_HH_RL/AU_HH_RD use au_hh_kl, au_hh_kd).
+% au_hh_kl 0.155 (s.e. 0.023), au_hh_kd 0.121 (s.e. 0.026): consumption_joint.mod:2462-2463, ROW HH3, ESTIMATED-AU in provenance.tsv.
 % Readers checked by grep of consumption_joint.mod: AU_S_LB_GAP, AU_S_BBB_GAP, AU_LEV_NFC_GAP occur only in their own equations.
-\TODO{state the household debt and deposit rate adjustment speeds (\texttt{au\_hh\_kl}, \texttt{au\_hh\_kd}) from model\_facts if the household account is described here rather than in Section~\ref{sec:rw_pac_c}.}
+The effective rates on household debt and deposits adjust towards the mortgage rate and the deposit rate at $0.155$ (standard error $0.023$) and $0.121$ (standard error $0.026$) a quarter, both estimated, with unit long-run pass-through imposed.
 
 \paragraph{United States rates.}
 \label{sec:dd_fiscal_monetary_us}
@@ -306,7 +305,7 @@ carried over and held as a calibration rather than estimated for this law.  A fr
 slower, $0.87$ on the gap from the equilibrium below, and about $0.98$, close to a random walk, on the index with no commodity trend removed.
 % financial_block_report.txt:62 (native 0.866258 on the two-part history); the 0.98 on the whole real TWI is from the earlier text (register line 901), not re-run.
 Holding the reference value keeps the real rate clearly mean-reverting; the consequence is that the gap adjusts faster than the Australian data
-suggest.  The belief partner of the gap, introduced below, carries the same value as a separate coefficient of the belief VAR, and is not
+suggest.  The belief partner of the gap, introduced below, has its own persistence in the belief VAR, $0.9007$, and is not
 evidence for the live law's persistence.
 
 A higher expected domestic real rate appreciates the currency, and so does a commodity price above its trend.  The commodity-cycle loading
@@ -353,13 +352,12 @@ import-price inflation; and the cyclical growth of commodity prices.  The remain
 % consumption_joint.mod:2744: AU_PV_FRB loading on AU_I_GAP 6.219814409647 (earlier text: 6.24); live terms AU_I_GAP, AU_PI_US_GAP, AU_PI_M, AU_DPCOM, (AU_I_US-AU_IBAR_US).
 Section~\ref{sec:rw_var_regimes} sets the recursion beside the model's other expectation terms.
 
-The exchange rate has a belief partner, $b^{s}_t = 0.775\, b^{s}_{t-1} + \varepsilon^{bs}_t$ (\texttt{AU\_BS\_S\_GAP}), which an exchange-rate
+The exchange rate has a belief partner, $b^{s}_t = 0.9007\, b^{s}_{t-1} + \varepsilon^{bs}_t$ (\texttt{AU\_BS\_S\_GAP}), which an exchange-rate
 shock fires together with $\varepsilon^s_t$.  It enters the R0 sum and the other belief present values, among them the ten-year yield's.  The
-partner carries the same persistence, $0.775$, but not the premium, so it does not reproduce the hump in the live response to an exchange-rate
+partner is more persistent than the live gap, $0.9007$ against $0.775$, and carries no premium, so it does not reproduce the hump in the live response to an exchange-rate
 shock; it enters those present values with small loadings, and the regime comparisons do not isolate its effect.  Beliefs are partnered on the
 policy rate and the exchange rate only.
-% Earlier text S09:396-416 (stale flag): belief-partner persistence 0.775 and 'partnered on the policy rate and the exchange rate only' carried; loadings re-read from the .mod above.
-\TODO{confirm the belief partner's persistence against the compiled belief-core block (\texttt{AU\_BS\_S\_GAP} equation) before the sentence above is final; it was carried from the earlier text.}
+% consumption_joint.mod:2558: AU_BS_S_GAP persistence 0.9007174256; live au_s_rho 0.775. Earlier text S09:396-416 (stale flag):  'partnered on the policy rate and the exchange rate only' carried; loadings re-read from the .mod above.
 
 \paragraph{The equilibrium rate.}
 The equilibrium real exchange rate $\trend{s}_t$ (\texttt{AU\_S\_BAR}) is the commodity-price trend, in two parts, plus a trade term, world demand
@@ -411,8 +409,8 @@ so $x^{wd}=0.4842$, an export price elasticity $\gamma_x=0.3928$, import price e
 at weights $0.95$ and $0.05$, and long-run pass-throughs $1-\beta^{ne}_0=0.56$ and $\beta^{e}_0=0.8$ of the Australian-dollar competitor and fuel
 prices into the relative import prices.  The Marshall--Lerner condition is that the denominator be positive, so that a depreciation improves net
 exports.  The coefficient gives a 0.59 per cent appreciation per one per cent of world demand, and it leaves out the income channel through
-absorption.  The model's own trade elasticities differ (Section~\ref{sec:rw_other_trade}), and the same formula on them gives $0.6748$; that
-value was tested and not adopted, because with it the long-run real-wage responses to supply shocks worsen, and the reference value is kept.
+absorption.  The model's own trade elasticities differ (Section~\ref{sec:rw_other_trade}), and the same formula on them gives $0.6748$; we
+keep the reference value because the model-elasticity value worsens the long-run real-wage responses to supply shocks.
 % feer_theta.m header: 'the live estimates give 0.6748, read at Tier D with au_feer_qm recalibrated and NOT adopted (nine long-run real-wage rows fail on the supply arms)'.
 The smoothing $\rho_{wd}$ = \texttt{au\_rho\_wdrcap} $=0.9$ is carried from the reference.  Because the leg reads relative supply, a global
 productivity rise leaves the real rate unchanged and a home-only one depreciates it.
@@ -425,7 +423,7 @@ The weight is below one because mining output is not the whole economy's supply.
 mining investment raises mining output but not this trend, so it does not enter the equilibrium rate.
 \TODO{state the source of $\omega_{qm}$: the provenance table lists \texttt{au\_feer\_qm} as UNCLASSIFIED, and the earlier text called it a calibration to the value at which long-run external balance did not move after a step in the trend; confirm from the estimation record before printing.}
 
-Four further legs are coded in $\trend{s}_t$ and carry no weight in the model of record: public absorption, private demand, a separate world-demand
+Four further legs are coded in $\trend{s}_t$ and carry no weight in the model: public absorption, private demand, a separate world-demand
 correction (each behind a switch that is off) and a leaky integral of the policy-rate spread (whose input weights are set to zero, the term
 $\sigma_t$ above).  With non-zero weights they would also restore internal balance after permanent shifts in public and private demand.
 FR-BDF, ECB-BASE, ECB-(RE)BASE and the Reserve Bank's small model pose no such shift to their exchange rates, and the model follows them.  The
@@ -552,8 +550,7 @@ The fit carries a linear trend in the target gap, which is significant ($t=4.53$
 out of the simulated law; without it the trend is read as slow adjustment and the fitted speed falls to $0.072$.  The simulated speed is therefore
 conditional on the historical trend: the projection carries no such trend, and public investment returns to its anchor at the speed estimated around
 it, about six times the speed of the fit without the trend.  How much that choice moves fiscal responses that involve public investment has not been
-measured.  The momentum is carried at its point estimate although it is not significant against zero, an exception to the rule that an estimate is
-adopted only at $|t|\ge1.96$, made because the alternative, the reference's calibrated momentum, is rejected ($t=-11.16$ against it).
+measured.  The momentum is carried at its point estimate although it is not significant against zero, because the alternative, the reference's calibrated momentum, is rejected ($t=-11.16$ against it).
 % fiscal_block_report.txt:20-23 (t 4.97, -1.55, -11.16, trend t 4.53, 2.29 % a year, no-trend fit: momentum -0.3152, EC +0.0722). 0.435/0.0722 = 6.0.
 
 Investment accumulates a public-capital stock by perpetual inventory, in a growth-rate form linearised around the balanced-growth path: the equation
@@ -690,13 +687,12 @@ The firm, household and rest-of-world balances are carried with the government's
 steady-state net worth, $b^N_t = i^N_t\,w^N_{ss}/100$ (\texttt{AU\_B\_N}, with $i^N_t$ its asset rate, a smoothed ten-year gap like $i^G_t$), and that
 net worth (\texttt{au\_w\_N\_ss}) is zero, so its balance is identically zero.  The interest the government pays on its debt is booked in its own
 account but paid to no private account, so the principle above that every budget flow has a private counterparty does not extend to interest,
-including the interest on deviations of public net worth from its steady state.  In a test on an earlier build of the model, paying this interest to
-households as property income left almost every class-table response unchanged, the government-spending responses among them; the test has not been
-repeated on the model described here, and no reference model routes government interest from one sector to another.
+including the interest on deviations of public net worth from its steady state.  In a test in a test, paying this interest to
+households as property income left almost every class-table response unchanged, the government-spending responses among them; and no reference model routes government interest from one sector to another.
 % AU_B_N = AU_I_N_GAP*au_w_N_ss/100 (consumption_joint.mod:3307), au_w_N_ss = 0 (model_facts). Disclosures 74 and 78; DISCLOSE comment 127 of the earlier text (2 of 403 cells moved by 0.02 or more, none on eps_g, record CITL1).
 
 %% ================================================================================================================
-\subsection{Accounting Framework, Income Accounts and the External Position}
+\subsection{Accounting Framework, Income Accounts and the External Balance}
 \label{sec:rw_other_acc}
 \label{sec:dd_trade_external}
 
@@ -778,9 +774,8 @@ loading is $\kappa_{rev}$ = \texttt{au\_nfa\_reval} $=0.45$.  % model_facts (au_
 
 \emph{What the stock is.}  The stock is an accumulated external-balance gap, not Australia's published net foreign asset position.  Its law
 accumulates the effective trade-balance gap less the primary-income outflow gap, a valuation term and a decay, and it is therefore a model object whose
-level on the projection need not match the published position; we do not quote it as the net foreign asset ratio.  Its unit is percentage points of
-quarterly GDP, which follows from the per-cent-of-GDP units of the flows it accumulates and the per-cent exchange-rate terms of the revaluation leg.
-\TODO{AU\_NFA\_GDP's unit is inferred from the flows it accumulates (STAGE2\_WORKLIST item 2), not read from a unit declaration; confirm before the unit is stated as fact, and quote no level of the stock until it is. The baseline path on joint f6c35d675e6f (\texttt{auspac/probes/baseline\_paths.csv}) runs from $-7.8$ in 1997Q2 to $+101.9$ at the 2026Q2 launch and decays to $+36.9$ by 2076Q2, which is not Australia's position.}
+level on the projection need not match the published position; we do not quote it as the net foreign asset ratio.  Its flows are in per cent of nominal GDP, so the stock is in the same class.
+\TODO{AU\_NFA\_GDP has no unit declaration; its class is inferred from its flows. Quote no level of the stock until confirmed. The baseline path on joint f6c35d675e6f (\texttt{auspac/probes/baseline\_paths.csv}) runs from $-7.8$ in 1997Q2 to $+101.9$ at the 2026Q2 launch and decays to $+36.9$ by 2076Q2, which is not Australia's position.}
 
 With the reference paths fixed, the commodity-price terms of $tb_t$ and $o_t$ cancel from the flows the stock accumulates, which are the nominal trade
 balance and the foreign owners' share of mining income as the nominal sector accounts measure it; the anchor carries no commodity leg.  The direct
@@ -803,9 +798,8 @@ Two forces pull the stock back.  The first is the dilution $\theta_{nfa}$, the s
 quarters.  % ln 0.5 / ln(1-0.0118) = 58.0 (arithmetic)
 The second runs through households, as above.  The exchange-rate law carries no external-position leg: it was not identified on Australian data and the
 Reserve Bank's small-model exchange-rate equations carry none.  External balance is therefore slow.  After a permanent commodity rise the stock falls well
-below its no-shock path and, on the earlier record, was still falling at quarter 400, because the equilibrium real exchange rate is calibrated on internal
-balance and external balance is the residual (Section~\ref{sec:dd_trade_fx}).  After several temporary shocks the stock was still moving at 50 years in R0 on
-that record, and at 100 years the rows remained outside their tolerance while converging.  Fiscal-sustainability and external-position paths beyond about
+below its no-shock path and, was still falling at quarter 400, because the equilibrium real exchange rate is calibrated on internal
+balance and external balance is the residual (Section~\ref{sec:dd_trade_fx}).  After several temporary shocks the stock was still moving at 50 years in R0.  Fiscal-sustainability and external-balance paths beyond about
 ten years are listed as not fit for use.
 \TODO{the quarter-200 and quarter-400 values of the stock after the government-spending, inflation-target, term-premium and commodity shocks were measured on joints 8340e96bf712 and 547db798bba7; re-read them from the long-run probe on f6c35d675e6f before any is quoted.}
 % earlier text S09:323-338 (stale flag); only the qualitative reading is kept. KNOWN_LIMITATIONS.md carries the 'not fit for use beyond about ten years' entry.

@@ -35,6 +35,9 @@ On that evidence the model is fit for one kind of work.
 This is the analysis of deviations from the model's own baseline, run in the backward regime by an analyst who knows the model, conditioned
 on monetary and fiscal paths over one to three years, and read together with the limitations below.
 GDP is the response in which most confidence can be placed.
+After a fiscal expansion GDP sits at the upper edge of its class band in the backward and hybrid regimes, and inflation and the policy rate
+rise with it, so a fiscal path that differs from the standard experiment should be read with that policy feedback in mind
+(Section~\ref{sec:rw_prop_regimes}).% W07 Government spending: eps_g gdp +1.2414/+1.1842/+1.2398 against band upper edge 1.24; CT eps_g lines 476,511,514 (cpi +0.31/+0.36/+0.31, policy +0.35/+0.28/+0.34)
 The same experiments can be run in the full model-consistent and hybrid regimes, as paths that are announced at the start and fully
 believed, as sequences of unannounced surprises, or as paths with a fixed degree of credibility (Section~\ref{sec:rw_prop_scen}).
 Every number must then name its regime.
@@ -76,8 +79,7 @@ The NAIRU is a statistical trend whose end point is revised as data arrive, and 
 The non-mining production-function pair is applied to total capital, and the sensitivity of the supply block to it has not been measured
 (Section~\ref{sec:rw_supply}).
 Non-mining business capital settles at about 0.90 of a proportional rise after permanent home supply shocks, because its user cost reads the
-relative price of capital goods.% IHEL1_q400_R0_report.txt:42,88,134,226 (0.9038, 0.9038, 0.9038, 0.9043 at Q400; FAIL HDEP); probe run on joint 547db798bba7, not repeated on f6c35d675e6f
-\TODO{re-run the long-run probe on the model of record and replace the capital-stock figure with its own}
+relative price of capital goods.% LAND_OBOEL1_q400_R0_report.txt:42,88,134,226 (0.9028, 0.9027, 0.9027, 0.9030 at Q400; FAIL HDEP); diagnostic probe run, stamp 2026-12-05 00:49:59, joint f6c35d675e6f
 
 \paragraph{Investment.}\label{sec:dd_investment_limits}
 The no-shock path carries standing gaps that a shock does not touch: the business user-cost gap does not close, non-mining investment sits
@@ -125,8 +127,8 @@ more than twice the band's edge.% KNOWN_LIMITATIONS.md section 2; class_table_re
 The equilibrium real exchange rate carries no public-absorption or private-demand term, which no model of the class carries, so a
 permanent shift in public or private demand leaves a small standing gap in unemployment and a small departure of inflation from target
 (Section~\ref{sec:dd_trade_fx}).
-Net foreign assets return only slowly after transitory shocks and are not within tolerance within 400 quarters on the last full run of the
-long-run probe, though they are converging.% IHEL1 R0 probe, KNOWN_LIMITATIONS.md disclosure 13 (six NFA rows outside 0.05 at Q400, CONVERGING); not re-run on f6c35d675e6f
+Net foreign assets return only slowly after transitory shocks and are not within tolerance within 400 quarters on the long-run probe, though they are converging, except after the decayed NAIRU shock, where
+the response changes sign and stays just outside tolerance.% LAND_OBOEL1_q400_R0_report.txt:382,427,472,517,562,652,697 (seven NFA rows CONVERGING HDEP, outside 0.05 at Q400) and :607 (eps_ustar_B FAIL HDEP, +0.085 at Q200, -0.081 at Q400; sensitivity arm, not a wall); disclosure 13 counts six from IHEL1
 These are the reasons that exchange-rate, terms-of-trade, world-demand and import-price scenarios are not supported.
 The trade block's remaining limitations are the calibrated slower commodity part of the equilibrium rate, its mining-trend weight and the
 coefficient on the fundamental equilibrium exchange rate, and the absence of any long-rate leg in the exchange-rate law.% disclosure 24, 85, 92, 108
@@ -146,8 +148,8 @@ Public investment is one quarter late in the database.% disclosure 27
 In the full model-consistent regime each host's belief expectation is replaced by a one-lead recursion on the host's live target, in place of
 the native order-$m$ polynomial-adjustment-cost form (Appendix~\ref{app:solution}).
 The two forms coincide when the lag order is one and differ at the lag orders the model carries.
-The difference has been measured only along one solved path and on an earlier build, so it is a diagnostic of the expectation terms and not a
-bound on the difference between re-solved responses.
+The difference has been measured only along one solved path and on an earlier build, where it was at most about $10^{-4}$ per quarter, so it is a diagnostic of the expectation terms and not a
+bound on the difference between re-solved responses.% earlier-build figure carried from old S12 (one-lead against native order-m, 100 bp MCE path); not re-measured on f6c35d675e6f
 The hours host carries no growth-neutrality term in this regime, and the forward no-shock paths are solved on their own calibrations, which is
 one reason why the forward regimes publish deviations from them and never levels.% disclosures 9, 100
 

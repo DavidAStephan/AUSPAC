@@ -1,0 +1,764 @@
+{
+ "issues": [
+  {
+   "file": "documentation/rdp/sections_rw/W08_conclusion.tex",
+   "line": 80,
+   "severity": "todo-resolved",
+   "current": "\\TODO{re-run the long-run probe on the model of record and replace the capital-stock figure with its own}",
+   "correction": "Delete the TODO and replace the % comment on line 79 with: % LAND_OBOEL1_q400_R0_report.txt:42,88,134,226 (0.9028, 0.9027, 0.9027, 0.9030 at Q400; FAIL HDEP); run stamp 2026-12-05 00:49:59, joint f6c35d675e6f. The text 'about 0.90' stays correct.",
+   "evidence": "research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/LAND_OBOEL1_q400_R0_report.txt line 2 (consumption_joint.mod f6c35d675e6f, T=400); AU_KB_NM dev@T = +0.902818 (eps_pop_bar_B), +0.902668 (eps_part_bar), +0.902681 (eps_hours_bar), +0.902962 (eps_eff_bar). The report is an 18-arm filtered diagnostic, not scoreable as D0, so name it as a probe run, not a wall."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W08_conclusion.tex",
+   "line": 128,
+   "severity": "misleading",
+   "current": "Net foreign assets return only slowly after transitory shocks and are not within tolerance within 400 quarters on the last full run of the long-run probe, though they are converging.",
+   "correction": "The comment on line 129 says the probe was not re-run on f6c35d675e6f, but a Q400 R0 probe on that joint exists. On it seven NFA rows (eps_c, eps_i, eps_g, eps_s, eps_pibar_au, eps_tp, eps_pQ_nm) are CONVERGING and still outside the 0.05 tolerance at Q400 (for example eps_s -0.556, eps_pibar_au -0.790, eps_pQ_nm +0.546). The eps_ustar_B NFA row is FAIL and not converging: it changes sign, +0.085 at Q200, -0.078 at Q360 and -0.081 at Q400. Suggested text: 'Net foreign assets return only slowly after transitory shocks and are not within tolerance within 400 quarters on the long-run probe, though they are converging, apart from the decayed NAIRU shock, where the row changes sign and stays just outside tolerance.' Update the % comment to cite LAND_OBOEL1_q400_R0_report.txt.",
+   "evidence": "LAND_OBOEL1_q400_R0_report.txt lines 382, 427, 472, 517, 562, 652, 697 (CONVERGING HDEP) and 607 (FAIL HDEP). Arm eps_ustar_B is defined at line 24 as 'decay ... SENSITIVITY, NOT A WALL'. Disclosure 13 still counts six rows, from the IHEL1 record."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W08_conclusion.tex",
+   "line": 64,
+   "severity": "todo-resolved",
+   "current": "\\TODO{repeat the recursive evaluation and the episode replays on the model of record before the numbers in this paragraph are cited as its own}",
+   "correction": "Cannot be resolved from the sources. The text correctly says both exercises were run on earlier versions. Keep the TODO.",
+   "evidence": "appendix/G_oos.tex:98-123 describes a re-run on a revised model. No re-run on f6c35d675e6f was found."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 103,
+   "severity": "misleading",
+   "current": "business investment's and dwelling investment's are adopted from Australian estimates",
+   "correction": "business investment's is set at the top of the Australian PAC-consistent interval (0.002 to 0.070 with the lagged-growth coefficient at 0.33), above the native point estimate of 0.052, and dwelling investment's is the optimum of its PAC-consistent profile",
+   "evidence": "business_inv_block_report.txt:24 lists au_ecm_pac_binv=0.08 under the CALIBRATED group (\"top of the AU PAC-consistent interval 0.002..0.070 with L1 0.33; FR-BDF's 0.096 rejected, LR 8.5\"); line 32 native +0.0520 (s.e. 0.027). 0.08 is not an estimate, and is above the quoted interval top 0.070. provenance.tsv classes it ESTIMATED-AU (rule N), so the two sources disagree and 'adopted from an estimate' invites a false reading."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 104,
+   "severity": "todo-resolved",
+   "current": "estimated with a linear trend in the target gap  (TODO at line 112)",
+   "correction": "estimated with a linear trend in the target",
+   "evidence": "dwelling_block_report.txt:13: \"ROW IHT, R466: the profile with a linear target trend in the fit, 95% LR set 0.09..0.22\" and :12 \"grid optimum\". 0.15 is the grid optimum, inside the 0.09..0.22 set. The report says linear target trend, not trend in the target gap."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 103,
+   "severity": "misleading",
+   "current": "Consumption's speed is calibrated at FR-BDF's value, inside most of the intervals that Australian estimates give",
+   "correction": "Consumption's speed is carried at 0.12 and is not re-estimated in the consumption block; mark [unverified] or drop the interval claim (or cite the artefact)",
+   "evidence": "consumption_block_report.txt:20-22: \"archived +0.12\", \"ANCHOR TEST ... NOT ESTIMABLE HERE ... host speeds are fully ported\". provenance.tsv gives class CALIBRATED with no block-report tag. No artefact in the block report or provenance table supports 'FR-BDF's value' or 'inside most of the intervals'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 106,
+   "severity": "misleading",
+   "current": "but at the native speed the long-run responses have not settled within the simulation horizon",
+   "correction": "cite an artefact or drop the clause",
+   "evidence": "mining_block_report.txt:8-9, 26-29 give native +0.0000000001 and the anchor test rejecting 0.03 (t -17.27) but nothing about long-run settling. The claim has no cited artefact, so it is [unverified]."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 241,
+   "severity": "misleading",
+   "current": "net foreign assets accumulate the nominal trade balance net of the income paid abroad (line 239-240)",
+   "correction": "net foreign assets accumulate the nominal trade balance net of the income paid abroad, less a small mean reversion at 1.18 per cent a quarter, and are revalued when the exchange rate moves",
+   "evidence": "consumption_joint.mod:2846 AU_NFA_GDP = AU_TB_EFF + AU_NFA_GDP(-1) - AU_NFA_GDP(-1)*au_theta_nfa - AU_INC_OUT_GAP + au_nfa_reval*(...); model_facts au_theta_nfa = 0.0118 (.mod:1614). The text omits the theta_nfa leakage term."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 134,
+   "severity": "voice",
+   "current": "Ten of the core's coefficients are now estimated on Australian and US data",
+   "correction": "Ten of the core's coefficients are estimated on Australian and US data",
+   "evidence": "'now' records a change in the model's history, which belongs in a % comment. The count of ten is correct: gen_belief_core_estimates.tex marks exactly rho_m(mining gap), lambda_pi, rho_u, alpha_i, beta_u, lambda_us, rho_s, rho_dw, rho_nmk, rho_com as estimated."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 330,
+   "severity": "voice",
+   "current": "and a guard blocks any change to the reference",
+   "correction": "delete the clause (repository process, not model description); likewise 'the levels model is frozen ... nothing develops it and it is not run' can be recast as 'the levels model is kept unchanged as the feature reference'",
+   "evidence": "Audit-trail and workflow language in reader text (style rule 5)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 233,
+   "severity": "todo-resolved",
+   "current": "\\TODO{confirm 0.960 against the policy-rule estimate before quoting it here}",
+   "correction": "Confirmed. Text may read: 'its smoothing, 0.92, is calibrated (the full-sample Australian estimate is 0.96)'. The estimate excluding the 2020Q2-2022Q1 floor quarters is 0.9435 (s.e. 0.0200), and 0.92 lies inside its 95 per cent interval.",
+   "evidence": "policy_block_report.txt:40: \"CALIBRATED 0.92 ... estimate without the floor quarters 2020Q2-2022Q1 is 0.9435, s.e. 0.0200, T 117, t against 0.92 +1.17 ... the full-sample estimate 0.9600\"."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 381,
+   "severity": "todo-resolved",
+   "current": "\\TODO{confirm the sample end (June quarter 2026) and the 1993--1996 start range against the block reports}",
+   "correction": "Confirmed with one wording fix: block targets and companions start 1995Q1 and PAC hosts 1996Q2; the belief-core laws start 1993Q2 and 1993Q3. All end 2026Q2. 'between 1993 and 1996' is correct for the paper as a whole.",
+   "evidence": "business_inv, dwelling, employment, mining, prices block reports line 3: 'target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2'; gen_belief_core_estimates.tex notes: 'samples 1993Q2--2026Q2 and 1993Q3--2026Q2'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W02_glance.tex",
+   "line": 112,
+   "severity": "todo-resolved",
+   "current": "hours 95 per cent interval (TODO at line 112)",
+   "correction": "Confirmed: market hours' 0.3 is calibrated inside the native 95 per cent interval.",
+   "evidence": "employment_block_report.txt:24: native 0.1628, s.e. 0.1033, giving a 95 per cent interval of about -0.04 to 0.37, which contains 0.3 (t vs ported 0.5034 is -3.30, line 51)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W03_expectations.tex",
+   "line": 434,
+   "severity": "error",
+   "current": "the hours and price targets are exactly their two components, and the mining host's whole target is forecast.",
+   "correction": "the hours and price targets are exactly their two components; and the mining expectation applies its target loading to a narrower expression than the target its error correction closes on (above), so part of the mining target is not forecast either.",
+   "evidence": "consumption_joint.mod:2612 AU_IB_M_O = res + au_mining_tar_const + au_ibm_cf_load*AU_CF_IBM_GAP + au_ibm_leff*AU_ELS_L, with AU_CF_IBM_GAP = AU_PCOM_AUD_L*(1-au_s_rent_m) (:2615) and AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP+AU_S_BAR)/100 + AU_XUSD_W (:3677). The expectation, pac_expectation_pac_mining (:2606), applies h_pac_mining_var_AU_IB_M_O_lag_1 to au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100+au_theta_feer*AU_FEER_L(-1)-au_em_on*AU_SEI_L(-1)/100+au_pcib_theta*AU_PCIB_L(-1)+...). That expression drops AU_ELS_L and AU_XUSD_W and cancels S_BAR's non-commodity legs (:2777). The section says the same at lines 360-363 ('the loading minted on the target is applied to a narrower expression than the target the error correction closes on'), so line 434 contradicts both the .mod and the section itself."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W03_expectations.tex",
+   "line": 527,
+   "severity": "misleading",
+   "current": "whose loadings are $(1-\\kappa_{10})\\,e_i'\\Phi(I-\\kappa_{10}\\Phi)^{-1}$ ... the inflation anchor carries no loading.",
+   "correction": "... imported-goods inflation less its steady state and commodity-price growth. The formula also gives the inflation anchor a small loading ($-0.0053$), which the model does not carry.",
+   "evidence": "I recomputed 0.03*e_i'Phi(I-0.97Phi)^-1 from make_belief_core_tables.build() (read only). It gives AU_I_GAP 0.190560, AU_YHAT_NM 1.588998 and AU_G_GAP 0.221428, matching the literals at consumption_joint.mod:2876, but it also gives AU_PIBAR -0.005278, and :2876 has no AU_PIBAR term. As written, the text says the loadings ARE this formula and then that the anchor has none, which suggests the formula gives zero for the anchor. It does not; the builder drops the term. The draft's own comment at line 533 says the same thing."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W03_expectations.tex",
+   "line": 146,
+   "severity": "misleading",
+   "current": "user-cost law matches two coefficients of the R0 live law, its persistence and its loading on the lagged policy-rate gap, within a tolerance; it carries no term-premium state and only propagates the realised lagged user-cost gap",
+   "correction": "user-cost law matches the R0 live law's persistence and, within a tolerance, the reduced form of its policy-rate loading (the live law reads the current cash rate and ten-year yield; the companion reads the lagged cash-rate gap). It carries no term-premium state",
+   "evidence": "Live: consumption_joint.mod:2753 AU_RKB_GAP = (au_rkb_wcash*AU_I_GAP + (1-au_rkb_wcash)*AU_I10Y_GAP)*au_rkb_i10y + au_rkb_ar_L1*AU_RKB_GAP(-1) + ... There is no lagged policy-rate gap in it. Companion: auspac/blocks/business_inv.mod:248 AU_RKB_GAP = au_rkb_ar_L1*AU_RKB_GAP(-1) + au_rkb_i_belief*AU_I_GAP(-1). au_rkb_i_belief 0.0442 is 'the REDUCED FORM OF THE LIVE user-cost law' (business_inv.m:50-52: (1-0.8907)*(0.25+0.75*0.2062)). Separately, 'only propagates the realised lagged user-cost gap' conflicts with the companion's own I_GAP(-1) leg."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W03_expectations.tex",
+   "line": 242,
+   "severity": "voice",
+   "current": "The perceived and live cash-rate rules now share their unemployment response but not their inflation response",
+   "correction": "The perceived and live cash-rate rules have almost the same unemployment coefficient but different inflation responses",
+   "evidence": "'now' points to a model change, which is audit-trail voice. The two are also not identical: -0.0271 vs -0.0273, long-run -0.39 vs -0.34 (belief_core_vals.inc:49; model_facts au_taylor_u_r -0.0273056)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W03_expectations.tex",
+   "line": 179,
+   "severity": "voice",
+   "current": "A second benefit is specific to the model of record:",
+   "correction": "A second benefit is specific to AUSPAC's backward regime:",
+   "evidence": "'model of record' is internal project jargon for the dd model against the archived reference (CLAUDE.md), not reader text."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 162,
+   "severity": "error",
+   "current": "An aggregate labour first-order condition estimated on AUSPAC's own data gives $\\sigma = 0.5178$; we keep it only as a comparator.",
+   "correction": "The reference's own aggregate (single-sector) labour first-order condition gave $\\sigma = 0.5178$; we keep it only as a comparator.",
+   "evidence": "0.5178 is the archived reference's typed constant: archive/au_pac.mod:1520 `sigma_ces = 0.5178; // CES substitution elasticity (estimate_ces_2026 labour FOC)`. AUSPAC does not estimate it. auspac/blocks/supply.m:367 and auspac/data/build_dbase.m:1835 only print the literal ('a DIFFERENT object ... comparator'), and supply_block_report.txt:61 says 'estimated (dyn_ols): NOTHING'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 536,
+   "severity": "error",
+   "current": "The unemployment gap is read by the policy rule (Section~\\ref{sec:rw_other_fin}), the value-added price's belief component, household transfers, the participation law~\\eqref{eq:dd_supply_lfp} and the belief states behind the PAC expectations;",
+   "correction": "The unemployment gap is read by the wage equation (through its discounted sum, Section~\\ref{sec:rw_other_wages}), the policy rule (Section~\\ref{sec:rw_other_fin}), the value-added price's belief component, household transfers, the participation law~\\eqref{eq:dd_supply_lfp} and the belief states behind the PAC expectations;",
+   "evidence": "consumption_joint.mod:3173 `AU_PV_U = (1-0.98)*AU_U_GAP(-1)/100;` is read by the wage equation at :3164 `... -au_w_kappa*AU_PV_U/100 ...`, with au_w_kappa = 917.03 (model_facts). The list leaves out the wage Phillips curve, the main slack reader. Other readers: AU_I_GAP :2588 and AU_I_SYS :2789 (the rule), AU_PQ_HAT :2969, AU_TR_H_REAL_GAP :3389, AU_LFP_GAP :3578, pe_* :2501-2951."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 507,
+   "severity": "error",
+   "current": "by consumption and the household income ratio, dwelling investment, the hours-per-worker law, the inventory stock, the fiscal block's tax gaps and balances, and household financial wealth; the house-price law and the term premium carry it at a zero loading.",
+   "correction": "by consumption, dwelling investment, the hours-per-worker law, the inventory stock, the corporate leverage gap behind the credit spreads, the fiscal block's tax gaps and balances, and household financial wealth; the house-price law, the term premium and the household income ratio carry it at a zero loading.",
+   "evidence": "consumption_joint.mod:2531 AU_YH_RATIO reads AU_Y_GAP only inside (1-au_cty_on)*(...a_yh_y*AU_Y_GAP(-1)), with au_cty_on = 1 and a_yh_y = 0 (model_facts), so that read is switched off. The list also leaves out :2825 AU_LEV_NFC_GAP = ... + AU_Y_GAP(-1)*au_alpha_lev_y (0.4971), which feeds AU_S_LB_GAP :2861 and AU_S_BBB_GAP :2864."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 708,
+   "severity": "error",
+   "current": "We adopt both coefficients of the law together under a rule fixed before the estimate:",
+   "correction": "We adopt both coefficients of the law together under a pre-registered adoption rule:",
+   "evidence": "The rule was written after a preliminary (Tier 0) estimate had been seen. Register 'research/open project issues.md':1849 (\u00a71.-1139): 'M7 adopts the dd estimate under a rule fixed in PREREG_IS \u00a71 IS4 (production's +0.12 rejected at |t| > 2 vs the estimate; Tier 0 t \u22122.9, NW)'. PREREG_IS.md:59 already expects '\u03c1 within \u00b10.05 of 0.136 and beta_c within \u00b10.05 of \u22120.257'. The rule came before the landing run, not before the estimate."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 298,
+   "severity": "misleading",
+   "current": "where the capacity elasticity, the time-to-build weights and the world-demand loading were estimated (Appendix~\\ref{app:reference})",
+   "correction": "where the capacity elasticity and the world-demand loading were estimated (Appendix~\\ref{app:reference})",
+   "evidence": "The appendix documents estimates for \u03ba (appendix/reference/R04_supply.tex:502, 'k_K = 0.514, t = 18.6') and for \u03c8_qm,wd (:521, 't = 2.21'). For the weights it says only 'a gamma-distributed time-to-build profile' (:503), and archive/au_pac.mod:1554 calls them 'timing-only'. The provenance table gives au_w_ttb* ref_provenance REF-UNSTATED."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 90,
+   "severity": "misleading",
+   "current": "Four are built from a capacity and a stationary gap; the non-mining market sector is the residual",
+   "correction": "Mining, dwellings and agriculture are built from a capacity and a stationary gap, and non-market output from its demand content; the non-mining market sector is the residual",
+   "evidence": "consumption_joint.mod:3461 AU_Q_NMK_L = AU_QN_NMK_L + AU_YHAT_NMK_DEM/au_w_qn_nmk, and :3458 AU_YHAT_NMK_DEM = const + AU_Q_NMK_DEM_L - au_w_qn_nmk*AU_QN_NMK_L, so the potential cancels and non-market output is its demand content. The section itself says so at lines 330-332. The stationary AU_YHAT_NMK_GAP (:3542) does not enter AU_Q_NMK."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 114,
+   "severity": "misleading",
+   "current": "the supply-determined mining, dwelling and farm output and the partly demand-determined non-market output",
+   "correction": "the supply-determined mining, dwelling and farm output and the demand-determined non-market output",
+   "evidence": "Same algebra as above (.mod:3458, :3461, :3620): AU_Q_NMK_L equals const/w + log of the non-market demand content. Lines 330-331 of this file: 'non-market output equals its demand content'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 128,
+   "severity": "misleading",
+   "current": "The value-added price, market hours, the import target and the dwelling and non-market gaps read the demand gap;",
+   "correction": "The value-added price, market hours, the import target, the business-investment belief component and the dwelling and non-market gaps read the demand gap;",
+   "evidence": "consumption_joint.mod:2723 AU_IB_NM_HAT reads au_inv_y_on*(1-rho)*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm - ...), and :2705 pe_ibhat reads AU_YHAT_NM_DEM(-1) with au_inv_y_on = 1 (model_facts). Line 394 of this section names business investment as a reader; line 128 does not, so the two lists disagree."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 683,
+   "severity": "misleading",
+   "current": "the real and nominal shares sum to one to machine precision",
+   "correction": "the nominal value-added and expenditure shares sum to one to machine precision",
+   "evidence": "sector_layer_report.txt:31-34 (S2) tests AU_SH_* = AU_VN_*/AU_GVAN (.mod:3743) and AU_SHE_* = AU_EN_*/AU_YEN (.mod:3797), which are nominal shares (sector_layer_probe.m:61-69). Real adding-up is the separate ADDING-UP line (:10), which the sentence already cites."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 455,
+   "severity": "voice",
+   "current": "has not been measured on the model's record.",
+   "correction": "has not been measured.",
+   "evidence": "'the model's record' is audit-trail jargon in reader text (style rule 5)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 165,
+   "severity": "todo-resolved",
+   "current": "\\TODO{Provenance of $\\sigma$ and $\\alpha$: ... classes them PORTED-BY-VALUE (unverified) ...}",
+   "correction": "Delete the TODO. The surrounding sentence ('They are the archived reference's pair ... not re-estimated in AUSPAC') already states the class, ported.",
+   "evidence": "The TODO's premise is out of date. provenance.tsv (model f6c35d675e6f): au_ces_sigma PORTED, au_ces_alpha PORTED. AUSPAC_MODEL_DESCRIPTION.md:1224,1227 now read PORTED. auspac/aux/provenance_pin.txt: 'PORTED au_ces_sigma # = reference sigma_nm 0.5366' and 'PORTED au_ces_alpha ... (the PORTED-BY-VALUE match to w_cpi_trad was a coincidence)'. gen_supply_params.tex shows 'ported'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 261,
+   "severity": "todo-resolved",
+   "current": "\\TODO{Provenance of $g_{km}$: ... classes \\texttt{au\\_g\\_km} CALIBRATED ...}",
+   "correction": "Delete the TODO. Optionally change the preceding clause to: 'calibrated as the sum of the RBA's assumption for labour-efficiency growth and the growth of trend labour supply derived from the data'.",
+   "evidence": "provenance.tsv: au_g_km CALIBRATED ('B: block report BGP2 (wages_block_report.txt:22): 0.175 (RBA) + derived g_LSUP'). gen_supply_params.tex shows 'calibrated'. auspac_bgp_rate.m:5-6,38 imposes G_PROD_RBA = 0.175/100 and adds the mean growth of AU_LSUP_L, which matches the text as it stands."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 289,
+   "severity": "todo-resolved",
+   "current": "\\TODO{Provenance of $\\chi_\\secm$ ... classes it UNCLASSIFIED ...}",
+   "correction": "Delete the TODO. The text 'equal to $1-\\kappa^{qk}_\\secm$' is correct, and the value is tied to \u03ba in code.",
+   "evidence": "auspac/data/build_sector_layer.m:230 `TP = [TP; {'au_x_qm_leff', 1 - pprod('kappa_qk_m')}];` computes it from the reference's \u03ba, and au_kappa_qk_m reads the same pprod value (auspac/blocks/mining.m:36). provenance_pin.txt: 'PORTED au_x_qm_leff # = 1 - kappa_qk_m'. provenance.tsv and AUSPAC_MODEL_DESCRIPTION.md:1659 now read PORTED. gen_supply_params.tex shows 'ported'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 321,
+   "severity": "todo-resolved",
+   "current": "\\TODO{Provenance of $\\kappa_{qh}$: ... classes it TYPED/SWITCH ...}",
+   "correction": "Delete the TODO. The class is a theory restriction, which the sentence above already says ('on the argument that ownership of dwellings is pure capital').",
+   "evidence": "provenance_pin.txt: 'IMPOSED au_kappa_qh # ROW IG4 ... ownership of dwellings is pure capital, elasticity 1 (reference kappa_qh 0.95)'. provenance.tsv and AUSPAC_MODEL_DESCRIPTION.md:1335: RESTRICTION. gen_supply_params.tex: 'restriction'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 723,
+   "severity": "todo-resolved",
+   "current": "\\TODO{Provenance classes (STAGE2\\_WORKLIST item 1): ... This draft names no class for these five. ...}",
+   "correction": "Replace with: 'The substitution elasticity, the distribution parameter and the mining labour leg are ported from the reference, the dwelling capital elasticity is a theory restriction, and the balanced-growth rate is calibrated, combining the imposed efficiency assumption with labour-supply growth derived from the data.' (Mining's constant returns stays among the theory restrictions of the preceding sentence, as the ported value $1-\\kappa^{qk}_\\secm$.)",
+   "evidence": "The re-classing is done. gen_supply_params.tex (model f6c35d675e6f): \u03c3 ported, \u03b1 ported, \u03c7_m ported, \u03ba_qh restriction, g_km calibrated. These match provenance.tsv and provenance_pin.txt (all dated 2026-12-05 14:16-14:17)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 368,
+   "severity": "todo-resolved",
+   "current": "\\TODO{The current paper (S04:288-289) says this term ``carries a material part of the inflation and policy-rate responses to government spending''; no artefact ...}",
+   "correction": "Delete the TODO and do not restore the claim.",
+   "evidence": "No isolated measurement exists. The only related evidence is the joint landing of rows GM and GN together ('research/open project issues.md':1595-1597, battery D1L1: 'each -2: the government-spending CPI and policy-rate cells'). That does not separate the GM term's share. grep for the claim finds only the old S04/main_slim text."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W04_supply.tex",
+   "line": 457,
+   "severity": "todo-resolved",
+   "current": "\\TODO{The current paper (S04:78-80, 580-582) cites ``a preliminary real-time read ...'' ...}",
+   "correction": "Delete the TODO and keep the preceding sentence ('How large those revisions are ... has not been measured') as the statement.",
+   "evidence": "No dd-model artefact on NAIRU end-point revisions was found. The only real-time NAIRU material is ll-era (research/model_build/ll_production/stages012_2026-07-25/S2_design_u_gap_oos.md, fix_workflow D26 OOS docs), which concerns the archived reference. supply_block_report.txt:40-42 gives only the one-sided trailing mean's 0.68 pp end bias."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 193,
+   "severity": "error",
+   "current": "(\\texttt{au\\_pq\\_uck\\_sr}, printed as unclassified in Table~\\ref{tab:rw_est_pq})",
+   "correction": "(\\texttt{au\\_pq\\_uck\\_sr}, ported)",
+   "evidence": "documentation/rdp/tables/gen_est_pq.tex prints `au\\_pq\\_uck\\_sr & 0.0019 & & ported`; provenance.tsv au_pq_uck_sr class PORTED (provenance_pin: gamma_uck_nm/100)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 329,
+   "severity": "error",
+   "current": "the level leg $b_y$ (\\texttt{au\\_l\\_ygap\\_sr}, printed as unclassified in Table~\\ref{tab:rw_est_l}) is the",
+   "correction": "the level leg $b_y$ (\\texttt{au\\_l\\_ygap\\_sr}, ported) is the",
+   "evidence": "gen_est_l.tex prints `au\\_l\\_ygap\\_sr & -0.0396 & & ported`; provenance.tsv au_l_ygap_sr PORTED (= b5_n/w_qn_nm = -0.0231/0.583)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 485,
+   "severity": "error",
+   "current": "The weight on expected inflation is printed as unclassified in Table~\\ref{tab:rw_est_consumption}: it is set equal and opposite to the",
+   "correction": "The weight on expected inflation is set equal and opposite to the",
+   "evidence": "gen_est_consumption.tex prints `au\\_c\\_tw\\_pi\\_live & 0.0115 & & calibrated` (and au_c_tw_pi calibrated); provenance.tsv au_c_tw_pi CALIBRATED."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 642,
+   "severity": "error",
+   "current": "$\\rho_{yh} = 0.9636$ (\\texttt{rho\\_yh\\_aux}, printed as unclassified in Table~\\ref{tab:rw_est_consumption}): it is",
+   "correction": "$\\rho_{yh} = 0.9636$ (\\texttt{rho\\_yh\\_aux}, estimated): it is",
+   "evidence": "gen_est_consumption.tex prints `rho\\_yh\\_aux & 0.9636 & & estimated`; provenance.tsv rho_yh_aux ESTIMATED-AU (ROW CT, R404)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 679,
+   "severity": "error",
+   "current": "\\texttt{au\\_c\\_tw\\_pi}; the second is printed as unclassified in Table~\\ref{tab:rw_est_consumption} and is set equal and opposite to the first)",
+   "correction": "\\texttt{au\\_c\\_tw\\_pi}; the second is set equal and opposite to the first)",
+   "evidence": "gen_est_consumption.tex Dynamic equation block prints `au\\_c\\_tw\\_pi & 0.0115 & & calibrated`."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 750,
+   "severity": "error",
+   "current": "The income expectation $\\PV^{yh}_{c,t}$ is the one expectation term in the model that reads states outside the belief VAR.",
+   "correction": "The income expectation $\\PV^{yh}_{c,t}$ is the one expectation term in the model that adds loadings of its own, beyond the minted ones, on live states outside the belief VAR.",
+   "evidence": "consumption_joint.mod:2921 pe_l_hat reads AU_YHAT_NM_DEM(-1)/au_w_qn_nm - X_AU_GNMREF (live, outside the VAR; the text itself says so at lines 405-409); :2705 pe_ibhat reads the same substitution; :2507 pe_pi_gap and :2882 pe_ih_hat read AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L. Only pe_yh (:2510) adds extra coefficients au_cyx_* on AU_YHD/AU_YHP."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 516,
+   "severity": "todo-resolved",
+   "current": "The visible $1/400$ turns it into a fraction of annual GDP\\TODO{confirm the unit ... .mod:2833}.",
+   "correction": "The accumulated gap is in per cent of quarterly GDP, so the visible $1/400$ turns it into a fraction of annual GDP.",
+   "evidence": "consumption_joint.mod:3851 AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M) with :3812 AU_SHE_X = AU_EN_X/AU_YEN (quarterly flow over quarterly GDP, in per cent); :2852 AU_TB_EFF reads it; :2845 AU_NFA_GDP accumulates AU_TB_EFF quarter by quarter; :2837 AU_INC_OUT_GAP charges AU_NFA_GDP(-1)*chi*(au_i_ss+au_tp_ss)/100 with au_i_ss = 1.0491 (per cent a quarter), consistent with a stock in per cent of quarterly GDP; stock/(4 x quarterly GDP) = X/400."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 221,
+   "severity": "misleading",
+   "current": "its expectation $\\PV^{O}_{p}$ loads only on a constant and, weakly, on the lagged growth of the target.",
+   "correction": "its expectation $\\PV^{O}_{p}$ loads only on a constant and, weakly, on the lagged growth of the long-run price.",
+   "evidence": "consumption_joint.mod:2947 pe_pq_o state is diff(AU_PQ_O(-1)) (the long-run price p^O), not AU_PQ_TARGET; gen_pac_policy_pq.tex row 'growth of the host's own trend component' -8.46e-4."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 81,
+   "severity": "misleading",
+   "current": "The target less the price, $p^{O}_t - p_t$, is the negative of the markup gap;",
+   "correction": "The long-run price less the price, $p^{O}_t - p_t$, is the negative of the markup gap;",
+   "evidence": "consumption_joint.mod:3167 AU_RW_L = AU_PQ_O - log(AU_PQ_NM); the target AU_PQ_TARGET (:2963) also contains AU_PQ_HAT*au_pq_hat_tw, which AU_RW_L does not."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 512,
+   "severity": "misleading",
+   "current": "The fifth part is the household sector's share of the economy's external position.",
+   "correction": "The fifth part is the economy's external position, which the target counts as part of household wealth.",
+   "evidence": "Text lines 520-521 say the term applies the propensity 'to the whole of the position, without separating the part households hold'; .mod:2528 reads -au_nfw_on*au_c_nfa*AU_NFD_L/400 on the whole AU_NFD_L; .mod:2481 comment: 'no sector split of the foreign position'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 352,
+   "severity": "voice",
+   "current": "At the reference's speed the model converges, but the model-consistent unemployment response to an appreciation is about three times the comparator; at $0.30$, with the expectation loadings re-minted, no unemployment response changes sign.",
+   "correction": "At the reference's speed the model converges; at $0.30$, with the expectation loadings re-minted, no unemployment response changes sign. (Move the comparator magnitude, if kept, to a comparison in the properties section rather than a reason for the calibration.)",
+   "evidence": "CLAUDE.md: comparator bands are warnings, not targets; the sentence presents distance from a comparator as grounds for choosing the speed. The 'about three times' figure is itself carried from old S07:222-226 and not re-run on f6c35d675e6f (the drafter's own comment at line 355)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05a_pac.tex",
+   "line": 310,
+   "severity": "voice",
+   "current": "population growth, a substitution inherited from the reference's data and disclosed.",
+   "correction": "population growth, a substitution inherited from the reference's data.",
+   "evidence": "Style rule 5: 'disclosed' is audit-trail language (refers to the disclosure ledger, employment_block_report.txt:40-43)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 439,
+   "severity": "error",
+   "current": "A rise in $\\gap{s}$ is an appreciation, so an appreciation lowers the Australian-dollar price as a fall in world prices does.",
+   "correction": "A fall in $\\gap{s}$ is an appreciation (a negative value is an appreciation), so an appreciation lowers the Australian-dollar price as a fall in world prices does.",
+   "evidence": "consumption_joint.mod:3677 AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W, so a rise in S_GAP raises the A$ price. The convention is that a negative value is an appreciation: the LR arm eps_s has size -9.957 for a '10% exchange-rate APPRECIATION' (LAND_OBOEL1_lr_R0_report.txt:22), and S_GAP falls with the UIP rate term and with the terms of trade (.mod:2741). The paper itself says 'negative is an appreciation' at W06b_other.tex:38 and :291 and at W06a_other.tex:191. As written, the sentence contradicts its own formula."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 745,
+   "severity": "error",
+   "current": "$b^{h}_{3}$ & \\texttt{au\\_ih\\_ygap\\_sr} & 0.2179 & calibrated (reference) &",
+   "correction": "$b^{h}_{3}$ & \\texttt{au\\_ih\\_ygap\\_sr} & 0.2179 & ported (reference) & ... ; and at line 726: 'stays at the feature reference's 0.218 (ported).'",
+   "evidence": "provenance.tsv row au_ih_ygap_sr gives class PORTED ('block report names reference b3_ih, value equal'). The generated table on the same page also says ported: documentation/rdp/tables/gen_est_ih.tex:28 '\\texttt{au\\_ih\\_ygap\\_sr} & 0.2179 & & ported'. Prose line 726 says 'calibrated' too."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 335,
+   "severity": "error",
+   "current": "$\\lambda_k$ & \\texttt{au\\_binv\\_kacc} & 0 & calibrated &",
+   "correction": "$\\lambda_k$ & \\texttt{au\\_binv\\_kacc} & 0 & restriction (zero) &",
+   "evidence": "provenance.tsv row au_binv_kacc gives class RESTRICTION ('exact 0 with a ruling cited: R242: the ported lambda_kacc 0.05 rejected, AU estimate -0.035 t -2.35 wrong-signed'). It is not a calibrated value."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 230,
+   "severity": "error",
+   "current": "Their source is the relative price of capital goods in the user cost, which a home-only supply rise raises through a weaker real exchange rate.  The stock term and the capital scale in the target deepen the shortfall; their contributions, and those of the user cost's legs, have not been decomposed.",
+   "correction": "Their source is inferred, not measured: a home-only supply rise leaves a permanently weaker real exchange rate, which makes imported capital goods dearer in the user cost. The stock term and the capital scale in the target deepen the shortfall. On an earlier version of the model, removing them in turn left non-mining capital at about 0.95 of its rise with neither term, 0.93 with the stock term alone, 0.90 with the capital scale alone and 0.91 with both (population arm, 50 years). The legs of the user cost have not been decomposed.",
+   "evidence": "DISCLOSURES.txt line 89 (item 83(d)) marks the exchange-rate mechanism '[the mechanism is inferred, not decomposed]' and reports an ATTRIBUTION from six R0 strips: 'the scale row and the stock term together own group (i) (0.904 and still rising with the scale row alone, 0.928 with the stock term alone, 0.914 with both, 0.947 with neither, population arm at 50 years)'. So the contributions were decomposed, on build A3F4. Line 68 (item 62) also marks 'dearer imported capital goods' as [inferred], and line 70 (item 64) attributes part of the earlier 0.92 shortfall to the backward wage-price-hours loop. The text states an inferred mechanism as fact and says a decomposition does not exist when one does."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 228,
+   "severity": "misleading",
+   "current": "the non-mining capital stock settles at about 0.91 of its proportional rise at 200 quarters in R0",
+   "correction": "the non-mining capital stock stands at about 0.91 of its proportional rise at 200 quarters in R0 and about 0.90 at 400 quarters",
+   "evidence": "LAND_OBOEL1_q400_R0_report.txt (f6c35d675e6f, T=400): lines 42/88 AU_KB_NM dev@T/2 +0.9138, dev@T +0.9028, verdict FAIL HDEP (eps_eff_bar is the same, +0.9030 at Q400). The stock is still falling after Q200, so 'settles' at 0.91 overstates convergence."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 108,
+   "severity": "misleading",
+   "current": "Those conditions admit a window of about 0.71 to 0.83, and 0.75 is the value inside it with the largest smallest margin, within one standard error of the data's point.",
+   "correction": "On an earlier version of the model those conditions admitted a window of about 0.71 to 0.83 (straight-line estimates of its edges). Of the two values read inside it, 0.75 and 0.80, 0.75 has the larger smallest margin, and both are within one standard error of the data's point.",
+   "evidence": "DISCLOSURES.txt line 89 (item 83(a)): 'on two workspace reads the walls admit a window from about 0.71 to about 0.83 [the edges are straight-line estimates], and of the two values read inside it (0.75, 0.80) the rule ... takes the one with the larger smallest wall margin'. Only two points were compared, not every value in the window. The drafter's own comment at line 112 says the window was not re-read on f6c35d675e6f, but the reader text presents it as current."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 284,
+   "severity": "voice",
+   "current": "the speed of 0.07 and FR-BDF's 0.096 both lie inside the set (the likelihood ratio against 0.07 is 0.13)",
+   "correction": "FR-BDF's 0.096 lies inside the set (the likelihood ratio at 0.10 is 0.17)",
+   "evidence": "In evidence/BV3_P2_bv2_binv.txt:8 and :65, 0.07 is 'carried 0.07', the earlier record's speed. The model carries 0.08 (model_facts au_ecm_pac_binv = 0.08, .mod:1518), so the reader is given a value that the text does not define and that was a past model state. The profile reads LR 0.17 at 0.1 (:66)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 718,
+   "severity": "misleading",
+   "current": "The speed without the trend, 0.05, is rejected (likelihood ratio 8.1)",
+   "correction": "The speed that the fit without the trend prefers, 0.07, is rejected in the fit with the trend (likelihood ratio 4.2)",
+   "evidence": "dwelling_block_report.txt:13 tags 'the no-trend speed 0.05' as [superseded], since it was the earlier record's carried speed. On the record base the no-trend profile's optimum is 0.070 (BV3_P2_bv2_dwelling.txt:62, :69), and the with-trend profile gives LR 4.27 / 4.18 at 0.07 and 6.98 / 6.66 at 0.05 (:61, :68). The 95% sets there are 0.08\u20130.21, not the 0.09\u20130.22 the text quotes from the block report string; 0.15 is inside both."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 529,
+   "severity": "misleading",
+   "current": "that specification reproduces the 2012 unwind of mining investment in direction and size",
+   "correction": "that specification reproduces the decline of mining investment in the 2012 unwind, with less than half the no-change benchmark's error (root-mean-square error 22.5 against 54.1)",
+   "evidence": "appendix/G_oos.tex tab:oos_episodes: the 'direction and size reproduced' reading belongs to GDP growth. The mining-investment row reads only 'the decline reproduced' (conditioned RMSE 22.5, unconditional 28.1, no change 54.1)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W05b_pac.tex",
+   "line": 616,
+   "severity": "misleading",
+   "current": "\\qquad w_h = a_{\\ell}^{h} = 1,\\quad \\kappa_k = 1.5 ,",
+   "correction": "Use a distinct symbol for the dwelling stock loading, e.g. \\kappa_{kh} = 1.5, here and in tab:dd_households_ih_prov (line 746).",
+   "evidence": "Equation eq:dd_investment_o (line 66) and tab:dd_investment_prov (line 334) define \\kappa_k = 1 as au_inv_kn, the business capital scale. This file then defines \\kappa_k = 1.5 as au_ih_k (model_facts au_ih_k = 1.5, .mod:2434). Two tables in the same section give the same symbol for different parameters with different values."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 356,
+   "severity": "error",
+   "current": "$b^{s}_t = 0.775\\, b^{s}_{t-1} + \\varepsilon^{bs}_t$ (\\texttt{AU\\_BS\\_S\\_GAP}) ... The partner carries the same persistence, $0.775$, but not the premium",
+   "correction": "$b^{s}_t = 0.9007\\, b^{s}_{t-1} + \\varepsilon^{bs}_t$ ... The partner is more persistent than the live gap, $0.9007$ against $0.775$, and carries no premium, so it does not reproduce the hump in the live response ... (also delete 'the same' wording and the TODO at line 362, which this resolves)",
+   "evidence": "auspac/model/consumption_joint.mod:2558: AU_BS_S_GAP = 0.9007174256118906*AU_BS_S_GAP(-1)+res_bs_s_gap. The live gap's au_s_rho is 0.775 (model_facts)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 309,
+   "severity": "error",
+   "current": "The belief partner of the gap, introduced below, carries the same value as a separate coefficient of the belief VAR, and is not evidence for the live law's persistence.",
+   "correction": "The belief partner of the gap, introduced below, has its own persistence in the belief VAR, $0.9007$, and is not evidence for the live law's persistence.",
+   "evidence": "consumption_joint.mod:2558 (AU_BS_S_GAP persistence 0.9007174256), not 0.775."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 362,
+   "severity": "todo-resolved",
+   "current": "\\TODO{confirm the belief partner's persistence against the compiled belief-core block ...}",
+   "correction": "Resolved: persistence is 0.9007 (see the two errors above); remove the TODO and the comment at line 361 that says 0.775 is carried.",
+   "evidence": "consumption_joint.mod:2558"
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 257,
+   "severity": "todo-resolved",
+   "current": "\\TODO{state the household debt and deposit rate adjustment speeds (\\texttt{au\\_hh\\_kl}, \\texttt{au\\_hh\\_kd}) ...}",
+   "correction": "Replace with, after the household-account sentence: 'The effective rates on household debt and deposits adjust towards the mortgage rate and the deposit rate at $0.155$ (standard error $0.023$) and $0.121$ (standard error $0.026$) a quarter, both estimated, with unit long-run pass-through imposed.' Also the % comment at line 255 is wrong: the parameters do exist in the compiled model.",
+   "evidence": "model_facts: au_hh_kl 0.155, au_hh_kd 0.121; consumption_joint.mod:2462-2463 (ROW HH3 ESTIMATED, s.e. 0.023 / 0.026); AU_HH_RL .mod:3422, AU_HH_RD :3425; provenance.tsv lines 45-46 ESTIMATED-AU."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 781,
+   "severity": "misleading",
+   "current": "Its unit is percentage points of quarterly GDP, which follows from the per-cent-of-GDP units of the flows it accumulates ...",
+   "correction": "Either state the unit as inferred, or drop the sentence: 'Its flows are in per cent of nominal GDP, so the stock is in the same class; its unit has not been checked against a declaration.' The sentence asserts as fact what the TODO at line 783 says is only inferred, and the 'quarterly' qualifier is not established by the flows.",
+   "evidence": "Line 783 TODO itself says the unit is inferred (STAGE2_WORKLIST item 2). AU_NFA_GDP eq at consumption_joint.mod:2845 has no unit declaration."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 699,
+   "severity": "misleading",
+   "current": "\\subsection{Accounting Framework, Income Accounts and the External Position}",
+   "correction": "\\subsection{Accounting Framework, Income Accounts and the External Balance}  (the stock is an accumulated external-balance gap; 'External Position' invites reading AU_NFA_GDP as the NFA position)",
+   "evidence": "Line 779-781 of the same file and STAGE2_WORKLIST item 2; AU_NFA_GDP = TB_EFF + (1-theta)*AU_NFA_GDP(-1) - INC_OUT + reval term, consumption_joint.mod:2845."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 808,
+   "severity": "misleading",
+   "current": "Fiscal-sustainability and external-position paths beyond about ten years are listed as not fit for use.",
+   "correction": "Fiscal-sustainability and external-balance paths beyond about ten years are listed as not fit for use.",
+   "evidence": "AU_NFA_GDP is an accumulated external-balance gap, not the NFA position (task note; line 779)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 806,
+   "severity": "voice",
+   "current": "on the earlier record, was still falling at quarter 400 ... on that record, and at 100 years the rows remained outside their tolerance while converging.",
+   "correction": "Remove record references and the 'rows ... tolerance' language, or hold the claim until the TODO at line 810 is resolved: 'In a long-run probe the stock was still moving at 50 years after several temporary shocks.' (also line 693 'on an earlier build of the model', line 171 'on an earlier version of the model')",
+   "evidence": "Style rule 5: audit-trail language (earlier record/build/version) belongs only in % comments; the claim is also unverified on f6c35d675e6f per the TODO at 810."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 118,
+   "severity": "voice",
+   "current": "both significant under the project's rule that an estimate is adopted only at $|t|\\ge1.96$. ... an exception to that rule",
+   "correction": "both significant at the 5 per cent level. The smoothing is nonetheless calibrated at $0.92$, ...  (same for line 555: 'an exception to the rule that an estimate is adopted only at $|t|\\ge1.96$')",
+   "evidence": "Audit-trail / project-internal rule language in reader text (style rule 5)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 414,
+   "severity": "voice",
+   "current": "that value was tested and not adopted, because with it the long-run real-wage responses to supply shocks worsen, and the reference value is kept.",
+   "correction": "We keep the reference value because the model-elasticity value $0.6748$ worsens the long-run real-wage responses to supply shocks.",
+   "evidence": "Style rule 5 (decision-history phrasing). Number 0.6748 is from auspac/blocks/feer_theta.m header per the file's own comment; I did not re-run it."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 428,
+   "severity": "voice",
+   "current": "carry no weight in the model of record",
+   "correction": "carry no weight in the model",
+   "evidence": "'model of record' is audit-trail vocabulary (style rule 5). Content verified: au_ga_on=0, au_pd_on=0, au_wd_on=0, au_em_on=1 with au_em_a=au_em_b=0 (model_facts; .mod:2477-2493)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 426,
+   "severity": "misleading",
+   "current": "\\TODO{state the source of $\\omega_{qm}$ ...}",
+   "correction": "Not resolvable from the sources: provenance.tsv line 54 lists au_feer_qm = 0.186 as UNCLASSIFIED and the .mod comment (2447) gives only 'ROW FQ: the FEER's weight on a mining-capacity step'; no estimation record. Keep the TODO. (Status note only; the text's 'weight' wording is fine.)",
+   "evidence": "provenance.tsv:54; consumption_joint.mod:2446-2447."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06b_other.tex",
+   "line": 783,
+   "severity": "todo-resolved",
+   "current": "The baseline path ... runs from $-7.8$ in 1997Q2 to $+101.9$ at the 2026Q2 launch and decays to $+36.9$ by 2076Q2",
+   "correction": "Numbers verified as written (partial resolution): baseline_paths.csv AU_NFA_GDP = -7.756902 (1997Q2), 101.852469 (2026Q2), 36.89693117 (2076Q2). The unit question and the 'quote no level' instruction stand.",
+   "evidence": "auspac/probes/baseline_paths.csv, mod_sha1 f6c35d675e6f..."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 43,
+   "severity": "error",
+   "current": "The $\\mathit{adj}^{j}_t$ are residual add-factors that hold each leaf on the data on history and are zero in simulation.",
+   "correction": "The $\\mathit{adj}^{j}_t$ are exogenous add-factors that hold each leaf on the data on history and are held at their launch-quarter values on the projection; they do not move in the impulse responses.",
+   "evidence": "AU_NADJ_M/NMK/AG are declared varexo (consumption_joint.mod:2145 block, :2205-2207) and are not res_-prefixed. auspac/parity/auspac_baseline.m:156-157 sets X0 = repmat(Xterm(last).data,T,1) and zeroes only exogenous names starting with 'res_'; grep finds no NADJ handling in auspac_baseline.m, so the add-factors keep their launch values. They are not zero."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 390,
+   "severity": "error",
+   "current": "(least squares with Newey--West errors, 1994Q1 to 2026Q2; the export deflators' long-run weights by dynamic least squares)",
+   "correction": "(least squares with Newey--West errors, 1994Q1 to 2026Q2, and 1994Q1 to 2023Q4 for the non-resource export deflator; the export deflators' long-run weights by dynamic least squares, from 1993Q4 to 2025Q4, or to 2023Q4 for non-resource exports)",
+   "evidence": "prices_block_report.txt:57-61: every au_pxn_* short-run coefficient is 'n 120, 1994Q1..2023Q4'. :53: the XNR DOLS runs 1993Q4..2023Q4 (n 121). :36 and :44: the XRES and XAG DOLS run 1993Q4..2025Q4 (n 129)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 155,
+   "severity": "misleading",
+   "current": "the slope is $0.219$ per cent a quarter (\\texttt{au\\_w\\_kappa} $= 1097.1$, s.e.\\ $560.8$, $t = 1.96$): at the adoption threshold",
+   "correction": "the slope is $0.219$ per cent a quarter (\\texttt{au\\_w\\_kappa} $= 1097.1$, s.e.\\ $560.8$, $t = 1.956$): just short of the adoption threshold",
+   "evidence": "wages_block_report.txt:157 gives estimate 1097.1132 and s.e. 560.8405, so t = 1.9562, which is below the |t| >= 1.96 threshold the text states at line 169. Line 158 says the estimate was NOT adopted. Saying 'at the adoption threshold' with t = 1.96 tells the reader the rule was met, which leaves the non-adoption unexplained."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 552,
+   "severity": "misleading",
+   "current": "The same logic explains why the CPI error correction carries the launch constant $\\kappa_c$.",
+   "correction": "The same logic explains why the consumption deflator's error correction carries the launch constant $\\kappa_c$.",
+   "evidence": "au_pc_lvl0 (kappa_c) enters AU_PI_C, the household consumption deflator (consumption_joint.mod:3146). Headline CPI AU_PI_AU (:3152) is a fixed-weight aggregate with no error correction. Line 486 of the text itself separates the two series. Line 503's 'consumer-price level gap' has the same ambiguity and should read 'consumption-deflator level gap'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 545,
+   "severity": "misleading",
+   "current": "Demand reaches it through the VA host's calibrated demand leg, through wages, which move the markup target and the belief state, and through rents.",
+   "correction": "Demand reaches it through the VA host's calibrated demand leg and through wages, which move the markup target and the belief state; rents follow, through the market VA price.",
+   "evidence": "AU_PI_Q_DW (consumption_joint.mod:2912) = diff(AU_PQ_NM_CYC) + rho*(lagged relative) + au_phi_w_pdw*AU_PIW_GAP + res, with au_phi_w_pdw = 0 (model_facts). Rents (:3155) read only the target path and AU_PI_Q_DW, so demand has no route to rents except through the market VA price that is already counted. The text says the same at line 524."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 395,
+   "severity": "voice",
+   "current": "the old estimates without them were $0.012$ and $0.018$",
+   "correction": "fits without them give $0.012$ and $0.018$",
+   "evidence": "These are the current no-trend fits, not an earlier model's: prices_block_report.txt:29 gives 'the fit with no trend: EC +0.0119 (t 3.30)' for business investment, and :8 gives '+0.0182 (t 2.33)' for non-energy imports. The values are right; 'old estimates' is audit-trail wording. The % comment at line 397 is also wrong to call them unverified."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 234,
+   "severity": "voice",
+   "current": "The speed is significant on each of the three samples the block report prints ($0.1090$ on the full range and $0.2025$ to 2019Q4)",
+   "correction": "The speed is significant on the full sample ($0.1090$, $t = 2.93$) and on a sample ending in 2019Q4 ($0.2025$, $t = 3.95$) as well",
+   "evidence": "'the block report prints' is repository audit trail. The values are in exports_block_report.txt:14 and :16."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 195,
+   "severity": "voice",
+   "current": "(sixteen equations; \\texttt{AUSPAC\\_MODEL\\_DESCRIPTION.md}:252)",
+   "correction": "(sixteen equations)",
+   "evidence": "A repository file path and line number in reader text is audit trail and belongs in a % comment. The count of 16 is correct (AUSPAC_MODEL_DESCRIPTION.md:252)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 275,
+   "severity": "voice",
+   "current": "(seven equations; \\texttt{AUSPAC\\_MODEL\\_DESCRIPTION.md}:272)",
+   "correction": "(seven equations)",
+   "evidence": "Same as line 195: a repository file path in reader text. The count of 7 is correct (AUSPAC_MODEL_DESCRIPTION.md:272)."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 23,
+   "severity": "voice",
+   "current": "(\\texttt{AU\\_N}, \\texttt{.mod}:3845)",
+   "correction": "(\\texttt{AU\\_N})",
+   "evidence": ".mod line numbers in reader text go stale and are audit trail. The same applies to line 89 ('\\texttt{.mod}:3593, :3596'), line 238 ('\\texttt{.mod}:3191') and line 517 ('\\texttt{.mod}:3077'). Move them to % comments. Every one of these line numbers is correct against consumption_joint.mod at f6c35d675e6f."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W06a_other.tex",
+   "line": 453,
+   "severity": "todo-resolved",
+   "current": "\\TODO{re-read prices\\_block\\_report.txt line 11 for the exact residual mean and t-statistic before landing; the figures here are carried from the old text (+0.21, t 2.28)}",
+   "correction": "Delete the TODO. The text at line 450 ('$+0.21$ per cent a quarter (naive $t = 2.28$)', 'over the block's 130 quarters') is already correct.",
+   "evidence": "prices_block_report.txt:11: 'On history (130 quarters) the residual mean is +0.208 %/q (naive t 2.28); with no productivity offset -0.025 (t -0.32)'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 233,
+   "severity": "error",
+   "current": "The R0 and HY cells lie at the upper edge of the class band of $0.855$ to $1.24$ (the extremum exceeds it by $0.001$), and MCE lies inside it.",
+   "correction": "The R0 cell lies at the upper edge of the class band of $0.855$ to $1.24$ (the extremum exceeds it by $0.001$), and the HY and MCE cells lie inside it.",
+   "evidence": "class_table_report.txt:476: eps_g gdp_pct band 0.855..1.24, R0 +1.2414 OUTSIDE, MCE +1.1842 INSIDE, HY +1.2398 (INSIDE). HY is 0.0002 below the edge, so it does not exceed it. The line 244 comment already reads HY +1.2398."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 595,
+   "severity": "error",
+   "current": "exports reach $0.36$ per cent against ECB-BASE's $0.95$",
+   "correction": "exports reach $0.35$ per cent against ECB-BASE's $0.95$",
+   "evidence": "research/comparators/comparator_overlays_2026-09-29/glance_irfs.json, ECB-BASE Fig D.8 exports panel: auspac extremum 0.3549 (index 19), paper 0.9535. 0.3549 rounds to 0.35, not 0.36. The line 601 comment says '+0.355'."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 94,
+   "severity": "misleading",
+   "current": "the real wage rises one for one with efficiency and is unchanged otherwise",
+   "correction": "the real wage rises one for one with efficiency (and, as a reported row without a wall, with trend hours) and is unchanged otherwise",
+   "evidence": "lr_neutrality_report.txt: eps_hours_bar real_wage req +1.000000 dev +0.976107 REPORT, while AU_RW_L req 0 PASS. Only the pop, ustar_A and eff_bar arms are consistent with 'unchanged otherwise'. This also resolves the \\TODO at line 104 on the employment and real-wage requirements: employment is AU_N req +1.0 (pop_bar_B), +1.038283 (ustar_A) and 0 (hours_bar, eff_bar), as the text says."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 159,
+   "severity": "misleading",
+   "current": "in per cent of quarterly GDP",
+   "correction": "in per cent of GDP (the probe's own unit label), with 'quarterly' dropped unless the unit is confirmed",
+   "evidence": "lr_neutrality_report.txt prints AU_NFA_GDP with unit '%GDP'. Nothing in the .mod or the block report says 'quarterly'. The text's own \\TODO at line 79 says the unit is unverified. The two statements conflict."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 79,
+   "severity": "todo-resolved",
+   "current": "\\TODO{the unit of AU\\_NFA\\_GDP (percentage points of GDP) is inferred ...}",
+   "correction": "Partly resolvable. AU_NFA_GDP is a percent-class series, since the baseline value is 101.85, which cannot be a fraction, and the LR probe labels it '%GDP'. Keep 'per cent of GDP' and do not say quarterly or annual. The .mod is not self-consistent on the class: line 2846 adds au_nfa_reval times the percent-class AU_S_GAP, while the AU_S_GAP equation (line 2741) multiplies AU_NFA_GDP by 100, as for a fraction, under au_s_nfa = 0.",
+   "evidence": "baseline_paths.csv AU_NFA_GDP 2026Q2 101.8525; consumption_joint.mod:2846 and :2741; lr_neutrality_report.txt unit '%GDP'; financial_block_report.txt:66. The quarterly-versus-annual base cannot be read from the sources."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 602,
+   "severity": "todo-resolved",
+   "current": "\\TODO{confirm au\\_rkb\\_i10y = 1 - persistence against the user-cost equation}",
+   "correction": "Confirmed. Delete the TODO. The text is correct as written.",
+   "evidence": "model_facts: au_rkb_ar_L1 = 0.8907411805671234 (.mod:1599) and au_rkb_i10y = 0.1092588194328766 (:1603), so 1 - 0.89074118 = 0.10925882 exactly. The loading enters AU_RKB_GAP at :2753 as (wcash*I_GAP+(1-wcash)*I10Y_GAP)*au_rkb_i10y + au_rkb_ar_L1*AU_RKB_GAP(-1). 0.75 x 0.1093 = 0.082. The provenance table lists it as CALIBRATED, which the text's 'imposed at one minus persistence' is consistent with."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 175,
+   "severity": "todo-resolved",
+   "current": "\\TODO{re-read the MCE no-shock unemployment gap}",
+   "correction": "The value can be re-read but is on the old model. lr_neutrality_report.txt line 2322 gives MCE AU_U_GAP -0.465389 at T (-0.525 at T/2), so 'about -0.47' is a faithful rounding. The run stamp is 2026-11-27 on joint 662c5b76bc38, not f6c35d675e6f. Keep the wording 'on the long-run probe's run' and leave a TODO only for the model-of-record re-run.",
+   "evidence": "auspac/probes/lr_neutrality_report.txt:2322 and header line 2."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 428,
+   "severity": "misleading",
+   "current": "Six coefficients on the transmission path are set rather than estimated",
+   "correction": "Say five are set and one is derived, or say 'five are calibrated and the capital-gain smoother is derived from the user cost's persistence and the depreciation rate'.",
+   "evidence": "provenance.tsv: au_rkb_cgk is LAUNCH/NORMALISATION, 'financial_block_report.txt:193 DERIVED: = (1 - au_rkb_ar_L1) x (1 - delta_k)'. The other five (au_pq_ygap_sr, au_taylor_u_r, au_s_uip, au_s_nfa, consumption real-rate term) are CALIBRATED or imposed. The text classes cgk with the calibrated legs."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 33,
+   "severity": "misleading",
+   "current": "the same rule applies in every regime",
+   "correction": "State that the quoted extremum is taken over quarters 1 to 160 in every regime, and drop 'the same rule' (or add that R0 legs with a certificate column are scanned over the full 200 quarters, with no R0 extremum falling after quarter 160).",
+   "evidence": "class_table_report.txt P3 (lines 747-751): R0 is UNTRUNCATED for every leg with a certificate column, while PF/HY and the R0 legs eps_tp, eps_pQ_nm and eps_eff_bar are cut at Q160. A scan finds no R0 extremum beyond Q160, so no number changes. Line 307 repeats the claim ('taken over quarters 1 to 160 in every regime')."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 431,
+   "severity": "voice",
+   "current": "on a version of the model whose price leg was $0.154$ (the model of record applies $0.09$)",
+   "correction": "Drop the change-history clause or say only that the exhibit was run on an earlier version of the model. The 0.154 figure also cannot be confirmed: the report's shipped value is the one it ran on (model 662c5b76bc38) and prints no value for the leg.",
+   "evidence": "calibrated_leg_sensitivity_report.txt prints scales only. The model-of-record value 0.09 is confirmed (model_facts au_pq_ygap_sr). The 0.154 is carried from old text only."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 105,
+   "severity": "voice",
+   "current": "made before the latest revisions to the belief core and the open-economy expectation terms",
+   "correction": "Say 'made on an earlier version of the model', as the table footnote does.",
+   "evidence": "Style rule 5: dates and descriptions of model changes belong in % comments."
+  },
+  {
+   "file": "documentation/rdp/sections_rw/W07_properties.tex",
+   "line": 486,
+   "severity": "misleading",
+   "current": "scoreboard footnote rewritten (record \\texttt{auspac/ledger/ISDL1.done}, 'D2 at 19, 17 and 19 of 38 ... 24 standing sign disagreements')",
+   "correction": "Guard check: tab:properties_dd_scoreboard cells, columns, label and layout are byte-identical to S11_properties.tex, and tab:properties_dd_monetary and tab:dd_fiscal_monetary_responses are byte-identical to S11 and S10. Only the scoreboard's footnote paragraph differs from the original. Its typed numbers are correct: OBOEL1.done gives 19/17/19 of 38 and D3 24 standing, and three_regime_pin.txt has 24 D3_OPEN. The file is cited as ISDL1.done, which Check SB (run read-only) confirms is the newest landing record. Keep the footnote as is if Check SB does not match it; if the Stage 6 guard expects the original footnote bytes, restore them.",
+   "evidence": "Programmatic table diff; auspac/aux/check_paper_scoreboard.py ('PASS ... regenerates from ISDL1.done'); OBOEL1.done L5 lines; three_regime_pin.txt."
+  }
+ ],
+ "lost": [
+  {
+   "src": "documentation/rdp/sections/S12_conclusion.tex",
+   "lines": "91-115",
+   "dest": "W08_conclusion.tex (What the Model Is Fit For)",
+   "what_is_missing": "The old text said GDP responses to the standard monetary and fiscal experiments are the best supported, inside their class bands in every regime. It then warned that after a fiscal expansion GDP sits near the top of its band in R0 and HY while inflation and the policy rate rise by more than theirs. A fiscal path that differs from the standard experiment should therefore be read with that policy feedback in mind. The new W08 keeps only 'GDP is the response in which most confidence can be placed'.",
+   "matters_because": "This is a fitness-for-use caveat on the one use the paper endorses (fiscal scenarios). The detail is still in W07, Government spending, but the conclusion no longer warns readers about it."
+  },
+  {
+   "src": "documentation/rdp/sections/S12_conclusion.tex",
+   "lines": "215-228",
+   "dest": "W03_expectations.tex (MCE one-lead paragraph) and W08_conclusion.tex (full model-consistent regime)",
+   "what_is_missing": "The old text gave the measured size of the one-lead against native order-m discrepancy in the expectation term, at most about 1e-4 per quarter along the solved 100 bp MCE path. The new W03 and W08 keep the qualifier that the comparison is on-path, on an earlier build, and not a bound. The magnitude is dropped, and so is the old statement that the two forms coincide exactly at m=1.",
+   "matters_because": "The reader now gets a caveat with no number to weigh it against. The magnitude was deliberately dropped as an earlier-build figure, so this is marginal. A one-clause 'about 1e-4 per quarter on an earlier build' would keep the evidence."
+  }
+ ]
+}

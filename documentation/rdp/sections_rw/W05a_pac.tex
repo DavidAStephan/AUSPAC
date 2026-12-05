@@ -78,7 +78,7 @@ current quarter, net of last quarter's capital deepening $\kappa_{t-1}$ (\texttt
 effective labour as a deviation from its reference path; $c_0$ (\texttt{au\_pq\_c0}) is the mean markup over the estimation range and
 $\varepsilon^{O}_t$ the target's residual, which is zero on history. The target $\tgt{p}_t$ (\texttt{AU\_PQ\_TARGET}) adds a stationary
 belief component $h^{Q}_t$ (\texttt{AU\_PQ\_HAT}), measured in per cent, through an imposed unit bridge of exactly $1/100$
-(\texttt{au\_pq\_hat\_tw}). The target less the price, $p^{O}_t - p_t$, is the negative of the markup gap; it is the real-wage measure
+(\texttt{au\_pq\_hat\_tw}). The long-run price less the price, $p^{O}_t - p_t$, is the negative of the markup gap; it is the real-wage measure
 $\mathit{rw}_t$ (\texttt{AU\_RW\_L}) that the hours target of Section~\ref{sec:rw_pac_l} can read. In the PAC taxonomy the long-run price is
 a trend component of kind dd and the belief component is of kind dl.
 % .mod:3166-3167 AU_RW_L = AU_PQ_O - log(AU_PQ_NM); .mod:2959-2960 AU_KDEEP = AU_YSTAR_L - AU_ELS_L - X_AU_KDREF;
@@ -190,7 +190,7 @@ dummy for each quarter of 2020Q1--2021Q4; on the full sample the same conditiona
 lag, $0.624$, does not differ from the carried value ($t = 0.53$). % prices_block_report.txt:86 (0.6147, t 9.66), :255 (native 0.624425, t vs anchor +0.53)
 The real-exchange-rate coefficient $\theta_{rer}$ (\texttt{au\_pq\_rer}) keeps the reference's long-run loading, $0.0067$, rescaled by the
 ratio of the calibrated speed to the reference's, $0.2577$. % prices_block_report.txt:91; model_facts --prod theta_rer = 0.0067, b0_pQ = 0.2577
-The user-cost coefficient $\gamma_{uck}$ (\texttt{au\_pq\_uck\_sr}, printed as unclassified in Table~\ref{tab:rw_est_pq}) is the
+The user-cost coefficient $\gamma_{uck}$ (\texttt{au\_pq\_uck\_sr}, ported) is the
 reference's long-run user-cost pass-through, $0.1878$, divided by 100, the unit bridge from a per cent rate to a log-fraction price
 change. % prices_block_report.txt:90; reference gamma_uck_nm = 0.1878 (au_pac.mod:1114)
 Its role differs from the reference's: it multiplies the \emph{change} in the user-cost gap, and the target carries no user-cost term,
@@ -219,7 +219,7 @@ The companion carries the growth of the long-run price, the belief component $h^
 the fiscal-demand gap, the rate and inflation gaps, the unemployment gap, the US output gap, the real exchange-rate gap and its lag,
 commodity-price growth, the inflation anchor, import-price inflation and the GST gap. The growth of the long-run price is forecast by a
 perceived law estimated on its history, so its expectation $\PV^{O}_{p}$ loads only on a constant and, weakly, on the lagged growth of
-the target. The expectation of the belief component is the forecast of its future \emph{changes} (kind dl). Its largest loadings are
+the long-run price. The expectation of the belief component is the forecast of its future \emph{changes} (kind dl). Its largest loadings are
 on the lagged belief component itself, negative since a dl term forecasts the changes of a component whose perceived law reverts, and on
 the non-mining market output gap; the wage-inflation gap, which dominates the component's own law, has a smaller loading. Each loading
 is then scaled by the $1/100$ bridge. The error correction on the full target supplies the level pull, and the kind-dl form avoids
@@ -307,7 +307,7 @@ cost shock; a relative factor-price leg, the wage against marginal cost, makes u
 carried either. % model_facts au_n_rw = 0; its comment at .mod (REVIEW ROW 3.2a)
 The population leg carries perceived population growth $d^{pop}_t$ (\texttt{AU\_DPOP\_BAR}), an AR(1) with persistence $0.5579$ % model_facts au_l_dpop_rho
 taken from the reference's demeaned estimate, at unit loading. On history the state is measured by actual rather than trend
-population growth, a substitution inherited from the reference's data and disclosed.
+population growth, a substitution inherited from the reference's data.
 % employment_block_report.txt:40-43 (AU_DPOP_BAR is diff(AU_POP_L), actual population growth; inherited substitution).
 
 \paragraph{Short-run equation.}
@@ -326,7 +326,7 @@ where $\PV^{O}_{n,t}$ and $\PV^{h}_{n,t}$ (\texttt{pe\_l\_o}, \texttt{pe\_l\_hat
 $\gamma^{GN}_{n}$ the minted growth-neutrality correction, $-0.0034$. % model_facts pac_l_component1_pac_growth_neutrality_correction = -0.003449
 The deep lags enter as separate regressors on declared lag states. The short-run growth leg reads the change of the market demand gap,
 $\Delta\gap{y}^{\secnm,dem}_t$, rather than market output growth, which on a permanent efficiency gain would take supply-driven growth
-for a labour requirement; the level leg $b_y$ (\texttt{au\_l\_ygap\_sr}, printed as unclassified in Table~\ref{tab:rw_est_l}) is the
+for a labour requirement; the level leg $b_y$ (\texttt{au\_l\_ygap\_sr}, ported) is the
 reference's contemporaneous gap loading, $-0.0231$, divided by the market sector's value-added weight, so that it applies to the market
 sector's gap in the units the reference applied it to the aggregate one. % provenance_pin.txt (au_l_ygap_sr = b5_n/w_qn_nm = -0.0231/0.583); employment_block_report.txt:27
 Table~\ref{tab:rw_est_l} gives the coefficients.
@@ -349,8 +349,7 @@ for non-mining employment, almost all of employment, while the model's equation 
 market hours the block's own unconstrained fit puts the speed at $0.163$ with a standard error of $0.103$, and the reference's $0.5034$
 is rejected ($t = -3.30$ against it; 121 quarters, 1996Q2--2026Q2). % employment_block_report.txt:51 (native 0.162838, s.e. 0.103316, t vs 0.5034 -3.30, T 121)
 The speed is calibrated at $0.30$, inside the 95 per cent interval of that estimate. % model_facts au_ecm_pac_l = 0.3
-At the reference's speed the model converges, but the model-consistent unemployment response to an appreciation is about three times
-the comparator; at $0.30$, with the expectation loadings re-minted, no unemployment response changes sign. Reading a lower speed
+At the reference's speed the model converges; at $0.30$, with the expectation loadings re-minted, no unemployment response changes sign. Reading a lower speed
 without re-minting the loadings is not a valid experiment, because the loadings are a function of the speed.
 % [the appreciation and sign statements are carried from the old S07:222-226 (disclosures 30 and 68) and not re-run on f6c35d675e6f.]
 The momentum lag $b_1$ is calibrated at $0.40$. % model_facts au_l_pac_L1 = 0.4
@@ -482,7 +481,7 @@ $\mathit{pv}^{yh}_t = (1-\rho_P)\,\mathit{yh}_t + \rho_P\,\mathit{pv}^{yh}_{t+1}
 The third part is the real-rate term: the cash-rate gap less expected inflation, with equal and opposite weights $a_i = -a_\pi$
 ($-0.0115$; \texttt{au\_c\_tw\_i\_live}, \texttt{au\_c\_tw\_pi\_live}), % model_facts au_c_tw_i_live = -0.011456, au_c_tw_pi_live = +0.011456
 so the target reads the real cash-rate gap with a semi-elasticity of about $-0.29$ per cent per 100 basis points. % -0.011456 x 0.25 = -0.00286
-The weight on expected inflation is printed as unclassified in Table~\ref{tab:rw_est_consumption}: it is set equal and opposite to the
+The weight on expected inflation is set equal and opposite to the
 rate weight, so that the term is a real rate, and the rate weight is a calibration to FR-BDF's anchor. Expected inflation is, in R0 and
 HY, the belief layer's inflation state $b^{\pi}_t$ (\texttt{AU\_BS\_PI\_GAP}) plus a reference wedge $\varpi_t$ that makes it equal
 realised inflation on history and along the no-shock path, and in MCE next quarter's inflation gap. A price spike that the belief layer
@@ -509,12 +508,11 @@ the responses to the three propensities is not reported here.
 % .mod:2449-2451 comments (the RBA state-panel 0.035, 0.024 fail wall W3e); the old text's 'about 1.3 times' ratio of stock ratios is
 % not re-verified and is dropped.
 
-The fifth part is the household sector's share of the economy's external position. $\mathit{nfd}_t$ (\texttt{AU\_NFD\_L}) is last
+The fifth part is the economy's external position, which the target counts as part of household wealth. $\mathit{nfd}_t$ (\texttt{AU\_NFD\_L}) is last
 quarter's shortfall of the model's accumulated external-balance gap from that gap's own anchor, measured against its no-shock path. The accumulated
 gap is not Australia's net foreign asset position: its law accumulates the effective trade-balance gap less the income-outflow gap,
 plus a revaluation on the exchange rate, and decays at $0.0118$ a quarter (Section~\ref{sec:rw_other_acc}). % .mod:2800-2801 (AU_NFD_L), .mod:2845-2846 (AU_NFA_GDP); model_facts au_theta_nfa = 0.0118
-The visible $1/400$ turns it into a fraction of annual GDP\TODO{confirm the unit of the accumulated external-balance gap: per cent of
-quarterly GDP is inferred from the trade-balance gap's $100\times$share form, .mod:2833}. Its propensity $a_{nfa} = 0.0197$
+The accumulated gap is in per cent of quarterly GDP, so the visible $1/400$ turns it into a fraction of annual GDP. % .mod:3851 (AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M)), :2845 (AU_NFA_GDP accumulates AU_TB_EFF) Its propensity $a_{nfa} = 0.0197$
 (\texttt{au\_c\_nfa}) is the stock propensity $0.0095$ rescaled from annual non-property income to nominal GDP, so households treat the
 external position as part of one private net-worth aggregate, as AUS-M does. % .mod:2481 (0.0095 x GDP / non-property income 2.076, ABS 5206, 2026Q2)
 The term applies that propensity to the whole of the position, without separating the part households hold or already count in their
@@ -639,7 +637,7 @@ The total is a calibration, not a derivation from tax accounting: the lagged leg
 weight in the aggregate, and the payable leg is derived so that the two sum to $0.70$. Both references in $\mathit{yh}_t$ are in gap form,
 so $\mathit{yh}_t$ is identically zero on history and on the no-shock path, moves only on a shock and cannot identify a persistence. The
 perceived law of $\mathit{yh}_t$, from which the weight $\omega_{yh}$ and the belief companion are formed, has persistence
-$\rho_{yh} = 0.9636$ (\texttt{rho\_yh\_aux}, printed as unclassified in Table~\ref{tab:rw_est_consumption}): it is the autoregression of
+$\rho_{yh} = 0.9636$ (\texttt{rho\_yh\_aux}, estimated): it is the autoregression of
 measured real after-tax household income relative to potential, excluding 2020--21, and is not estimated on the gap-form series.
 % model_facts rho_yh_aux = 0.9636; auspac/aux/provenance_pin.txt (ROW CT, R404: AR(1) of actual real after-tax income relative to
 % potential, ex 2020-21; t 39 quoted in research/model_build/programmes/consumption_target_test_2026-11-02/FINDINGS.md:20, estimator
@@ -676,7 +674,7 @@ speed, $\beta^{c}_{1}$ (\texttt{au\_hh\_cor\_pac\_L1}) the momentum lag, and $\P
 $\PV^{yh}_{c}$ (\texttt{pe\_ocor}, \texttt{pe\_i\_gap}, \texttt{pe\_pi\_gap}, \texttt{pe\_yh}) the expectations of the four target
 components; $\gamma^{c}$, $0.125$, is the growth-neutrality correction minted with the expectation, which removes the drift the trend % model_facts pac_consumption_component1_pac_growth_neutrality_correction = 0.12505
 component would otherwise inject. The component weights $a_i$ and $a_\pi$ are the target's own (\texttt{au\_c\_tw\_i},
-\texttt{au\_c\_tw\_pi}; the second is printed as unclassified in Table~\ref{tab:rw_est_consumption} and is set equal and opposite to the
+\texttt{au\_c\_tw\_pi}; the second is set equal and opposite to the
 first), and the income-ratio component enters at unit weight. Table~\ref{tab:rw_est_consumption} gives the coefficients.
 \begingroup\rwWfiveaAlias{tab:dd_households_c_prov}
 \input{tables/gen_est_consumption}
@@ -747,7 +745,7 @@ expectation reads the same object the target reads, the belief inflation gap plu
 % component kinds: auspac/blocks/consumption.mod:397-416 (AU_HH_OCOR_L dd; AU_I_GAP, AU_PI_GAP, AU_YH_RATIO dl); .mod:2506-2507
 % (pe_pi_gap reads AU_BS_PI_GAP(-1) + X_AU_PIWEDGE_L, au_cei_on = 1).
 
-The income expectation $\PV^{yh}_{c,t}$ is the one expectation term in the model that reads states outside the belief VAR. It is minted,
+The income expectation $\PV^{yh}_{c,t}$ is the one expectation term in the model that adds loadings of its own, beyond the minted ones, on live states outside the belief VAR. It is minted,
 like the others, on the perceived autoregression of $\mathit{yh}_t$, but the target counts the present value
 \eqref{eq:dd_households_c_pv}, which is known a quarter ahead and whose permanent part $P_t$ is not expected to revert. The expectation
 therefore carries four further live income terms, on the income gap $\mathit{yh}_t - \mathit{yh}^{P,ref}_t$ (\texttt{AU\_YHD}) and on

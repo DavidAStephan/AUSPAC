@@ -105,8 +105,8 @@ The stock term makes the target a stock-adjustment condition: when actual non-mi
 investment rises until the stock has been rebuilt.  The loading $\kappa_q$ is calibrated.  The data's point estimate is 0.36 with a
 standard error of 0.46, right-signed but not identified, and at that value two of the forward-regime stability conditions of
 Appendix~\ref{app:solution:walls} fail: the reversion of the forward expectations and the growth neutrality of the forward targets.
-Those conditions admit a window of about 0.71 to 0.83, and 0.75 is the value inside it with the largest smallest margin, within one
-standard error of the data's point.  Because the conditions chose the value, their passing at 0.75 is a condition of the choice, not
+On an earlier version of the model those conditions admitted a window of about 0.71 to 0.83 (straight-line estimates of its edges).  Of the two
+values read inside it, 0.75 and 0.80, 0.75 has the larger smallest margin, and both are within one standard error of the data's point.  Because the conditions chose the value, their passing at 0.75 is a condition of the choice, not
 independent evidence for it.  The term is in gap form.
 % Point 0.36 (s.e. 0.46), window 0.71-0.83 (straight-line estimates of the edges), walls W2 (price expectation) and W3e (consumption host):
 % DISCLOSURES.txt line 89 (item 83). The window was read on an earlier build; it has not been re-read on f6c35d675e6f.
@@ -225,11 +225,13 @@ path of the model of record (the published values, +0.086 and 0.14 per cent, are
 % The equation is unchanged on f6c35d675e6f [stated: .mod:2753]; the magnitudes are not re-measured (baseline_paths.csv carries neither series).
 
 After a permanent home-only rise in population, participation, hours or labour efficiency, total business investment rises about in
-proportion but the non-mining capital stock settles at about 0.91 of its proportional rise at 200 quarters in R0; when world demand rises
+proportion but the non-mining capital stock stands at about 0.91 of its proportional rise at 200 quarters in R0 and about 0.90 at 400 quarters; when world demand rises
 with home supply it reaches its full proportional rise.  These are known long-run failures of the probe of Section~\ref{sec:rw_prop_lr}.
-Their source is the relative price of capital goods in the user cost, which a home-only supply rise raises through a weaker real exchange
-rate.  The stock term and the capital scale in the target deepen the shortfall; their contributions, and those of the user cost's legs,
-have not been decomposed.  \TODO{the same rows in MCE and HY on the model of record}
+Their source is inferred, not measured: a home-only supply rise leaves a permanently weaker real exchange rate, which would make imported
+capital goods dearer in the user cost.  The stock term and the capital scale in the target deepen the shortfall: on an earlier version of the
+model, strips of them, singly and together, moved the non-mining capital stock's rise in the population arm at 50 years between about 0.90 and
+0.95 of the proportional rise.  The legs of the user cost have not been decomposed.  \TODO{the same rows in MCE and HY on the model of record}
+% Q400 R0 on f6c35d675e6f: LAND_OBOEL1_q400_R0_report.txt lines 42/88 (AU_KB_NM +0.9138 at T/2, +0.9028 at T).
 % R0 on f6c35d675e6f: research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/LAND_OBOEL1_lr_R0_report.txt:42 (pop +0.9138),
 % :88 (part +0.9128), :134 (hours +0.9128), :226 (eff +0.9123), :180 (ustar_A 0.9636 against 1.0383, ratio 0.928) -- all FAIL;
 % world demand with home supply :272 (+1.0093), :318 (+1.0078) PASS; total AU_IB :43 +1.0430 (PASS HDEP, tol 0.05).
@@ -280,8 +282,7 @@ The speed is estimated.  It is the optimum of a PAC-consistent likelihood profil
 expectation's loadings and the growth-neutrality correction at every point of a grid of speeds, holds the momentum lags and the demand term
 at their carried values, and includes a dummy for each quarter of 2020 and 2021 (host sample 1996Q2--2026Q2, $T = 121$).  The profile puts
 the 95 per cent set at 0.02 to 0.15.  The likelihood ratio against a speed near zero (0.002) is 4.77, and against 0.01, the lowest speed at
-which the expectation's constant can be derived consistently, it is 3.89, both just above the 5 per cent critical value of 3.84; the
-speed of 0.07 and FR-BDF's 0.096 both lie inside the set (the likelihood ratio against 0.07 is 0.13).  Without the dummies the optimum is 0.09 and the set 0.02 to 0.16.
+which the expectation's constant can be derived consistently, it is 3.89, both just above the 5 per cent critical value of 3.84; FR-BDF's 0.096 lies inside the set (the likelihood ratio at 0.10 is 0.17).  Without the dummies the optimum is 0.09 and the set 0.02 to 0.16.
 The unconstrained non-linear least-squares fit gives a slower speed, 0.052 with a standard error of 0.027, which the data do not
 distinguish from 0.08 ($t = -1.04$).  The set is conditional on the held lags, and it is computed on the target the model has on history,
 where the stock term and the capital scale are in gap form and zero, not on the target the model simulates.
@@ -332,7 +333,7 @@ $b_1$ & \texttt{au\_ib\_nm\_pac\_L1} & 0.33 & ported (FR-BDF) & NLS $-0.177$ (0.
 $b_3$ & \texttt{au\_binv\_df} & 0.7762 & calibrated (full-sample estimate) & NLS 0.789 (0.238), $t = +0.05$ \\
 $\kappa_q$ & \texttt{au\_binv\_k} & 0.75 & calibrated (stability window) & free loading 0.36 (0.46): not identified \\
 $\kappa_k$ & \texttt{au\_inv\_kn} & 1 & imposed & free loading 1.7 (3.3): not rejected \\
-$\lambda_k$ & \texttt{au\_binv\_kacc} & 0 & calibrated & PAC-consistent $-0.035$, $t = -2.35$: wrong sign \\
+$\lambda_k$ & \texttt{au\_binv\_kacc} & 0 & restriction (zero) & PAC-consistent $-0.035$, $t = -2.35$: wrong sign \\
 \addlinespace[3pt]
 \multicolumn{5}{@{}l}{\emph{User cost, equations~\eqref{eq:dd_investment_uc}--\eqref{eq:dd_investment_cg}}} \\
 $\rho_r$ & \texttt{au\_rkb\_ar\_L1} & 0.891 & calibrated (earlier estimate) & data history 0.929 (0.029) \\
@@ -436,7 +437,7 @@ the native order-$m$ form}
 Table~\ref{tab:rw_vars_mining} lists the variables.  We write $ib^{\secm}_t = \ln IB^{\secm}_t$ for the log of mining investment and
 $k^{\secm}_t$ for the log mining capital stock.  The real commodity price in Australian dollars, $p^{com,A}_t$, is a log level: the log
 world commodity price $p^{com}_t$, converted at the total real exchange rate, whose gap $\gap{s}_t$ and equilibrium $\trend{s}_t$ are in
-per cent (hence the visible $/100$), and the US-dollar cross-rate wedge $x^{us}_t$.  A rise in $\gap{s}$ is an appreciation, so an
+per cent (hence the visible $/100$), and the US-dollar cross-rate wedge $x^{us}_t$.  A fall in $\gap{s}$ is an appreciation (a negative value is an appreciation), so an
 appreciation lowers the Australian-dollar price as a fall in world prices does.
 % AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W (.mod:3677); AU_XUSD_W exogenous.
 \input{tables/gen_vars_mining}
@@ -526,8 +527,8 @@ about the model's convergence, not evidence from the data.  The data do not dist
 
 The historical replications of Appendix~\ref{app:oos} (Table~\ref{tab:oos_episodes}) were run on an earlier specification of this
 equation, without the stock adjustment, the Australian-dollar commodity price or the calibrated speed, so they describe that specification
-rather than the equation set out here.  With the outturns of the drivers imposed, that specification reproduces the 2012 unwind of mining
-investment in direction and size, but under-predicts the 2003--13 surge even with commodity prices imposed, and without them it has mining
+rather than the equation set out here.  With the outturns of the drivers imposed, that specification reproduces the decline of mining
+investment in the 2012 unwind, with less than half the no-change benchmark's error (root-mean-square error 22.5 against 54.1), but under-predicts the 2003--13 surge even with commodity prices imposed, and without them it has mining
 investment falling.  These are in-sample replications, not forecasts; they do not establish how the present equation would perform on the
 same episodes, and the evidence does not say whether the shortfall lies in the target's commodity elasticity, in the speed, or in a channel
 the block does not carry.
@@ -611,12 +612,12 @@ quarter; the real house-price gap $ph_t$ is a fraction.
 The composite target is
 \begin{equation}
 \label{eq:dd_households_ih_target}
-\tgt{ih}_t = o^{h}_t + w_{h}\,\gap{i}^{h}_t - \kappa_{k}\bigl(\ln K^{H}_{t-1} - \ell^{e}_{t-1} - x^{kh}_t\bigr),
+\tgt{ih}_t = o^{h}_t + w_{h}\,\gap{i}^{h}_t - \kappa_{kh}\bigl(\ln K^{H}_{t-1} - \ell^{e}_{t-1} - x^{kh}_t\bigr),
 \qquad o^{h}_t = \kappa^{h}_{0} + a_{\ell}^{h}\,\ell^{e}_{t-1} + \varepsilon^{o,h}_t ,
-\qquad w_h = a_{\ell}^{h} = 1,\quad \kappa_k = 1.5 ,
+\qquad w_h = a_{\ell}^{h} = 1,\quad \kappa_{kh} = 1.5 ,
 \end{equation}
 % .mod:2890 (AU_IH_TARGET; switch au_ihk_on = 1, .mod:2433), .mod:2887 (AU_IH_O); w_h = au_ih_hat_w = 1 (.mod:1631); a_ell = au_dwl_scale = 1 (.mod:1623);
-% kappa_k = au_ih_k = 1.5 (.mod:2434); kappa_0 = au_dwl_tar_const = -5.2673 (.mod:1624); x^{kh} = X_AU_KHREF.
+% kappa_kh = au_ih_k = 1.5 (.mod:2434); kappa_0 = au_dwl_tar_const = -5.2673 (.mod:1624); x^{kh} = X_AU_KHREF.
 with $\gap{i}^{h}$ the belief state of equation~\eqref{eq:dd_households_ih_hat} below.  The trend scales with effective labour supply at an
 imposed unit elasticity, not with capital-inclusive potential output, so that a high dwelling stock cannot raise its own target through
 potential.  The trend and the belief state are the two components the PAC expectation forecasts, the ECB-BASE structure, so the error
@@ -714,16 +715,17 @@ on a grid the expectation's coefficients are re-computed and the equation is re-
 investment trends over the sample, and a fit with no trend reads that trend as slow adjustment, the fit carries a linear trend in the target
 gap as a regressor, as FR-BDF 2026 does; the trend is not part of the model's law, and the projection re-bases the target at the launch.
 Re-basing removes the level the trend has reached, not its slope, so the projected error correction runs at a speed estimated on the
-assumption that the sample trend in the target gap does not continue.  The 95 per cent likelihood set for the speed is 0.09 to 0.22 and for
-the lag 0.05 to 0.30.  The speed without the trend, 0.05, is rejected (likelihood ratio 8.1), and so is the feature reference's 0.5397
+assumption that the sample trend in the target gap does not continue.  The 95 per cent likelihood set for the speed is 0.08 to 0.21 and for
+the lag 0.05 to 0.30.  The speed that the fit without the trend prefers, 0.07, is rejected in the fit with the trend (likelihood ratio 4.2), and so is the feature reference's 0.5397
 (likelihood ratio 236).  A native least-squares fit of the equation without the trend gives a slower speed, 0.065 (standard error 0.041),
 which differs from 0.15 at the 5 per cent level.  At the estimated speed and lag the equation's own roots are real, 0.80 and 0.25.
+% Set 0.08-0.21 and LR 4.2 at 0.07 (no-trend optimum 0.070): evidence/BV3_P2_bv2_dwelling.txt:61-62 (full), :68-69 (dummies); superseded no-trend 0.05 / LR 8.1 in the block report.
 % dwelling_block_report.txt:13-14 (speed 0.15, set 0.09-0.22, no-trend 0.05 rejected LR 8.1, reference 0.5397 rejected LR 236; lag 0.20, set 0.05-0.30);
 % :45 (native 0.064726, s.e. 0.040884, t vs 0.15 -2.09). Re-profile on the BV2 base (2026-12-04): opt 0.140, set 0.080-0.210, LR(0.15) 0.01,
 % target-gap trend t -4.00 (adjudication/BV3_ADJUDICATION.md:43; evidence/BV3_P2_bv2_dwelling.txt:66-67): 0.15 stays inside.
 % Roots of z^2-(1+beta1-beta0)z+beta1 = z^2-1.05z+0.20: 0.80 and 0.25.
 
-The accelerator $b^{h}_{3}$ on the change in the output gap stays at the feature reference's 0.218, calibrated.  Estimated freely it is 2.24,
+The accelerator $b^{h}_{3}$ on the change in the output gap stays at the feature reference's 0.218 (ported).  Estimated freely it is 2.24,
 but most of that is the mechanical link: dwelling investment is part of GDP, and the predicted bias is about 1.5.  On an output measure that
 excludes dwellings it is wrong-signed (an instrumental-variables estimate of $-4.45$, $t = -3.2$, excluding 2020--21) or, on the full sample,
 insignificant ($-0.82$); the carried value is close to ECB-BASE's 0.227.  None of these fits identifies the structural effect, so the carried
@@ -740,10 +742,10 @@ calibrated values, with the house-price chain.
  & Parameter & Value & Status & Evidence: estimate (s.e.); test \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{Dwelling investment, equations~\eqref{eq:dd_households_ih_target}--\eqref{eq:dd_households_ih_hat}}} \\
-$\beta^{h}_{0}$ & \texttt{au\_ecm\_pac\_ih} & 0.15 & estimated (profile, target trend) & 95\% set 0.09--0.22; NLS 0.065 (0.041), $t = -2.09$ \\
+$\beta^{h}_{0}$ & \texttt{au\_ecm\_pac\_ih} & 0.15 & estimated (profile, target trend) & 95\% set 0.08--0.21; NLS 0.065 (0.041), $t = -2.09$ \\
 $\beta^{h}_{1}$ & \texttt{au\_ih\_pac\_L1} & 0.20 & estimated jointly & 95\% set 0.05--0.30; NLS 0.221 (0.070), $t = +0.30$ \\
-$b^{h}_{3}$ & \texttt{au\_ih\_ygap\_sr} & 0.2179 & calibrated (reference) & OLS 2.24, mostly simultaneity; dwelling-free IV $-4.45$, $t = -3.2$ \\
-$\kappa_{k}$ & \texttt{au\_ih\_k} & 1.5 & calibrated (point value) & $t = -0.83$: not identified \\
+$b^{h}_{3}$ & \texttt{au\_ih\_ygap\_sr} & 0.2179 & ported (reference) & OLS 2.24, mostly simultaneity; dwelling-free IV $-4.45$, $t = -3.2$ \\
+$\kappa_{kh}$ & \texttt{au\_ih\_k} & 1.5 & calibrated (point value) & $t = -0.83$: not identified \\
 $a_{h,i} = -a_{h,\pi}$ & \texttt{au\_ih\_hat\_i} & $-0.0156$ & calibrated & user-cost coefficient $-1.30$, Newey--West $t = -1.37$ \\
 \addlinespace[3pt]
 \multicolumn{5}{@{}l}{\emph{House prices, equation~\eqref{eq:dd_households_ph}}} \\

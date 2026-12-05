@@ -143,8 +143,8 @@ companion would forecast to return to zero does not become a standing expectatio
 Where a companion's perceived law for a host's own target differs from the live equation it stands for, R0 and MCE disagree for a
 reason that has nothing to do with expectations: MCE sees the live law and R0 sees the companion's. The host-specific rows are
 therefore brought closer to the live laws they stand for, without becoming identical to them. The business-investment companion's
-user-cost law matches two coefficients of the R0 live law, its persistence and its loading on the lagged policy-rate gap, within a
-tolerance; it carries no term-premium state and only propagates the realised lagged user-cost gap, and it is not HY's live law, whose
+user-cost law matches the R0 live law's persistence and, within a tolerance, the reduced form of its policy-rate loading (the live law
+reads the current cash rate and ten-year yield, the companion the lagged cash-rate gap); it carries no term-premium state, and it is not HY's live law, whose
 ten-year yield is forward-looking. The hours companion matches the scale of the live belief component's driver but not its dynamics:
 the live component moves with the current market demand gap scaled by the inverse of the sector's value-added share, while the
 companion's law adjusts partially towards the lagged unemployment gap mapped through an Okun relation, with the bridge from
@@ -176,7 +176,7 @@ The insulation is inherited from the feature reference, where it was introduced 
 economy: a belief VAR whose policy law reproduced the model's own rule closed the loop from the rate gap through the exchange-rate
 present value, the exchange rate, trade and the output gap back to the rule, and that loop was explosive. Reading the present values
 off shadow states that no live rate or activity gap drives removes the loop while leaving the forecasts internally coherent. A second
-benefit is specific to the model of record: because every R0 expectation is either a fixed linear combination of realised states or a
+benefit is specific to AUSPAC's backward regime: because every R0 expectation is either a fixed linear combination of realised states or a
 function of the belief states, the backward model contains no forward variable and is solved period by period without a terminal
 condition. The two financial present values read the realised policy-rate gap of the current quarter, which closes the loop again
 through one term. Because the rule itself reads lagged gaps, the rate is predetermined within the quarter and the belief VAR remains
@@ -239,7 +239,7 @@ the cash-rate and dwellings laws are serially correlated (Durbin--Watson statist
 standard errors overstate the precision of those estimates.
 % Newey-West t: lambda_pi 1.81, beta_u 1.53, rho_nmk 1.33 (BV_est.txt:72, :81, :89). DW: rate law 0.84 (:82), dwellings law 0.44 (:88).
 
-The perceived and live cash-rate rules now share their unemployment response but not their inflation response
+The perceived and live cash-rate rules have almost the same unemployment coefficient but different inflation responses
 (Table~\ref{tab:dd_expectations_rules}). The perceived rule reads the belief inflation gap, measured against the adaptive anchor, and
 the current unemployment gap, with a smoothing of $0.93$ imposed from the reference and two estimated feedback coefficients. The live
 rule is
@@ -430,8 +430,8 @@ balance-sheet stocks (net liquid assets, financial assets and housing) and net f
 carry. This split between the error-correction target and the forecast components is the ECB practice the block files follow
 \citep{zimic2023semistructbasics}. Host by host, in R0 and HY the expectation forecasts the trend and belief components only: the
 business-investment capital gap, the dwelling-stock term, and the consumption host's household stocks and net foreign debt enter the
-error correction but are not forecast; the hours and price targets are exactly their two components, and the mining host's whole
-target is forecast. In MCE the recursion forecasts the whole live target of every host (Section~\ref{sec:rw_var_regimes}).
+error correction but are not forecast; the hours and price targets are exactly their two components; and the mining expectation applies its target loading to a narrower expression than the target its error
+correction closes on (above), so part of the mining target is not forecast either. In MCE the recursion forecasts the whole live target of every host (Section~\ref{sec:rw_var_regimes}).
 % Live targets: consumption_joint.mod:2714 (AU_IB_NM_TARGET), :2891 (AU_IH_TARGET), :2930 (AU_L_TARGET), :2963 (AU_PQ_TARGET),
 % :2528 (AU_HH_TARGET; au_c_tw_i_live -0.0114558, au_c_tw_pi_live +0.0114558, au_hh3_on 1, au_nfw_on 1; au_c_pvtax 0, au_ctw_on 0).
 
@@ -524,7 +524,7 @@ The first term is the current quarter's weight $1-\kappa_{10}$. The bracket is t
 loadings are $(1-\kappa_{10})\,e_i'\Phi(I-\kappa_{10}\Phi)^{-1}$ for the core's matrix $\Phi$ and the selector $e_i$ of its rate gap,
 applied to the current quarter's states. In the bracket the rate slot reads the realised rate gap, and $h_{10}$ collects the loadings
 on the other current belief states $b_t$ and on two of the inflation law's realised series, imported-goods inflation less its steady
-state and commodity-price growth; the inflation anchor carries no loading. The neutral rate $\trend{\imath}_t$ passes through at one
+state and commodity-price growth. The formula also gives the inflation anchor a small loading ($-0.0053$), which the model does not carry. The neutral rate $\trend{\imath}_t$ passes through at one
 and $tp_t$ is the term premium. The current policy-rate gap therefore enters with a total weight of about $0.21$, and the R0 ten-year
 yield moves in the quarter of a rate shock.
 % AU_PV_I: consumption_joint.mod:2876 (0.03*AU_I_GAP + 0.97*(... 0.190559647313*AU_I_GAP ...) + 1.0*(AU_IBAR - au_iss_dom));
@@ -668,12 +668,12 @@ components the loadings are computed for, with \texttt{dd} and \texttt{dl} compo
 reasons: the one-lead form forecasts the live target where the native form forecasts only those components (the split between
 belief and live targets above, which includes the household balance-sheet terms of the consumption target and the capital-stock terms
 of the two investment targets, and which remains even without momentum lags); its root ignores the momentum lags; and its
-growth-neutrality loading is the closed form~\eqref{eq:dd_expectations_mce_gn} rather than the minted one. The two forms have been
+growth-neutrality loading is the closed form~\eqref{eq:dd_expectations_mce_gn} rather than the minted one. The two forms coincide exactly at $m=1$. They have been
 compared only as an on-path diagnostic, on an earlier version of the model that did not carry the forward growth-neutrality terms,
-and the comparison has not been repeated on this one. Such a comparison measures an equation-level discrepancy; it is not a bound on
+where the difference in the expectation term was at most about $10^{-4}$ per quarter along the solved 100 basis-point path, and the comparison has not been repeated on this one. Such a comparison measures an equation-level discrepancy; it is not a bound on
 how the responses would change if the model were re-solved under the native form, which has not been done. The MCE columns of every
 regime table carry the shortcut as a caveat.
-% DISCLOSURES.txt item 9: the wedge is NOT MEASURED on the current record (last on 9bb1eb6492e2, before row MC7).
+% $10^{-4}$: earlier-build figure, S12_conclusion.tex (old) disclosure 9. DISCLOSURES.txt item 9: the wedge is NOT MEASURED on the current record (last on 9bb1eb6492e2, before row MC7).
 
 \paragraph{HY: financial markets forward.}
 The hybrid regime keeps every PAC host on its belief expectations, and the income present value and expected inflation in their R0

@@ -100,16 +100,16 @@ Non-mining VA price      & \texttt{AU\_PQ\_NM}  & 0.0500 & A markup over trend u
 \medskip
 \noindent\small\textit{Note:} $\alpha$ is \texttt{au\_ecm\_pac\_consumption}, \texttt{au\_ecm\_pac\_binv},
 \texttt{au\_ecm\_pac\_ih}, \texttt{au\_ecm\_pac\_mining}, \texttt{au\_ecm\_pac\_l} and \texttt{au\_ecm\_pac\_pq}.  Consumption's speed is
-calibrated at FR-BDF's value, inside most of the intervals that Australian estimates give; business investment's and dwelling
-investment's are adopted from Australian estimates, the dwelling speed being the optimum of its PAC-consistent profile estimated with a
-linear trend in the target gap; mining investment's is held at 0.03, a calibration, because the native fit of the host, which also
-adjusts to a capital-stock gap, is slower and rejects 0.03, but at the native speed the long-run responses have not settled within the
-simulation horizon; market hours' is calibrated inside the native estimate's 95 per cent interval; and the value-added price's is
+calibrated at 0.12, carried from the earlier model and not re-estimated in the consumption block; business investment's and dwelling
+investment's are Australian estimates, each the optimum of its PAC-consistent profile, the dwelling profile being estimated with a
+linear trend in the target; mining investment's is held at 0.03, a calibration, because the native fit of the host, which also
+adjusts to a capital-stock gap, is slower and rejects 0.03; market hours' is calibrated inside the native estimate's 95 per cent interval; and the value-added price's is
 FR-BDF's 2026 estimate, which the slower native fit rejects.
 \end{table}
 % Provenance classes: AUSPAC_MODEL_DESCRIPTION.md:1256-1263 (binv ESTIMATED-AU, ih ESTIMATED-AU, consumption/mining/l/pq CALIBRATED).
 % The wording on each calibration is carried from the earlier note (consumption, mining, hours, price); the binv clause is new (0.08, ESTIMATED-AU).
-% \TODO{confirm the dwelling clause (linear trend in the target gap) and the hours 95 per cent interval against the current estimation reports}
+% Dwelling clause and hours interval confirmed: dwelling_block_report.txt:12-13 (grid optimum 0.15, linear target trend, 95% LR set 0.09..0.22); employment_block_report.txt:24 (native 0.1628, s.e. 0.1033).
+% Consumption: consumption_block_report.txt:20-22 (archived +0.12, host speed not estimable here). Binv 0.08: ESTIMATED-AU per provenance.tsv (R505), not the 0.002..0.070 interval.
 
 The model also contains equations without a PAC expectation: the wage, exports and imports, government consumption and investment,
 and the financial block.  They are described in Section~\ref{sec:rw_other}.  Shocks enter either as residuals of the behavioural
@@ -131,7 +131,7 @@ and its desired level.
 Each host's belief VAR shares a common core of auxiliary laws, with a smaller companion for mining.  The core is \emph{insulated}: no
 live activity, rate or unemployment gap enters it directly, although live shocks reach it indirectly through three realised series
 that the inflation law reads (imported-goods inflation, the inflation anchor and commodity-price growth).  Ten of the core's
-coefficients are now estimated on Australian and US data (Table~\ref{tab:rw_core_est}); the remainder are held at values carried from
+coefficients are estimated on Australian and US data (Table~\ref{tab:rw_core_est}); the remainder are held at values carried from
 the earlier levels-form model, and Section~\ref{sec:rw_var_est} states why.  The core is specified and its responses are shown in
 Section~\ref{sec:rw_var}.
 % Ten estimated coefficients: tables/gen_belief_core_estimates.tex (rows with Status 'estimated': rho_m, lambda_pi, rho_u, alpha_i, beta_u,
@@ -223,25 +223,26 @@ and the loop closes through the ten-year rate, the exchange rate, the user cost,
 \label{sec:rw_glance_fin}
 
 The policy rate follows a partial-adjustment rule on the lagged inflation gap and unemployment gap; its smoothing, 0.92, is calibrated
-(the full-sample Australian estimate is higher), and the rule carries no neutral-rate term because the neutral rate is fixed.  The ten-year
+(the full-sample Australian estimate is 0.96), and the rule carries no neutral-rate term because the neutral rate is fixed.  The ten-year
 rate is the expected policy path plus a term premium.  The real exchange rate is the sum of an equilibrium and a gap.  The equilibrium
 reads the world commodity-price trend, through a direct part and a slower part, and a trade term on world demand relative to home
 supply.  The gap adjusts partially towards the negative of the discounted sum of the expected real interest differential against the
 United States, so that a higher expected domestic real rate appreciates the currency; it also reads commodity prices relative to their
 trend and carries an autoregressive risk premium that carries the exchange-rate shock.  The equations are in Section~\ref{sec:rw_other_fin}.
 % Rule: au_taylor_rho 0.92 CALIBRATED (model_facts; AUSPAC_MODEL_DESCRIPTION.md:1578).  The full-sample estimate 0.960 is quoted in the earlier
-% text (S02_overview.tex:339) and in the rule's own section; \TODO{confirm 0.960 against the policy-rule estimate before quoting it here}.
+% text (S02_overview.tex:339) and in the rule's own section; confirmed at policy_block_report.txt:40 (0.9435 without the floor quarters, s.e. 0.0200; 0.92 inside its 95% interval; full sample 0.9600).
 
 The commodity route runs beside this loop.  A permanent rise in the world commodity-price trend raises mining cash flow and so mining
 investment and capacity, and appreciates the real exchange rate through the commodity terms of its equilibrium.  Household income is
 measured real after-tax income, which carries the gain in the terms of trade, and the public share of the gain, collected as company tax
 and royalties, reaches households through the budget.  The foreign owners' share of mining income is paid out of the commodity export
 receipts, from the mining surplus net of company tax, royalties and depreciation, and net foreign assets accumulate the nominal trade
-balance net of the income paid abroad.  Beyond the mining payment, the external stock earns a fixed return on its level, which changes
+balance net of the income paid abroad, less a small mean reversion of 1.18 per cent a quarter.  Beyond the mining payment, the external stock earns a fixed return on its level, which changes
 as the stock changes but does not respond to interest-rate shocks, and is revalued when the exchange rate moves.  Government
 consumption raises non-market value added and public employment in the same quarter, so that a large part of the fiscal unemployment
 response on impact is public hiring.  Net foreign assets feed back only through the consumption target.  Section~\ref{sec:rw_other_acc}
 treats the external accounts.
+% NFA leakage 1.18 per cent a quarter: au_theta_nfa 0.0118 (.mod:1614), used in AU_NFA_GDP at .mod:2846.
 % \TODO{AU\_NFA\_GDP's unit is unverified (STAGE2\_WORKLIST item 2); no NFA number is quoted here.}
 
 %---------------------------------------------------------------------------
@@ -325,9 +326,8 @@ Appendix~\ref{app:parameters} every parameter with its value and provenance.
 The model of record is a difference-form (dd) model built on Dynare's native PAC stack and solved under backward, hybrid and fully
 model-consistent expectations.  It was ported block by block from an earlier levels-form model of the same family, which reached its PAC
 expectations through belief vectors computed outside the model and spliced into the model file, so that whether any published property
-depended on the splice could be tested rather than assumed.  The levels model is frozen as the \emph{feature reference}: nothing
-develops it and it is not run.  The model of record reads the reference's parameter values for its ported coefficients and its certified
-responses for comparison from frozen copies, and a guard blocks any change to the reference.  The main text describes the model of
+depended on the splice could be tested rather than assumed.  The levels model is kept unchanged as the \emph{feature reference}.  The model of record reads the reference's parameter values for its ported coefficients and its certified
+responses for comparison from frozen copies.  The main text describes the model of
 record; the reference's block economics, as they stood when it was frozen, are kept verbatim in Appendix~\ref{app:reference} for the
 reader who wants the design history behind a ported coefficient.
 
@@ -378,7 +378,7 @@ expectation terms that Dynare's PAC machinery mints into a single simulation mod
 forecasts solve that file, and the two forward regimes solve files generated from it.
 % Samples: earlier text S02_overview.tex:37-56 (block reports give each start); production-function parameter provenance: tables/gen_supply_params.tex
 % (several are PORTED-BY-VALUE; see STAGE2_WORKLIST item 1) so 'carried at the reference's values' replaces the earlier 'imposed'.
-% \TODO{confirm the sample end (June quarter 2026) and the 1993--1996 start range against the block reports}
+% Sample ends and starts confirmed: block targets/companions 1995Q1 and hosts 1996Q2, belief-core laws 1993Q2 and 1993Q3, all ending 2026Q2.
 
 The coefficient policy is to impose theory targets, estimate speeds and short-run dynamics on Australian data, calibrate where the data
 do not identify a coefficient, and disclose each case.  In practice a value is selected by one of several routes.  An Australian

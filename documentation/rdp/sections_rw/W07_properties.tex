@@ -30,7 +30,7 @@ belief VAR elsewhere.  Every MCE and HY number is the difference between a shock
 forward-regime level is published.  Real quantities are percentage deviations from the no-shock path; the unemployment rate and its gap are
 in percentage points; the policy and ten-year rates are in annualised percentage points; and CPI inflation is year-ended, in percentage
 points, unless the text says it is quarterly.  A response is quoted as its \emph{extremum}, its largest deviation in either direction over
-the probe's 160-quarter window, with the quarter of that extremum, where quarter~1 is the impact quarter; the same rule applies in every
+the probe's 160-quarter window, with the quarter of that extremum, where quarter~1 is the impact quarter; the window is the same in every
 regime, and a level at a later date is labelled as such where it is quoted.  Where a path changes sign, its \emph{lead lobe}, the value
 in the first quarter in which it reaches a quarter of its extremum, is also quoted.  Because a class band is compared with the extremum
 whatever the horizon of the comparator's number, a response with two lobes can be scored on a later lobe than the one the comparators
@@ -72,11 +72,11 @@ $51.2$ at the end, dwelling investment $5.4$ and $5.1$ per cent, business invest
 $24.8$ to $23.7$ per cent and imports $24.2$ to $21.6$ per cent, the import share falling mainly in the first decade.
 % BP shares: AU_HH_COR/AU_YER 0.513 -> 0.512; AU_IH 0.054 -> 0.051; AU_IB 0.152 -> 0.138; AU_X 0.248 -> 0.237; AU_M 0.242 -> 0.216. "first decade" for imports: share 0.215 at +40q (BP) [inferred from +40q vs end].
 One series does not converge within the horizon.  The accumulated external-balance gap (\texttt{AU\_NFA\_GDP}), which accumulates the
-trade-balance gap less the income-outflow gap and revaluation and decays at $0.0118$ a quarter (\texttt{au\_theta\_nfa}), is $+101.9$ at the launch and
+trade-balance gap less the income-outflow gap and revaluation and decays at $0.0118$ a quarter (\texttt{au\_theta\_nfa}), is $+101.9$ per cent of GDP at the launch and
 $+36.9$ at the end of the horizon.  It is an accumulated external-balance gap and is not read as the net foreign asset position, and its return is slow, with a
 half-life of about 58 quarters.
 % BP AU_NFA_GDP 2026Q2 101.8525, 2076Q2 36.8969; au_theta_nfa 0.0118 (model_facts, consumption_joint.mod:1614); half-life ln2/0.0118 = 58.7 quarters [computed]; STAGE2_WORKLIST item 2 is the source of the caution that the series is not the NFA ratio.
-\TODO{the unit of AU\_NFA\_GDP (percentage points of GDP) is inferred from the revaluation leg's per-cent terms and is unverified; confirm before the paper states it}
+% unit: AU_NFA_GDP is percent-class (baseline 101.85 cannot be a fraction; lr_neutrality_report.txt labels it %GDP); whether the base is quarterly or annual GDP is not readable from the sources, so the text says per cent of GDP only. consumption_joint.mod:2846 vs :2741 treat its class differently under au_s_nfa=0.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{dd_baseline_convergence}
@@ -91,7 +91,7 @@ row inside the band but still travelling through it fails.  Four classes of requ
 supply shocks (population, participation, trend hours per head, labour efficiency and a permanent one-point fall in the NAIRU; classes LR1
 and LR2) must scale the real economy one for one, with a tolerance of $0.05$: output, potential output, the capital stocks, investment and
 employment move by the size of the shock, employment moves with the population, participation and NAIRU shocks and is unchanged after the
-trend-hours and efficiency shocks, the real wage rises one for one with efficiency and is unchanged otherwise, and the gaps and inflation
+trend-hours and efficiency shocks, the real wage rises one for one with efficiency and is unchanged otherwise (the trend-hours arm reports a real-wage row without a wall), and the gaps and inflation
 return to zero.  Temporary shocks (class LR3: the policy rate, government spending, household consumption, the exchange rate, the
 inflation belief, the term premium, the cost push and a decaying NAIRU shock) must leave no long-run trace, with a tolerance of $0.01$ ($0.05$ for the
 net-foreign-asset ratio).  A permanent rise in the inflation target (LR4) must raise inflation one for one and leave real variables unchanged,
@@ -101,9 +101,8 @@ of capital, so a stock that falls short of the benchmark after a home-only shock
 Passing the tolerance and settlement tests at quarter 200 is evidence of convergence on the tested backward path; it does not establish exact
 long-run neutrality, and it does not establish robustness to the forward regimes' terminal condition.
 % old S04:486-502 and S11:166-176 [HANDTYPED, STALE]: arm count 18 verified (LR header "ARMS (18)" lines 9-27); LR1..LR5 classes, tolerances 0.05/0.01 (0.05 NFA)/0.05 verified in the LR header lines 4-8 and LRARMDEF lines; LR3 arm list from LRARMDEF (eps_c, eps_i, eps_g, eps_s, eps_pibar_au, eps_ustar_B, eps_tp, eps_pQ_nm).
-% Object-by-object requirements (employment, real wage, gaps) are carried from old S04:495-502, not re-read in the probe's rows; \TODO{verify employment and real-wage requirements against the LR object list}.
-The probe's most recent three-regime run was made before the latest revisions to the belief core and the open-economy expectation
-terms, so the three-regime table and counts below are reported as that run printed them, and the R0 arms have been repeated since on the model of record where the text says so.  \TODO{re-run the long-run probe on the model of record in all three regimes and refresh Table~\ref{tab:properties_dd_lr} and the counts in this subsection}
+% Object-by-object requirements (employment, real wage, gaps) are carried from old S04:495-502, not re-read in the probe's rows; checked 12-05 against lr_neutrality_report.txt: AU_N req +1 (pop), +1.038 (ustar_A), 0 (hours, eff); AU_RW_L req 0 PASS; the eps_hours_bar real_wage row is REPORT only.
+The probe's most recent three-regime run was made on an earlier version of the model, so the three-regime table and counts below are reported as that run printed them, and the R0 arms have been repeated since on the model of record where the text says so.  \TODO{re-run the long-run probe on the model of record in all three regimes and refresh Table~\ref{tab:properties_dd_lr} and the counts in this subsection}
 
 \begin{table}[htbp]
 \centering
@@ -157,7 +156,7 @@ net-foreign-asset ratio of the probe, the accumulated external-balance gap of Se
 because the equilibrium real exchange rate carries neither a net-foreign-asset term nor an interest-spread integral.  On the model of record
 the R0 run has the ratio outside its tolerance and still moving at quarter 200 after six temporary shocks: $+0.51$ after the policy-rate shock, $+0.44$
 after government spending, $-2.04$ after the ten per cent appreciation, $-2.01$ after the inflation-belief shock, $+0.69$ after the term-premium
-shock and $+1.69$ after the cost-push shock, in per cent of quarterly GDP.  At quarter 400 the only net-foreign-asset row that the run lists as outside its tolerance is the decaying NAIRU arm, at $-0.08$.  The exact tier for temporary shocks is therefore met only in the weaker sense that these traces are small, disclosed
+shock and $+1.69$ after the cost-push shock, in per cent of GDP.  At quarter 400 the only net-foreign-asset row that the run lists as outside its tolerance is the decaying NAIRU arm, at $-0.08$.  The exact tier for temporary shocks is therefore met only in the weaker sense that these traces are small, disclosed
 and converging.  The inflation-target rows pass in every regime.
 % MINI_OBOEL1R0 lines 85-93 and 101-106 (Q200 values, all FAIL MOVING HDEP); MINI_OBOEL1Q400 line 92 (only NFA FAIL at Q400: eps_ustar_B -0.081241). the Q400 sentence quotes only what the Q400 FAIL list prints (lines 86-92); the other five arms are listed there as absent from the failures, not as passes (7 rows are CONVERGING HDEP in that run); \TODO{read the six Q400 NFA values directly}
 % LR summary lines 'LR3 R0 failing rows: 19; MCE 19; HY 32; LR4 0'; mechanism of slow NFA return carried from old S04:533-537 (disclosure 98), not re-derived. Old-text figures 3.8 per cent NFA after the appreciation and the 110-126 quarter half-life are not carried (earlier model).
@@ -172,7 +171,7 @@ Figure~\ref{fig:rw_baseline} shows.  The MCE no-shock path, solved on its own ca
 (about $-0.47$ points at quarter 200 on the long-run probe's run), which is one reason the forward regimes publish only differences from
 their own no-shock path.
 % CT eps_wdr gdp R0 -0.0359 @Q91 (line 319) [the old text's -0.02 at Q200 was the Q200 level; the extremum is now read in every regime]; eps_tot_perm gdp R0 +0.4785 (line 533).
-% MCE no-shock unemployment gap -0.47 at Q200: old S11:238-240 [STALE, from the LR probe run of model 662c5b76bc38]; \TODO{re-read the MCE no-shock unemployment gap}.
+% MCE no-shock unemployment gap -0.47 at Q200: old S11:238-240 [STALE, from the LR probe run of model 662c5b76bc38]; re-read 12-05: lr_neutrality_report.txt:2322 MCE AU_U_GAP -0.465389 at T (run on joint 662c5b76bc38); the model-of-record re-run is covered by the long-run TODO in the long-run subsection.
 % standing-gap magnitudes of old text (AU_U_GAP +0.0048 world demand, +0.0002 commodity at Q200) not carried: IHEL1 evidence on a prior model.
 
 %---------------------------------------------------------------------------
@@ -230,7 +229,7 @@ investment reads.  The unemployment rate falls by only $0.01$ to $0.02$ points.
 % Structure: resource exports AU_X_RES follow AU_Q_M less domestic use (consumption_joint.mod:3193-3199; AU_X_RES_O = log((AU_Q_M-AU_XR_M*AU_MN_DOM)/...)); non-resource exports read AU_WDR_L (AU_X_NR_O, .mod:3179). "under half of exports" and "appreciation lowers the AUD commodity price mining investment reads" are carried from old S09:626-633, S06:645-659 (disclosures 12, 62); the resource share ("about half") is not re-measured here; \TODO{state the resource share of exports from the model}.
 
 \paragraph{Government spending.}  A rise in government consumption sized to one per cent of GDP at its peak raises GDP by $1.24$ per cent in R0 and HY and $1.18$ per cent in MCE, in the second quarter.  The R0
-and HY cells lie at the upper edge of the class band of $0.855$ to $1.24$ (the extremum exceeds it by $0.001$), and MCE lies inside it.  Unemployment falls by $0.44$ points in R0 and $0.43$ in HY, inside the band of $-0.44$
+cell lies at the upper edge of the class band of $0.855$ to $1.24$ (the extremum exceeds it by $0.001$), and the HY and MCE cells lie inside it.  Unemployment falls by $0.44$ points in R0 and $0.43$ in HY, inside the band of $-0.44$
 to $-0.19$ at its edge, and by $0.47$ points in MCE, $0.03$ beyond it; a large part of the fall on impact is hiring in the non-market industries, a channel the class's
 spending shocks do not carry.  Imports rise by $1.16$ per cent in R0, $1.14$ in HY and $0.88$ in MCE, against a band of $0.41$ to $1.13$, so R0 and HY lie $0.03$ and
 $0.01$ above it.  Consumption rises briefly, by $0.22$ per cent in the second quarter in R0 and HY and $0.09$ per cent in MCE, and then falls, troughing at $-0.55$ per cent in R0, $-0.30$ in MCE and $-0.56$ in HY,
@@ -423,12 +422,12 @@ also move business investment before they arrive, because the user cost reads th
 % eps_i unemployment (455), RER (469). Anticipation: D line 'pf_e2_e3 ... production 0.2755 -> 0.1478' ("production" is the script's label for the model of record's PF run). Announced rate rises move IB through the forward ten-year yield: old S11:313-316 (disclosure 21), not re-derived.
 % The old text's regime ordering (MCE shallowest, R0 0.01 deeper, HY deepest "outside the bracket") described an earlier model; on this one MCE is deeper than R0.
 
-\paragraph{Sensitivity to the calibrated legs.}  Six coefficients on the transmission path are set rather than estimated and are carried in a sensitivity exhibit: the price law's demand leg (\texttt{au\_pq\_ygap\_sr}),
+\paragraph{Sensitivity to the calibrated legs.}  Six coefficients on the transmission path are not estimated (five are calibrated; the capital-gain term is derived from the user cost's persistence and the depreciation rate) and are carried in a sensitivity exhibit: the price law's demand leg (\texttt{au\_pq\_ygap\_sr}),
 the capital-gain term in the user cost (\texttt{au\_rkb\_cgk}), the rule's slack weight (\texttt{au\_taylor\_u\_r}), the consumption target's real-rate term, and two legs of the exchange-rate gap law, the uncovered-interest-parity loading (\texttt{au\_s\_uip}) and the
 net-foreign-asset loading (\texttt{au\_s\_nfa}, set to zero).  None is drawn in the parameter fan, so each is shown at half and twice its value in R0.  Across the eight variants of the four active legs the monetary GDP trough ranges from $-0.28$ to $-0.33$ per cent and the unemployment peak from $+0.10$ to $+0.11$ points;
 the CPI trough ranges from $-0.10$ to $-0.32$ points, both ends from the price law's demand leg, and the real-rate term and the price demand leg move the GDP trough most.  The exchange-rate shock's GDP response moves by at most $0.05$ per cent in any variant, the fiscal multiplier by less than $0.01$, and
 the two exchange-rate legs leave every headline unchanged.  The exhibit varies these six coefficients one at a time and does not vary policy smoothing or the calibrated adjustment speeds of the PAC equations, so its ranges do not bound the model's sensitivity to its calibration as a whole.  The exhibit was last run
-on a version of the model whose price leg was $0.154$ (the model of record applies $0.09$) and whose shipped-value row differs from the responses above (a GDP trough of $-0.30$ per cent and a CPI trough of $-0.18$ points, against $-0.34$ and $-0.13$).
+on an earlier version of the model, whose shipped-value row differs from the responses above (a GDP trough of $-0.30$ per cent and a CPI trough of $-0.18$ points, against $-0.34$ and $-0.13$).
 \TODO{re-run the calibrated-leg sensitivity exhibit on the model of record and replace the ranges in this paragraph}
 % auspac/probes/calibrated_leg_sensitivity_report.txt (run 2026-11-27 14:14, model 662c5b76bc38): GDP -0.2787..-0.3317, u +0.0960..+0.1111, CPI -0.1030..-0.3229, s:GDP shift max 0.0461, g:GDP shift 0.0047; shipped row -0.3037/+0.1014/-0.1808. The 0.154/0.09 statement is old S11:322-326 [carried]; 0.09 current (model_facts au_pq_ygap_sr). The old text lists the capital-gain term as "derived ... smoothed at ECB-MC's rate" (disclosure 10): not carried.
 
@@ -592,13 +591,13 @@ the sum of mining and non-mining business investment, against $-1.38$ per cent o
 % GL fig 4.1.1: ib -1.429 @13 (quarter 14), FR-BDF 2026 -0.7123 (ratio 2.0); u +0.130 vs +0.1291; cons -0.298 vs -0.1709; cpi -0.133 vs -0.0538. CT eps_i ib 437 R0 -1.3806.  ECB-(RE)BASE ranges: cpi -0.10..-0.22 and cons -0.12..-0.36 from SUMMARY_peaks.md / class band edges (CT band column -0.22..-0.054, -0.36..-0.12).
 
 On fiscal policy the model's multiplier with rates and the exchange rate held is close to FR-BDF 2019's and exceeds FR-BDF 2026's.  Consumption first rises, by $0.36$ per cent at quarter 5, and turns to $-0.35$ per cent by the end of the tenth year, where FR-BDF 2026 ends at $-0.15$; business investment rises $0.77$ per cent at quarter 3 and falls to $-0.22$ per cent by quarter 18.
-On permanent world demand the model reaches $+0.06$ against ECB-BASE's $+0.18$, and on FR-BDF 2026's decaying shock $+0.04$ against $+0.26$, the widest gap in the set: exports reach $0.36$ per cent against ECB-BASE's $0.95$, for the capacity reason given in Section~\ref{sec:rw_prop_irf}.  The term-premium transmission is deeper than FR-BDF 2026's on GDP ($-0.24$ against $-0.19$),
+On permanent world demand the model reaches $+0.06$ against ECB-BASE's $+0.18$, and on FR-BDF 2026's decaying shock $+0.04$ against $+0.26$, the widest gap in the set: exports reach $0.35$ per cent against ECB-BASE's $0.95$, for the capacity reason given in Section~\ref{sec:rw_prop_irf}.  The term-premium transmission is deeper than FR-BDF 2026's on GDP ($-0.24$ against $-0.19$),
 through a business-investment response more than twice FR-BDF's ($-2.22$ against $-0.86$ per cent), offset by a dwelling response near zero against FR-BDF's $-2.05$.  The shock reaches the user cost through its funding rate, a blend that weights the ten-year rate at three-quarters and the cash rate at one-quarter (\texttt{au\_rkb\_wcash}, calibrated).  The loading on that blend (\texttt{au\_rkb\_i10y}, $0.109$) is
 imposed at one minus the user cost's persistence, so that the long-run pass-through from the blend is one, and the impact loading on the ten-year rate is therefore about $0.08$; neither is tuned towards the comparator.  The loading sets how far the shock moves the user cost, not how strongly investment answers it, which depends on the business-investment equation.
 Against ECB-BASE's faster-decaying term-premium shock the model is well below ($-0.09$ against $-0.27$).  Phased-in productivity reaches $+0.82$ at quarter 40 against FR-BDF 2019's $+0.81$.  On FR-BDF 2019's cost-push shock, a one-quarter residual in the value-added price equation that raises the price one per cent on impact, with the policy rate and the nominal exchange rate held over the forty quarters plotted, the model's GDP falls less than FR-BDF 2019's
 ($-0.36$ against $-0.47$).  On ECB-BASE's cost-push shock, which raises annualised GDP-deflator inflation by one point with the policy rule on, the exchange rate free and the fiscal rule held, the model's GDP fall is close to ECB-BASE's ($-0.15$ against $-0.17$).  FR-BDF 2026's exchange-rate experiment is a smaller shock than the model's, so its GDP numbers are not comparable in level; scaled in
 proportion to a ten per cent appreciation, its $-0.98$ would be about $-1.7$, close to the model's $-1.66$.
-% GL fig 4.4.1 consumption +0.355 @index 4 (quarter 5), q40 -0.349 (index 40), FR-BDF 2026 ext -0.1464 @40; ib +0.771 @2 (quarter 3), -0.221 at index 17 (quarter 18); exports (D.8) +0.355 vs 0.954; TP 4.2.1 ib -2.220 vs -0.8618, dwelling -0.029 vs -2.0488; au_rkb_i10y 0.1092588 (model_facts :1603): 0.75 x 0.109 = 0.082 [computed]. The statement that au_rkb_i10y is imposed at one minus the user cost's persistence: old S11:593-598 carried, not re-derived; \TODO{confirm au\_rkb\_i10y = 1 - persistence against the user-cost equation}. 0.977 x 10 / 5.7 = 1.71 [computed].
+% GL fig 4.4.1 consumption +0.355 @index 4 (quarter 5), q40 -0.349 (index 40), FR-BDF 2026 ext -0.1464 @40; ib +0.771 @2 (quarter 3), -0.221 at index 17 (quarter 18); exports (D.8) +0.355 vs 0.954; TP 4.2.1 ib -2.220 vs -0.8618, dwelling -0.029 vs -2.0488; au_rkb_i10y 0.1092588 (model_facts :1603): 0.75 x 0.109 = 0.082 [computed]. The statement that au_rkb_i10y is imposed at one minus the user cost's persistence: old S11:593-598 carried, not re-derived; confirmed 12-05: au_rkb_ar_L1 0.89074 (:1599) + au_rkb_i10y 0.10926 (:1603) = 1. 0.977 x 10 / 5.7 = 1.71 [computed].
 % The old text's "about half of the cost-push gap is how far the shock reaches consumer prices (disclosure 45, earlier model)" is not carried: its decomposition was on an earlier model.
 
 An imported-fuel price shock is not the same object for an energy exporter as for the euro area: in the model it is the import-price and CPI channel alone, with commodity export prices unchanged.  A ten per cent fuel-price rise held for eight quarters raises year-ended CPI inflation by $0.29$ points in R0, against FR-BDF 2026's $0.20$, but lowers
