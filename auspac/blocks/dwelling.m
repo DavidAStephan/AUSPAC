@@ -312,7 +312,7 @@ if ~strcmp(getenv('AUSPAC_PHT'), 'notrend')
 end
 ph4_k = isfinite(ph4_y) & all(isfinite(ph4_X), 2); ph4_y = ph4_y(ph4_k); ph4_X = ph4_X(ph4_k, :);
 ph4_b = ph4_X \ ph4_y; ph4_e = ph4_y - ph4_X*ph4_b; ph4_se = sqrt(diag((ph4_e'*ph4_e)/(numel(ph4_y) - size(ph4_X, 2)) * inv(ph4_X'*ph4_X))); ph4_tv = ph4_b ./ ph4_se;
-assert(numel(ph4_y) > 80 && all(isfinite(ph4_tv)), 'dwelling REVIEW ROW 4.3: the house-price OLS did not return');
+assert(numel(ph4_y) > auspac_min_obs(80) && all(isfinite(ph4_tv)), 'dwelling REVIEW ROW 4.3: the house-price OLS did not return');
 if ~strcmp(getenv('AUSPAC_PH'), 'ported')
     % the speed is adopted on the test AGAINST THE REFERENCE VALUE IT REPLACES (rejected at t about -9), not on its t against zero, which is
     % borderline (1.9 here; 2.0-2.4 on the full and the pre-2020 samples): a correction speed cannot be zero, and the reference's cannot stand.

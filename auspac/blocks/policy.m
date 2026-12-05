@@ -114,7 +114,7 @@ yc = dbase.AU_I_GAP(rangeOLS).data - u_fix*dbase.AU_U_GAP(rangeOLS-1).data;
 Xc = [dbase.AU_I_GAP(rangeOLS-1).data, dbase.AU_PI_GAP_TAR(rangeOLS-1).data];   % ROW WT
 kc = isfinite(yc) & all(isfinite(Xc), 2); yc = yc(kc); Xc = Xc(kc, :);
 bc = Xc \ yc; ecr = yc - Xc*bc; s2c = (ecr'*ecr)/(numel(yc) - 2); tc = bc ./ sqrt(diag(s2c*inv(Xc'*Xc)));
-assert(numel(yc) > 40 && all(isfinite(tc)), 'policy ROW E1-pol: the conditional OLS did not return');
+assert(numel(yc) > auspac_min_obs(40) && all(isfinite(tc)), 'policy ROW E1-pol: the conditional OLS did not return');
 rho_tag = sprintf('lambda_i, ported (ROW E1-pol: conditional OLS %+.4f, t %.2f < 1.96)', bc(1), tc(1));
 pir_tag = sprintf('(1-lambda_i)*alpha_i_live, ported (ROW E1-pol: conditional OLS %+.4f, t %.2f < 1.96)', bc(2), tc(2));
 if abs(tc(1)) >= 1.96, port.au_taylor_rho = bc(1); rho_tag = sprintf('ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t %.2f, T %d)', tc(1), numel(yc)); end
@@ -142,12 +142,13 @@ fprintf('policy R384: rho %.4f -> 0.92; pi_r %.4f -> %.4f, u_r %.4f (long-run pi
 % the ex-floor fit's own long-run response is below one and R387's wall would stop the pilot). A second lag was tried offline (it fits,
 % DW 1.6 against 0.9, but the inflation response loses its sign) and is not used.
 xf_in = rangeOLS >= dates('2020Q2') & rangeOLS <= dates('2022Q1'); xf_in = xf_in(:);
-assert(sum(xf_in) == 8, 'policy REVIEW ROW 5.1: the floor window dropped %d quarters, not 8', sum(xf_in));
+xf_n8 = 8; if isfinite(auspac_data_end()), xf_n8 = nnz((dates('2020Q2'):dates('2022Q1')) <= rangeOLS(end)); end   % programme RW OOS re-run (register 1.-1244): under a cut-off, the window's quarters inside the sample (E1, 1.-715)
+assert(sum(xf_in) == xf_n8, 'policy REVIEW ROW 5.1: the floor window dropped %d quarters, not %d', sum(xf_in), xf_n8);
 xf_drop = xf_in | [false; xf_in(1:end-1)];
 xf_y = dbase.AU_I_GAP(rangeOLS).data - u_fix*dbase.AU_U_GAP(rangeOLS-1).data; xf_X = [dbase.AU_I_GAP(rangeOLS-1).data, dbase.AU_PI_GAP_TAR(rangeOLS-1).data];
 xf_k = isfinite(xf_y) & all(isfinite(xf_X), 2) & ~xf_drop; xf_y = xf_y(xf_k); xf_X = xf_X(xf_k, :);
 xf_b = xf_X \ xf_y; xf_e = xf_y - xf_X*xf_b; xf_se = sqrt(diag((xf_e'*xf_e)/(numel(xf_y) - 2) * inv(xf_X'*xf_X)));
-assert(numel(xf_y) > 80 && all(isfinite(xf_se)), 'policy REVIEW ROW 5.1: the ex-floor OLS did not return');
+assert(numel(xf_y) > auspac_min_obs(80) && all(isfinite(xf_se)), 'policy REVIEW ROW 5.1: the ex-floor OLS did not return');
 xf_in92 = abs(xf_b(1) - 0.92) <= 1.96*xf_se(1); xf_ship = strcmp(getenv('AUSPAC_RULE'), 'exfloor') && xf_b(1) > 0 && xf_b(1) < 1;
 if xf_ship
     port.au_taylor_rho = xf_b(1); port.au_taylor_pi_r = pir_est*(1 - xf_b(1))/(1 - rho_est);

@@ -43,7 +43,7 @@ h24b_db.AU_S_BAR = dseries(h24b_sbar, h24b_db.dates(1), 'AU_S_BAR');
 % ⭐ ROW RX1 CONTROL RX-C1 (R409, §1.-1131): the gap's history is the real TWI net of THIS equilibrium, to machine precision (build_dbase.m built it
 % from the same formula and the same norm rule), so the total AU_S_GAP + AU_S_BAR the nominal law and R368 read IS the data.
 h24b_rx1c1 = h24b_db.AU_S_GAP.data + h24b_sbar - h24b_db.AU_S_REAL_HIST.data; h24b_rx1k = isfinite(h24b_rx1c1);
-assert(sum(h24b_rx1k) > 100 && max(abs(h24b_rx1c1(h24b_rx1k))) < 1e-10, 'financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR is not the real TWI (max %.3e over %d q)', ...
+assert(sum(h24b_rx1k) > auspac_min_obs(100) && max(abs(h24b_rx1c1(h24b_rx1k))) < 1e-10, 'financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR is not the real TWI (max %.3e over %d q)', ...
        max(abs(h24b_rx1c1(h24b_rx1k))), sum(h24b_rx1k));
 fprintf('financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR = the real TWI on %d quarters (max %.1e): PASS\n', sum(h24b_rx1k), max(abs(h24b_rx1c1(h24b_rx1k))));
 clear h24b_rx1c1 h24b_rx1k

@@ -4,7 +4,7 @@ function st = df_ols(y, X, names, t)
 % drift the projection must not, the pdw_ols convention); t is the candidate sample (indices), cut here to the quarters where y and every X
 % column are finite. OLS, Newey-West(4) standard errors (pdw_ols's). Returns b, se, t, the names, n, the first and last index and the residual sd.
 t = t(:); t = t(isfinite(y(t)) & all(isfinite(X(t, :)), 2));
-assert(numel(t) >= 80, 'df_ols: only %d quarters', numel(t));
+assert(numel(t) >= auspac_min_obs(80), 'df_ols: only %d quarters', numel(t));
 yy = y(t); XX = X(t, :);
 b = XX \ yy; e = yy - XX*b;
 XtXi = inv(XX'*XX); S = (XX.*e)'*(XX.*e);

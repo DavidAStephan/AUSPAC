@@ -27,7 +27,7 @@ dbase.AU_M_SHIFT = dseries(oe1_s, dbase.dates(1), 'AU_M_SHIFT');
 % ⭐ ROW 3.5m: the two relative import prices' HISTORY, from prices.m's levels (pilot 7c), BEFORE dyn_ols reads the target.
 dbase.AU_RPM_NE_GAP = dseries((dbase.AU_P_M_NE_L.data + dbase.AU_P_STAR_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_NE_GAP');   % ROW PC0-prime (register 1.-564)
 dbase.AU_RPM_E_GAP  = dseries((dbase.AU_P_M_E_L.data  + dbase.AU_P_STAR_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_E_GAP');
-assert(sum(isfinite(dbase.AU_RPM_NE_GAP.data)) > 40 && sum(isfinite(dbase.AU_RPM_E_GAP.data)) > 40, ...
+assert(sum(isfinite(dbase.AU_RPM_NE_GAP.data)) > auspac_min_obs(40) && sum(isfinite(dbase.AU_RPM_E_GAP.data)) > auspac_min_obs(40), ...
        'imports ROW 3.5m: the relative import price histories are empty -- the target would be fitted on nothing');
 
 ok       = find(isfinite(dbase.AU_M.data) & isfinite(dbase.AU_IAD_L.data) ...
@@ -195,7 +195,7 @@ oe1_yh = dbase.AU_YHAT_NM_DEM.data; oe1_yh = [NaN; oe1_yh(1:end-1)];
 oe1_y = log(dbase.AU_M.data) - (pval('au_m_abs')*dbase.AU_IAD_L.data + pval('au_gamma_m_ne_w')*dbase.AU_RPM_NE_GAP.data ...
       + pval('au_gamma_m_e_w')*dbase.AU_RPM_E_GAP.data + pval('chi_m_cyc_w')*oe1_yh);
 oe1_in = false(dbase.nobs, 1); oe1_in((find(dbase.dates == rangeOLS(1)) + 1):find(dbase.dates == rangeOLS(end))) = true;
-oe1_r = find(oe1_in & isfinite(oe1_y)); assert(numel(oe1_r) > 60 && all(diff(oe1_r) == 1), 'imports ROW OE1: the target rows are not one contiguous block');
+oe1_r = find(oe1_in & isfinite(oe1_y)); assert(numel(oe1_r) > auspac_min_obs(60) && all(diff(oe1_r) == 1), 'imports ROW OE1: the target rows are not one contiguous block');
 oe1_ssr = inf(dbase.nobs, 1);
 for oe1_i = oe1_r(20):oe1_r(end - 12)
     oe1_X = [ones(numel(oe1_r), 1), double(oe1_r >= oe1_i)]; oe1_e = oe1_y(oe1_r) - oe1_X*(oe1_X\oe1_y(oe1_r)); oe1_ssr(oe1_i) = oe1_e'*oe1_e;
@@ -240,7 +240,7 @@ yE = (lmE - lmL) - gmE - (dbase.AU_IAD_L(rangeOLS).data - dbase.AU_IAD_L(rangeOL
 XE = [dbase.AU_M_O(rangeOLS-1).data - lmL, (lmL - lmL2) - gmE];
 kE = isfinite(yE) & all(isfinite(XE), 2); yE = yE(kE); XE = XE(kE, :);
 bE = XE \ yE; eE = yE - XE*bE; tE = bE ./ sqrt(diag(((eE'*eE)/(numel(yE) - 2))*inv(XE'*XE)));
-assert(numel(yE) > 40 && all(isfinite(tE)), 'imports ROW E1-m: the OLS did not return');
+assert(numel(yE) > auspac_min_obs(40) && all(isfinite(tE)), 'imports ROW E1-m: the OLS did not return');
 liveE = [port_m.au_ecm_pac_m; port_m.au_m_pac_L1]; sigE = abs(tE) >= 1.96; bC = bE; tC = tE;
 if any(sigE) && ~all(sigE)   % the two-step: hold the insignificant speed, re-fit the other conditional on it
     j = find(sigE); i0 = find(~sigE); yC = yE - XE(:, i0)*liveE(i0); xC = XE(:, j);

@@ -1,4 +1,5 @@
 function apply_review_rows(modpath, root)
+if isempty(which('auspac_min_obs')), addpath(root); end   % programme RW OOS re-run (register 1.-1244): the count walls below take auspac_min_obs (E1, register 1.-715)
 % apply_review_rows -- the joint-level rows of the 2026-11-10 dynamics review (ruling R434; register §1.-1167 on;
 % research/audits_reviews/dynamics_review_2026-11-10/REVIEW_AND_FIX_PLAN.md). SHARED by build_joint.m and build_joint_pf.m, called LAST
 % (after apply_tg_income / apply_import_income_gap, whose text it edits). Every anchor is asserted exactly once; a second call fails.
@@ -1251,10 +1252,10 @@ if nargin >= 2 && ~isempty(root)
     fprintf('apply_review_rows ROW UF: the belief sum on history (AU_PV_FRB = X_AU_FRBREF): %d finite quarters, sd %.3f, last %.3f\n', sum(isfinite(uf_sum)), std(uf_sum(isfinite(uf_sum))), uf_sum(find(isfinite(uf_sum), 1, 'last')));
     uf_rs = eu_p('au_s_rho'); assert(isfinite(uf_rs) && uf_rs > 0 && uf_rs < 1, 'apply_review_rows ROW UF: au_s_rho (au_fr_rho) is not a numeric assignment in (0, 1)');
     st_tot = eu_p('au_s_tot')*eu_p('au_stc_on'); assert(isfinite(st_tot) && all(ismember({'AU_PCOM_L', 'AU_PCOM_BAR'}, db.name)), 'apply_review_rows ROW ST: au_s_tot, au_stc_on or the commodity history is missing');
-    st_gap = db.AU_PCOM_L.data - db.AU_PCOM_BAR.data; assert(sum(isfinite(st_gap)) >= 40, 'apply_review_rows ROW ST: fewer than 40 quarters of commodity gap on history');
+    st_gap = db.AU_PCOM_L.data - db.AU_PCOM_BAR.data; assert(sum(isfinite(st_gap)) >= auspac_min_obs(40), 'apply_review_rows ROW ST: fewer than 40 quarters of commodity gap on history');
     fprintf('apply_review_rows ROW ST: the commodity gap on history: sd %.4f, last %.4f; the leg at the last quarter %.3f (percent of real appreciation)\n', std(st_gap(isfinite(st_gap))), st_gap(find(isfinite(st_gap), 1, 'last')), -st_tot*st_gap(find(isfinite(st_gap), 1, 'last')));
     uf_pr = db.AU_S_GAP.data - uf_rs*[NaN; db.AU_S_GAP.data(1:end-1)] + st_tot*st_gap; uf_pr(~isfinite(uf_sum)) = NaN;   % ROW ST: the premium's history carries the commodity-cycle leg   % AU_S_GAP = au_fr_rho*AU_S_GAP(-1) - (1-au_fr_rho)*(AU_PV_FRB - X_AU_FRBREF) + AU_S_PREM, the bracket zero on history
-    uf_tt = find(isfinite(uf_pr(2:end)) & isfinite(uf_pr(1:end-1))) + 1; assert(numel(uf_tt) >= 40, 'apply_review_rows ROW UF: fewer than 40 premium pairs on history');
+    uf_tt = find(isfinite(uf_pr(2:end)) & isfinite(uf_pr(1:end-1))) + 1; assert(numel(uf_tt) >= auspac_min_obs(40), 'apply_review_rows ROW UF: fewer than 40 premium pairs on history');
     uf_xl = uf_pr(uf_tt - 1); uf_yl = uf_pr(uf_tt); uf_rho = (uf_xl'*uf_yl)/(uf_xl'*uf_xl);
     uf_e = uf_yl - uf_rho*uf_xl; uf_se = sqrt((uf_e'*uf_e)/(numel(uf_e) - 1)/(uf_xl'*uf_xl));
     assert(uf_rho > 0 && uf_rho < 1, 'apply_review_rows ROW UF: the premium''s AR(1) estimate %.4f is not in (0, 1)', uf_rho);
@@ -1290,7 +1291,7 @@ if nargin >= 2 && ~isempty(root)
         mc5_g = mc5_g + str2double(mc5_tm{mc5_j}{1})*mc5_v;
     end
     mc5_h = (1 - mc5_k)*db.AU_I_GAP.data + mc5_k*mc5_g + (db.AU_IBAR.data - mc5_iss); mc5_o = db.AU_PV_I.data;
-    mc5_f = find(isfinite(mc5_h)); assert(numel(mc5_f) >= 80 && mc5_f(end) >= find(isfinite(mc5_o), 1, 'last'), 'apply_review_rows ROW MC5: the re-dated AU_PV_I history ends before the lagged one did (%d finite quarters)', numel(mc5_f));
+    mc5_f = find(isfinite(mc5_h)); assert(numel(mc5_f) >= auspac_min_obs(80) && mc5_f(end) >= find(isfinite(mc5_o), 1, 'last'), 'apply_review_rows ROW MC5: the re-dated AU_PV_I history ends before the lagged one did (%d finite quarters)', numel(mc5_f));
     mc5_c = isfinite(mc5_h) & isfinite(mc5_o); db.AU_PV_I = dseries(mc5_h, db.dates(1), 'AU_PV_I');
     fprintf('apply_review_rows ROW MC5: AU_PV_I history re-dated to this quarter''s states: %d finite quarters (%s-%s), sd %.4f (lagged law %.4f), max |change| %.4f\n', numel(mc5_f), ...
             char(db.dates(mc5_f(1))), char(db.dates(mc5_f(end))), std(mc5_h(mc5_f)), std(mc5_o(isfinite(mc5_o))), max(abs(mc5_h(mc5_c) - mc5_o(mc5_c))));

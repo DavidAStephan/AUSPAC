@@ -12,7 +12,7 @@ for j = -L:L
 end
 Z([1:L+1, n-L+1:n], :) = NaN;   % the shifted ends are not data
 t = t(isfinite(y(t)) & all(isfinite(Z(t, :)), 2));
-assert(numel(t) >= 80, 'xd_dols: only %d quarters', numel(t));
+assert(numel(t) >= auspac_min_obs(80), 'xd_dols: only %d quarters', numel(t));
 yy = y(t); ZZ = Z(t, :);
 b = ZZ \ yy; e = yy - ZZ*b;
 XtXi = inv(ZZ'*ZZ); S = (ZZ.*e)'*(ZZ.*e);

@@ -1500,7 +1500,7 @@ fclose(fid);
 
 % ⭐ ROW 11.26 (R63): AU_PROD_LAB's HISTORY, from the three trend levels already in dbase, asserted against its own identity.
 dbase.AU_PROD_LAB = dseries(dbase.AU_EFF_L.data + dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data, dbase.dates(1), 'AU_PROD_LAB');
-assert(sum(isfinite(dbase.AU_PROD_LAB.data)) > 40, 'supply ROW 11.26: AU_PROD_LAB history empty');
+assert(sum(isfinite(dbase.AU_PROD_LAB.data)) > auspac_min_obs(40), 'supply ROW 11.26: AU_PROD_LAB history empty');
 % ROW IGDW (register 1.-552): AU_DWS's HISTORY is 0 by construction (res_AU_DWS carries it), so the shock component is 0 on every projection.
 dbase.AU_DWS = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_DWS');
 cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...

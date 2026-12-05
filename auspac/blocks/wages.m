@@ -339,7 +339,7 @@ bWf = xW(kW) \ yW(kW); eWf = yW(kW) - xW(kW)*bWf; tWf = bWf / sqrt(((eWf'*eWf)/(
 covW = ismember(string(strings(rangeOLS)), ["2020Q1","2020Q2","2020Q3","2020Q4","2021Q1","2021Q2","2021Q3","2021Q4"]); kW = kW & ~covW(:);
 yW = yW(kW); xW = xW(kW);
 bW = xW \ yW; eW = yW - xW*bW; tW = bW / sqrt(((eW'*eW)/(numel(yW) - 1))/(xW'*xW));
-assert(numel(yW) > 40 && isfinite(tW), 'wages ROW E1-w: the OLS did not return');
+assert(numel(yW) > auspac_min_obs(40) && isfinite(tW), 'wages ROW E1-w: the OLS did not return');
 wTag = sprintf('lambda_w, ported (ROW E1-w/RI.G: ex-2020Q1-2021Q4 OLS %+.4f, t %.2f < 1.96; full-sample fit %+.4f, t %.2f)', bW, tW, bWf, tWf);
 if abs(tW) >= 1.96
     port_w.au_w_pac_L1 = bW; port_w.au_w_anchor = 1 - bW; port_w.au_w_prod_sr = 1 - bW;
@@ -527,7 +527,8 @@ fprintf(fid, '  meaningful (that is what parity compares); no wall may be writte
 % spill coefficients held at their shipped values), 1995Q1 on without 2020Q1-2021Q4; adopted iff |t| >= 1.96 (R89's rule). Every control
 % above ran on the reference's value (they test the port); only the value handed to the joint model moves. AUSPAC_WK=ported restores it.
 r35_bw = pprod('beta_w'); r35_r = rangeOLS; r35_cv = r35_r >= dates('2020Q1') & r35_r <= dates('2021Q4'); r35_cv = r35_cv(:);
-assert(sum(r35_cv) == 8, 'wages REVIEW ROW 3.5: the 2020Q1-2021Q4 window dropped %d quarters, not 8', sum(r35_cv));
+r35_n8 = 8; if isfinite(auspac_data_end()), r35_n8 = nnz((dates('2020Q1'):dates('2021Q4')) <= r35_r(end)); end   % programme RW OOS re-run (register 1.-1244): under a cut-off, the window's quarters inside the sample (E1, 1.-715)
+assert(sum(r35_cv) == r35_n8, 'wages REVIEW ROW 3.5: the 2020Q1-2021Q4 window dropped %d quarters, not %d', sum(r35_cv), r35_n8);
 r35_dpq = log(dbase.AU_PQ(r35_r-1).data) - log(dbase.AU_PQ(r35_r-2).data);
 r35_y = dlw(r35_r) - pval('au_w_pac_L1')*dlw(r35_r-1) - pval('au_w_anchor')*(pprod('pi_ss_au') + dbase.AU_PITAR_DEV(r35_r).data)/100 - pval('au_w_index')*r35_dpq ...
         - pval('au_w_prod_sr')*(dbase.AU_PROD_LAB(r35_r).data - dbase.AU_PROD_LAB(r35_r-1).data) ...

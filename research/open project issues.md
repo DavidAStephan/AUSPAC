@@ -665,6 +665,21 @@ for the claim's CONSEQUENCE, not just for its wording.**
         | eps_wdr_perm relp_m, HY | 0.723 | 0.625 |
 
         This is a disclosure ratchet, not a wall, and no paper claim reads these rows. It was **NOT re-pinned**: a re-pin must carry its battery token (Check PP), so the re-pin belongs to the next battery.
+- **Progress 2026-12-06: the out-of-sample evaluation re-run on f6c35d675e6f** (the principal 2026-12-05: "re-run the out-of-sample evaluation on the model of record"; then two AskUserQuestion answers: "Fix walls, then run", and after the walls below, "Relaunch tier + disclose"). Scripts in `research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/tools/oos_*.sh`; runs in `research/forecasting/forecast_evaluation_2026-10-01/runs/rw_oos*`.
+  - **Control C1 FAILS, understood.** The pre-registered amendment A2 (10-01) re-bases prices at the latest complete July–June year under a cut-off (2025-26 at 2026Q2). Since ROW IS1 (§1.-1139, 11-06) the record re-bases at the ABS reference year it finds (2023-24). Every numeric difference between the two pilot logs starts at that line. It is reported as FAIL, never re-scored (PREREG §9).
+    - A clone of the record with NO cut-off rebuilds the joint byte-identically (`runs/rw_oos_diag/nocut/`), so the harness is sound.
+    - The headline origins (to 2024Q2) are unaffected: A2's year there is the one the ABS used then.
+  - **23 count and window walls made cut-off-aware** (`auspac_min_obs`, E1 of §1.-715; the convention the October walls already used). Files: `build_dbase.m` (rows FS3, XD0, XD), `apply_review_rows.m` (ST, UF, MC5), and the blocks `pdw_ols`, `df_ols`, `xd_dols`, `prices` (DF), `supply` (11.26), `mining` (1.5), `dwelling` (4.3), `wages` (E1-w; 3.5 window), `financial` (USR), `financial_anchors` (RX1), `imports` (×3), `policy` (×2; 5.1 window). Every one had been added since October with a fixed minimum, which aborted every origin before about 2018.
+    - **INERT on the record, proved:** a clone of the patched tree with no cut-off rebuilds the joint byte-identically, and `dbase_updated.mat` is content-identical, 134×648 bit-identical NaN-aware (`runs/rw_oos_diag/nocut_patched/diag.log`).
+    - No model change.
+  - **⚠ The recursive tier T2 CANNOT RUN on the model of record.** Behind those walls, every origin's pilot stops on R387 (§1.-1087, the Taylor principle). The policy rule's long-run inflation response pi_r/(1−rho) is 0.4252 (sample to 2010Q1), 0.4973 (2015Q1), 0.7795 (2017Q4) and 0.7965 (2022Q2), against 1.02 on the full sample to 2026Q2. So the record's rule satisfies the Taylor principle only on the latest data.
+    - A scratch-copy probe with R387 off (`runs/rw_oos_probe/`; never the record) found the next stops:
+      - at 2022Q2: R353's floor on the hours-per-worker slope (+0.0758, t 1.47);
+      - at 2010Q1: a fixed-date report line in `mining.m:390`.
+  - **The principal's choice: the relaunch tier T1 at all 58 origins + 2026Q2**, with the record's estimates and the launch and rebase calibration re-fitted at each origin, then the unchanged scorer; the paper discloses why T2 cannot run.
+    - Run on battery at the principal's instruction ("do it without power cable attached").
+    - Failures so far, all the disclosed class C of A2 (AU_REST_DEM ≤ 0 at launch in the data): 2018Q4, 2019Q2, 2019Q3, 2020Q1 and 2020Q2.
+    - Results and the paper update follow in a later bullet.
 
 ### 1.-1243 ✅⭐⭐ 2026-12-05: [dd-form production] **ROW RDP-IRF (the principal, 2026-12-05: "Can you regen the IRFS used in the RDP? They look a lot different to the 'at a glance' ones"): THE PAPER'S §11 NOW PLOTS THE MODEL OF RECORD'S IMPULSE RESPONSES (eight figures, R0 / MCE / HY), GENERATED FROM THE CLASS TABLE'S OWN PATHS AND GUARDED (Check DD-IRF). No model change.**
 - **Why they differed.** Every impulse-response figure in the RDP was the archived levels model's (`documentation/rdp/figures/irf_*.pdf`, drawn 2026-08-18 by `archive/paper/make_rdp_irf_figs.m`, in Appendix R, `appendix/reference/R10_fiscal_monetary.tex` and `R11_properties.tex`); §11 carried the model of record as tables only, and no figure generator existed for it. Regenerating the Appendix R figures would redraw the frozen reference, so they are left as they are (Appendix R says every number in it is the reference's).

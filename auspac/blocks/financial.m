@@ -560,7 +560,7 @@ m7_rpi = zeros(nT,1); m7_riu = zeros(nT,1); m7_ib = dbase.AU_IBAR_US.data;
 % the ported value and is positive and significant; else the ported value stays. [superseded 2026-11-17, row USR] the ported 0.5 on the percent gap.
 usr_y = iu - m7_ib; usr_X = [[NaN; pg(1:end-1)], [NaN; yv(1:end-1)]];
 usr_k = find(m7_kr(:) >= 1995*4 & isfinite(usr_y) & all(isfinite(usr_X), 2) & [false; fin(1:end-1)] & [false; isfinite(usr_y(1:end-1))]);
-assert(numel(usr_k) >= 100, 'financial ROW USR: only %d quarters', numel(usr_k));
+assert(numel(usr_k) >= auspac_min_obs(100), 'financial ROW USR: only %d quarters', numel(usr_k));
 usr_XX = usr_X(usr_k, :); usr_b = usr_XX \ usr_y(usr_k); usr_e = usr_y(usr_k) - usr_XX*usr_b; usr_Q = inv(usr_XX'*usr_XX); usr_S = (usr_XX.*usr_e)'*(usr_XX.*usr_e);
 for usr_L = 1:4, usr_G = (usr_XX(usr_L+1:end, :).*usr_e(usr_L+1:end))'*(usr_XX(1:end-usr_L, :).*usr_e(1:end-usr_L)); usr_S = usr_S + (1 - usr_L/5)*(usr_G + usr_G'); end
 usr_se = sqrt(diag(usr_Q*usr_S*usr_Q)); usr_port = port_f.au_beta_i_us;

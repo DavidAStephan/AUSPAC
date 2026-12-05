@@ -2409,7 +2409,7 @@ df_rep = [df_rep, {sprintf('    (1b) AU_PI_M_E = the A$ fuel price change + the 
 % ---- (2) the non-market VA deflator's wage elasticity = the non-market VA wage share (ABS 5204, O+P+Q, COE / current-price GVA)
 df_ws = readtable(fullfile('..', '..', 'data', 'au_nonmarket_wage_share_fy.csv'));
 df_wsk = df_ws.fy >= 1994 & df_ws.fy <= str2double(extractBefore(char(dbase.dates(end)), 'Q'));
-assert(nnz(df_wsk) >= 25, 'prices ROW DF (2): only %d financial years of the non-market wage share', nnz(df_wsk));
+assert(nnz(df_wsk) >= auspac_min_obs(100)/4, 'prices ROW DF (2): only %d financial years of the non-market wage share', nnz(df_wsk));
 df_set('au_alpha_pg', mean(df_ws.share(df_wsk)));
 df_y = df_g('AU_PI_G'); df_pwn = df_g('AU_PI_W_NMK');
 pg_dl = [NaN; 100*diff(df_g('AU_PROD_LAB'))];   % ROW PG: trend productivity growth, percent a quarter

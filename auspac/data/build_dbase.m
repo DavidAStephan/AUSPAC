@@ -399,7 +399,7 @@ AU_M = align_on(qkey(P.date), P.A2304115J, mk) / M_PER_BN;   % imports of g&s, c
 FSD  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'farm_series_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'farm_series_q.csv');
 fsdk = str2double(extractBefore(FSD.TIME_PERIOD, 5))*4 + str2double(extractAfter(FSD.TIME_PERIOD, '-Q')) - 1;
 AU_X_AG = align_on(fsdk, FSD.x_ag_cvm_sa, mk) / M_PER_BN;  AU_IV_FARM = align_on(fsdk, FSD.iv_farm_sa, mk) / M_PER_BN;
-assert(sum(isfinite(AU_X_AG)) > 100 && sum(isfinite(AU_IV_FARM)) > 100, 'build_dbase ROW FS3: farm_series_q.csv did not align (%d / %d quarters)', sum(isfinite(AU_X_AG)), sum(isfinite(AU_IV_FARM)));
+assert(sum(isfinite(AU_X_AG)) > auspac_min_obs(100) && sum(isfinite(AU_IV_FARM)) > auspac_min_obs(100), 'build_dbase ROW FS3: farm_series_q.csv did not align (%d / %d quarters)', sum(isfinite(AU_X_AG)), sum(isfinite(AU_IV_FARM)));
 
 W        = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'wdr_observable_q.csv')), 'wdr_observable_q.csv');
 wq       = W.q;                                        % '1991Q1' style keys
@@ -1042,14 +1042,14 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IB_AG - AU_IH - AU_X 
 XDP  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'export_prices_by_type_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'export_prices_by_type_q.csv');
 xdpk = str2double(extractBefore(XDP.date, 'Q'))*4 + str2double(extractAfter(XDP.date, 'Q')) - 1;   % '2026Q1' -> the qkey of 2026Q1
 xr3  = align_on(xdpk, XDP.x_res_sa, mk);
-assert(sum(isfinite(xr3)) > 100, 'build_dbase ROW XD0: the SA resource volume aligned on only %d quarters', sum(isfinite(xr3)));
+assert(sum(isfinite(xr3)) > auspac_min_obs(100), 'build_dbase ROW XD0: the SA resource volume aligned on only %d quarters', sum(isfinite(xr3)));
 AU_X_RES = xr3 / M_PER_BN;                          % $m -> $bn
 % ⭐ PROGRAMME XD (row XD1): the two new EXOGENOUS export-price drivers, data on history, held at launch (exogenous levels are held). AU_PBULK_W = log(RBA
 % bulk-commodities US$) - log(RBA all-items US$) (FRACTION; the AU_XUSD_W idiom: a commodity shock moves bulk prices one for one); AU_P_FARM_USD_L =
 % 100 log(the world price of the farm bundle, US$ / US CPI) (PERCENT; FRED IMF prices chained on the bundle's own BOP shares).
 AU_PBULK_W = align_on(xdpk, XDP.bulk_w, mk);
 AU_P_FARM_USD_L = align_on(xdpk, XDP.farm_usd_real, mk);
-assert(sum(isfinite(AU_PBULK_W)) > 100 && sum(isfinite(AU_P_FARM_USD_L)) > 100, 'build_dbase PROGRAMME XD: the export-price drivers aligned on too few quarters');
+assert(sum(isfinite(AU_PBULK_W)) > auspac_min_obs(100) && sum(isfinite(AU_P_FARM_USD_L)) > auspac_min_obs(100), 'build_dbase PROGRAMME XD: the export-price drivers aligned on too few quarters');
 AU_X_NR  = AU_X - AU_X_RES - AU_X_AG;   % ROW FS3 (R414, register §1.-1136): non-resource NON-FARM exports
 iadw     = iad_weights();
 AU_IAD_L = iadw.c   *log(AU_HH_COR) + iadw.ibnm*log(AU_IB_NM + AU_IB_AG) + iadw.ibm*log(AU_IB_M) ...   % ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF at the non-mining content

@@ -383,7 +383,7 @@ dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, 
 % ⭐ REVIEW ROW 1.5 (register §1.-1169; first review A3): the capital-stock gap's history and its centring constant. AU_IB_M_O's history is the target
 % just fitted; AU_KM_L is the ABS-anchored stock (SP.DN3). The constant is the mean over the target's range, so the gap is zero on average there.
 mk_raw = dbase.AU_IB_M_O.data - dbase.AU_KM_L.data; mk_in = false(size(mk_raw)); mk_in(find(dbase.dates == rangeOLS(1), 1):find(dbase.dates == rangeOLS(end), 1)) = true; mk_in = mk_in & isfinite(mk_raw);
-assert(nnz(mk_in) >= 100, 'mining REVIEW ROW 1.5: the capital-stock gap is finite on %d quarters of the target range', nnz(mk_in));
+assert(nnz(mk_in) >= auspac_min_obs(100), 'mining REVIEW ROW 1.5: the capital-stock gap is finite on %d quarters of the target range', nnz(mk_in));
 mk_c = mean(mk_raw(mk_in)); set_param_value('au_km_tgap_c', mk_c);
 dbase.AU_KM_TGAP = dseries(mk_raw - mk_c, dbase.dates(1), 'AU_KM_TGAP');
 fprintf('mining REVIEW ROW 1.5: au_km_tgap_c = %+.6f; the gap at 2003Q1 / 2008Q1 / 2012Q4 / 2016Q4 / last = %+.3f / %+.3f / %+.3f / %+.3f / %+.3f (sd %.3f, %d quarters)\n', mk_c, ...

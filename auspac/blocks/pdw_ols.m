@@ -8,7 +8,7 @@ function [rho, phi, st] = pdw_ols(pq, pw, d0, d1, mode)
 % -0.076, NW t -2.01, the wrong sign at the 5 % edge) and rho re-estimated with it fixed; the unrestricted fit is kept in st.u for the record.
 t = (max(d0, 2) + 1:d1)';
 t = t(isfinite(pq(t)) & isfinite(pq(t - 1)) & isfinite(pw(t)));
-y = pq(t); assert(numel(y) >= 80, 'pdw_ols: only %d quarters', numel(y));
+y = pq(t); assert(numel(y) >= auspac_min_obs(80), 'pdw_ols: only %d quarters', numel(y));
 u = nw_ols(y, [ones(numel(t), 1), pq(t - 1), pw(t)]);
 if nargin > 4 && strcmp(mode, 'phi0')
     r = nw_ols(y, [ones(numel(t), 1), pq(t - 1)]);
