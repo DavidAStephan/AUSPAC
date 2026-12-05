@@ -181,6 +181,15 @@ run_guard "check_frozen_reference" "python3 auspac/aux/check_frozen_reference.py
 #    from auspac/probes/class_table_paths.csv, which every battery's class table rewrites; FAIL when the paths are another model's or the
 #    figures were not regenerated from them (fix: python3 documentation/rdp/tools/make_dd_irf_figs.py, then rebuild the paper).
 run_guard "check_dd_irf_figs" "python3 documentation/rdp/tools/make_dd_irf_figs.py --check 2>&1 | grep -E '^CHECK DD-IRF'"
+# ⭐ ADDED 2026-12-05 (programme RW Stage 2, register §1.-1244): the RDP rewrite's generated tables and figures. Each FAILs when its source
+#    (the compiled model, belief_core_vals.inc / bv_est_A.json, the provenance table, the baseline dump) has moved and the fragment was not
+#    regenerated; fix: run the generator without --check (documentation/rdp/tools/), then rebuild the paper.
+run_guard "check_belief_core" "python3 documentation/rdp/tools/make_belief_core_tables.py --check 2>&1 | grep -E '^CHECK BELIEF-CORE'"
+run_guard "check_pac_policy" "python3 documentation/rdp/tools/make_pac_policy_tables.py --check 2>&1 | grep -E '^CHECK PAC-POLICY'"
+run_guard "check_eq_est" "python3 documentation/rdp/tools/make_equation_estimate_tables.py --check 2>&1 | grep -E '^CHECK EQ-EST'"
+run_guard "check_eq_vars" "python3 documentation/rdp/tools/make_equation_variable_tables.py --check 2>&1 | grep -E '^CHECK EQ-VARS'"
+run_guard "check_supply_tab" "python3 documentation/rdp/tools/make_supply_tables.py --check 2>&1 | grep -E '^CHECK SUPPLY-TAB'"
+run_guard "check_baseline_fig" "python3 documentation/rdp/tools/make_baseline_figure.py --check 2>&1 | grep -E '^CHECK BASELINE-FIG'"
 
 echo "----------------------------------------------------------------------------------------------------"
 for l in "${nonlist[@]}"; do echo "  ! $l"; done
