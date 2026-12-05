@@ -177,6 +177,10 @@ done
 # ⭐ ADDED 2026-09-29 (register §1.-695): CHECK FZ -- the feature reference archive/au_pac.mod is FROZEN. The guard lives in auspac/aux
 #    (check_frozen_reference.py; it moved from archive/aux at §1.-714) and is run here by path rather than through the GUARDS list.
 run_guard "check_frozen_reference" "python3 auspac/aux/check_frozen_reference.py 2>&1 | grep -E '^CHECK FZ'"
+# ⭐ ADDED 2026-12-05 (row RDP-IRF, register §1.-1243): CHECK DD-IRF -- the RDP S11 impulse-response figures (figures/dd_irf_*.pdf) are drawn
+#    from auspac/probes/class_table_paths.csv, which every battery's class table rewrites; FAIL when the paths are another model's or the
+#    figures were not regenerated from them (fix: python3 documentation/rdp/tools/make_dd_irf_figs.py, then rebuild the paper).
+run_guard "check_dd_irf_figs" "python3 documentation/rdp/tools/make_dd_irf_figs.py --check 2>&1 | grep -E '^CHECK DD-IRF'"
 
 echo "----------------------------------------------------------------------------------------------------"
 for l in "${nonlist[@]}"; do echo "  ! $l"; done

@@ -99,7 +99,8 @@ frep('rule: research/lean/ROW_5.2.md. No .mod edit, no battery owed, no wall/pin
 frep('legs from shock_legs.m (NOT the ad-hoc 11-leg map); R0 from equivalence_battery.m''s own\n');
 frep('ph_un rule; PF/HY solved via pf_class_shocks_probe.m / hyb_class_shocks_probe.m''s idiom.\n');
 frep('every PF/HY number is a DIFFERENCE (shocked minus no-shock path), R9-P doctrine.\n');
-frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+runStamp = char(datetime('now','Format','yyyy-MM-dd HH:mm:ss'));   % ROW RDP-IRF: one stamp for the report and class_table_paths.csv
+frep('run stamp: %s\n\n', runStamp);
 
 % ================================================================ P5 ENTRY SNAPSHOT
 [~, sha1raw] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
@@ -237,6 +238,7 @@ PHQ = 0.95;
 LEGNAMES = LEGS0(:,1);
 nL = size(LEGS0,1);
 R0 = struct();   % R0.(cert).(leg) = struct(val, q, ph_un, cert, certq, has_csv)
+PATHS = cell(0, 4);   % ROW RDP-IRF (2026-12-05, register §1.-1243): every scored path, written to class_table_paths.csv for the paper's figures (no score reads it)
 for k = 1:nA
     sh = ARMS(k);
     R0.(field_key(sh)) = struct();
@@ -245,6 +247,7 @@ for k = 1:nA
         cname = LEGNAMES{j};
         if isempty(LEGS0{j,3}), continue, end   % NULL leg, no auspac object
         x = LEGS0{j,3}(S1B{k}, sim0B);
+        PATHS(end+1, :) = {field_key(sh), cname, 'R0', x(:)'};   % ROW RDP-IRF
         if HASCSV(k) && ismember(cname, CTAB{k}.Properties.VariableNames)   % ROW 11.12: a CT_ONLY leg has no certificate column
             C = CTAB{k}; cv = C.(cname); HC = height(C);
             [~, cq] = max(abs(cv)); cp = cv(cq); clr = cv(end);
@@ -394,6 +397,7 @@ for k = 1:nA
     for j = 1:nL
         cname = LEGNAMES{j}; if isempty(LEGSf{j,3}), continue, end
         x = LEGSf{j,3}(s1_pf, s0_pf);
+        PATHS(end+1, :) = {field_key(sh), cname, 'MCE', x(:)'};   % ROW RDP-IRF
         [~, q] = max(abs(x(1:W))); val = x(q);
         [lvp, lqp] = lead_lobe(x, W);   % R58b
         PF.(field_key(sh)).(cname) = struct('val', val, 'q', q, 'boundary', (q==W), 'lead', lvp, 'leadq', lqp);
@@ -502,6 +506,7 @@ for k = 1:nA
     for j = 1:nL
         cname = LEGNAMES{j}; if isempty(LEGSf{j,3}), continue, end
         x = LEGSf{j,3}(s1_hy, s0_hy);
+        PATHS(end+1, :) = {field_key(sh), cname, 'HY', x(:)'};   % ROW RDP-IRF
         [~, q] = max(abs(x(1:W))); val = x(q);
         [lvh, lqh] = lead_lobe(x, W);   % R58b
         HY.(field_key(sh)).(cname) = struct('val', val, 'q', q, 'boundary', (q==W), 'lead', lvh, 'leadq', lqh);
@@ -839,6 +844,17 @@ frep('==========================================================================
 frep('CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): %s -- P1=%s P4=%s P5=%s (P2/P3/P6 disclosure; P2 %s vs the sealed L135A block)\n', ...
      pf(allpass), pf(p1_pass), pf(p4_pass), pf(p5_pass), pf(p2_pass));
 fclose(fid);
+% ROW RDP-IRF (2026-12-05, register §1.-1243): the paths behind the table, first NQP quarters, one row per (arm, leg, regime),
+% stamped with the model's mod_sha1, for documentation/rdp/tools/make_dd_irf_figs.py. Written after the report is closed, read by no score.
+NQP = 80;
+fp = fopen(fullfile(root, 'probes', 'class_table_paths.csv'), 'w');
+fprintf(fp, '# class_table_probe paths, mod_sha1 %s, report run stamp %s, T = %d; values in each leg''s own unit (class_table_report.txt)\n', shaEntry, runStamp, T);
+fprintf(fp, 'arm,leg,regime'); fprintf(fp, ',q%d', 1:NQP); fprintf(fp, '\n');
+for ii = 1:size(PATHS, 1)
+    v = PATHS{ii, 4}; v = v(1:min(NQP, numel(v)));
+    fprintf(fp, '%s,%s,%s', PATHS{ii, 1}, PATHS{ii, 2}, PATHS{ii, 3}); fprintf(fp, ',%.6g', v); fprintf(fp, '\n');
+end
+fclose(fp);
 
 if ~allpass
     error('class_table_probe: one or more controls FAILED -- see auspac/probes/class_table_report.txt');
