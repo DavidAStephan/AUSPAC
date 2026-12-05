@@ -1,88 +1,400 @@
-%% RW-SKELETON (programme RW Stage 3) -- replace the PENDING blocks; delete this line when the section is drafted.
+%% W02_glance.tex -- Section 2: The Model at a Glance (FR-BDF section 2, the bird's-eye view). Drafted programme RW stage 4.
+%% Facts read from the compiled model f6c35d675e6f: model_facts.py (parameters), documentation/AUSPAC_MODEL_DESCRIPTION.md (block counts),
+%% tables/gen_belief_core_estimates.tex (belief core), tables/gen_supply_partition.tex (partition).
 \section{The Model at a Glance}
 \label{sec:rw_glance}
+\label{sec:overview}
+\label{sec:dd_overview}
 
-% PENDING 2: 6 crosswalk unit(s) move here --
-%   sections/S02_overview.tex:23-25 heading {sec:overview,sec:dd_overview} -- Section heading: The Model at a Glance
-%   sections/S02_overview.tex:27-31 paragraph [STALE] -- Section orientation: what the section covers and the references to later sections
-%   sections/S02_overview.tex:58-88 table {tab:dd_overview_blocks} [STALE] [HANDTYPED] -- Table of the 15 blocks with equation counts and behavioural core
-%   sections/S02_overview.tex:90-96 paragraph -- Notation conventions: lower-case logs, hat gaps, bar trends, star targets, two unit classes, AU_ names
-%   sections/S02_overview.tex:750-750 paragraph -- FloatBarrier
-%   main.tex:58 input -- Input S02_overview.
+This section describes the model of record in outline before the detailed sections that follow.  It sets out how the model forms
+expectations (Section~\ref{sec:rw_glance_pac}) and how its belief layer and three expectation regimes work
+(Section~\ref{sec:rw_glance_beliefs}); how supply and the industry structure are organised (Section~\ref{sec:rw_glance_supply});
+how demand and the deflators respond (Section~\ref{sec:rw_glance_demand}); the financial and external block
+(Section~\ref{sec:rw_glance_fin}); the accounting framework and public finances (Section~\ref{sec:rw_glance_acc}); the long run
+(Section~\ref{sec:rw_glance_lr}); and the way coefficients are chosen (Section~\ref{sec:rw_glance_est}).  The belief layer is specified
+in Section~\ref{sec:rw_var}, supply in Section~\ref{sec:rw_supply}, the six equations that carry polynomial adjustment costs in
+Section~\ref{sec:rw_pac}, the remaining equations in Section~\ref{sec:rw_other}, and the model's properties in
+Section~\ref{sec:properties}.
 
+AUSPAC is a quarterly semi-structural macroeconometric model of Australia in the Banque de France FR-BDF and ECB-MC family of
+polynomial adjustment cost (PAC) models \citep{lemoine2019frbdf,dubois2026frbdf,angelini2025ecbmc}, written in MATLAB and Dynare
+\citep{adjemian2024dynare}.  It is organised in fifteen blocks (Table~\ref{tab:dd_overview_blocks}), and its distinguishing feature
+relative to its predecessors is a five-way industry partition of value added that treats mining as a sector in its own right
+(Section~\ref{sec:rw_glance_supply}).
+
+\begin{table}[htbp]
+\caption{The Blocks of the Model of Record}
+\label{tab:dd_overview_blocks}
+\begin{center}
+\small
+\begin{tabular}{@{}L{2.6cm}r L{10.2cm}@{}}
+\toprule
+\textbf{Block} & \textbf{Eqs} & \textbf{Behavioural core} \\
+\midrule
+Consumption      & 36 & PAC host: household consumption, to a target on permanent income, the present value of disposable non-property income, real-rate terms and three household balance-sheet stocks; the household account that builds those stocks \\
+Business inv.    & 12 & PAC host: non-mining business investment, to a capital-consistent level plus a belief on the user cost and the market output gap \\
+Dwelling         & 13 & PAC host: dwelling investment, to its trend plus a belief on the sector output gaps and the real rate, less a dwelling-stock term; house prices \\
+Mining           & 31 & PAC host: mining investment, to an Australian-dollar commodity cash-flow target, with a capital-stock gap; the commodity-price laws \\
+Employment       & 10 & PAC host: market total hours, to trend market hours plus a belief on the market output gap; trend population growth \\
+Wages            & 4  & Nominal wage growth with a wage Phillips term and no real-wage level correction \\
+Prices           & 68 & PAC host: the non-mining value-added price, a markup over trend unit labour cost; the CPI and the other deflators \\
+Exports          & 16 & Error-correcting non-resource exports; farm exports; resource exports that follow mining output \\
+Imports          & 7  & Error-correcting imports to an import-content weighted demand aggregate \\
+Fiscal           & 65 & Government consumption and investment, taxes, transfers, the debt rule \\
+Financial        & 34 & Policy rule, ten-year rate, real exchange rate and its equilibrium, user cost, net foreign assets \\
+Policy           & 5  & The adaptive inflation anchor and the policy-side exogenous paths \\
+Supply           & 64 & Potential output, trend labour inputs, the NAIRU, the industry layer \\
+Identities       & 81 & Expenditure and production GDP, deflators, incomes, capital, the external accounts \\
+Generated        & 25 & Derived objects of the joint build: the exchange-rate present value, the equilibrium-rate legs, the trading gain, external-account auxiliaries \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} Equation counts by block of the compiled model, as rendered in
+\texttt{documentation/AUSPAC\_MODEL\_DESCRIPTION.md}.  The fifteen counts sum to the 471 declared equations (Section~\ref{sec:rw_glance_lr}).
+\end{table}
+% Counts: documentation/AUSPAC_MODEL_DESCRIPTION.md headings 1.1-1.15 (lines 50, 90, 106, 123, 158, 172, 180, 252, 272, 283, 352, 390, 399, 467, 552); sum 471 checked.
+
+Throughout the paper a lower-case letter is the log of the corresponding upper-case level; a hat marks a stationary gap ($\gap{x}$); a
+bar marks a trend or anchor ($\trend{x}$); and a star marks a long-run target ($\tgt{x}$).  The model keeps two unit classes and states
+every crossing between them.  Inflation rates and interest rates are in per cent per quarter, the unemployment gap is in percentage
+points and the real exchange-rate gap is in per cent, while log levels and output-type gaps are fractions (0.01 is one per cent).
+The model's own variable names (\texttt{AU\_*}) are given in \texttt{typewriter} beside the mathematics where they first appear, and
+the full glossary is in Appendix~\ref{app:variables}.
+% Unit classes: CLAUDE.md conventions (AU_U_GAP pp, AU_S_GAP %, AU_I_GAP and AU_PI_* %/q, AU_Y_GAP fraction).
+
+%---------------------------------------------------------------------------
 \subsection{Expectations and Polynomial Adjustment Costs}
 \label{sec:rw_glance_pac}
+\label{sec:dd_overview_pac}
 
-% PENDING 2.1: 4 crosswalk unit(s) move here --
-%   sections/S02_overview.tex:238-240 heading {sec:dd_overview_pac} -- Subsection: The Behavioural Core, Six PAC Hosts
-%   sections/S02_overview.tex:242-245 paragraph -- Six PAC hosts in Dynare's PAC stack, each host follows the PAC equation
-%   sections/S02_overview.tex:294-324 table {tab:dd_overview_hosts} [HANDTYPED] -- The six PAC hosts: model name, speed alpha, target; footnote on each speed's provenance
-%   sections/S02_overview.tex:402-414 paragraph -- Shocks as residuals or exogenous drivers; expectations by three groups of objects; user cost of capital
+Six behavioural equations take the PAC form of \citet{tinsley1993pac}, as implemented in Dynare's PAC stack: household consumption,
+non-mining business investment, dwelling investment, mining investment, market total hours and the non-mining value-added price
+(Table~\ref{tab:dd_overview_hosts}).  Each \emph{host} error-corrects towards a composite target that combines a non-stationary trend
+component with stationary gap components, and its growth also responds to the expected future growth of those components.  These
+expectations are linear combinations of the lagged states of an auxiliary belief VAR that belongs to the host's block.  The loadings on
+those states are computed by Dynare from the VAR's coefficients and the host's own parameters, a calculation rather than a further
+estimation.  Section~\ref{sec:rw_var_pac} sets out the cost function, the decision rule and the present values, and
+Appendix~\ref{app:pac} derives them.  Section~\ref{sec:rw_pac} treats the hosts one by one, each on a common template.
 
+\begin{table}[htbp]
+\caption{The Six PAC Hosts}
+\label{tab:dd_overview_hosts}
+\begin{center}
+\small
+\begin{tabular}{@{}L{3.6cm}L{2.4cm}S[table-format=1.4]L{6.4cm}@{}}
+\toprule
+\textbf{Host} & \textbf{Model name} & {\textbf{$\alpha$}} & \textbf{Target} \\
+\midrule
+Consumption              & \texttt{AU\_HH\_COR} & 0.1200 & Permanent income, the present value of disposable non-property income, real-rate legs, three household balance-sheet stocks and net foreign wealth \\
+Non-mining business inv. & \texttt{AU\_IB\_NM}  & 0.0800 & Capital-consistent level plus a belief on the user cost and the market output gap \\
+Dwelling investment      & \texttt{AU\_IH}      & 0.1500 & Level plus a belief on the sector output gaps and the real rate, less a dwelling-stock term \\
+Mining investment        & \texttt{AU\_IB\_M}   & 0.0300 & Australian-dollar commodity cash flow plus effective labour (all kind \emph{dl}) \\
+Market total hours       & \texttt{AU\_L\_MKT}  & 0.3000 & Trend market hours plus a belief state on the market sector's output gap and population growth \\
+Non-mining VA price      & \texttt{AU\_PQ\_NM}  & 0.0500 & A markup over trend unit labour cost, net of capital deepening \\
+\bottomrule
+\end{tabular}
+\end{center}
+% alpha values: model_facts au_ecm_pac_consumption 0.12 (.mod:1377), au_ecm_pac_binv 0.08 (.mod:1518), au_ecm_pac_ih 0.15 (.mod:1625),
+% au_ecm_pac_mining 0.03 (.mod:1477), au_ecm_pac_l 0.3 (.mod:1688), au_ecm_pac_pq 0.05 (.mod:1755).
+\medskip
+\noindent\small\textit{Note:} $\alpha$ is \texttt{au\_ecm\_pac\_consumption}, \texttt{au\_ecm\_pac\_binv},
+\texttt{au\_ecm\_pac\_ih}, \texttt{au\_ecm\_pac\_mining}, \texttt{au\_ecm\_pac\_l} and \texttt{au\_ecm\_pac\_pq}.  Consumption's speed is
+calibrated at FR-BDF's value, inside most of the intervals that Australian estimates give; business investment's and dwelling
+investment's are adopted from Australian estimates, the dwelling speed being the optimum of its PAC-consistent profile estimated with a
+linear trend in the target gap; mining investment's is held at 0.03, a calibration, because the native fit of the host, which also
+adjusts to a capital-stock gap, is slower and rejects 0.03, but at the native speed the long-run responses have not settled within the
+simulation horizon; market hours' is calibrated inside the native estimate's 95 per cent interval; and the value-added price's is
+FR-BDF's 2026 estimate, which the slower native fit rejects.
+\end{table}
+% Provenance classes: AUSPAC_MODEL_DESCRIPTION.md:1256-1263 (binv ESTIMATED-AU, ih ESTIMATED-AU, consumption/mining/l/pq CALIBRATED).
+% The wording on each calibration is carried from the earlier note (consumption, mining, hours, price); the binv clause is new (0.08, ESTIMATED-AU).
+% \TODO{confirm the dwelling clause (linear trend in the target gap) and the hours 95 per cent interval against the current estimation reports}
+
+The model also contains equations without a PAC expectation: the wage, exports and imports, government consumption and investment,
+and the financial block.  They are described in Section~\ref{sec:rw_other}.  Shocks enter either as residuals of the behavioural
+equations (the policy rate, the exchange-rate risk premium, government consumption, the value-added price) or as exogenous drivers
+(world demand, the world commodity-price trend, population, efficiency, the NAIRU and the inflation target).  The policy-rate and
+exchange-rate residuals also move their partners in the belief VARs, so that agents' forecasts register those two shocks.  Expectations
+are carried by three groups of objects: the present values that the financial prices and targets read (the expected policy path in the
+ten-year rate, the expected real interest differential in the exchange rate, and the present value of real non-property income in the
+consumption target); the PAC expectation terms of the six hosts; and the user cost of capital, which reads a cost of funds weighted
+between the cash rate and the ten-year rate, net of anchored inflation, the relative price of capital goods, the expected capital gain
+on them and the company-tax gap, and enters the business-investment target both directly and through the gap between the capital stock
+and its desired level.
+
+%---------------------------------------------------------------------------
 \subsection{The Belief Layer and Three Expectation Regimes}
 \label{sec:rw_glance_beliefs}
+\label{sec:dd_overview_regimes}
 
-% PENDING 2.2: 1 crosswalk unit(s) move here --
-%   sections/S02_overview.tex:451-453 heading {sec:dd_overview_regimes} -- Subsection: Three Expectation Regimes
+Each host's belief VAR shares a common core of auxiliary laws, with a smaller companion for mining.  The core is \emph{insulated}: no
+live activity, rate or unemployment gap enters it directly, although live shocks reach it indirectly through three realised series
+that the inflation law reads (imported-goods inflation, the inflation anchor and commodity-price growth).  Ten of the core's
+coefficients are now estimated on Australian and US data (Table~\ref{tab:rw_core_est}); the remainder are held at values carried from
+the earlier levels-form model, and Section~\ref{sec:rw_var_est} states why.  The core is specified and its responses are shown in
+Section~\ref{sec:rw_var}.
+% Ten estimated coefficients: tables/gen_belief_core_estimates.tex (rows with Status 'estimated': rho_m, lambda_pi, rho_u, alpha_i, beta_u,
+% lambda_us, rho_s, rho_dw, rho_nmk, rho_com); rows kept at the reference value are marked 'reference'.
 
+The same estimated model is solved under three expectation regimes (Table~\ref{tab:dd_overview_regimes}, Section~\ref{sec:rw_var_regimes}).
+In the backward regime, \textbf{R0}, host expectations take the belief-VAR form, the financial present values are computed from perceived
+laws of motion started from the live policy-rate gap, and the model has no leads.  It is simulated from the data-launched baseline and is
+the forecasting and scenario mode, as in the ECB-BASE default \citep{angelini2019ecbbase}.  In the full model-consistent regime,
+\textbf{MCE}, a builder replaces each host's expectation block by a single forward recursion on the whole composite target, and the
+financial present values, permanent income and the inflation expected in household real rates are model-consistent too.  In the hybrid
+regime, \textbf{HY}, only the financial markets are forward: the ten-year rate is the average of the model's own future policy rates over
+forty quarters plus the term premium, and the exchange rate's discounted real-interest sum is a forward recursion, while the hosts keep
+their belief-VAR expectations.  The forward regimes are solved by perfect foresight and publish deviations from their own no-shock paths
+only.  The adaptive inflation anchor keeps its backward law in all three regimes.
+% HY ten-year rate: consumption_joint_hyb.mod:2651 (1/40 average plus AU_TP_GAP).  Perfect foresight to T = 200 with terminal condition at 2T = 400: AUSPAC_MODEL_DESCRIPTION.md section 0.
+
+\begin{table}[htbp]
+\caption{The Three Expectation Regimes}
+\label{tab:dd_overview_regimes}
+\begin{center}
+\small
+\begin{tabular}{@{}L{1.5cm}L{3.6cm}L{3.6cm}L{4.6cm}@{}}
+\toprule
+\textbf{Regime} & \textbf{Host expectations} & \textbf{Financial markets} & \textbf{Solution and publication} \\
+\midrule
+R0  & Belief VAR & Perceived laws & Backward simulation from the data; levels and deviations \\[2pt]
+MCE & Forward recursion & Forward & Perfect foresight; deviations from its own no-shock path only \\[2pt]
+HY  & Belief VAR & Forward & Perfect foresight; deviations from its own no-shock path only \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} The forward regimes are generated from the backward model by
+\texttt{auspac/model/build\_joint\_mce.m}.
+\end{table}
+% Carried unchanged from the earlier overview; the equation reference in the MCE cell now points to Section 3.5 (sec:rw_var_regimes).
+% Dropped duplicate: the label tab:dd_overview_regimes is also listed against a Section 3.5 unit in the crosswalk; it is defined once, here.
+
+The regimes do not differ only in how expectations are formed.  In R0 and HY the consumption, business-investment and dwelling hosts'
+expectation terms forecast their targets' trend and belief components but not the stock terms that enter error correction (the
+capital-stock gap, the dwelling stock, the three household balance-sheet stocks and net foreign wealth), whereas MCE forecasts the whole
+target.  For the other three hosts, MCE changes how the target is forecast, not what is forecast.  The MCE and HY no-shock paths are not
+forecasts, which is why only deviations are published.  The regimes are compared in Section~\ref{sec:rw_prop_regimes}.
+
+%---------------------------------------------------------------------------
 \subsection{Supply and the Industry Structure}
 \label{sec:rw_glance_supply}
+\label{sec:dd_overview_gva}
 
-% PENDING 2.3: 2 crosswalk unit(s) move here --
-%   sections/S02_overview.tex:161-163 heading {sec:dd_overview_gva} -- Subsection: Five-Way Industry Partition and Market VA as the Demand Residual
-%   sections/S02_overview.tex:165-169 paragraph -- Why a five-way partition: mining is foreign-owned, capital-intensive, price-taker
+Australia is a net commodity exporter whose mining sector is structurally unlike the rest of the economy: it is largely foreign-owned,
+capital-intensive in its build-out, insensitive to domestic interest rates and a price-taker on world markets.  A single production
+block would get the sign of commodity and terms-of-trade scenarios wrong, so where FR-BDF has one production sector the model
+partitions gross value added five ways: mining, non-mining market, non-market, ownership of dwellings and agriculture
+(Table~\ref{tab:rw_partition}).  Mining output follows the mining capital stock with time-to-build lags.  Non-mining market value added
+is the demand residual: expenditure GDP is built from its components, and market value added is what remains once the other four sectors
+are taken out, so that the cycle in market activity is the cycle in demand net of the supply-determined sectors.  Aggregate potential
+output is a constant-elasticity-of-substitution production function in the total capital stock and effective labour supply.  Section~\ref{sec:rw_supply} sets out the partition, the technology, trend
+labour input, potential output and the balanced-growth path.
+% Partition weights are in the generated table tables/gen_supply_partition.tex (label tab:rw_partition), \input in Section 4.1; none typed here.
 
+%---------------------------------------------------------------------------
 \subsection{Demand Components and their Deflators}
 \label{sec:rw_glance_demand}
+\label{sec:dd_overview_transmission}
 
-% PENDING 2.4: 3 crosswalk unit(s) move here --
-%   sections/S02_overview.tex:326-331 paragraph -- Equations without PAC expectation: wage, exports, imports, government; policy rule lead-in
-%   sections/S02_overview.tex:398-400 heading {sec:dd_overview_transmission} -- Subsection: Transmission Channels
-%   sections/S02_overview.tex:416-436 paragraph [STALE] [HANDTYPED] -- Hosts move expenditure: consumption stocks, investment, market VA residual, price demand leg 0.09, wages to prices, policy loop closure (MODEL-SYNC comment inside)
+The hosts move expenditure.  Consumption responds to the present value of real non-property income (after-tax labour income and
+transfers) relative to household potential, to the real rate deflated by expected inflation, and to three household balance-sheet
+stocks: net liquid assets, which accumulate saving and receive property income, so that net interest and dividends reach consumption
+through this stock rather than through the income term; illiquid financial assets, revalued when bond and equity yields change; and
+housing, which moves with house prices.  Business investment responds to the user cost and market demand, dwelling investment to the
+real rate, the sector output gaps, house prices and the dwelling stock, and mining investment to commodity cash flow in Australian
+dollars, which falls when the exchange rate appreciates.  Expenditure GDP moves the market value-added residual and with it the
+non-mining market demand gap, which drives market hours, and through them unemployment, and enters the value-added price through a demand
+leg whose slope of 0.09 on the gap's share-weighted contribution to aggregate output is FR-BDF's.
+% au_pq_ygap_sr = 0.09 (model_facts, .mod:1800).
 
+The remaining demand equations are the nominal wage, which grows with the inflation target, last quarter's CPI inflation and trend
+productivity and reads unemployment through a wage Phillips term, with no real-wage level correction because the real-wage relation is
+enforced once, on the price side, through the markup target; error-correcting non-resource exports, farm exports and imports; and
+government consumption and investment, which follow targets tied to potential output (Section~\ref{sec:rw_other}).  Wages reach prices
+through the value-added price's markup target on trend unit labour cost, and import prices through the exchange rate.  The demand
+deflators error-correct on input--output mixes of the value-added price and import prices, the CPI adds energy, food and rent legs, and
+the exchange rate also moves exports and imports directly.  The policy rate responds to last quarter's inflation and unemployment gaps,
+and the loop closes through the ten-year rate, the exchange rate, the user cost, the household stocks and the consumption target.
+
+%---------------------------------------------------------------------------
 \subsection{The Financial and External Block}
 \label{sec:rw_glance_fin}
 
-% PENDING 2.5: 1 crosswalk unit(s) move here --
-%   sections/S02_overview.tex:438-449 paragraph -- Commodity route and external accounts: foreign owners' share, NFA accumulation, fixed return, government consumption hiring
+The policy rate follows a partial-adjustment rule on the lagged inflation gap and unemployment gap; its smoothing, 0.92, is calibrated
+(the full-sample Australian estimate is higher), and the rule carries no neutral-rate term because the neutral rate is fixed.  The ten-year
+rate is the expected policy path plus a term premium.  The real exchange rate is the sum of an equilibrium and a gap.  The equilibrium
+reads the world commodity-price trend, through a direct part and a slower part, and a trade term on world demand relative to home
+supply.  The gap adjusts partially towards the negative of the discounted sum of the expected real interest differential against the
+United States, so that a higher expected domestic real rate appreciates the currency; it also reads commodity prices relative to their
+trend and carries an autoregressive risk premium that carries the exchange-rate shock.  The equations are in Section~\ref{sec:rw_other_fin}.
+% Rule: au_taylor_rho 0.92 CALIBRATED (model_facts; AUSPAC_MODEL_DESCRIPTION.md:1578).  The full-sample estimate 0.960 is quoted in the earlier
+% text (S02_overview.tex:339) and in the rule's own section; \TODO{confirm 0.960 against the policy-rule estimate before quoting it here}.
 
+The commodity route runs beside this loop.  A permanent rise in the world commodity-price trend raises mining cash flow and so mining
+investment and capacity, and appreciates the real exchange rate through the commodity terms of its equilibrium.  Household income is
+measured real after-tax income, which carries the gain in the terms of trade, and the public share of the gain, collected as company tax
+and royalties, reaches households through the budget.  The foreign owners' share of mining income is paid out of the commodity export
+receipts, from the mining surplus net of company tax, royalties and depreciation, and net foreign assets accumulate the nominal trade
+balance net of the income paid abroad.  Beyond the mining payment, the external stock earns a fixed return on its level, which changes
+as the stock changes but does not respond to interest-rate shocks, and is revalued when the exchange rate moves.  Government
+consumption raises non-market value added and public employment in the same quarter, so that a large part of the fiscal unemployment
+response on impact is public hiring.  Net foreign assets feed back only through the consumption target.  Section~\ref{sec:rw_other_acc}
+treats the external accounts.
+% \TODO{AU\_NFA\_GDP's unit is unverified (STAGE2\_WORKLIST item 2); no NFA number is quoted here.}
+
+%---------------------------------------------------------------------------
 \subsection{Accounting Framework and Public Finances}
 \label{sec:rw_glance_acc}
 
-% PENDING 2.6: no crosswalk unit moves here; draft new text from the generated fragments and the model.
+The national-accounts identities close the model: expenditure and production GDP agree exactly in real terms on any projection, the
+statistical discrepancy is data on history and zero on the projection, and nominal value added is built sector by sector at deflators that
+reproduce the current-price accounts on history.  Compensation of employees, gross operating surplus, household disposable income and
+the capital stocks are accumulated from these identities, and the current account and net foreign assets close the external
+position (Section~\ref{sec:rw_other_acc}).
+% Source: AUSPAC_MODEL_DESCRIPTION.md section 1.14 prose and equations (AU_YER .mod:3667, AU_TLS, AU_SD_N, AU_COE, AU_GOS_*, AU_GDPI_N).
 
+The government block has two parts.  Government consumption and investment follow targets tied to potential output, and the public
+capital stock feeds non-market potential.  Taxes and transfers close the budget through gap-form sector balances and a debt-stabilising
+transfer rule with a resource-revenue counterpart, in which the public share of a commodity windfall reaches households through transfers
+(Section~\ref{sec:rw_other_fiscal}).  The terms in gap form are zero on history and along the no-shock path, so they leave the baseline
+unchanged and act only on deviations from it.
+% Source: AUSPAC_MODEL_DESCRIPTION.md section 1.10 (AU_G, AU_IG, AU_K_G_G, AU_B_*, AU_TR_H_FISC, AU_REV_RES_GAP).
+% \TODO{name the institutional sectors behind AU\_B\_F, AU\_B\_G, AU\_B\_H, AU\_B\_N, AU\_B\_ROW from the fiscal block's own text before the full-sector description in 6.6 is written}
+
+%---------------------------------------------------------------------------
 \subsection{The Long Run}
 \label{sec:rw_glance_lr}
 
-% PENDING 2.7: 21 crosswalk unit(s) move here --
-%   sections/S03_expectations.tex:788-789 heading {sec:dd_expectations_reference} -- Subsection: Relation to the feature reference
-%   sections/S03_expectations.tex:791-815 paragraph [STALE] -- Model keeps reference's expectation economics, changes machinery in five ways, drops Phillips leg and uniqueness certificate
-%   sections/S05_households.tex:30-38 paragraph -- Gap-form terms defined; zero on history and no-shock path, calibrated, switchable; units of rate and inflation gaps
-%   sections/S06_investment.tex:43-47 paragraph -- Gap-form references x^(.) defined for investment terms
-%   sections/S01_intro.tex:314-315 heading {sec:intro:twoforms} -- Subsection: One model of record, and the feature reference
-%   sections/S01_intro.tex:317-325 paragraph -- Model of record is the dd-form model; ported from frozen levels reference kept verbatim in Appendix R
-%   sections/S02_overview.tex:98-100 heading {sec:dd_overview_bgp} -- Subsection: Gaps on a Common Balanced-Growth Path
-%   sections/S02_overview.tex:102-109 paragraph -- Levels simulation, composite targets, aggregate potential as CES in total capital and effective labour
-%   sections/S02_overview.tex:118-129 paragraph [STALE] [HANDTYPED] -- Common real drift au_g_y (0.55), different trends for hours and price, growth-neutrality, BGP coherence probe 0.5531/0.5533 from earlier build
-%   sections/S02_overview.tex:520-522 heading {sec:dd_overview_dims} -- Subsection: Dimensions
-%   sections/S02_overview.tex:524-534 paragraph [STALE] [HANDTYPED] -- Compiled dimensions 471/570 endogenous, 245 exogenous, 881 parameters; Check I guard
-%   sections/S02_overview.tex:720-722 heading {sec:dd_overview_reference} -- Subsection: Relation to the Feature Reference
-%   sections/S02_overview.tex:724-748 paragraph [STALE] -- Levels reference, port onto native PAC stack, what economics survived and what departs; pointer to Appendix R
-%   sections/S11_properties.tex:653-655 heading {sec:properties_dd_reference} -- Subsection heading: Relation to the Feature Reference.
-%   sections/S11_properties.tex:657-666 paragraph [STALE] -- Archived levels model's property exhibits kept in Appendix R; measurement changes; agreement with it is not a test.
-%   sections/S07_labour.tex:472-474 heading {sec:dd_labour_reference} -- Subsection: Relation to the Feature Reference
-%   sections/S07_labour.tex:476-490 paragraph [STALE] [HANDTYPED] -- List of what the model keeps, changes and drops relative to the reference's employment and wage blocks
-%   sections/S08_prices.tex:666-668 heading {sec:dd_prices_reference} -- Subsection: Relation to the feature reference
-%   sections/S08_prices.tex:670-685 paragraph [STALE] -- What the dd block keeps from and changes against the archived levels model's price block
-%   sections/S09_trade.tex:677-693 paragraph [STALE] -- What dd model keeps from reference open-economy block and what it changes or drops
-%   sections/S10_fiscal_monetary.tex:763-783 paragraph [STALE] -- What dd model keeps from reference policy architecture and what it changes or drops
+\paragraph{Gaps on a common balanced-growth path.}
+\label{sec:dd_overview_bgp}
+The model is simulated in levels, launched from the data, and has no steady state to solve for.  Its gap architecture lives in the
+targets.  Every behavioural host error-corrects to a composite target: a non-stationary trend component, integrated of order one in logs,
+plus stationary gap components that are zero on the balanced-growth path.  The trend components of the spending hosts' targets share one
+real drift, the sum of labour-augmenting efficiency growth and labour-supply growth, a vintage-dependent constant (\texttt{au\_g\_y},
+about 0.55 per cent a quarter).  Two targets have a different trend: the market-hours target follows trend market hours, which grow with
+labour supply alone, and the value-added price target carries a nominal drift.  Each PAC host carries a growth-neutrality correction,
+written by the mint, so that the host grows with its target's trend component with no residual drift.  Section~\ref{sec:rw_supply_bgp}
+describes the balanced-growth path and Section~\ref{sec:rw_prop_lr} reports how the unconditional baseline converges to it.
+% au_g_y = 0.5536810775594332 (model_facts, .mod:1976); probe read-back g_y* = +0.5537 %/q (auspac/probes/bgp_coherence_probe_report.txt:8).
+% \TODO{the coherence probe's late-window growth rates (potential 0.5531, expenditure GDP 0.5533 per cent a quarter) come from a run on joint 662c5b76bc38, not the model of record, and from R0 only; re-run on f6c35d675e6f before they are quoted. They are not quoted here.}
 
+The nominal side is anchored to the inflation target, 0.625 per cent a quarter (2.5 per cent a year).  Perceived trend inflation adapts
+to realised CPI inflation around the target.  Inflation is stabilised but the price level is not, in the sense in which
+\citet{svensson1999freelunch} distinguishes inflation targeting from price-level targeting: the result is a property of this
+specification, not one taken from FR-BDF or EMMA.  Long-run neutrality is measured rather than imposed, by a probe applied to permanent and
+transitory shocks in all three regimes, and the rows that do not pass its tolerance are listed in Section~\ref{sec:rw_prop_lr}.  The
+diagnostics are tolerance-based evidence on the tested paths, not proof of exact neutrality or of local stability.
+% au_pi_ss = 0.625 (model_facts, .mod:1467).  The 87-of-1,119 failed-rows count in the earlier text came from an earlier model and is not repeated.
+
+\paragraph{Gap-form terms.}
+Several terms in the spending equations are written in gap form: each reads its object less an exogenous reference that equals the
+realised object on history and the object's own no-shock path on the projection.  Such a term is zero on history and along the no-shock
+path, so it leaves the estimates, the launch and the baseline unchanged and acts only on deviations from the baseline.  For the same
+reason the historical fit cannot validate it: its coefficient is calibrated, and its effect in a scenario rests on the calibration
+evidence stated with it.  Each term is switched by a parameter that restores the model without it at zero.  Rate and inflation gaps are in
+per cent per quarter, so that a 100 basis point move in the annualised policy rate is 0.25; gaps written as fractions satisfy
+$0.01 = 1$ percentage point; and where an equation mixes the two classes the bridge is a visible $/100$.  The same convention applies to
+the reference terms written $x^{(\cdot)}_t$ in the investment block.
+% Sources: S05_households.tex:30-38 and S06_investment.tex:43-47, merged (the notation table label tab:dd_households_notation stays in Section 5.3).
+
+\paragraph{Dimensions.}
+\label{sec:dd_overview_dims}
+The dimensions are the compiled ones Dynare solves.  The model file of the model of record declares
+471 endogenous variables and \textbf{471 equations}, one for each.  Dynare's preprocessor adds
+99 auxiliary variables for lags beyond the first and for difference operators, each with its own defining
+equation, so the model of record compiles to \textbf{570 endogenous variables} and as many equations.
+The model of record has \textbf{245 exogenous} variables (the residual of
+every behavioural equation and identity that carries one, and the exogenous drivers) and
+\textbf{881 parameters}, a count that includes the minted belief loadings and the launch and
+normalisation constants re-computed at every data vintage.  Dimensions move whenever a block changes, so
+they are read from the compiled model and checked against this paragraph by a pre-commit guard.
+Appendix~\ref{app:equations} lists every equation, Appendix~\ref{app:variables} every variable and
+Appendix~\ref{app:parameters} every parameter with its value and provenance.
+% Guarded by Checks I and U (STAGE3_GUARDS.md): sentence form kept byte-identical to S02_overview.tex:524-534.
+% Counts verified: python3 auspac/aux/model_facts.py (auspac_model_object.json counts endo 570, orig_endo 471, aux 99, exo 245, param 881; FRESH on f6c35d675e6f).
+
+\paragraph{Relation to the feature reference.}
+\label{sec:dd_overview_reference}
+\label{sec:dd_expectations_reference}
+\label{sec:properties_dd_reference}
+\label{sec:dd_labour_reference}
+\label{sec:dd_prices_reference}
+\label{sec:intro:twoforms}
+The model of record is a difference-form (dd) model built on Dynare's native PAC stack and solved under backward, hybrid and fully
+model-consistent expectations.  It was ported block by block from an earlier levels-form model of the same family, which reached its PAC
+expectations through belief vectors computed outside the model and spliced into the model file, so that whether any published property
+depended on the splice could be tested rather than assumed.  The levels model is frozen as the \emph{feature reference}: nothing
+develops it and it is not run.  The model of record reads the reference's parameter values for its ported coefficients and its certified
+responses for comparison from frozen copies, and a guard blocks any change to the reference.  The main text describes the model of
+record; the reference's block economics, as they stood when it was frozen, are kept verbatim in Appendix~\ref{app:reference} for the
+reader who wants the design history behind a ported coefficient.
+
+The model of record keeps the reference's economics where they survived the port: the PAC engine and its composite targets, the
+five-way industry partition, the insulated belief layer, the three expectation regimes, the one-lead forward recursion and the timing of
+the policy rule.  It changes how they are represented.  It is simulated in levels from the data rather than solved around a closed-form
+steady state; its expectation loadings are minted at build time inside each block rather than pasted into the model as literals; every
+stationary gap component forecasts changes rather than levels, which removes a double count that the level form carries; the three
+regimes are generated models solved without a steady state, the backward regime by simulation and the forward two by perfect foresight,
+rather than one model linearised and gated by Blanchard--Kahn conditions; and market value added is the exact residual of demand.  It also
+departs from the reference's economics where Australian data or the practice of the model class required.  The value-added price is a
+markup over trend unit labour cost rather than a level anchored to the target path; the consumption target reads the present value of real
+non-property income relative to household potential, household balance-sheet stocks and net foreign wealth; employment is chosen as total
+hours; the real exchange rate follows the discounted expected real-interest differential around an equilibrium set by commodity prices and
+relative supply; the demand and value-added deflators and several adjustment speeds are re-estimated on Australian data; and the external
+accounts pay the foreign owners of mining out of commodity receipts and accumulate the nominal trade balance net of that payment.  The
+model drops the reference's uniqueness certificate for its forward regimes, for which perfect foresight has no counterpart, and the
+Phillips row's non-mining deflator leg, whose loading was negligible.  None of the reference's numbers is a property of the model of
+record, and agreement with the reference is not a test: the reference's responses appear only as a comparator column in the class-table
+probe (Section~\ref{sec:rw_prop_regimes}).\footnote{Block by block: the employment host moves from non-mining employment to market total
+hours, with the wage Phillips curve's real-wage corrections removed and enforced once on the price side (Section~\ref{sec:rw_other_wages});
+the price block replaces an error correction towards a price-level path by a markup over trend unit labour cost, and re-estimates the
+deflator chain on Australian data (Section~\ref{sec:rw_other_prices}); the open-economy block splits the export equation into resource,
+farm and non-resource equations and replaces the exchange rate's uncovered-interest loading by partial adjustment to the discounted
+expected real interest differential (Section~\ref{sec:rw_other_trade}); and the policy block keeps the rule's form and the adaptive
+inflation anchor but re-derives the rule's inflation weight on the Australian estimate and calibrates its smoothing
+(Section~\ref{sec:rw_other_fin}).}
+% Merged units: S02_overview.tex:720-748, S03_expectations.tex:788-815, S07_labour.tex:472-490, S08_prices.tex:666-685, S09_trade.tex:677-693,
+% S10_fiscal_monetary.tex:763-783, S11_properties.tex:653-666, S01_intro.tex:314-325.  The earlier S03 sentence that the belief VAR keeps
+% 'every coefficient' of the reference no longer holds (ten coefficients re-estimated, set A); it is replaced by the pointer in Section 2.2.
+% Dropped as a duplicate: the Section 1 and Section 11 versions of this paragraph; per-block detail is in the footnote and Appendix R.
+% \TODO{S07/S08/S09/S10 reference notes list further per-equation numbers (wage lags 0.14, US rule inflation response 1.5 against 0.5, forty-quarter yield average, etc.); they are not repeated here and should be re-verified where each block is drafted (Sections 6.1 to 6.5).}
+
+%---------------------------------------------------------------------------
 \subsection{Estimation Approach}
 \label{sec:rw_glance_est}
+\label{sec:dd_overview_what}
 
-% PENDING 2.8: 3 crosswalk unit(s) move here --
-%   sections/S02_overview.tex:33-35 heading {sec:dd_overview_what} -- Subsection: What the Model Is
-%   sections/S02_overview.tex:37-56 paragraph [STALE] -- Two-stage build: blocks fitted separately then joint model; adoption vs calibration; belief core carried from reference
-%   sections/S02_overview.tex:369-396 paragraph [STALE] [HANDTYPED] -- Coefficient policy routes: adopt at t>=1.96, carry weakly identified, calibrate to point or outside value, set aside significant estimates; 881 parameters
+The model is built in two stages, following the ECB's semi-structural workflow \citep{zimic2023semistructbasics}.  First, each
+behavioural block is fitted on its own, as a Dynare block file with its driver: ordinary least squares for the targets and non-linear
+least squares for the PAC hosts, on Australian quarterly data from the mid-1990s to the June quarter 2026 vintage (samples start between
+1993 and 1996, by block and equation; the block sections report each one).  Not every fit is adopted.  Some coefficients are taken from
+the estimates; others are calibrated, with the fit kept as a test of the calibration; the parameters of the constant-elasticity production
+technology are carried at the reference's values; and the shared core of the belief systems is estimated in part and held at the
+reference's values for the rest (Section~\ref{sec:rw_var_est}).  The PAC expectation loadings are then computed from the belief systems
+and the host parameters.  Second, a builder assembles the block equations, the hand-written national-accounts identities and the
+expectation terms that Dynare's PAC machinery mints into a single simulation model.  The backward regime, the probes, the scenarios and the
+forecasts solve that file, and the two forward regimes solve files generated from it.
+% Samples: earlier text S02_overview.tex:37-56 (block reports give each start); production-function parameter provenance: tables/gen_supply_params.tex
+% (several are PORTED-BY-VALUE; see STAGE2_WORKLIST item 1) so 'carried at the reference's values' replaces the earlier 'imposed'.
+% \TODO{confirm the sample end (June quarter 2026) and the 1993--1996 start range against the block reports}
+
+The coefficient policy is to impose theory targets, estimate speeds and short-run dynamics on Australian data, calibrate where the data
+do not identify a coefficient, and disclose each case.  In practice a value is selected by one of several routes.  An Australian
+estimate is adopted when its $t$-statistic against zero reaches 1.96.  A coefficient on a leg with no reference value to fall back on is
+carried at its Australian estimate even below that threshold, conditional on any calibrated speed in the same equation, and is
+disclosed as weakly identified.  Where an estimate falls short of the threshold, the coefficient is calibrated either to the Australian
+point estimate itself or to an outside value from FR-BDF, ECB-BASE or the feature reference.  In a few cases a significant estimate is set
+aside for a calibration on theoretical grounds or because of how the simulated model behaves with it: among them the error-correction
+speed of the value-added price, the policy rule's smoothing and the wage-side real-wage correction.  Each calibration is reported with a
+test of the native estimate against the value it replaces, which asks a different question from the test against zero.  One theory target
+is imposed although the Australian evidence for it is mixed: the value-added price as a markup over trend unit labour cost, where the
+evidence that the two are cointegrated depends on the sample and on the lag length of the test.  The world commodity-price trend is
+driftless on the projection, a balanced-growth restriction on an exogenous driver rather than a target, since a relative price cannot
+grow without bound.  Appendix~\ref{app:parameters} classes each of the model of record's 881 parameters by provenance, and each block
+section reports its own estimates, their samples and $t$-statistics.
+% 881: auspac_model_object.json counts.param (model_facts FRESH).  Routes: CLAUDE.md coefficient policy; earlier text S02_overview.tex:369-396.
+% Dropped here (moved to the block sections and Section 8): the long list of individual calibrations, which the earlier text cross-cited by number.
 
 \FloatBarrier

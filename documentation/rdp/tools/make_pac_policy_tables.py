@@ -165,7 +165,7 @@ def build():
             sym, desc, unit = ('', 'constant', '') if s == 'CONSTANT' else LABEL[s]
             L.append(r'%s & %s%s & ' % ('$%s$' % sym if sym else '', desc, ' (%s)' % unit if unit else '') + ' & '.join(fmt(rows[s].get(a, 0)) for a, _, _ in cols) + r' \\')
         L += [r'\bottomrule', r'\end{tabular}',
-              r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Each column is one expectation term of the target, $pe_t = h_0 + h\textquotesingle z_{t-1}$; '
+              r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Each column is one expectation term of the target, $pe_t = h_0 + h^{\prime} z_{t-1}$; '
               r'its kind (dd: expected growth of a trend component; dl: expected changes of a level component) decides what it forecasts. Loadings multiply each '
               r'state in its own units. Blank cells are zero. The loadings are minted by Dynare from the belief VAR of section~\ref{sec:rw_var} and the host\textquotesingle s '
               r'discount factor and adjustment speed.}', r'\end{table}']

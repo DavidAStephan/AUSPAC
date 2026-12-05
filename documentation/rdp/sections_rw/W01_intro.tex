@@ -1,31 +1,114 @@
-%% RW-SKELETON (programme RW Stage 3) -- replace the PENDING blocks; delete this line when the section is drafted.
 \section{Introduction}
 \label{sec:intro}
 
-% PENDING 1: 24 crosswalk unit(s) move here --
-%   sections/S01_intro.tex:29-30 heading {sec:intro} -- Section heading: Introduction
-%   sections/S01_intro.tex:32-55 paragraph [HANDTYPED] -- Motivation: Australian structure (commodity exports, variable-rate mortgages, foreign-owned mining) shapes transmission channels
-%   sections/S01_intro.tex:57-84 paragraph [STALE] [HANDTYPED] -- Paper documents AUSPAC: PAC targets, expectations layer, coefficient policy routes, samples, dimensions 570/471/245/881
-%   sections/S01_intro.tex:86-87 heading {sec:intro_lineage} -- Subsection: FR-BDF/ECB-MC lineage and where AUSPAC departs
-%   sections/S01_intro.tex:89-104 paragraph -- PAC origin in Tinsley, FRBUS, FR-BDF and its 2026 update; which AUSPAC equations follow the update
-%   sections/S01_intro.tex:106-116 paragraph -- Four structural choices carried over from the family and the three-regime and consumption-target contributions of ECB-(RE)BASE/MC
-%   sections/S01_intro.tex:118-137 paragraph [STALE] [HANDTYPED] -- Four departures motivated by Australian structure: five-way VA, equilibrium RER, richer household account, unemployment-gap rule
-%   sections/S01_intro.tex:139-160 paragraph [STALE] [HANDTYPED] -- Further machinery beyond references: semi-endogenous anchor, non-market potential anchor, measured balanced-growth coherence (0.5537) and neutrality; not evidence of fit
-%   sections/S01_intro.tex:162-163 heading {sec:intro_comparators} -- Subsection: Relation to the Australian model literature
-%   sections/S01_intro.tex:165-180 paragraph [STALE] [HANDTYPED] -- MARTIN comparison: model features and monetary IRF comparison (AUSPAC's trough later, inflation response twice MARTIN's)
-%   sections/S01_intro.tex:182-188 paragraph [STALE] -- RBA DSGE models as sign checks on monetary, exchange-rate and commodity responses
-%   sections/S01_intro.tex:190-192 paragraph -- AUSPAC the only Australian suite member combining PAC, three regimes and five-way supply
-%   sections/S01_intro.tex:194-198 heading {sec:intro_contributions} -- Subsection: Four contributions, with lead-in paragraph
-%   sections/S01_intro.tex:200-212 paragraph [HANDTYPED] -- Contribution 1: five-way GVA partition with weights, CES potential sigma 0.5366, mining and non-market treatment, output gap and market VA residual
-%   sections/S01_intro.tex:214-256 paragraph [STALE] [HANDTYPED] -- Contribution 2: PAC on Australian data; adoption rule t>=1.96; speeds calibrated/estimated per host; wage Phillips slope; policy rule smoothing 0.92
-%   sections/S01_intro.tex:258-280 paragraph [STALE] [HANDTYPED] -- Contribution 3: three expectation regimes R0/MCE/HY; GDP troughs -0.32/-0.31/-0.34 under 100bp
-%   sections/S01_intro.tex:282-312 paragraph [STALE] [HANDTYPED] -- Contribution 4: commodity trend/cycle RER, equilibrium two-part commodity reading, gap persistence 0.775, external accounts, commodity-shock response numbers
-%   sections/S01_intro.tex:327-328 heading {sec:intro_roadmap} [STALE] -- Subsection: Structure of the paper
-%   sections/S01_intro.tex:330-356 paragraph [STALE] -- Roadmap in six parts I-VI mapping old sections (overview, supply, demand, prices/trade, policy, properties)
-%   sections/S01_intro.tex:358-364 paragraph -- Appendix roadmap: PAC derivation, equations/variables/parameters, data, solution, OOS, record, reference
-%   sections/S01_intro.tex:366-366 paragraph -- FloatBarrier
-%   main.tex:23-38 paragraph [STALE] [HANDTYPED] -- Abstract: PAC equations, five-way industry partition, three regimes, tightening and commodity-shock responses.
-%   main.tex:40-46 paragraph -- JEL classification and keywords.
-%   main.tex:57 input -- Input S01_intro.
+Australia is a small open commodity-exporting economy whose structure changes the channels of macroeconomic transmission, not only their size.
+Bulk resources sold at world prices into a demand cycle dominated by China make up a large share of exports, and the real Australian dollar is among the cleanest `commodity currencies' of the major floating-rate economies.
+Mortgage debt is large and predominantly variable-rate, so a change in the cash rate reprices existing loans without borrowers having to refinance, whereas in economies with fixed-rate mortgage markets the payment channel works mainly as households take out new loans or refinance \citep{ringo_inframarginal}.
+The mining sector that drives the terms of trade is largely foreign-owned---the model pays 70 per cent of the mining surplus, net of depreciation, company tax and royalties, to foreign owners % au_phi_fo = 0.7: python3 auspac/aux/model_facts.py au_phi_fo (consumption_joint.mod:1589); use at :2843
+---and import-heavy in its capital build-out.
+Its investment equation carries no domestic interest-rate term, so monetary policy reaches mining investment mainly through the exchange rate; an estimated multi-sector model of the Australian economy finds a resource-investment response to a tightening broadly in line with investment elsewhere \citep{rees2016multisector}.
+These features shape the exchange-rate channel in a commodity boom, in which an appreciation crowds out tradeables before higher mining investment and capacity lift output, the relative weight of cash-flow and cost-of-capital channels in monetary transmission, and the properties of terms-of-trade simulations, which depend on how mining capacity, commodity cash flow and its foreign ownership are modelled.
+A model built for Australian policy analysis has to carry this structure explicitly, and in a form transparent enough to be interrogated as the data evolve.
+
+This paper documents AUSPAC, a multi-industry semi-structural macroeconometric model of the Australian economy in the tradition of FR-BDF \citep{lemoine2019frbdf,dubois2026frbdf} and its European successors, ECB-BASE and ECB-MC \citep{adjemian2024ecbrebase,angelini2025ecbmc}.
+Its design is a system of long-run targets, imposed from theory, and short-run polynomial-adjustment-cost (PAC) error-correction equations that govern the speed and shape of adjustment towards them.
+An explicit expectations layer closes the system: a belief vector autoregression supplies the present values that enter each forward-looking behavioural equation.
+Theory targets are imposed rather than tested, since the Australian data do not always support them as cointegrating relations.
+The value-added price is the main case: the evidence that its markup over trend unit labour cost is cointegrated is mixed across lag lengths and samples, so the target is imposed and the model's inflation responses are conditional on that specification (Section~\ref{sec:rw_pac_pq}).
+Adjustment speeds are estimated where the data identify them and calibrated, with the calibration disclosed, where they do not.
+Of the six PAC hosts, two carry estimated speeds, dwelling investment (0.15) and non-mining business investment (0.08), % model_facts au_ecm_pac_ih = 0.15 (mod:1625), au_ecm_pac_binv = 0.08 (mod:1518); provenance ESTIMATED-AU in documentation/AUSPAC_MODEL_DESCRIPTION.md:1256,1259
+and four are calibrated: consumption (0.12), mining investment (0.03), market hours (0.30) and the value-added price (0.05). % model_facts au_ecm_pac_consumption 0.12 (mod:1377), au_ecm_pac_mining 0.03 (mod:1477), au_ecm_pac_l 0.3 (mod:1688), au_ecm_pac_pq 0.05 (mod:1755); CALIBRATED in AUSPAC_MODEL_DESCRIPTION.md:1257,1260,1262,1263
+The model is simulated in levels from the data, without a steady state, and is solved under three expectation regimes.
+
+\subsection{The FR-BDF/ECB-MC lineage and where AUSPAC departs}
+\label{sec:intro_lineage}
+
+The PAC framework originates with \citet{tinsley1993pac}, whose work at the Federal Reserve Board also underpins the expectations and adjustment-cost treatment in FRBUS \citep{brayton2014frbus}, the policy model from which the FR-BDF/ECB-MC family inherits much of its semi-structural design.
+Tinsley derived polynomial adjustment costs as a microfoundation for the distributed-lag dynamics common in large macroeconometric models: an agent who penalises both the deviation from a long-run target and the cost of adjustment solves for an error-correction rule whose lead terms are present values over current beliefs about future states.
+FR-BDF \citep{lemoine2019frbdf} applied this architecture to the French economy, and its 2026 update \citep{dubois2026frbdf} tightened the supply block and revised the PAC specifications.
+Several AUSPAC equations follow the update: the business-investment host, the value-added price as a markup over trend unit labour cost, the demand deflators and the exchange rate.
+
+Four structural choices of the family carry over to AUSPAC: composite targets made of an $I(1)$ trend and stationary gaps that are zero on the balanced-growth path; PAC hosts whose growth-neutrality correction is minted together with their expectation terms, here by Dynare's native PAC machinery; the companion belief VAR as the default expectations mechanism; and an error-correcting deflator system that gives permanent exchange-rate pass-through at the border while preserving long-run monetary neutrality.
+From ECB-(RE)BASE \citep{adjemian2024ecbrebase} and the ECB-MC country blocks \citep{angelini2025ecbmc} the model takes the three-regime expectation architecture and the form of the consumption target, which reads households' non-property income relative to potential income together with their balance-sheet stocks.
+
+The departures from the reference models are motivated by Australian structure.
+First, the single-sector production block is replaced by a five-way value-added partition, so that mining investment and capacity, resource export volumes, commodity cash flow and its foreign ownership are explicit rather than averaged into one aggregate supply block (Section~\ref{sec:rw_supply}).
+Second, the equilibrium real exchange rate follows the commodity-price trend, with a trade term in world demand relative to home supply, while the cyclical gap adjusts towards the discounted expected real-interest differential and carries a commodity-cycle leg; a permanent terms-of-trade gain therefore leaves a durable real appreciation (Section~\ref{sec:rw_other_trade}).
+Third, the household block is richer than the FR-BDF residential-investment equation: a household account carries liquid assets net of mortgage debt, illiquid financial assets revalued with equity prices and the ten-year yield, and housing revalued with house prices (Section~\ref{sec:rw_pac_c}).
+Fourth, the policy rule responds to the unemployment gap rather than the output gap, following RBA practice \citep{cusbert2018martin,mulqueeney2025transmission} (Section~\ref{sec:rw_other_fin}).
+A few further features go beyond what some references carry: a semi-endogenous inflation anchor, comparable to the filtered attractors of ECB-BASE and ECB-MC \citep{angelini2025ecbmc}; a demand-determined non-market sector with its own potential; and balanced-growth coherence and long-run neutrality that are measured on the assembled model rather than assumed (Section~\ref{sec:rw_prop_lr}).
+These are structural differences, not evidence of better fit: none has been validated against an Australian moment that the references were also fitted to.
+
+\subsection{Relation to the Australian model literature}
+\label{sec:intro_comparators}
+
+Two families of models provide the most direct Australian comparators.
+MARTIN \citep{cusbert2018martin,ballantyne2019martin} is the Reserve Bank's main full-system macroeconometric model.
+Most of its equations are error-correction equations, inflation expectations are exogenous, and its policy rule measures spare capacity by the unemployment gap.
+It models mining and non-mining investment and resource and non-resource exports separately, but has no production-side partition of value added by industry.
+Section~\ref{sec:rw_prop_peer} compares reported responses.
+After a 100 basis-point tightening the two models agree on the sign and broad size of the output response, AUSPAC's trough being somewhat shallower and later, and AUSPAC's year-ended inflation response is slightly deeper than MARTIN's in the backward regime and about twice as deep in the model-consistent regime.
+The comparison is of reported responses with unmatched policy-rate paths, so differences reflect the rate paths as well as the models' transmission.
+The Reserve Bank's DSGE models \citep{rees2016multisector,mulqueeney2025transmission} serve as sign checks on the monetary, exchange-rate and commodity responses, and Section~\ref{sec:rw_prop_peer} reports where AUSPAC differs from them.
+AUSPAC sits in the semi-structural tradition alongside these models, and combines PAC dynamics estimated on Australian data, three interchangeable expectation regimes and a five-way supply disaggregation.
+
+\subsection{Four contributions}
+\label{sec:intro_contributions}
+
+Four contributions distinguish AUSPAC from the existing Australian model suite; where a contribution has a precedent in the reference models or elsewhere, the precedent is named with it.
+
+First, the model has a five-way supply partition of gross value added.
+The single-sector FR-BDF production block is split into five chain-volume branches whose weights sum to one: non-mining market excluding agriculture (0.5830), mining (0.1180), non-market public services (0.1849), ownership of dwellings (0.0928) and agriculture (0.0213).
+% weights: documentation/rdp/tables/gen_supply_partition.tex:9-10 and gen_est_ih.tex:16-20
+Aggregate potential output is a CES function of total capital and effective labour, and the non-mining market branch carries its own CES potential in the non-mining business stock, at an elasticity of substitution of 0.5366 that is ported rather than estimated.
+% au_ces_sigma = 0.5366 (model_facts; mod:2043), PORTED-BY-VALUE in AUSPAC_MODEL_DESCRIPTION.md:1227
+Mining is a capacity-set supply chain whose investment follows the Australian-dollar commodity price; the non-market sector is demand-determined; dwellings is a production-of-rent branch; and agriculture is a weather-driven, near-acyclical carve-out.
+Non-mining market value added is the exact residual of expenditure GDP, so production and expenditure GDP agree in real terms on every projection (Section~\ref{sec:rw_supply_partition}).
+
+Second, PAC dynamics are estimated on Australian data.
+Each behavioural block is estimated block by block, with the growth-neutrality correction of each host minted rather than estimated, as in FR-BDF and ECB-BASE (Appendix~\ref{app:pac}).
+Every fit of a host's speed re-mints the host's expectation and its correction at each candidate speed, so the intervals and rejections reported compare complete PAC specifications, not regressions with the expectation held fixed.
+Where an estimate is not adopted the value carried is disclosed with the estimate beside it, and the speeds that the data do not identify are calibrated, as listed above (Sections~\ref{sec:rw_var_pac} and~\ref{sec:rw_pac}).
+The wage Phillips curve takes the slack form of ECB-MC, which follows \citet{gali2011unemployment} in linking wage growth to the unemployment gap.
+The policy rule is a partial-adjustment rule on the lagged inflation gap and the unemployment gap, with calibrated smoothing of 0.92 and an inflation weight of 0.0815 derived from an estimate; % au_taylor_rho 0.92, au_taylor_pi_r 0.0815412 (mod: model_facts --like taylor); DERIVED-FROM-ESTIMATE / CALIBRATED in AUSPAC_MODEL_DESCRIPTION.md:1577-1578
+its unemployment-gap weight ($-0.0273$) is calibrated. % au_taylor_u_r = -0.0273056 (model_facts --like taylor); CALIBRATED, AUSPAC_MODEL_DESCRIPTION.md:1579
+
+Third, the model solves under three expectation regimes.
+It carries to Australia the configurations compared in ECB-(RE)BASE \citep{adjemian2024ecbrebase} and in simulations of FRB/US \citep{hebden2020makeup}: expectations formed from backward-looking systems throughout (R0), model-consistent expectations in financial markets only (the hybrid regime, HY), and model-consistent expectations throughout (MCE).
+The backward regime is the forecasting and scenario regime, and the two forward regimes are generated from it and solved by perfect foresight, with results published as deviations from their own no-shock paths (Section~\ref{sec:rw_var_regimes}).
+Under a one-quarter 100 basis-point tightening, GDP troughs at $-0.34$ per cent in R0 (quarter 9), $-0.35$ in MCE (quarter 8) and $-0.36$ in HY (quarter 10), % class_table_report.txt eps_i gdp_pct: R0 -0.3400 @Q9, PF -0.3533 @Q8, HY -0.3612 @Q10
+all inside the class band of $-0.68$ to $-0.147$; year-ended inflation falls by $0.13$, $0.20$ and $0.14$ percentage points, % eps_i cpi_inflation_yy_pp: R0 -0.1331, PF -0.2049, HY -0.1442; band -0.22..-0.054, all INSIDE
+also inside its band.
+The three regimes give nearly the same output response.
+Across all shocks and variables, however, only 19 of 38 R0 responses, 17 of 38 MCE responses and 19 of 38 HY responses lie inside their class bands, and Section~\ref{sec:properties} reports each exception with its distance from the band (Table~\ref{tab:s11:auspac_three_regime}).
+% tab_s11_auspac_three_regime.tex last row: "Inside band 19/38, 17/38, 19/38"
+
+Fourth, the real exchange rate is decomposed into a commodity-driven trend and a cycle.
+The real exchange rate is the sum of a permanent equilibrium and a stationary gap, a split the IMF's policy model for Australia also makes, with an equilibrium linked to commodity prices through the terms of trade \citep{imf2017australia}.
+AUSPAC reads the commodity-price trend into the equilibrium in two parts: an immediate part with weight 0.214 and a slower part that smooths the trend with a half-life of about three years (persistence 0.944, loading 0.1856), for a long-run elasticity of about 0.40.
+% au_theta_rer_com = 0.214 (mod:1615); au_pcib_rho = 0.944, au_pcib_theta = 0.185552 (mod:2419-2420); total 0.3996 per the mod:2419 comment; half-life ln(0.5)/ln(0.944) = 12.0 quarters
+A trade term in world demand relative to home supply completes the equilibrium.
+The gap adjusts by partial adjustment, at a persistence of 0.775, % au_s_rho = 0.775 (mod:1609), PORTED
+towards the discounted expected real-interest differential against the United States, and carries a commodity-cycle leg and an autoregressive risk premium; FR-BDF's uncovered-interest-parity benchmark sums that differential undiscounted, whereas here it is summed with a discount, as in \citet{gali2020uip} (Section~\ref{sec:rw_other_trade}).
+A permanent 10 per cent rise in commodity prices appreciates the real exchange rate by between 2.2 and 2.3 per cent on impact and about 4.0 per cent in the long run in all three regimes, against a class band of 1.0 to 1.5 per cent, so the long-run appreciation lies some 2.5 percentage points beyond the top of the band.
+% eps_tot_perm real_exchange_rate_pct: LEAD R0 -2.2475 @Q1, PF -2.2762, HY -2.2772; horizon -3.9759 (R0), -4.0092 (PF), -3.9651 (HY); band -1.5..-1
+GDP dips by about 0.15 per cent within five quarters and then rises as mining investment and capacity build, to $+0.48$ per cent in R0 (quarter 96), $+0.49$ in MCE (quarter 75) and $+0.52$ in HY (quarter 90), above the class band of 0.33 to 0.35 per cent, whose peer responses are to temporary shocks.
+% eps_tot_perm gdp_pct: R0 +0.4785 @Q96, PF +0.4937 @Q75, HY +0.5182 @Q90; band 0.33..0.35 OUTSIDE; LEAD (early dip) R0 -0.1471 @Q3, PF -0.1247 @Q5, HY -0.1492 @Q3
+Business investment rises by 2.4 to 2.8 per cent and consumption by about 1 per cent, both inside their bands; year-ended CPI inflation falls by about 0.17 percentage points, the opposite sign to the class band of $+0.01$ to $+0.10$ (Section~\ref{sec:properties}).
+% business_investment_pct +2.3970/+2.4874/+2.7820 INSIDE; consumption_pct +0.9692/+0.9586/+0.9895 INSIDE; cpi_inflation_yy_pp -0.1663/-0.1629/-0.1649 vs band 0.01..0.1 OUTSIDE
+
+\subsection{Structure of the paper}
+\label{sec:intro_roadmap}
+
+The paper follows the order of the FR-BDF documentation.
+Section~\ref{sec:rw_glance} gives the model at a glance: the PAC architecture, the belief layer and the three regimes, the five-way industry structure, the demand, financial and accounting blocks, the long run, the estimation approach and the model's dimensions.
+Section~\ref{sec:rw_var} sets out the expectations machinery the rest of the paper relies on: the specification, estimation and impulse responses of the belief VAR, the construction of PAC expectations from beliefs, and how each of the three regimes forms them.
+Section~\ref{sec:rw_supply} covers supply and the industry structure: the five-way partition of value added, the CES technology and factor demands, trend labour input, potential output and the gaps, and the balanced-growth path.
+Section~\ref{sec:rw_pac} presents the six PAC equations: the non-mining value-added price, market hours, household consumption, non-mining business investment, mining investment and dwelling investment.
+Section~\ref{sec:rw_other} presents the remaining equations: wages and the labour market, external trade and commodity prices, the deflator chain, the financial block, fiscal policy and public finances, the accounting framework and external position, and the exogenous processes.
+Section~\ref{sec:properties} presents the model's properties: long-run convergence and neutrality, the standard shocks in all three regimes against the class bands, the comparison with Australian and euro-area peer models, and announced paths, scenarios and optimal control.
+Section~\ref{sec:rw_conclusion} concludes.
+
+The appendices give the PAC derivation (Appendix~\ref{app:pac}); the equations, variables and parameters of the model with their provenance, generated from the compiled model (Appendices~\ref{app:equations}--\ref{app:parameters}); the data and its constructed inputs (Appendix~\ref{app:data}); the solution methods and the checks applied to every simulation (Appendix~\ref{app:solution}); the forecast evaluation and historical episodes (Appendix~\ref{app:oos}); the record of the model's declaration (Appendix~\ref{app:record}); and the earlier levels-form model from which the equations were ported, which is retained as a frozen feature reference (Appendix~\ref{app:reference}).
 
 \FloatBarrier

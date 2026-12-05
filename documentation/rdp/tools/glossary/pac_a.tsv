@@ -1,0 +1,58 @@
+# Section 5.1-5.3 (W05a_pac.tex): the non-mining value-added price, market hours, household consumption. name<TAB>symbol<TAB>description<TAB>unit; units read from each variable's own equation in auspac/model/consumption_joint.mod (joint f6c35d675e6f).
+AU_KDEEP	\kappa_t	capital deepening: log potential output per unit of effective labour less its reference path, read lagged by the value-added price target (.mod:2959)	fraction
+AU_PQ_O	p^{O}_t	long-run value-added price: log compensation per employee less trend labour productivity and lagged capital deepening, plus the mean markup (.mod:2956)	log level
+AU_PROD_LAB	\mathit{prod}_t	trend labour productivity: the efficiency trend plus trend hours per person (.mod:3487)	log level
+AU_W	W_t	compensation per employee: compensation of employees over national-accounts employees (.mod:3163; build\_dbase.m:283)	\$ thousand a quarter
+AU_PQ_HAT	h^{Q}_t	belief component of the value-added price target, the auxiliary law for desired value-added price inflation (.mod:2968)	per cent
+AU_PQ_TARGET	\tgt{p}_t	value-added price target: the long-run price plus the belief component over 100 (.mod:2962)	log level
+AU_I_GAP	\gap{\imath}_t	cash-rate gap, the policy rule's state (.mod:2587)	per cent a quarter
+AU_PIW_GAP	\gap{\pi}^{w}_t	wage-inflation gap at trend productivity: growth of compensation per employee less trend productivity growth, less the inflation-target path (.mod:2965)	per cent a quarter
+AU_PI_GAP	\gap{\pi}_t	headline inflation gap: CPI inflation less the inflation anchor (.mod:2596)	per cent a quarter
+AU_TAU_GST_GAP	\gap{\tau}^{gst}_t	GST-rate gap, an AR(1) (.mod:2974)	fraction
+AU_U_GAP	\gap{u}_t	unemployment gap: the unemployment rate less the effective NAIRU, from the labour-accounting identity (.mod:3490)	pp
+AU_YHAT_NM	\gap{y}^{\secnm}_t	non-mining demand-gap filter, an autoregressive law driven by domestic demand (.mod:3568)	fraction
+AU_PITAR_DEV	\pi^{tar}_t	deviation of the inflation target from its steady-state value, zero on history (exogenous)	per cent a quarter
+AU_PQ_NM	P^{Q}_t	non-mining market value-added price, the market-sector deflator (.mod:2953)	index
+AU_RER_PQ_EQ	q^{eq}_t	real exchange rate against the value-added price, net of the move of the equilibrium real rate from its reference (.mod:3160)	fraction
+AU_RKB_GAP	\gap{r}^{k}_t	business user-cost gap: cash-rate and ten-year yield gaps net of the anchor, plus relative-price, capital-gain and company-tax terms (.mod:2752)	per cent a quarter
+AU_YHAT_NM_DEM	\gap{y}^{\secnm,dem}_t	non-mining market demand gap: log market output less CES potential and an adjustment, times the sector's value-added share (.mod:3697)	fraction
+pe_pq_hat	\PV^{h}_{p,t}	expectation term of the price target's belief component, kind dl (.mod:2950)	per cent
+pe_pq_o	\PV^{O}_{p,t}	expectation term of the growth of the long-run price, kind dd (.mod:2947)	fraction a quarter
+AU_LSTAR_MKT_L	\trend{l}^{mkt}_t	trend market hours: trend market employment times trend and relative hours per worker (.mod:3835)	log level
+AU_L_O	n^{O}_t	trend component of the market-hours target (.mod:2926)	log level
+AU_L_HAT	\gap{n}_t	cyclical component of the market-hours target, an autoregressive labour-demand state (.mod:2941)	fraction
+AU_L_TARGET	\tgt{n}_t	market-hours target (.mod:2929)	log level
+AU_DPOP_BAR	d^{pop}_t	perceived population-growth deviation, an AR(1); actual population growth on history (.mod:2944)	fraction a quarter
+AU_RW_L	\mathit{rw}_t	real-wage measure: the long-run value-added price less the log value-added price, the negative of the markup gap (.mod:3166)	fraction
+AU_DLN_L2	\Delta\ln L^{mkt}_{t-2}	growth of market hours two quarters earlier, a lag state (.mod:2935)	fraction a quarter
+AU_L_MKT	L^{mkt}_t	market total hours worked, Labour Account market industries; only its log and growth enter (.mod:2923)	millions of persons $\times$ monthly hours
+pe_l_hat	\PV^{h}_{n,t}	expectation term of the cyclical hours component, kind dl (.mod:2920)	fraction a quarter
+pe_l_o	\PV^{O}_{n,t}	expectation term of the growth of the trend hours component, kind dd (.mod:2917)	fraction a quarter
+AU_HH_OCOR_L	c^{O}_t	consumption income anchor: log household potential income plus the trading-gain terms and a constant (.mod:2515)	log level
+AU_HH_YPOT	Y^{P}_t	household potential income: potential output net of the foreign-owned share of excess mining capacity (.mod:2521)	\$bn, chain volume
+AU_M	M_t	real imports of goods and services (.mod:3226)	\$bn, chain volume
+AU_P_C_L	p^{C}_t	household consumption deflator, 100 times its log (.mod:2992)	100 $\times$ log
+AU_P_M_L	p^{M}_t	import price index, 100 times its log (.mod:3034)	100 $\times$ log
+AU_BS_PI_GAP	b^{\pi}_t	belief inflation gap, the belief layer's inflation state (.mod:2578)	per cent a quarter
+AU_HH_HA	\mathit{ha}_t	household housing assets (residential land and dwellings) over annual non-property income (.mod:3436)	ratio
+AU_HH_IFA	\mathit{ifa}_t	household illiquid financial assets over annual non-property income (.mod:3433)	ratio
+AU_HH_NLA	\mathit{nla}_t	household liquid assets net of debt over annual non-property income (.mod:3430)	ratio
+AU_HH_TARGET	\tgt{c}_t	composite consumption target (.mod:2527)	log level
+AU_NFD_L	\mathit{nfd}_t	lagged shortfall of the accumulated external-balance gap from its anchor, net of its no-shock path; not the net foreign asset position (.mod:2800)	per cent of quarterly GDP (inferred)
+AU_PV_YH	\mathit{pv}^{yh}_t	present value of the household income ratio (.mod:2542)	fraction
+AU_TAU_PAYG_GAP	\tau^{P}_t	personal income-tax (PAYG) rate gap on compensation, an AR(1) (.mod:2536)	fraction
+AU_WEALTH_GAP	\mathit{nw}_t	household net-worth gap relative to income, ABS 5232 (.mod:3412)	fraction
+AU_HYDEEP	\mathit{yp}_t	household potential income relative to effective labour, less its reference path (.mod:2533)	fraction
+AU_YH_DIS_REP	\mathit{yd}_t	household real income measure read by the income ratio; non-property income on the record (.mod:3400)	fraction
+AU_YH_RATIO	\mathit{yh}_t	household income ratio: non-property income relative to household potential, in gap form (.mod:2530)	fraction
+AU_DEP_INC_GAP	\mathit{dep}_t	deposit-income gap: the deposit-rate gap times the deposit-to-income ratio, an AR(1) (.mod:3364)	per cent (inferred)
+AU_DSR_GAP	\mathit{dsr}_t	debt-service gap: the mortgage-rate gap times the debt-to-income ratio, an AR(1) (.mod:3406)	per cent (inferred)
+AU_ELS_L	\mathit{els}_t	effective labour supply: the efficiency trend times labour supply in hours at the NAIRU (.mod:3478)	log level
+AU_HH_COR	C_t	real household consumption, rent at its trend, the PAC host (.mod:2512)	\$bn, chain volume
+AU_TR_H_REAL_GAP	\mathit{tr}_t	real household transfers relative to trend effective labour (.mod:3388)	fraction
+AU_WT_H_REAL_GAP	\mathit{wt}_t	real after-tax labour income relative to trend effective labour (.mod:3385)	fraction
+AU_Y_GAP	\gap{y}_t	aggregate output gap: log GDP less log potential output (.mod:3673)	fraction
+pe_i_gap	\PV^{\imath}_{c,t}	expectation term of the cash-rate gap component of the consumption target, kind dl (.mod:2503)	per cent a quarter
+pe_ocor	\PV^{O}_{c,t}	expectation term of the growth of the consumption income anchor, kind dd (.mod:2500)	fraction a quarter
+pe_pi_gap	\PV^{\pi}_{c,t}	expectation term of the expected-inflation component of the consumption target, kind dl (.mod:2506)	per cent a quarter
+pe_yh	\PV^{yh}_{c,t}	expectation term of the income ratio, kind dl, with four live income terms outside the belief VAR (.mod:2509)	fraction a quarter

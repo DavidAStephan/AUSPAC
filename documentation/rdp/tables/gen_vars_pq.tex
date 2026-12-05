@@ -6,25 +6,25 @@
 \toprule
 Notation & Code & Description & Unit \\
 \midrule
- & \texttt{AU\_KDEEP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PQ\_O} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PROD\_LAB} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_W} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PQ\_HAT} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PQ\_TARGET} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_I\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PIW\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PI\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_TAU\_GST\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_U\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_YHAT\_NM} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PITAR\_DEV} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PQ\_NM} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_RER\_PQ\_EQ} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_RKB\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_YHAT\_NM\_DEM} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_pq\_hat} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_pq\_o} & \textcolor{red}{[undescribed]} &  \\
+$\kappa_t$ & \texttt{AU\_KDEEP} & capital deepening: log potential output per unit of effective labour less its reference path, read lagged by the value-added price target (.mod:2959) & fraction \\
+$p^{O}_t$ & \texttt{AU\_PQ\_O} & long-run value-added price: log compensation per employee less trend labour productivity and lagged capital deepening, plus the mean markup (.mod:2956) & log level \\
+$\mathit{prod}_t$ & \texttt{AU\_PROD\_LAB} & trend labour productivity: the efficiency trend plus trend hours per person (.mod:3487) & log level \\
+$W_t$ & \texttt{AU\_W} & compensation per employee: compensation of employees over national-accounts employees (.mod:3163; build\_dbase.m:283) & \$ thousand a quarter \\
+$h^{Q}_t$ & \texttt{AU\_PQ\_HAT} & belief component of the value-added price target, the auxiliary law for desired value-added price inflation (.mod:2968) & per cent \\
+$\tgt{p}_t$ & \texttt{AU\_PQ\_TARGET} & value-added price target: the long-run price plus the belief component over 100 (.mod:2962) & log level \\
+$\gap{\imath}_t$ & \texttt{AU\_I\_GAP} & cash-rate gap, the policy rule's state (.mod:2587) & per cent a quarter \\
+$\gap{\pi}^{w}_t$ & \texttt{AU\_PIW\_GAP} & wage-inflation gap at trend productivity: growth of compensation per employee less trend productivity growth, less the inflation-target path (.mod:2965) & per cent a quarter \\
+$\gap{\pi}_t$ & \texttt{AU\_PI\_GAP} & headline inflation gap: CPI inflation less the inflation anchor (.mod:2596) & per cent a quarter \\
+$\gap{\tau}^{gst}_t$ & \texttt{AU\_TAU\_GST\_GAP} & GST-rate gap, an AR(1) (.mod:2974) & fraction \\
+$\gap{u}_t$ & \texttt{AU\_U\_GAP} & unemployment gap: the unemployment rate less the effective NAIRU, from the labour-accounting identity (.mod:3490) & pp \\
+$\gap{y}^{\secnm}_t$ & \texttt{AU\_YHAT\_NM} & non-mining demand-gap filter, an autoregressive law driven by domestic demand (.mod:3568) & fraction \\
+$\pi^{tar}_t$ & \texttt{AU\_PITAR\_DEV} & deviation of the inflation target from its steady-state value, zero on history (exogenous) & per cent a quarter \\
+$P^{Q}_t$ & \texttt{AU\_PQ\_NM} & non-mining market value-added price, the market-sector deflator (.mod:2953) & index \\
+$q^{eq}_t$ & \texttt{AU\_RER\_PQ\_EQ} & real exchange rate against the value-added price, net of the move of the equilibrium real rate from its reference (.mod:3160) & fraction \\
+$\gap{r}^{k}_t$ & \texttt{AU\_RKB\_GAP} & business user-cost gap: cash-rate and ten-year yield gaps net of the anchor, plus relative-price, capital-gain and company-tax terms (.mod:2752) & per cent a quarter \\
+$\gap{y}^{\secnm,dem}_t$ & \texttt{AU\_YHAT\_NM\_DEM} & non-mining market demand gap: log market output less CES potential and an adjustment, times the sector's value-added share (.mod:3697) & fraction \\
+$\PV^{h}_{p,t}$ & \texttt{pe\_pq\_hat} & expectation term of the price target's belief component, kind dl (.mod:2950) & per cent \\
+$\PV^{O}_{p,t}$ & \texttt{pe\_pq\_o} & expectation term of the growth of the long-run price, kind dd (.mod:2947) & fraction a quarter \\
 \bottomrule
 \end{tabular}
 \par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Variables acting in the equation\textquotesingle s target and short-run equations on the record. Fraction: 0.01 is one per cent; per cent and percentage points as stated. The belief states are in Table~\ref{tab:rw_core_phi}.}

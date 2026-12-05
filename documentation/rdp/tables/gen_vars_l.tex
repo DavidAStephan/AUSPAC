@@ -6,17 +6,17 @@
 \toprule
 Notation & Code & Description & Unit \\
 \midrule
- & \texttt{AU\_LSTAR\_MKT\_L} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_L\_O} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_L\_HAT} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_L\_TARGET} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_DPOP\_BAR} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_RW\_L} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_YHAT\_NM\_DEM} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_DLN\_L2} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_L\_MKT} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_l\_hat} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_l\_o} & \textcolor{red}{[undescribed]} &  \\
+$\trend{l}^{mkt}_t$ & \texttt{AU\_LSTAR\_MKT\_L} & trend market hours: trend market employment times trend and relative hours per worker (.mod:3835) & log level \\
+$n^{O}_t$ & \texttt{AU\_L\_O} & trend component of the market-hours target (.mod:2926) & log level \\
+$\gap{n}_t$ & \texttt{AU\_L\_HAT} & cyclical component of the market-hours target, an autoregressive labour-demand state (.mod:2941) & fraction \\
+$\tgt{n}_t$ & \texttt{AU\_L\_TARGET} & market-hours target (.mod:2929) & log level \\
+$d^{pop}_t$ & \texttt{AU\_DPOP\_BAR} & perceived population-growth deviation, an AR(1); actual population growth on history (.mod:2944) & fraction a quarter \\
+$\mathit{rw}_t$ & \texttt{AU\_RW\_L} & real-wage measure: the long-run value-added price less the log value-added price, the negative of the markup gap (.mod:3166) & fraction \\
+$\gap{y}^{\secnm,dem}_t$ & \texttt{AU\_YHAT\_NM\_DEM} & non-mining market demand gap: log market output less CES potential and an adjustment, times the sector's value-added share (.mod:3697) & fraction \\
+$\Delta\ln L^{mkt}_{t-2}$ & \texttt{AU\_DLN\_L2} & growth of market hours two quarters earlier, a lag state (.mod:2935) & fraction a quarter \\
+$L^{mkt}_t$ & \texttt{AU\_L\_MKT} & market total hours worked, Labour Account market industries; only its log and growth enter (.mod:2923) & millions of persons $\times$ monthly hours \\
+$\PV^{h}_{n,t}$ & \texttt{pe\_l\_hat} & expectation term of the cyclical hours component, kind dl (.mod:2920) & fraction a quarter \\
+$\PV^{O}_{n,t}$ & \texttt{pe\_l\_o} & expectation term of the growth of the trend hours component, kind dd (.mod:2917) & fraction a quarter \\
 \bottomrule
 \end{tabular}
 \par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Variables acting in the equation\textquotesingle s target and short-run equations on the record. Fraction: 0.01 is one per cent; per cent and percentage points as stated. The belief states are in Table~\ref{tab:rw_core_phi}.}

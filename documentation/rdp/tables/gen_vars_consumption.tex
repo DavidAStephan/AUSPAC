@@ -6,36 +6,36 @@
 \toprule
 Notation & Code & Description & Unit \\
 \midrule
- & \texttt{AU\_HH\_OCOR\_L} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_HH\_YPOT} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_M} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_P\_C\_L} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_P\_M\_L} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_BS\_PI\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_HH\_HA} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_HH\_IFA} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_HH\_NLA} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_HH\_TARGET} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_I\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_NFD\_L} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PI\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_PV\_YH} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_TAU\_PAYG\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_WEALTH\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_HYDEEP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_YH\_DIS\_REP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_YH\_RATIO} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_DEP\_INC\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_DSR\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_ELS\_L} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_HH\_COR} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_TR\_H\_REAL\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_WT\_H\_REAL\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{AU\_Y\_GAP} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_i\_gap} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_ocor} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_pi\_gap} & \textcolor{red}{[undescribed]} &  \\
- & \texttt{pe\_yh} & \textcolor{red}{[undescribed]} &  \\
+$c^{O}_t$ & \texttt{AU\_HH\_OCOR\_L} & consumption income anchor: log household potential income plus the trading-gain terms and a constant (.mod:2515) & log level \\
+$Y^{P}_t$ & \texttt{AU\_HH\_YPOT} & household potential income: potential output net of the foreign-owned share of excess mining capacity (.mod:2521) & \$bn, chain volume \\
+$M_t$ & \texttt{AU\_M} & real imports of goods and services (.mod:3226) & \$bn, chain volume \\
+$p^{C}_t$ & \texttt{AU\_P\_C\_L} & household consumption deflator, 100 times its log (.mod:2992) & 100 $\times$ log \\
+$p^{M}_t$ & \texttt{AU\_P\_M\_L} & import price index, 100 times its log (.mod:3034) & 100 $\times$ log \\
+$b^{\pi}_t$ & \texttt{AU\_BS\_PI\_GAP} & belief inflation gap, the belief layer's inflation state (.mod:2578) & per cent a quarter \\
+$\mathit{ha}_t$ & \texttt{AU\_HH\_HA} & household housing assets (residential land and dwellings) over annual non-property income (.mod:3436) & ratio \\
+$\mathit{ifa}_t$ & \texttt{AU\_HH\_IFA} & household illiquid financial assets over annual non-property income (.mod:3433) & ratio \\
+$\mathit{nla}_t$ & \texttt{AU\_HH\_NLA} & household liquid assets net of debt over annual non-property income (.mod:3430) & ratio \\
+$\tgt{c}_t$ & \texttt{AU\_HH\_TARGET} & composite consumption target (.mod:2527) & log level \\
+$\gap{\imath}_t$ & \texttt{AU\_I\_GAP} & cash-rate gap, the policy rule's state (.mod:2587) & per cent a quarter \\
+$\mathit{nfd}_t$ & \texttt{AU\_NFD\_L} & lagged shortfall of the accumulated external-balance gap from its anchor, net of its no-shock path; not the net foreign asset position (.mod:2800) & per cent of quarterly GDP (inferred) \\
+$\gap{\pi}_t$ & \texttt{AU\_PI\_GAP} & headline inflation gap: CPI inflation less the inflation anchor (.mod:2596) & per cent a quarter \\
+$\mathit{pv}^{yh}_t$ & \texttt{AU\_PV\_YH} & present value of the household income ratio (.mod:2542) & fraction \\
+$\tau^{P}_t$ & \texttt{AU\_TAU\_PAYG\_GAP} & personal income-tax (PAYG) rate gap on compensation, an AR(1) (.mod:2536) & fraction \\
+$\mathit{nw}_t$ & \texttt{AU\_WEALTH\_GAP} & household net-worth gap relative to income, ABS 5232 (.mod:3412) & fraction \\
+$\mathit{yp}_t$ & \texttt{AU\_HYDEEP} & household potential income relative to effective labour, less its reference path (.mod:2533) & fraction \\
+$\mathit{yd}_t$ & \texttt{AU\_YH\_DIS\_REP} & household real income measure read by the income ratio; non-property income on the record (.mod:3400) & fraction \\
+$\mathit{yh}_t$ & \texttt{AU\_YH\_RATIO} & household income ratio: non-property income relative to household potential, in gap form (.mod:2530) & fraction \\
+$\mathit{dep}_t$ & \texttt{AU\_DEP\_INC\_GAP} & deposit-income gap: the deposit-rate gap times the deposit-to-income ratio, an AR(1) (.mod:3364) & per cent (inferred) \\
+$\mathit{dsr}_t$ & \texttt{AU\_DSR\_GAP} & debt-service gap: the mortgage-rate gap times the debt-to-income ratio, an AR(1) (.mod:3406) & per cent (inferred) \\
+$\mathit{els}_t$ & \texttt{AU\_ELS\_L} & effective labour supply: the efficiency trend times labour supply in hours at the NAIRU (.mod:3478) & log level \\
+$C_t$ & \texttt{AU\_HH\_COR} & real household consumption, rent at its trend, the PAC host (.mod:2512) & \$bn, chain volume \\
+$\mathit{tr}_t$ & \texttt{AU\_TR\_H\_REAL\_GAP} & real household transfers relative to trend effective labour (.mod:3388) & fraction \\
+$\mathit{wt}_t$ & \texttt{AU\_WT\_H\_REAL\_GAP} & real after-tax labour income relative to trend effective labour (.mod:3385) & fraction \\
+$\gap{y}_t$ & \texttt{AU\_Y\_GAP} & aggregate output gap: log GDP less log potential output (.mod:3673) & fraction \\
+$\PV^{\imath}_{c,t}$ & \texttt{pe\_i\_gap} & expectation term of the cash-rate gap component of the consumption target, kind dl (.mod:2503) & per cent a quarter \\
+$\PV^{O}_{c,t}$ & \texttt{pe\_ocor} & expectation term of the growth of the consumption income anchor, kind dd (.mod:2500) & fraction a quarter \\
+$\PV^{\pi}_{c,t}$ & \texttt{pe\_pi\_gap} & expectation term of the expected-inflation component of the consumption target, kind dl (.mod:2506) & per cent a quarter \\
+$\PV^{yh}_{c,t}$ & \texttt{pe\_yh} & expectation term of the income ratio, kind dl, with four live income terms outside the belief VAR (.mod:2509) & fraction a quarter \\
 \bottomrule
 \end{tabular}
 \par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Variables acting in the equation\textquotesingle s target and short-run equations on the record. Fraction: 0.01 is one per cent; per cent and percentage points as stated. The belief states are in Table~\ref{tab:rw_core_phi}.}
