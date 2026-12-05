@@ -32,8 +32,12 @@ Every generator lives in `documentation/rdp/tools/`. Each has a `--check`, and e
    - in the supply table: `au_x_qm_leff` (UNCLASSIFIED; the old text says imposed, 1 - kappa_qk_m), `au_ces_sigma` and `au_ces_alpha`
      (PORTED-BY-VALUE; the old text says imposed), `au_kappa_qh` (TYPED/SWITCH; the old text says imposed, reference 0.95),
      `au_g_km` (CALIBRATED; the old text says derived from trend assumptions).
-2. **`AU_NFA_GDP`'s unit is unverified.** The baseline dump shows it moving from -7.8 (1997Q2) to +93.7 (2029Q1). Read its equation and
-   its history before any NFA number is quoted.
+2. **`AU_NFA_GDP` is not Australia's net foreign asset position** (checked 2026-12-05). Its law (`consumption_joint.mod`, the
+   `AU_NFA_GDP` equation) accumulates the effective trade-balance gap less the income-outflow gap and revaluation, and decays at
+   `au_theta_nfa` = 0.0118 a quarter (half-life about 58 quarters). On the inverted history it climbs from -7.8 (1997Q2) to +101.9 at the
+   2026Q2 launch, then decays to +36.9 by 2076Q2 (`auspac/probes/baseline_paths.csv`), whereas Australia's net foreign liabilities are about
+   40 per cent of GDP. Section 6.6 must call it an accumulated external-balance gap, not quote it as the NFA ratio. Its unit, percentage
+   points of GDP, is [inferred] from the revaluation leg's per-cent exchange-rate terms.
 3. **Appendix A's two tables are the archived model's:** `tables/tab_hvectors.tex` and `tables/tab_pac_blocks.tex` (August, au_pac.mod).
    Replace them with `gen_pac_policy_*` and a generated host summary, or drop them.
 4. **Undisclosed expectation terms.** The consumption income expectation `pe_yh` carries four live income terms outside the belief VAR

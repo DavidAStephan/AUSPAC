@@ -176,3 +176,17 @@ IMPOSED  au_pg_eff_on   # ROW PG (2026-11-21, R461, §1.-1198): a switch, 1 -- t
 ESTIMATED  au_imp_tar_shift   # ROW OE1 (R503, register 1.-1240): the import target's level step from 2022Q1 (the least-squares date, rule A), OLS beside au_imp_tar_const in imports.m's dyn_ols on AU_IMP_TARGET from rangeOLS (0.104401732823588); the date is fragile (K10) and the gap's ADF -4.00 lies between rule A's 5 % and 10 % values, disclosed (OE1_probe.txt:29)
 # --- ROW OE3 (programme OB, 2026-12-03): au_s_tot, unclassified until now (specs/OE3_SPEC.md E2)
 PORTED   au_s_tot     # ROW OE3 (register 1.-1238): the bridged port of the reference's beta_s_tot (CLAUDE.md closed list), x100 x100 on (AU_PCOM_L - AU_PCOM_BAR), financial_block_report.txt:47; UNIDENTIFIED on history, the regressor is identically zero there (programme OB evidence/OE3_P.txt P4); disclosed
+
+# --- programme RW (register §1.-1244, 2026-12-05): the published parameters the RDP rewrite's generated tables printed UNCLASSIFIED or
+# mis-classed (STAGE2_WORKLIST item 1). Each verdict was researched read-only and its setting line re-read before pinning.
+PORTED     sigma_nm_w      # = -sigma_nm/uc_k_ss, reference sigma_nm 0.5366 (au_pac.mod:1115) over uc_k_ss 2.473908; the P67C proportional user-cost bridge (register §1.-163); set business_inv.m:41
+PORTED     chi_m_cyc_w     # = chi_m_cyc/w_qn_nm = 0.50/0.583 (au_pac.mod:1330, :1525), the reference's fold at au_pac.mod:3008; typed literal imports.mod:232 (6 dp)
+PORTED     au_pq_uck_sr    # = gamma_uck_nm/100, reference 0.1878 (au_pac.mod:1114), the reference's user-cost leg (au_pac.mod:2211); percent->fraction bridge; set prices.m:63
+PORTED     au_wage_mspill  # = kappa_spill*share_n_m = 0.3908*0.02 (au_pac.mod:1692, :1587), the reference's wage spillover (au_pac.mod:2707); set wages.m:95-96
+PORTED     au_l_ygap_sr    # = b5_n/w_qn_nm = -0.0231/0.583 (au_pac.mod:3945, :1525), the reference's (yhat_nm_dem/w_qn_nm)*b5_n (au_pac.mod:2257); set employment.m:56
+PORTED     au_x_qm_leff    # = 1 - kappa_qk_m, reference 0.51 (au_pac.mod:1550), the mining-capacity labour leg (au_pac.mod:2419); set auspac/data/build_sector_layer.m:230 (ROW IG3, §1.-545)
+PORTED     au_xres_leff    # = 1 - kappa_qk_m (as au_x_qm_leff); set supply.m:396 (ROW N1.10c, §1.-488)
+PORTED     au_ces_sigma    # = reference sigma_nm 0.5366 (au_pac.mod:1115), imposed from the compiled reference in auspac/data/build_dbase.m:834-841, read by supply.m:39
+PORTED     au_ces_alpha    # = reference alpha_nm 0.35 (au_pac.mod:1570); build_dbase.m:842, read by supply.m:40 (the PORTED-BY-VALUE match to w_cpi_trad was a coincidence)
+IMPOSED    au_kappa_qh     # ROW IG4 (register §1.-548/-551): ownership of dwellings is pure capital, elasticity 1 (reference kappa_qh 0.95, au_pac.mod:1598); set supply.m:387
+ESTIMATED  rho_yh_aux      # ROW CT, ruling R404 (register §1.-1119): AR(1) of actual real after-tax household income relative to potential, ex 2020-21, 0.9636 [the t 39 is quoted in research/model_build/programmes/consumption_target_test_2026-11-02/FINDINGS.md:20; estimator artefact not found: unverified]; set auspac/auspac_income_rho_lookup.m:8

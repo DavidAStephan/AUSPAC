@@ -1205,7 +1205,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_beta_pcmf_us` | 1 | PORTED | no | beta_pcmf_us |
 | `au_beta_pib_m` | 0.1502686983 | ESTIMATED-AU | yes | beta_pib_m |
 | `au_beta_pih_m` | 0 | RESTRICTION | yes | beta_pih_m |
-| `au_binv_df` | 0.7762 | UNCLASSIFIED | new |  |
+| `au_binv_df` | 0.7762 | CALIBRATED | new |  |
 | `au_binv_hat_w` | 1 | TYPED/SWITCH | no |  |
 | `au_binv_kacc` | 0 | RESTRICTION | yes |  |
 | `au_binv_scale` | 1 | TYPED/SWITCH | no |  |
@@ -1217,14 +1217,14 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_c_trwb` | 0 | RESTRICTION | yes |  |
 | `au_c_tw_i` | -0.01145584726 | CALIBRATED | no |  |
 | `au_c_tw_i_live` | -0.01145584726 | CALIBRATED | no |  |
-| `au_c_tw_pi` | 0.01145584726 | UNCLASSIFIED | no |  |
-| `au_c_tw_pi_live` | 0.01145584726 | UNCLASSIFIED | no |  |
+| `au_c_tw_pi` | 0.01145584726 | CALIBRATED | no |  |
+| `au_c_tw_pi_live` | 0.01145584726 | CALIBRATED | no |  |
 | `au_c_tw_yh` | 1 | TYPED/SWITCH | no |  |
 | `au_c_w` | 0.1 | CALIBRATED | yes |  |
-| `au_ces_alpha` | 0.35 | PORTED-BY-VALUE (unverified) | no |  |
+| `au_ces_alpha` | 0.35 | PORTED | no |  |
 | `au_ces_gamma_l` | -2.46984952 | LAUNCH/NORMALISATION | yes |  |
 | `au_ces_kl0_nm` | -0.8506122986 | LAUNCH/NORMALISATION | yes |  |
-| `au_ces_sigma` | 0.5366 | PORTED-BY-VALUE (unverified) | no |  |
+| `au_ces_sigma` | 0.5366 | PORTED | no |  |
 | `au_chi_cit_gos` | 0.1207927349 | LAUNCH/NORMALISATION | yes |  |
 | `au_chi_csup` | 1 | PORTED | no | chi_csup |
 | `au_chi_gnmk` | 1 | PORTED | no | chi_gnmk |
@@ -1332,7 +1332,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_kappa_nwy` | 0.6887 | LAUNCH/NORMALISATION | new |  |
 | `au_kappa_ph` | 0.6887 | CALIBRATED | yes | kappa_ph |
 | `au_kappa_pi_us` | 0.0131 | PORTED | no | kappa_pi_us |
-| `au_kappa_qh` | 1 | TYPED/SWITCH | no | kappa_qh |
+| `au_kappa_qh` | 1 | RESTRICTION | no | kappa_qh |
 | `au_kappa_qk_g` | 0.1079 | PORTED | no | kappa_qk_g |
 | `au_kappa_qk_m` | 0.51 | PORTED | no | kappa_qk_m |
 | `au_kappa_wG_stab` | 0.25 | PORTED | no | kappa_wG_stab |
@@ -1347,7 +1347,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_l_pac_L1` | 0.4 | CALIBRATED | new |  |
 | `au_l_pac_L2` | -0.0048 | PORTED | new | b2_n |
 | `au_l_pac_L3` | 0.0201 | PORTED | new | b3_n |
-| `au_l_ygap_sr` | -0.03962264151 | UNCLASSIFIED | new |  |
+| `au_l_ygap_sr` | -0.03962264151 | PORTED | new |  |
 | `au_lam_ibar_dom` | 0.985 | PORTED-BY-VALUE (unverified) | no |  |
 | `au_lam_ibarus` | 0.985 | PORTED-BY-VALUE (unverified) | no |  |
 | `au_lam_pibarus` | 0.93 | PORTED-BY-VALUE (unverified) | no |  |
@@ -1462,7 +1462,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_pq_pac_L1` | 0.5943619034 | ESTIMATED-AU | yes |  |
 | `au_pq_pitar` | 0.3752315826 | LAUNCH/NORMALISATION | new |  |
 | `au_pq_rer` | 0.001299961195 | LAUNCH/NORMALISATION | yes |  |
-| `au_pq_uck_sr` | 0.001878 | UNCLASSIFIED | no |  |
+| `au_pq_uck_sr` | 0.001878 | PORTED | no |  |
 | `au_pq_ulc_sr` | 0 | RESTRICTION | yes |  |
 | `au_pq_ygap_sr` | 0.09 | CALIBRATED | yes |  |
 | `au_pqm_alpha0` | 1.023674383 | CALIBRATED | yes |  |
@@ -1647,7 +1647,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_w_x` | 0.25 | PORTED | no | w_x |
 | `au_w_x_ag_val` | 0.040509 | PORTED | no | w_x_ag_val |
 | `au_w_x_res` | 0.515788 | PORTED | no | w_x_res |
-| `au_wage_mspill` | 0.007816 | UNCLASSIFIED | no |  |
+| `au_wage_mspill` | 0.007816 | PORTED | no |  |
 | `au_wage_tar_const` | -7.747004579 | LAUNCH/NORMALISATION | yes |  |
 | `au_wb_l_launch` | -3.236860614 | LAUNCH/NORMALISATION | yes |  |
 | `au_wm_e` | 0.07890413636 | UNCLASSIFIED | yes |  |
@@ -1656,7 +1656,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_x_do` | 0.3007012749 | ESTIMATED-AU | new |  |
 | `au_x_fx` | 0 | RESTRICTION | yes |  |
 | `au_x_pac_L1` | -0.2213160293 | ESTIMATED-AU | yes |  |
-| `au_x_qm_leff` | 0.49 | UNCLASSIFIED | no |  |
+| `au_x_qm_leff` | 0.49 | PORTED | no |  |
 | `au_x_us` | 0 | RESTRICTION | yes |  |
 | `au_xag_a` | 0.3750805178 | ESTIMATED-AU | new |  |
 | `au_xag_const` | -0.7367086311 | LAUNCH/NORMALISATION | new |  |
@@ -1670,7 +1670,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `au_xnr_tau` | -0.4413075435 | ESTIMATED-AU | new |  |
 | `au_xnr_wdr` | 1 | TYPED/SWITCH | no |  |
 | `au_xres_a` | 0.8822066724 | ESTIMATED-AU | yes |  |
-| `au_xres_leff` | 0.49 | UNCLASSIFIED | no |  |
+| `au_xres_leff` | 0.49 | PORTED | no |  |
 | `au_yhat_nmkdem_const` | 0.2328642022 | UNCLASSIFIED | yes |  |
 | `au_ypot_qk` | 0.51 | PORTED-BY-VALUE (unverified) | no |  |
 | `b3_c` | 0.08 | CALIBRATED | yes | b3_c |
@@ -1679,7 +1679,7 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `bc_w_qn_m` | 0.118 | PORTED | no | w_qn_m |
 | `bc_w_qn_nm` | 0.583 | PORTED | no | w_qn_nm |
 | `bc_w_qn_nmk` | 0.1849 | PORTED | no | w_qn_nmk |
-| `chi_m_cyc_w` | 0.857633 | UNCLASSIFIED | no |  |
+| `chi_m_cyc_w` | 0.857633 | PORTED | no |  |
 | `h_pac_binv_component1_constant` | 0.002667121264 | MINTED | yes |  |
 | `h_pac_binv_component1_var_AUX_DIFF_10_lag_1` | 0.002704384983 | MINTED | yes |  |
 | `h_pac_binv_component1_var_AU_DPCOM_lag_1` | 0 | MINTED | no |  |
@@ -1925,8 +1925,8 @@ Exogenous (245): `X_AU_RKBREF`, `X_AU_IBHREF`, `X_AU_GSCREF`, `X_AU_PDREF`, `X_A
 | `phi_fo_w_qn_m` | 0.0826 | UNCLASSIFIED | no |  |
 | `rho_ib_aux_w` | 0.694 | PORTED | no | rho_ib_aux |
 | `rho_tau_PAYG` | 0.7761518513 | ESTIMATED-AU | yes | rho_tau_PAYG |
-| `rho_yh_aux` | 0.9636 | UNCLASSIFIED | yes | rho_yh_aux |
-| `sigma_nm_w` | -0.2169037814 | UNCLASSIFIED | no |  |
+| `rho_yh_aux` | 0.9636 | ESTIMATED-AU | yes | rho_yh_aux |
+| `sigma_nm_w` | -0.2169037814 | PORTED | no |  |
 | `w_iad_c` | 0.5146111235 | PORTED-BY-VALUE (unverified) | no |  |
 | `w_iad_e_c` | 0.795634385 | PORTED | no | w_iad_e_c |
 | `w_iad_e_g` | 0.07818227667 | PORTED | no | w_iad_e_g |
