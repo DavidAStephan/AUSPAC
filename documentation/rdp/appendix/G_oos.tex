@@ -22,9 +22,11 @@ neither is a real-time record: the data are the final 2026Q2 vintage throughout,
 results are free of the revision penalty a genuine forecast record carries.  Both were run on
 the model of record as it stood in October 2026, before the industry layer's accounting, the
 deflators, the external accounts, the house-price law and the expectations of the backward
-regime were revised.  They have not been re-run on the specification this paper describes, so they
-are evidence about that earlier version and about the design the two share, not a measure of how the
-present specification forecasts; every result below carries that scope.
+regime were revised.  The recursive evaluation cannot be repeated on the specification this paper describes,
+for the reason given at the end of the next subsection, and the episodes have not been re-run; their results are
+evidence about that earlier version and about the design the two share, and every such result below carries that
+scope.  The evaluation's relaunch tier, which keeps the model's full-sample estimates, has been run on the
+present specification and is reported at the end of the next subsection.
 
 \subsection{The pseudo-out-of-sample evaluation}
 \label{app:oos:evaluation}
@@ -121,6 +123,37 @@ add ten of the 11 post-pandemic headline origins (all but 2021Q4) and seven earl
 between.  Neither run includes a recursive launch at the origins of 2019Q2--2021Q4, so neither shows how
 the model would have forecast when re-estimated and launched during the pandemic or at the start of
 the inflation surge in 2021.
+
+\paragraph{The specification described here: the relaunch tier only.}
+The recursive tier cannot be run on the present specification.  Estimated on data ending at origins from
+2010Q1 to 2022Q2, the policy rule's long-run response of the cash rate to inflation lies between 0.43 and 0.80,
+below one, and the estimation pipeline stops there, as it is built to for a rule that violates the Taylor principle;
+on the full sample to 2026Q2 the response is 1.02.  The model's own rule therefore satisfies the Taylor principle only
+on the latest data, which is itself evidence on how stable that estimate is.  With that check switched off in a
+scratch copy, the pipeline stops at the next estimate that fails its adoption test (the hours-per-worker slope on the
+output gap, $t = 1.47$ on data ending 2022Q2).  The pre-registered relaunch tier does run.  It keeps every estimate of
+the model of record and, at each origin, launches from the data to that origin with the launch calibration re-fitted
+there, so it carries look-ahead in every parameter and bounds the accuracy of a recursive forecast from above rather
+than measuring it.  It runs at 53 of the 58 origins and at all 43 headline origins; the five that fail (2018Q4,
+2019Q2, 2019Q3, 2020Q1 and 2020Q2) are launch quarters at which a residual demand item is not positive in the data,
+the limitation disclosed above.  Against the AR benchmark the model has a lower RMSE in eight of the 16 headline
+cells, three of them significantly (the cash rate at two, four and eight quarters, ratios 0.49 to 0.64), and the AR
+is significantly better in four, all of them unemployment (ratios 3.5 to 4.8).  GDP growth (ratios 0.74 to 1.13) and
+CPI inflation (0.81 to 1.16) are not significantly different from the AR at any horizon.  Against no change the model
+is better in nine cells, none significantly, and against the Bayesian VAR in eight, two significantly; each benchmark
+is significantly better in the four unemployment cells.  On the October version the same tier's GDP ratios to the AR
+were 2.1 to 3.0 at one to four quarters, so the revisions since have removed most of the GDP error, and not the
+unemployment error.  The control that ties the evaluation to the forecast of record fails its pre-registered
+tolerance and is reported as failed: at the 2026Q2 origin the forecast differs from the record by a relative
+$1.1\times10^{-6}$, because the re-fitted launch calibration matches the record's only to the re-fit's convergence
+tolerance.
+% research/forecasting/forecast_evaluation_2026-10-01/results/rw_oos/RESULTS.md (score.py --runset rw_oos --tiers T1, UNCHANGED; runs/rw_oos/T1/,
+% joint f6c35d675e6f, 2026-12-06): headline N 43; AR ratios GDP_YE 1.074/1.128/1.061/0.736, CPI_YE 0.857/0.828/0.807/1.160,
+% U 4.068/4.543/4.799/3.549 (p <= 0.012), CASH 0.974/0.555/0.492/0.635 (p 0.888/0.013/0.002/0.024); cell counts: AR 8 better (3 sig) / 4 sig worse,
+% RW 9 (0) / 4, BVAR 8 (2) / 4. October T1 (results/COMPARISON.md, N 40): GDP_YE 2.347/3.013/2.132/1.054.
+% T2 cannot run: register 1.-1244 (2026-12-06 bullet): R387 at pi_r/(1-rho) 0.4252 (2010Q1), 0.4973 (2015Q1), 0.7795 (2017Q4), 0.7965 (2022Q2);
+% scratch probe runs/rw_oos_probe/T2/2022Q2 (supply ROW SP.C1, +0.0758, t 1.47). C1 (T1 2026Q2): check_c1.py max rel diff 1.065e-06 at 2028Q1 AU_U_GAP;
+% re-fit YUP -0.0122993065 vs record -0.0122992540. The T2 C1 also fails (the A2 reference-year rule against row IS1's; register 1.-1244).
 
 \paragraph{The launch dive, traced on the same version.}
 A decomposition of that version's no-shock projection at five historical launches attributes the first

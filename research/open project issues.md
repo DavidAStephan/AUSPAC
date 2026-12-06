@@ -680,6 +680,22 @@ for the claim's CONSEQUENCE, not just for its wording.**
     - Run on battery at the principal's instruction ("do it without power cable attached").
     - Failures so far, all the disclosed class C of A2 (AU_REST_DEM ≤ 0 at launch in the data): 2018Q4, 2019Q2, 2019Q3, 2020Q1 and 2020Q2.
     - Results and the paper update follow in a later bullet.
+  - **T1 DONE** (07:24 to 10:59, on battery; `results/rw_oos/RESULTS.md`, scorer unchanged).
+    - Coverage: 53 of 58 origins and **43 of 43 headline origins**; the 5 failures are class C.
+    - Headline against AR(BIC):
+      - model lower RMSE in 8 of 16 cells, 3 of them significant: the cash rate at h2/h4/h8, 0.49–0.64;
+      - AR significantly better in 4, all unemployment (3.5–4.8);
+      - GDP 0.74–1.13 and CPI 0.81–1.16, none significant.
+    - Against no change: 9 of 16 better (0 significant). Against the BVAR: 8 of 16 better (2 significant).
+    - Against the October T1 (N 40): the GDP ratios fell from 2.1–3.0 at h1–h4; unemployment is unchanged in kind.
+    - **C1 under T1 FAILS**, understood: 1.1e-6 relative, because the re-fit matches the record's YUP/NADD/MUP only to its convergence tolerance (about 5e-8).
+  - **Paper.**
+    - Appendix G: the framing and a new paragraph, "The specification described here: the relaunch tier only".
+    - W08: the forecast-accuracy limitation.
+    - W07:621: one sentence.
+    - `REPORT.md`: a dated addendum.
+    - Check G and Check PATHS PASS; `main_rw.pdf` builds with no undefined reference.
+    - The W08 TODO-note is closed. The episode replays were not re-run, and the paper says so.
 
 ### 1.-1243 ✅⭐⭐ 2026-12-05: [dd-form production] **ROW RDP-IRF (the principal, 2026-12-05: "Can you regen the IRFS used in the RDP? They look a lot different to the 'at a glance' ones"): THE PAPER'S §11 NOW PLOTS THE MODEL OF RECORD'S IMPULSE RESPONSES (eight figures, R0 / MCE / HY), GENERATED FROM THE CLASS TABLE'S OWN PATHS AND GUARDED (Check DD-IRF). No model change.**
 - **Why they differed.** Every impulse-response figure in the RDP was the archived levels model's (`documentation/rdp/figures/irf_*.pdf`, drawn 2026-08-18 by `archive/paper/make_rdp_irf_figs.m`, in Appendix R, `appendix/reference/R10_fiscal_monetary.tex` and `R11_properties.tex`); §11 carried the model of record as tables only, and no figure generator existed for it. Regenerating the Appendix R figures would redraw the frozen reference, so they are left as they are (Appendix R says every number in it is the reference's).

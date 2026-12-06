@@ -18,7 +18,11 @@ Every number now in the paper carries a `%` source comment beside it.
 
 ## Still open
 - **W06a:182, :359.** The dynamic-contribution charts, from generator G7. They are deferred by R507: G7 is built after the restructure lands.
-- **W08 (recursive OOS evaluation and episode replays).** The red TODO is now a `%` note: the paragraph does not quote the numbers as the model of record's own. Re-running takes a few hours of forecasting (SCOPE.md:19). That is the principal's decision under the priority ruling (model properties first).
+- ~~**W08 (recursive OOS evaluation and episode replays).**~~ **DONE 2026-12-06** (register §1.-1244).
+  - The recursive tier cannot run on f6c35d675e6f: R387 stops every origin, with the rule's long-run inflation response 0.43–0.80 on short samples.
+  - The relaunch tier ran at 53 of 58 origins and all 43 headline origins (`results/rw_oos/RESULTS.md`).
+  - W08, Appendix G and W07:621 are updated.
+  - The episode replays were not re-run, and the paper says so.
 
 ## Resolved
 

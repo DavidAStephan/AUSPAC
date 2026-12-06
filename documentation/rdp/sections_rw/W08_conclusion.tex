@@ -59,12 +59,16 @@ Handover to analysts working on other infrastructure is not yet supported, for t
 
 \paragraph{Forecast accuracy.}
 The model has not been shown to forecast better than an autoregressive benchmark.
-In the pseudo-out-of-sample evaluation of Appendix~\ref{app:oos}, which re-estimates every block at each origin, the unemployment errors are
-2.9 to 4.0 times the benchmark's and the errors in GDP growth 1.5 to 3.5 times; only the cash rate beats it.% G_oos.tex:98-123 (re-run on a revised model, 42 of 43 headline origins; six of 16 cells better than AR, AR significantly better in nine; both exercises on October 2026 builds, not repeated on this specification)
-The origins from 2019Q2 to 2021Q4 cannot be re-estimated, so no recursive launch exists during the pandemic.
-The replays of historical episodes are in-sample replications with imposed drivers and not forecasts.
-Both exercises were run on earlier versions of the model and have not been repeated on the specification described here.
-% Not repeated in programme RW (2026-12-05): the recursive evaluation re-estimates every block at each of about 50 origins (a few hours; research/forecasting/forecast_evaluation_2026-10-01/SCOPE.md:19), a forecasting exercise outside the standing priority on model properties; the paragraph scopes its numbers to the earlier versions instead. Open for the principal.
+On the specification described here only the evaluation's relaunch tier can be run, which keeps the full-sample estimates and so bounds
+forecast accuracy from above: over the 43 headline origins of Appendix~\ref{app:oos} the unemployment errors are 3.5 to 4.8 times the
+benchmark's, GDP growth and CPI inflation are not significantly different from it, and only the cash rate beats it.
+The recursive tier, which re-estimates every block at each origin, cannot be run: estimated on data ending between 2010 and 2022, the
+policy rule's long-run response to inflation is 0.43 to 0.80, below the Taylor principle, against 1.02 on the full sample.
+On an earlier version, where the recursive tier ran, its unemployment errors were 2.9 to 4.0 times the benchmark's and its errors in GDP
+growth 1.5 to 3.5 times.
+The replays of historical episodes are in-sample replications with imposed drivers, not forecasts, and were run on an earlier version.
+% G_oos.tex, paragraph "The specification described here: the relaunch tier only" (results/rw_oos/RESULTS.md, T1, N 43, joint f6c35d675e6f, 2026-12-06;
+% register 1.-1244); the earlier version's recursive numbers: G_oos.tex "The headline re-run on a revised model" (October 2026 builds).
 
 \paragraph{Adjustment speeds.}
 Few adjustment speeds are determined by Australian data.

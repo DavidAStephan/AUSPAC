@@ -236,3 +236,31 @@ None of these is acted on; each is a ruling.
 `PREREG.md` (with pre-result revisions and amendments A1, A2) · `E2_LOOKAHEAD_AUDIT.md` · `P3_GROUPS.txt` · `tools/` (harness, scorer,
 controls, decomposition) · `runs/` (`exante/{T0,T1,T2}`, `exante_F`, `cond`, `exante_asbuilt`, `controls`) · `results/` (`exante`,
 `exante_F`, `cond`, `exante_asbuilt`, `COMPARISON.md`, `decomp`, `decomp_meanbase`, `guard_sweep_final.txt`).
+
+## Addendum 2026-12-06: the model of record f6c35d675e6f (programme RW, register §1.-1244)
+
+At the principal's request ("re-run the out-of-sample evaluation on the model of record"), with the design and scorer UNCHANGED.
+
+- **T2 (recursive, the headline) cannot run.**
+  - Twenty-three sample-count walls added since October had fixed minimums. They now take `auspac_min_obs`, which is inert on the
+    record (proved: the joint rebuilds byte-identically, `runs/rw_oos_diag/nocut_patched/`).
+  - Behind them, every origin's pilot stops on R387 (the Taylor principle). The policy rule's long-run inflation response is
+    0.43 / 0.50 / 0.78 / 0.80 on samples ending 2010Q1 / 2015Q1 / 2017Q4 / 2022Q2, against 1.02 on the full sample.
+  - A scratch probe with R387 off finds the next stop: R353's hours-per-worker floor at 2022Q2 (`runs/rw_oos_probe/`).
+- **T1 (relaunch, the principal's choice): `runs/rw_oos/T1/`, `results/rw_oos/RESULTS.md`.**
+  - Coverage: 53 of 58 origins, all 43 headline origins. The 5 failures (2018Q4, 2019Q2, 2019Q3, 2020Q1, 2020Q2) are A2's class C:
+    AU_REST_DEM ≤ 0 at launch.
+  - Headline cells:
+
+    | benchmark | model lower RMSE | of which significant | benchmark significantly better |
+    |---|---|---|---|
+    | AR(BIC) | 8 of 16 | 3 (cash rate h2/h4/h8, 0.49–0.64) | 4 (unemployment, 3.5–4.8) |
+    | no change | 9 of 16 | 0 | 4 |
+    | BVAR | 8 of 16 | 2 | 4 |
+
+  - GDP (0.74–1.13) and CPI (0.81–1.16) are not significantly different from the AR.
+  - On the October T1 (N 40) the GDP ratios were 2.1–3.0 at h1–h4.
+- **The controls are reported as failed, both understood.**
+  - C1 under T2: the A2 reference-year rule (2025-26) against ROW IS1's (2023-24). A no-cut clone rebuilds the joint byte-identically.
+  - C1 under T1: the 2026Q2 path differs from the record by 1.1e-6 relative, because the re-fit matches the record's YUP/NADD/MUP only
+    to its convergence tolerance (about 5e-8).

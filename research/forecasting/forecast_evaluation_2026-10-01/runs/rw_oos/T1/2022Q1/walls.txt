@@ -1,0 +1,66 @@
+forecast_eval_origin | origin 2022Q1 | tier T1 | start 2026-12-06 10:13:11 | H 40
+model sha1 f6c35d675e6fd0d808635965351f474a02b0323e
+cal: # auspac/parity/rebase_calibration.txt -- WRITTEN by auspac/probes/unconditional_close.m, READ by auspac_baseline (res_carry=rebase). NEVER hand-edit. | # The steady-state-consistency scalars that make the NO-SHOCK solve END at AU_Y_GAP = 0, AU_U_GAP = 0 and, since ROW IG2 (register 1.-539), AU_YHAT_NM_DEM = 0 via MUP (register 1.-489 / 1.-492). | YUP_REF=0.0473769751752 | NADD_REF=-0.000430267054377 | terminal_REF_Y_GAP_pct=+0.001104 | terminal_REF_U_GAP_pp=-0.001091 | MUP_REF=-0.0243664113459 | terminal_REF_YHAT_NM_DEM_x100=-0.003230 | MUP=-0.0248461988013 | terminal_YHAT_NM_DEM_x100=-0.000260 | YUP=0.0475467662715 | NADD=-0.000502916037688 | model_md5=510a4a246a9126edc43c92e22ca501b6 | T=200 | passes=6 | terminal_Y_GAP_pct=-0.002835 | terminal_U_GAP_pp=+0.002842 | stamp=2026-12-06 10:12:59 | 
+env: AUSPAC_DATA_END=[] AUSPAC_LAUNCH=[2022Q1] AUSPAC_RES_CARRY=[] AUSPAC_SOLVE_ALGO=[] solve_algo 4
+auspac_baseline: AUSPAC_LAUNCH -- launch moved to 2022Q1 (trend drifts still from the whole dbase)
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = +0.052065 (launch gap removed, +YUP +0.047547), NADD -0.000503
+  AU_HH_COR      D =  +0.0519  mode T  add-factor = +0.051922 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.2786  mode T  add-factor = -0.278649 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.0104  mode T  add-factor = +0.010442 on res_AU_IB_NM_O
+  AU_IH          D =  -0.0844  mode T  add-factor = -0.084393 on res_AU_IH_O
+  AU_X_NR        D =  -0.1028  mode T  add-factor = -0.102767 on res_AU_X_NR_O
+  AU_X_AG        D =  +0.1186  mode T  add-factor = +0.118590 on res_AU_X_AG_O
+  AU_M           D =  +0.0477  mode T  add-factor = +0.047702 on res_AU_M_O
+  AU_G           D =  +0.1353  mode T  add-factor = +0.135286 on res_AU_G_O
+  AU_IG          D =  +0.3206  mode H  add-factor = +0.139405 on res_AU_IG
+  AU_P_M_NE_L    G = +45.4229  the non-fuel import-price star rebase (ROW SP.LD2a, launch quarter): add-factor -7.119477 on res_AU_PI_M_NE
+  AU_P_IB_L      G = +31.5675  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor -6.029977 on res_AU_PI_IB
+  AU_P_IH_L      G = -35.9750  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +2.518251 on res_AU_PI_IH
+  AU_P_XRES_L    G = -198.3439  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +14.982433 on res_AU_PI_XRES
+  AU_P_XAG_L     G = -166.8694  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +67.696752 on res_AU_PI_XAG
+  AU_P_XNR_L     G = -381.4742  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +28.551105 on res_AU_PI_XNR
+  AU_P_FOOD_L    G = -17.9700  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +1.248915 on res_AU_PI_AU_FOOD
+  AU_RP_K        G = -45.7542  the relative price of capital goods re-based at the launch (ROW RK): add-factor +0.123672 on res_AU_RKB_GAP
+  AU_S_GAP       G =  +8.2888  the real exchange rate held, decaying 0.92 (ROW SP.LD5a v2): add-factor at Q1 +1.864977 on res_AU_S_GAP; PPP gap +8.1103, add-factor +0.000000 on res_AU_E_L
+  AU_L_MKT       D_n =  -0.0267  employment-target launch add-factor +0.026742 decaying at 0.900/q on res_AU_L_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.969791
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch 1.1750 $bn into the market level, AU_QADJ_NM +0.003370) and MUP -0.024846
+auspac_baseline ROW IOC2: AU_SDN_S from launch share HELD: the path file is on another model or launch (launch -0.00427)
+auspac_baseline ROW FQ: X_AU_QMREF = the mining trend's own projection (Q1 -0.121963, Q40 0.093972)
+auspac_baseline ROW XN: X_AU_GSCREF = efficiency + labour supply on their own projection (Q1 8.975088, Q40 9.191024)
+auspac_baseline ROW UF: X_AU_PDREF = the consumption target's own residual projection (Q1 0.051922, Q40 0.051922)
+auspac_baseline ROW DB5.3: X_AU_RPREF filled from the term-off no-shock path (Q1 -0.448711, Q40 -0.506419)
+auspac_baseline ROW DW1: X_AU_PIWEDGE_L filled from the all-terms-off no-shock path (Q1 0.000000, Q40 -0.053949)
+auspac_baseline REVIEW ROW GA: X_AU_GAREF filled from the all-terms-off no-shock path (Q1 0.013729, Q40 0.000410)
+auspac_baseline ROW EU: X_AU_RUREF filled from the all-terms-off no-shock path (Q1 -0.005481, Q40 -0.000073)
+auspac_baseline ROW EM: X_AU_SPREF and X_AU_NFREF filled from the all-terms-off no-shock path (Q1 -2.863262 / -10.1169, Q40 -0.001707 / -5.4784)
+auspac_baseline ROW UF: X_AU_FRBREF filled from the all-terms-off no-shock path (Q1 -10.804130, Q40 -0.462052)
+auspac_baseline REVIEW ROW TB: X_AU_TBNREF filled from the all-terms-off no-shock path (Q1 0.992703, Q40 -2.102069)
+auspac_baseline ROW CO8.E1: X_AU_OWNREF filled from the all-terms-off no-shock path (Q1 2.479339, Q40 1.674075)
+auspac_baseline REVIEW ROW KD: X_AU_KDREF filled from the all-terms-off no-shock path (Q1 -2.471469, Q40 -2.484961)
+auspac_baseline ROW A1: X_AU_HYREF filled from the all-terms-off no-shock path (Q1 -2.531628, Q40 -2.533468)
+auspac_baseline ROW TR: X_AU_TGXREF and X_AU_TGRREF filled from the all-terms-off no-shock path (Q1 0.010988 / 0.012002, Q40 0.007409 / 0.013681)
+auspac_baseline ROW RY: X_AU_RYREF filled from the all-terms-off no-shock path (Q1 0.139177, Q40 0.123059)
+auspac_baseline ROW IHK: X_AU_KHREF filled from the all-terms-off no-shock path (Q1 -0.920308, Q40 -0.947637)
+auspac_baseline ROW DW: X_AU_DWHREF and X_AU_YHDREF filled from the all-terms-off no-shock path (Q1 -4.932521 / -0.015355)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 -0.000833, Q40 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 -0.003449, Q40 0.000371)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 1.171593, Q40 0.180469)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.005313, Q40 -0.009783)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.223264, Q40 0.027660)
+auspac_baseline ROW IBR: X_AU_RKBREF and X_AU_IBHREF filled from the all-terms-off no-shock path (Q1 -0.626782 0.152121, Q40 -0.002803 0.001011)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 0.007027, Q40 -0.007635)
+auspac_baseline ROW CT: X_AU_CITREF filled from the all-terms-off no-shock path (Q1 0.000724, Q40 0.000065)
+auspac_baseline REVIEW ROW CO7: X_AU_AGSREF filled from the all-terms-off no-shock path (Q1 0.001217, Q40 0.001202)
+auspac_baseline REVIEW ROW GM: X_AU_NMSREF filled from the all-terms-off no-shock path (Q1 -0.408321, Q40 -0.410491)
+auspac_baseline ROW HH3: six references filled from the record's own no-shock path, a second pass (wealth gap Q2 0.054484, non-property income Q40 -0.002960)
+calibration source matches the model: 1
+WALL3 cut-off/launch: launch 2022Q1, origin 2022Q1 : 1
+WALL4 inversion: max err 4.161e-08 over 2020Q2..2022Q1 (log for AU_YER/AU_PQ, abs for AU_U/AU_I_AU) : 1
+launch: AU_U 4.0642  AU_U_GAP -0.6728  D_n = AU_N_TARGET - log AU_N_MKT NaN  | forecast AU_U_GAP peak (h<=12) -0.7000
+WALL5 finite: 1
+elapsed 16.7 s
+FE_DONE 2022Q1 T1 2026-12-06 10:13:11 WALLS PASS

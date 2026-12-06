@@ -1,0 +1,42 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+auspac_baseline: AUSPAC_LAUNCH -- launch moved to 2019Q3 (trend drifts still from the whole dbase)
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+auspac_baseline rebase: scalars from environment
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.001797 (launch gap removed, +YUP +0.000000), NADD +0.000000
+  AU_HH_COR      D =  +0.0547  mode T  add-factor = +0.054692 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.1102  mode T  add-factor = -0.110222 on res_AU_IB_M_O
+  AU_IB_NM       D =  -0.0112  mode T  add-factor = -0.011194 on res_AU_IB_NM_O
+  AU_IH          D =  -0.0174  mode T  add-factor = -0.017406 on res_AU_IH_O
+  AU_X_NR        D =  +0.0172  mode T  add-factor = +0.017230 on res_AU_X_NR_O
+  AU_X_AG        D =  +0.1077  mode T  add-factor = +0.107704 on res_AU_X_AG_O
+  AU_M           D =  +0.0342  mode T  add-factor = +0.034223 on res_AU_M_O
+  AU_G           D =  -0.0194  mode T  add-factor = -0.019416 on res_AU_G_O
+  AU_IG          D =  +0.1948  mode H  add-factor = +0.084680 on res_AU_IG
+  AU_P_M_NE_L    G = +53.2003  the non-fuel import-price star rebase (ROW SP.LD2a, launch quarter): add-factor -8.338489 on res_AU_PI_M_NE
+  AU_P_IB_L      G = +29.6993  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor -5.673130 on res_AU_PI_IB
+  AU_P_IH_L      G = -27.8444  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +1.949107 on res_AU_PI_IH
+  AU_P_XRES_L    G = -190.1497  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +14.363466 on res_AU_PI_XRES
+  AU_P_XAG_L     G = -171.6769  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +69.647103 on res_AU_PI_XAG
+  AU_P_XNR_L     G = -379.5310  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +28.405665 on res_AU_PI_XNR
+  AU_P_FOOD_L    G = -14.4797  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +1.006341 on res_AU_PI_AU_FOOD
+  AU_RP_K        G = -46.6764  the relative price of capital goods re-based at the launch (ROW RK): add-factor +0.126165 on res_AU_RKB_GAP
+  AU_S_GAP       G =  +4.4501  the real exchange rate held, decaying 0.92 (ROW SP.LD5a v2): add-factor at Q1 +1.001283 on res_AU_S_GAP; PPP gap +1.7774, add-factor +0.000000 on res_AU_E_L
+  AU_L_MKT       D_n =  -0.0021  employment-target launch add-factor +0.002133 decaying at 0.900/q on res_AU_L_O (R184; =0 disables)
+{Error using assert
+auspac_baseline: AU_REST_DEM terminal level must be positive to grow
+geometrically
+
+Error in auspac_baseline (line 1005)
+        assert(isfinite(lvl) && lvl > 0, 'auspac_baseline: AU_REST_DEM terminal level must be positive to grow geometrically');
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in unconditional_close (line 48)
+    [initB, innov0B, ~, lastB] = auspac_baseline(T);
+                                 ^^^^^^^^^^^^^^^^^^
+} 

@@ -1,0 +1,25 @@
+run_origin T2 2010Q3 | 2026-12-05 22:53:50 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/fe_clones/T2_2010Q3/AUSPAC
+== pilot (AUSPAC_DATA_END=2010Q3)
+PILOT: ABORTED
+Error using assert
+build_dbase ROW FS3: farm_series_q.csv did not align (71 / 71 quarters)
+
+Error in build_dbase (line 402)
+assert(sum(isfinite(AU_X_AG)) > 100 && sum(isfinite(AU_IV_FARM)) > 100, 'build_dbase ROW FS3: farm_series_q.csv did not align (%d / %d quarters)', sum(isfinite(AU_X_AG)), sum(isfinite(AU_IV_FARM)));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6:auspac_cut: manual_data_quarterly.csv                      AUSPAC_DATA_END=2010Q3 keeps 71 of 134 rows
+7:auspac_cut: mining_investment_quarterly_cvm.csv            AUSPAC_DATA_END=2010Q3 keeps 93 of 156 rows
+8:auspac_cut: model_data_quarterly.csv                       AUSPAC_DATA_END=2010Q3 keeps 255 of 319 rows
+9:auspac_cut: real_commodity_prices_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 83 of 147 rows
+10:auspac_cut: farm_gfcf_q.csv                                AUSPAC_DATA_END=2010Q3 keeps 145 of 208 rows
+12:auspac_cut: real_rate_q.csv                                AUSPAC_DATA_END=2010Q3 keeps 165 of 229 rows
+13:auspac_cut: dwelling_data_quarterly.csv                    AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+14:auspac_cut: au_domestic_deflators_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+15:auspac_cut: abs_labour_account_emp_by_division_q.csv       AUSPAC_DATA_END=2010Q3 keeps 390 of 768 rows
+16:auspac_cut: lfs_employee_shares_by_sector_q.csv            AUSPAC_DATA_END=2010Q3 keeps 79 of 141 rows
+17:auspac_cut: abs_labour_account_hours_by_division_q.csv     AUSPAC_DATA_END=2010Q3 keeps 780 of 1536 rows
+24:auspac_cut: farm_series_q.csv                              AUSPAC_DATA_END=2010Q3 keeps 145 of 208 rows
+pilot: gate ALL PASS lines 1, gate mtime 1796386727 | WALL1 PILOT: ABORTED before step 9 (log line 25)
+FAILED: WALL1 PILOT: ABORTED before step 9 (log line 25)
+main tree untouched (witness mtimes unchanged)
+elapsed 6 s
