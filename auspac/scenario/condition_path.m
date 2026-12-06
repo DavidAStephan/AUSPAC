@@ -44,7 +44,7 @@ for k = 1:L
         t = s0.(G(k).var)(rs).data; if strcmp(G(k).mode, 'delta'), t(w) = t(w) + v; else, t(w) = v; end; tgt{k} = t;
     end
 end
-qs = unique(cell2mat(arrayfun(@(g) g.window(1):g.window(2), legs(~isexo), 'UniformOutput', false)));
+qw = arrayfun(@(g) g.window(1):g.window(2), legs(~isexo), 'UniformOutput', false); qs = unique([qw{:}]);   % a ROW of quarters: cell2mat stacked the windows (unequal lengths failed; equal ones gave a matrix, whose unique() is a COLUMN that `for q = qs` ran once) -- multi-leg R0 conditioning, programme RW MARTIN comparison (register 1.-1244); one leg: identical
 its = 0; dk = ones(1, L); hp = 1e-4;   % R181: the measured step divisor per leg (1 = the unit step)
 if any(~isexo)
     sb = sim(X); its = its + 1;

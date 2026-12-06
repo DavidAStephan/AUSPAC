@@ -82,6 +82,7 @@ ex = {'i10y_ann_pp', @(a, b) 4*(a.AU_I10Y_GAP(rsF).data - b.AU_I10Y_GAP(rsF).dat
       'gdp_per_hour_pct', @(a, b) 100*(a.AU_YPH_L(rsF).data - b.AU_YPH_L(rsF).data); ...           % ROW SP.C2 (R212)
       'output_gap_pp', @(a, b) 100*(a.AU_Y_GAP(rsF).data - b.AU_Y_GAP(rsF).data)};
 for k = 1:size(ex, 1), names{end+1} = ex{k, 1}; D(:, end+1) = ex{k, 2}(s1, s0); end %#ok<AGROW>
+[names, D] = scenario_extra_cols(S, s1, s0, rsF, names, D);   % programme RW MARTIN comparison (register 1.-1244): OPTIONAL spec field 'extra'; inert when absent
 D = D(1:H, :);
 qlab = strings((last+1):(last+H)); qlab = qlab(:);
 writetable(array2table(D, 'VariableNames', names, 'RowNames', qlab), fullfile(odir, 'deviations.csv'), 'WriteRowNames', true);

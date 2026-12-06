@@ -540,6 +540,78 @@ $+10$\% commodity prices: GDP (\%) & multi-sector DSGE $\approx +0.33$, with hou
 Australian numbers from the Reserve Bank's survey and the two research discussion papers cited in the text, with the page or figure given in the evidence file
 \texttt{research/model\_build/programmes/deployment\_blockers\_workflow\_2026-10-07/evidence/db4/au\_evidence.md}, Part A; AUSPAC numbers from the class-table report on the model described here.
 \end{table}
+
+\subsubsection{MARTIN's standard shocks}
+\label{sec:rw_prop_martin}
+
+Figures~\ref{fig:rw_martin_mp_agg} to~\ref{fig:rw_martin_hpflex} overlay the model's responses on those of MARTIN, and of the Bank's DSGE model MSM
+where the source reports it, for the three experiments of \citet{ballantyne2019martin}, read from that paper's published graph data.  The model
+runs the same experiments through its scenario tool in each regime: the cash rate 100 basis points higher for four quarters and then set by the
+model's rule; a 10 per cent real depreciation for four quarters, then free; and house prices 10 per cent lower on MARTIN's own path, with the
+cash rate either held or set by the rule.  Where the two models' concepts differ, the panel names both: the model's headline CPI inflation stands
+in for MARTIN's trimmed mean, compensation per employee for the wage price index, and the real house-price gap for nominal house prices.  The
+MARTIN responses are those of its 2019 version; for the monetary shock they are larger than those the Bank's 2025 survey reports for the current
+version (Table~\ref{tab:properties_dd_australia}), a GDP trough of $-0.81$ per cent against about $-0.45$.
+
+\paragraph{Monetary policy.}  The model's GDP trough is a little more than half of MARTIN's: $-0.42$ per cent (R0), $-0.47$ (MCE) and $-0.46$
+(HY), against $-0.81$ for MARTIN and $-0.80$ for MSM.  The gap is concentrated in dwelling investment, which falls by 3.9 per cent in MARTIN and
+4.2 in MSM against 1.2 in the model, and in consumption ($-0.61$ per cent in MARTIN against $-0.37$ to $-0.43$).  Business investment falls by
+more in the model ($-1.7$ to $-1.9$ per cent) than in MARTIN ($-1.0$), and by about as much as in MSM ($-2.1$).  Year-ended inflation and wage
+growth fall by more than in MARTIN and by less than in MSM ($-0.16$ to $-0.28$ percentage points for inflation, against $-0.12$ and $-0.30$), and
+the real exchange rate appreciates by a little less than in MARTIN (1.1 to 1.2 per cent against 1.4).  Imports fall in the model and rise for
+almost four years in MARTIN.  After the four quarters the model's rule lowers the cash rate gradually, while MARTIN's takes it about 0.6 percentage points
+below baseline in the second and third years.
+
+\paragraph{The exchange rate.}  A 10 per cent real depreciation raises GDP by 1.6 to 1.7 per cent at its peak, against 1.1 in MARTIN and 0.8 in
+MSM, and year-ended inflation by 0.8 to 1.0 percentage points, about twice MARTIN's 0.4 and above MSM's 0.5.  Wage growth rises by 0.6 to 1.0
+points against 0.2 in MARTIN.  The model's cash rate rises by less than MARTIN's (0.7 to 0.9 percentage points against 1.6), so the larger
+output response is not offset by policy.
+
+\paragraph{House prices.}  With the cash rate held, GDP falls by 0.35 to 0.6 per cent at its trough, against 1.1 per cent in MARTIN, and
+consumption by about 0.9 per cent after six years (0.7 in MCE), against 1.5.  With the cash rate set by each model's rule, the model's rule eases by at most
+0.1 percentage points in R0 and HY and 0.14 in MCE, against MARTIN's 0.75, and GDP falls by 0.3 to 0.4 per cent, against 0.6.
+
+These comparisons are comparators, not tests: a difference obliges a re-check and a disclosure, not a re-calibration
+(Section~\ref{sec:rw_prop_regimes}).  The two largest, the smaller dwelling-investment response to the cash rate and the larger output and
+inflation responses to the exchange rate, were re-read from the runs and are reported here as the model's own.
+%% MARTIN overlay: documentation/rdp/tools/make_martin_overlay.py (CHECK MARTIN-OVERLAY in the guard sweep); MARTIN/MSM from references/rdp-2019-07-graph-data.xlsx
+%% (RDP 2019-07 Figures 12, 13, 15, 16); AUSPAC from research/comparators/martin_rdp2019_07_2026-12-06/evidence/out_MARTIN_*/deviations.csv (12 runs, WALLS PASS, joint f6c35d675e6f;
+%% figures/martin_manifest.txt). Extremes quoted below: max |.| over the chart horizon, computed from those files (register 1.-1244, 2026-12-06 bullet).
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{dd_martin_mp_agg}
+\caption{MARTIN Comparison: Monetary Policy Shock, Aggregate Variables}\label{fig:rw_martin_mp_agg}
+\par\smallskip{\footnotesize\emph{Notes:} The cash rate 100 basis points higher for four quarters, then each model's rule (MARTIN Figure 12). Deviations from each model's own no-shock path; MARTIN's quarter $t$ is the model's quarter $t+1$.
+\emph{Sources:} \citet{ballantyne2019martin}, published graph data; AUSPAC scenario runs.}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{dd_martin_mp_comp}
+\caption{MARTIN Comparison: Monetary Policy Shock, Expenditure Components}\label{fig:rw_martin_mp_comp}
+\par\smallskip{\footnotesize\emph{Notes:} The same experiment (MARTIN Figure 13). Deviations from each model's own no-shock path; MARTIN's quarter $t$ is the model's quarter $t+1$.
+\emph{Sources:} \citet{ballantyne2019martin}, published graph data; AUSPAC scenario runs.}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{dd_martin_fx}
+\caption{MARTIN Comparison: Exchange Rate Depreciation}\label{fig:rw_martin_fx}
+\par\smallskip{\footnotesize\emph{Notes:} The real exchange rate 10 per cent lower for four quarters, then free; up is an appreciation (MARTIN Figure 15). Deviations from each model's own no-shock path; MARTIN's quarter $t$ is the model's quarter $t+1$.
+\emph{Sources:} \citet{ballantyne2019martin}, published graph data; AUSPAC scenario runs.}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{dd_martin_hpfix}
+\caption{MARTIN Comparison: Housing Price Shock, Fixed Cash Rate}\label{fig:rw_martin_hpfix}
+\par\smallskip{\footnotesize\emph{Notes:} House prices on MARTIN's fixed-cash-rate path, the cash rate held; the model's imposed house-price path lies under MARTIN's (MARTIN Figure 16). Deviations from each model's own no-shock path; MARTIN's quarter $t$ is the model's quarter $t+1$.
+\emph{Sources:} \citet{ballantyne2019martin}, published graph data; AUSPAC scenario runs.}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{dd_martin_hpflex}
+\caption{MARTIN Comparison: Housing Price Shock, Flexible Cash Rate}\label{fig:rw_martin_hpflex}
+\par\smallskip{\footnotesize\emph{Notes:} House prices on MARTIN's flexible-cash-rate path, the cash rate set by each model's rule; the model's imposed path lies under MARTIN's (MARTIN Figure 16). Deviations from each model's own no-shock path; MARTIN's quarter $t$ is the model's quarter $t+1$.
+\emph{Sources:} \citet{ballantyne2019martin}, published graph data; AUSPAC scenario runs.}
+\end{figure}
 % AUSPAC cells from CT: eps_i gdp (433), cpi (462), cons (435), ib (437), dwell (439), rer (469); eps_s gdp (88), cpi (154), cons (122), ib (124); eps_tot_perm gdp (533). Quarters from CT (R0/MCE/HY: gdp Q9/Q8/Q10 -> "Q8--10"; rer Q5/Q5/Q6 -> "Q5--6").
 
 The model's monetary transmission lies inside the Australian suite on output and inflation.  Its GDP trough of $-0.34$ to $-0.36$ per cent is shallower than MARTIN's and the DSGE models', and inside the survey's range of a quarter to one per cent.  It comes later than theirs:

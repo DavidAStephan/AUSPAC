@@ -713,6 +713,21 @@ for the claim's CONSEQUENCE, not just for its wording.**
   - **Table view.** `figures/contrib_tables/*.csv`.
   - **Guard.** Check CONTRIB-FIGS, in the guard sweep.
   - **Paper.** The nine figures replace the placeholders in W05a (3), W05b (3) and W06a (3). No red TODO remains. `main_rw.pdf` is 224 pages; Checks G and PATHS PASS.
+- **Progress 2026-12-06: AUSPAC overlaid on MARTIN's published responses** (the principal: "make the same charts overlayed on each other for the specific shocks from the MARTIN RDP"; the graph data are `references/rdp-2019-07-graph-data.xlsx`, Ballantyne et al 2019, Figures 12, 13, 15 and 16).
+  - **Runs.** 12 scenario runs, `research/comparators/martin_rdp2019_07_2026-12-06/` (specs, tools/martin_chain.sh, evidence/out_*), all WALLS PASS on f6c35d675e6f: {mp, fx, hpfix, hpflex} × {R0, MCE, HY}.
+    - mp: the cash rate +100 bp for four quarters, then the rule.
+    - fx: the real exchange rate +10 % (a depreciation) for four quarters, then free.
+    - hp: AU_PH_GAP on MARTIN's own fixed-rate and flexible-rate house-price paths; the fixed variant also holds the rate.
+  - **Two tool changes, each proved inert:**
+    - **The optional spec field `extra`** (`auspac/scenario/scenario_extra_cols.m`, called by scenario_run.m and scenario_run_fwd.m) adds deviation columns. It is absent from every existing spec, and EXAMPLE_policy_rate's deviations.csv was re-run byte-identical.
+    - **A `condition_path.m` bug fixed.** Multi-leg R0 conditioning had never worked: cell2mat stacked the leg windows, so unequal lengths errored, and equal ones gave a matrix whose unique() is a column that `for q = qs` ran once. The quarters are now a row. A single leg is identical: EXAMPLE_policy_rate was re-run byte-identical.
+  - **Figures and guard.** `documentation/rdp/tools/make_martin_overlay.py` writes five figures, `figures/dd_martin_*.pdf`; Check MARTIN-OVERLAY is in the guard sweep.
+  - **Paper.** W07 §7.3 gains the subsubsection "MARTIN's standard shocks". The main differences, as comparators (re-checked, disclosed, not tuned):
+    - **Monetary policy.** The model's GDP trough is about half MARTIN's (−0.42/−0.47/−0.46 against −0.81; MSM −0.80), concentrated in dwelling investment (−1.2 against −3.9) and consumption.
+    - **Exchange rate.** A 10 % depreciation gives GDP +1.6–1.7 against MARTIN's +1.1, and inflation +0.8–1.0 against +0.4.
+    - **House prices.** Under the flexible rate, the model's rule eases by at most 0.14 against MARTIN's 0.75.
+    - MARTIN's 2019 monetary GDP trough (−0.81) is larger than the 2025 survey's −0.45 for the current MARTIN; the text names both vintages.
+  - **Result.** `main_rw.pdf` is 228 pages. Guard sweep: 51 PASS / 2 non-PASS (W standing; RP as recorded above) / 1 allowed (SCN), of 54.
 
 ### 1.-1243 ✅⭐⭐ 2026-12-05: [dd-form production] **ROW RDP-IRF (the principal, 2026-12-05: "Can you regen the IRFS used in the RDP? They look a lot different to the 'at a glance' ones"): THE PAPER'S §11 NOW PLOTS THE MODEL OF RECORD'S IMPULSE RESPONSES (eight figures, R0 / MCE / HY), GENERATED FROM THE CLASS TABLE'S OWN PATHS AND GUARDED (Check DD-IRF). No model change.**
 - **Why they differed.** Every impulse-response figure in the RDP was the archived levels model's (`documentation/rdp/figures/irf_*.pdf`, drawn 2026-08-18 by `archive/paper/make_rdp_irf_figs.m`, in Appendix R, `appendix/reference/R10_fiscal_monetary.tex` and `R11_properties.tex`); §11 carried the model of record as tables only, and no figure generator existed for it. Regenerating the Appendix R figures would redraw the frozen reference, so they are left as they are (Appendix R says every number in it is the reference's).

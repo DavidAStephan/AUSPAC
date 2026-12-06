@@ -1,0 +1,51 @@
+{
+  "name": "MARTIN_fx_MCE",
+  "regime": "MCE",
+  "description": "real exchange-rate gap +10 % (a depreciation; AUSPAC sign) for four quarters, then free: MARTIN Figure 15 (MARTIN comparison, RDP 2019-07; programme RW, register 1.-1244; deviations only, R9-P)",
+  "H": 40,
+  "res_carry": "rebase",
+  "trend": true,
+  "beliefs": "partnered",
+  "legs": [
+    {
+      "var": "AU_S_GAP",
+      "instrument": "res_AU_S_GAP",
+      "mode": "delta",
+      "path": [
+        10.0,
+        10.0,
+        10.0,
+        10.0
+      ],
+      "window": [
+        1,
+        4
+      ]
+    }
+  ],
+  "bands": "none",
+  "draws": 0,
+  "seed": 20260929,
+  "extra": [
+    {
+      "name": "wages_pct",
+      "var": "AU_W",
+      "transform": "log"
+    },
+    {
+      "name": "x_nonresource_pct",
+      "var": "AU_X_NR",
+      "transform": "log"
+    },
+    {
+      "name": "x_resource_pct",
+      "var": "AU_X_RES",
+      "transform": "log"
+    },
+    {
+      "name": "house_price_gap_pct",
+      "var": "AU_PH_GAP",
+      "transform": "level100"
+    }
+  ]
+}

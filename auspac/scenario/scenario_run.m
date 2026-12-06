@@ -79,6 +79,7 @@ ex = {'nominal_gdp_pct', @(a, b) 100*(log(a.AU_YEN(rs).data) - log(b.AU_YEN(rs).
       'employment_pct', @(a, b) 100*(log(a.AU_N(rs).data) - log(b.AU_N(rs).data)); ...
       'output_gap_pp', @(a, b) 100*(a.AU_Y_GAP(rs).data - b.AU_Y_GAP(rs).data)};
 for k = 1:size(ex, 1), names{end+1} = ex{k, 1}; D(:, end+1) = ex{k, 2}(s1, s0); end %#ok<AGROW>
+[names, D] = scenario_extra_cols(S, s1, s0, rs, names, D);   % programme RW MARTIN comparison (register 1.-1244): OPTIONAL spec field 'extra'; inert when absent
 qlab = strings(rs); qlab = qlab(:);
 writetable(array2table(D, 'VariableNames', names, 'RowNames', qlab), fullfile(odir, 'deviations.csv'), 'WriteRowNames', true);
 LV = {'AU_YER','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG','AU_X','AU_M','AU_N','AU_U','AU_U_GAP','AU_Y_GAP','AU_PI_AU','AU_I_AU','AU_S_GAP','AU_YEN','AU_NFA_GDP','AU_TB_GAP','AU_W_G_GAP','AU_W'};

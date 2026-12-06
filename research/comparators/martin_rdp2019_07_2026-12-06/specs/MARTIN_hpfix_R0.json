@@ -1,0 +1,106 @@
+{
+  "name": "MARTIN_hpfix_R0",
+  "regime": "R0",
+  "description": "real house-price gap on MARTIN's fixed-cash-rate path (to -10 %), cash rate held: MARTIN Figure 16 (MARTIN comparison, RDP 2019-07; programme RW, register 1.-1244; deviations only, R9-P)",
+  "H": 24,
+  "res_carry": "rebase",
+  "trend": true,
+  "beliefs": "partnered",
+  "legs": [
+    {
+      "var": "AU_PH_GAP",
+      "instrument": "res_AU_DLN_PH",
+      "mode": "delta",
+      "path": [
+        0.0,
+        -0.025,
+        -0.05,
+        -0.075,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1
+      ],
+      "window": [
+        1,
+        24
+      ]
+    },
+    {
+      "var": "AU_I_GAP",
+      "instrument": "res_AU_I_GAP",
+      "mode": "delta",
+      "path": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "window": [
+        1,
+        24
+      ]
+    }
+  ],
+  "bands": "none",
+  "draws": 0,
+  "seed": 20260928,
+  "extra": [
+    {
+      "name": "wages_pct",
+      "var": "AU_W",
+      "transform": "log"
+    },
+    {
+      "name": "x_nonresource_pct",
+      "var": "AU_X_NR",
+      "transform": "log"
+    },
+    {
+      "name": "x_resource_pct",
+      "var": "AU_X_RES",
+      "transform": "log"
+    },
+    {
+      "name": "house_price_gap_pct",
+      "var": "AU_PH_GAP",
+      "transform": "level100"
+    }
+  ]
+}

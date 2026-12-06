@@ -191,6 +191,7 @@ run_guard "check_eq_vars" "python3 documentation/rdp/tools/make_equation_variabl
 run_guard "check_supply_tab" "python3 documentation/rdp/tools/make_supply_tables.py --check 2>&1 | grep -E '^CHECK SUPPLY-TAB'"
 run_guard "check_baseline_fig" "python3 documentation/rdp/tools/make_baseline_figure.py --check 2>&1 | grep -E '^CHECK BASELINE-FIG'"
 run_guard "check_contrib_figs" "python3 documentation/rdp/tools/make_contrib_figs.py --check 2>&1 | grep -E '^CHECK CONTRIB-FIGS'"   # programme RW G7 (register 1.-1244): the nine dynamic-contribution charts
+run_guard "check_martin_overlay" "python3 documentation/rdp/tools/make_martin_overlay.py --check 2>&1 | grep -E '^CHECK MARTIN-OVERLAY'"   # programme RW (register 1.-1244): AUSPAC on MARTIN RDP 2019-07
 
 echo "----------------------------------------------------------------------------------------------------"
 for l in "${nonlist[@]}"; do echo "  ! $l"; done
