@@ -704,6 +704,15 @@ for the claim's CONSEQUENCE, not just for its wording.**
     - Seven pointers that promised Appendix R's content now say the material is kept with the archived model: W02, W04 ×3, W05b, W07, and B_dd_equations.
     - The two `sec:c_target` references in `A_pac.tex` now name the reference's consumption target in words.
   - **Result.** `main_rw.pdf` is **219 pages**. `main.pdf` (444) and `main_slim.pdf` (218) still build. No undefined references; Checks G, PATHS and I PASS.
+- **Progress 2026-12-06: G7 BUILT, the nine dynamic-contribution charts** (the principal: "Build all nine now", reopening R507 (4)'s deferral).
+  - **Inputs.**
+    - `auspac/probes/run_contrib_dump.m` writes the model's history after the residual inversion (auspac_baseline init + desc.residuals: 815 series, 1997Q2–2026Q2) and the compiled parameters.
+    - `documentation/rdp/tools/make_contrib_figs.py` reads each equation from the compiled original-form JSON, splits it into additive terms, and evaluates each term on that history. It groups the terms as error correction, PAC expectation, own lags, growth-neutrality correction, named short-run regressors, trend and residual, and draws calendar-year bars for 1998–2025.
+  - **Exactness, asserted.** The groups sum to the actual Δlog y in every quarter: max 1e-14, against an assert at 1e-10. Six equations need ROW BL1b's constant target shift in init put back into the error-correction term. The shift is asserted constant to 1e-9, and the implied shifts are in `figures/contrib_manifest.txt`.
+  - **Zero-coefficient groups are not drawn**, but are listed in the manifest and kept in the tables. The cases are business investment's accelerator (au_binv_kacc = 0), the wage error correction, the export world-demand/exchange-rate term, the price unit-labour-cost term, and consumption's other short-run terms.
+  - **Table view.** `figures/contrib_tables/*.csv`.
+  - **Guard.** Check CONTRIB-FIGS, in the guard sweep.
+  - **Paper.** The nine figures replace the placeholders in W05a (3), W05b (3) and W06a (3). No red TODO remains. `main_rw.pdf` is 224 pages; Checks G and PATHS PASS.
 
 ### 1.-1243 ✅⭐⭐ 2026-12-05: [dd-form production] **ROW RDP-IRF (the principal, 2026-12-05: "Can you regen the IRFS used in the RDP? They look a lot different to the 'at a glance' ones"): THE PAPER'S §11 NOW PLOTS THE MODEL OF RECORD'S IMPULSE RESPONSES (eight figures, R0 / MCE / HY), GENERATED FROM THE CLASS TABLE'S OWN PATHS AND GUARDED (Check DD-IRF). No model change.**
 - **Why they differed.** Every impulse-response figure in the RDP was the archived levels model's (`documentation/rdp/figures/irf_*.pdf`, drawn 2026-08-18 by `archive/paper/make_rdp_irf_figs.m`, in Appendix R, `appendix/reference/R10_fiscal_monetary.tex` and `R11_properties.tex`); §11 carried the model of record as tables only, and no figure generator existed for it. Regenerating the Appendix R figures would redraw the frozen reference, so they are left as they are (Appendix R says every number in it is the reference's).

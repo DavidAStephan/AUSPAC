@@ -238,7 +238,15 @@ forward-looking, the price equation keeps its belief-VAR expectations.
 % left to Section 3.5.
 
 \paragraph{Dynamic contributions.}
-%% G7 (dynamic contributions) is built after the restructure lands (R507 (4)).
+The chart decomposes the equation as the model of record runs it.  Each term of the equation is evaluated on the model's history, the data after the residual of every equation has been solved for, and the terms are grouped: the error correction towards the target, the PAC expectation of the target's growth, the own lags, the growth-neutrality correction, the short-run regressors and the residual.  The groups sum exactly to the actual change in every quarter.  The charts of the other principal equations, in this section and in Section~\ref{sec:rw_other}, are built the same way.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_pq}
+\caption{Dynamic Contributions: The Non-mining Value-added Price}\label{fig:rw_contrib_pq}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of the variable, 1998--2025, on the model's history after the residual inversion (percentage points); the line is the actual change (Q4 on Q4). Groups whose coefficients are zero in the model of record are not drawn.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/pq.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
 
 
 %===========================================================================
@@ -422,7 +430,15 @@ expectations.
 % consumption_joint_hyb.mod: AU_L_HAT as R0, pe_l_hat at :2772. The government-spending statement: old S07:162-164 (disclosure 100).
 
 \paragraph{Dynamic contributions.}
-%% G7 (dynamic contributions) is built after the restructure lands (R507 (4)).
+The chart is built as Figure~\ref{fig:rw_contrib_pq} is.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_l}
+\caption{Dynamic Contributions: Market Hours}\label{fig:rw_contrib_l}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of the variable, 1998--2025, on the model's history after the residual inversion (percentage points); the line is the actual change (Q4 on Q4). Groups whose coefficients are zero in the model of record are not drawn.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/l.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
 
 
 %===========================================================================
@@ -782,5 +798,13 @@ $\mathit{yh}_t$ and expected inflation is next quarter's inflation gap, while HY
 % consumption_joint_hyb.mod: AU_PV_YH and AU_HH_TARGET as R0, pe_yh at :2498.
 
 \paragraph{Dynamic contributions.}
-%% G7 (dynamic contributions) is built after the restructure lands (R507 (4)).
+The chart is built as Figure~\ref{fig:rw_contrib_pq} is.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_c}
+\caption{Dynamic Contributions: Household Consumption}\label{fig:rw_contrib_c}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of the variable, 1998--2025, on the model's history after the residual inversion (percentage points); the line is the actual change (Q4 on Q4). Groups whose coefficients are zero in the model of record are not drawn.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/c.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
 
