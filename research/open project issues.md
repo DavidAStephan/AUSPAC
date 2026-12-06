@@ -696,6 +696,14 @@ for the claim's CONSEQUENCE, not just for its wording.**
     - `REPORT.md`: a dated addendum.
     - Check G and Check PATHS PASS; `main_rw.pdf` builds with no undefined reference.
     - The W08 TODO-note is closed. The episode replays were not re-run, and the paper says so.
+- **Progress 2026-12-06: Appendix R becomes a lineage note in the rewrite** (the principal: "go with option 2"; the plan's decision 6, its other branch).
+  - **Why.** `main_rw.pdf` was 438 pages, and Appendix R (the archived levels model's block economics, verbatim) was 224 of them. The main text was 136 pages against the old 142: the FR-BDF per-equation tables took back most of what the tighter prose saved.
+  - **What changed.**
+    - `appendix/R_lineage.tex` (new, under one page) replaces `\input{appendix/R_reference}` in `main_rw.tex` only. `main.tex` still reads the verbatim appendix until the rewrite lands.
+    - The note keeps the three labels the paper cites (`app:reference`, `app:ref_equations`, `sec:c_target`).
+    - Seven pointers that promised Appendix R's content now say the material is kept with the archived model: W02, W04 ×3, W05b, W07, and B_dd_equations.
+    - The two `sec:c_target` references in `A_pac.tex` now name the reference's consumption target in words.
+  - **Result.** `main_rw.pdf` is **219 pages**. `main.pdf` (444) and `main_slim.pdf` (218) still build. No undefined references; Checks G, PATHS and I PASS.
 
 ### 1.-1243 ✅⭐⭐ 2026-12-05: [dd-form production] **ROW RDP-IRF (the principal, 2026-12-05: "Can you regen the IRFS used in the RDP? They look a lot different to the 'at a glance' ones"): THE PAPER'S §11 NOW PLOTS THE MODEL OF RECORD'S IMPULSE RESPONSES (eight figures, R0 / MCE / HY), GENERATED FROM THE CLASS TABLE'S OWN PATHS AND GUARDED (Check DD-IRF). No model change.**
 - **Why they differed.** Every impulse-response figure in the RDP was the archived levels model's (`documentation/rdp/figures/irf_*.pdf`, drawn 2026-08-18 by `archive/paper/make_rdp_irf_figs.m`, in Appendix R, `appendix/reference/R10_fiscal_monetary.tex` and `R11_properties.tex`); §11 carried the model of record as tables only, and no figure generator existed for it. Regenerating the Appendix R figures would redraw the frozen reference, so they are left as they are (Appendix R says every number in it is the reference's).
