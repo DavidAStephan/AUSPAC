@@ -46,7 +46,7 @@ EQS = [
     ('pq', 'AU_PQ_NM', 'Non-mining value-added price', {'S1': ('Unit labour costs', ['au_pq_ulc_sr']), 'S2': ('Demand gap', ['au_pq_ygap_sr'])}),
     ('l', 'AU_L_MKT', 'Market hours', {'S1': ('Demand gap', ['au_l_ygap_sr', 'au_l_dy'])}),
     ('c', 'AU_HH_COR', 'Household consumption', {'S1': ('Output gap', ['b3_c']), 'S2': ('Real wage income', ['alpha_c_wb'])}),
-    ('ib', 'AU_IB_NM', 'Non-mining business investment', {'S1': ('Accelerator', ['au_binv_kacc']), 'S2': ('Financial conditions', ['au_binv_df'])}),
+    ('ib', 'AU_IB_NM', 'Non-mining business investment', {'S1': ('Accelerator', ['au_binv_kacc']), 'S2': ('Final demand growth', ['au_binv_df'])}),
     ('ibm', 'AU_IB_M', 'Mining investment', {'S1': ('Commodity prices', ['au_ib_m_pcom_sr']), 'S2': ('Capital-stock gap', ['au_ib_m_kgap'])}),
     ('ih', 'AU_IH', 'Dwelling investment', {'S1': ('Activity', ['au_ih_ygap_sr', 'au_ih_dy']), 'S2': ('Population', ['au_ih_pop'])}),
     ('w', 'AU_W', 'Wages (compensation per employee)', {'S1': ('Unemployment gap', ['au_w_kappa']),

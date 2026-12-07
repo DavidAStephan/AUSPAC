@@ -132,7 +132,7 @@ def draw():
     out = prev if prev else FIG
     if not prev: shas, verdicts = collect()
     for key, sheet, run, panels, heads in FIGS:
-        fig, axes = plt.subplots(2, 3, figsize=(10.5, 5.8))
+        fig, axes = plt.subplots(2, 3, figsize=(8.2, 4.8))
         refs = None
         for ax, p in zip(axes.flat, panels):
             want = ['Fixed cash rate'] if run == 'hpfix' else ['Flexible cash rate'] if run == 'hpflex' else ['MARTIN', 'MSM']
@@ -147,14 +147,14 @@ def draw():
                     continue   # PREVIEW ONLY (draws to a scratch folder, writes no manifest): a run still in progress is skipped
                 _, _, D = aus(run, reg)
                 y = AUS[p](D)[:n]
-                ax.plot(range(len(y)), y, ls=ls, color=col, lw=1.7, zorder=3)
+                ax.plot(range(len(y)), y, ls=ls, color=col, lw=1.5, zorder=3)
             lo, hi = ax.dataLim.y0, ax.dataLim.y1
             if hi - lo < 1e-6: ax.set_ylim(-0.1, 0.1)   # a panel held at zero (the fixed cash rate): do not autoscale solver round-off
             ax.axhline(0, color='0.45', lw=0.6, ls=(0, (2, 2)), zorder=1)
             ax.grid(True, color='0.9', lw=0.5, zorder=0)
             ax.set_title(TITLE[p], loc='left')
             ax.set_xlim(0, n - 1)
-            ax.set_xlabel('quarters', fontsize=7)
+            ax.set_xlabel('Quarters', fontsize=7)
         name = {'MARTIN': 'MARTIN', 'MSM': 'MSM', 'Fixed cash rate': 'MARTIN (fixed cash rate)', 'Flexible cash rate': 'MARTIN (flexible cash rate)'}
         handles = [plt.Line2D([], [], ls=REF[r][0], color=REF[r][1], lw=REF[r][2]) for r in refs] + \
                   [plt.Line2D([], [], ls=ls, color=col, lw=1.7) for _, _, ls, col in REGIMES]

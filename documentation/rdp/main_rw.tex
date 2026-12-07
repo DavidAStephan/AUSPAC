@@ -3,6 +3,14 @@
 %% DESIGN §2: \input each section; compile with tectonic main.tex
 \input{preamble}
 
+%% --- Title page: author block (2026-12-07 publication pass) -----------------
+%% \AuthorAffiliation is a PLACEHOLDER: THE AUTHOR MUST SUPPLY the affiliation and a contact address here
+%% (for example \renewcommand{\AuthorAffiliation}{Institution\\ \texttt{name@example.org}}).  It is deliberately empty; nothing was invented.
+\newcommand{\AuthorAffiliation}{}
+\author{David Stephan\thanks{AUSPAC is the author's own model.  It is not a model of the Reserve Bank of Australia or of any other
+institution.  The views expressed in this paper are those of the author, who is responsible for any errors.}\\[0.4em]
+\AuthorAffiliation}
+
 \begin{document}
 
 %% =========================================================================
@@ -23,23 +31,30 @@
 %% (570/244/880, Check I, carried in S02) and the frozen-reference sentence (S01) were dropped from the abstract.
 %% eps_tot_perm GDP measures (same report): R0 +0.4619 is the Q200 value; MCE +0.4864 @Q75 and HY +0.5271 @Q87 are peaks;
 %% the early dip (LEAD) is R0 -0.1694 @Q5 and HY -0.1700 @Q5, none in MCE.  The class band's peers are temporary shocks (S11).
+%% Abstract rewritten 2026-12-07 (readability pass).  The early GDP fall after the commodity shock is the trough of the path
+%% (class_table_paths.csv eps_tot_perm gdp_pct: -0.286 @Q7 R0, -0.278 @Q6 HY, -0.125 @Q5 MCE), not the 'lead lobe' value -0.15 the earlier
+%% abstract quoted.
+%% 2026-12-07 publication pass: 'for one quarter', 'after two years' and 'at its peak' from W01_intro.tex (class_table_paths.csv: GDP trough Q8-Q10,
+%% CPI y/y trough Q9-Q10); the calibrated long-run exchange-rate response and 'larger than in comparable models' from W06b_other.tex
+%% (elasticity 0.40 calibrated) and W08_conclusion.tex (about 4 per cent against 1.0 to 1.5); four of six speeds calibrated: W01_intro.tex;
+%% forecast accuracy: W08_conclusion.tex 'Forecast accuracy'.  JEL C53 and E37 (forecasting) dropped: the baseline is not offered as a forecast.
 \begin{abstract}
 \noindent
-We document AUSPAC, a quarterly semi-structural model of the Australian economy in the FR-BDF
-and ECB-MC tradition.  Six polynomial-adjustment-cost equations, two with estimated and four with
-calibrated adjustment speeds, sit on a five-way industry partition that separates mining,
-non-mining market output, non-market services, dwellings and agriculture, and are solved under
-backward, hybrid and fully model-consistent expectations.
-A 100 basis-point tightening lowers GDP by 0.34 to 0.36 per cent at its trough and year-ended
-inflation by 0.13 to 0.20 percentage points, both inside the range of comparable models.
-A permanent 10 per cent rise in commodity prices appreciates the real exchange rate by about
-4 per cent in the long run.  GDP dips by about 0.15 per cent, then rises by about half a per cent as
-mining investment and capacity build, more than comparable models report for temporary shocks.
+This paper documents AUSPAC, a quarterly semi-structural model of the Australian economy in the tradition of FRB/US, FR-BDF and
+ECB-BASE.  Behaviour is described by long-run targets taken from theory and by gradual, forward-looking adjustment towards them, and
+expectations can be formed from a small VAR or be consistent with the model.  The model's distinguishing feature is that production is
+divided into five industries, so that mining, with its dependence on commodity prices, its long investment lags and its foreign
+ownership, is treated separately from the rest of the economy.  A 100 basis point rise in the cash rate for one quarter lowers GDP by
+about 0.35 per cent after two years and year-ended inflation by 0.13 to 0.20 percentage points at its peak, depending on how
+expectations are formed.  A permanent 10 per cent rise in commodity prices appreciates the real exchange rate by about 4 per cent in the
+long run, a response that is calibrated and is larger than in comparable models.  GDP falls by up to 0.3 per cent at first and is about
+half a per cent higher once mining capacity has expanded.  Four of the six adjustment speeds are calibrated.  The model is intended for
+scenario analysis around a baseline projection, and its forecast accuracy is mixed.
 \end{abstract}
 
 \vspace{1em}
 \noindent
-\textbf{JEL Classification:} C51, C53, E17, E32, E37, E52, F41, Q33\\[0.3em]
+\textbf{JEL Classification:} C51, E17, E32, E52, F41, Q33\\[0.3em]
 {\sloppy\noindent
 \textbf{Keywords:} semi-structural model; polynomial adjustment costs; industry disaggregation;
 model-consistent expectations; commodity currency; monetary policy transmission; Australian
@@ -66,6 +81,7 @@ economy\par}
 %% =========================================================================
 %% APPENDICES
 %% =========================================================================
+\clearpage
 \appendix
 %% Equation numbering resets automatically per section via \numberwithin (DESIGN §7)
 
@@ -73,10 +89,14 @@ economy\par}
 \input{appendix/B_dd_equations}
 \input{appendix/C_dd_variables}
 \input{appendix/D_dd_parameters}
-\input{appendix/E_data}
+\input{appendix/E_data_rw}
 \input{appendix/F_solution}
 \input{appendix/G_oos}
-\input{appendix/H_record}
+%% \input{appendix/H_record}   %% 2026-12-07 readability pass: dropped from the rewrite (build-process record; its dimensions are in Section 2,
+%% its estimates in Appendix D and Sections 5-6). main.tex still reads it.
+\input{appendix/I_block_tables}   %% 2026-12-07: the per-equation variable tables and expectation-weight tables, moved out of Sections 5 and 6
+\input{appendix/J_detail}         %% 2026-12-07: detail moved out of the body by the readability pass (appendix/detail/D*.tex)
+\IfFileExists{appendix/K_comparators.tex}{\input{appendix/K_comparators}}{}
 \input{appendix/R_lineage}   %% programme RW (register §1.-1244; the principal 2026-12-06, "go with option 2"): a lineage note replaces the verbatim
 %% reproduction of the feature reference's block economics (appendix/R_reference.tex, ROW DB6.2, R193, §1.-777), which main.tex still reads
 

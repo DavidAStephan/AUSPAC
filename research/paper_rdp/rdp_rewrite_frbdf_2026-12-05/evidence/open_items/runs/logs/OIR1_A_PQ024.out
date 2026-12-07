@@ -1,0 +1,49 @@
+DEV OIR1_A_PQ024 START 12-08 07:52:20 | record f6c35d675e6f | sync 1s
+DEV_SET au_ecm_pac_pq: 0.05 -> 0.024
+DEV_SET au_pq_rer: 0.001299961195188203 -> 0.00062398137369
+edited joint 547c111c0c39 (2 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          govt_investment_pct          record   -0.0212  screen   -0.0235  MOVE
+  eps_eff_bar    cpi_inflation_yy_pp          record   -0.0917  screen   -0.1052  MOVE
+  eps_eff_bar    i10y_ann_pp                  record   -0.0220  screen   -0.0245  MOVE
+  eps_eff_bar    policy_rate_ann_pp           record   -0.1038  screen   -0.1145  MOVE
+  eps_eff_bar    policy_rate_qtr_pp           record   -0.0260  screen   -0.0286  MOVE
+  eps_g          consumption_pct              record   -0.5534  screen   -0.6530  MOVE
+  eps_pQ_nm      business_investment_pct      record   -0.2867  screen   -0.3584  MOVE
+  eps_pQ_nm      consumption_pct              record   -0.2738  screen   -0.4768  MOVE
+  eps_pQ_nm      dwelling_investment_pct      record   -0.3000  screen   -0.3471  MOVE
+  eps_pQ_nm      exports_pct                  record   +0.0347  screen   +0.0616  MOVE
+  eps_pQ_nm      gdp_pct                      record   -0.1600  screen   -0.2041  MOVE
+  eps_pQ_nm      govt_consumption_pct         record   +0.0143  screen   +0.0255  MOVE
+  eps_pQ_nm      govt_investment_pct          record   +0.0172  screen   +0.0305  MOVE
+  eps_pQ_nm      imports_pct                  record   -0.2440  screen   -0.3702  MOVE
+  eps_pQ_nm      real_exchange_rate_pct       record   -0.3258  screen   -0.3728  MOVE
+  eps_pQ_nm      unemployment_gap_pp          record   +0.0604  screen   +0.0706  MOVE
+  eps_pQ_nm      unemployment_rate_pp         record   +0.0604  screen   +0.0706  MOVE
+  eps_pibar_au   consumption_pct              record   +0.3135  screen   +0.2692  MOVE
+  eps_pibar_au   cpi_inflation_qtr_pp         record   +0.0287  screen   +0.0320  MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   +0.1130  screen   +0.1264  MOVE
+  eps_pop_barB   cpi_inflation_qtr_pp         record   -0.0357  screen   -0.0395  MOVE
+  eps_s          govt_consumption_pct         record   +0.0265  screen   +0.0232  MOVE
+  eps_tot_perm   cpi_inflation_yy_pp          record   -0.1663  screen   -0.1842  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   -0.0157  screen   -0.0177  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0614  screen   -0.0696  MOVE
+  eps_ustarA     cpi_inflation_qtr_pp         record   -0.0437  screen   -0.0481  MOVE
+  eps_wdr        consumption_pct              record   +0.0237  screen   +0.0350  MOVE
+  eps_wdr        dwelling_investment_pct      record   -0.0130  screen   +0.0139  SIGN, MOVE
+  eps_wdr        gdp_pct                      record   -0.0359  screen   +0.0348  SIGN, MOVE
+  eps_wdr        i10y_ann_pp                  record   -0.0031  screen   -0.0027  MOVE
+  eps_wdr        policy_rate_ann_pp           record   -0.0142  screen   -0.0125  MOVE
+  eps_wdr        policy_rate_qtr_pp           record   -0.0036  screen   -0.0031  MOVE
+R0 SCREEN DIFF: 2 sign, 0 band (0 in / 0 out), 32 move | 208 cells
+R0 panel: 138s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 86 PASS, 6 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.916681    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915106    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.011103    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -5.380839  Q(T-40)   -3.952995  Q(T)   -3.127158    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.127158    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.010102    FAIL
+   R0    eps_s          real_wage               req  +0.000000  tol 0.010000   Q(T)   +0.012299    FAIL HDEP
+R0 LR: 186s
+DEV OIR1_A_PQ024: DONE (186s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_OIR1_A_PQ024_20261208_075220.log

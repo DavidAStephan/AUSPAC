@@ -17,24 +17,10 @@ sys.path.insert(0, HERE)
 import check_three_regime as C  # noqa: E402
 
 TABLE = os.path.join(REPO, 'auspac', 'probes', 'class_table_report.txt')
-WEDGE = os.path.join(REPO, 'auspac', 'probes', 'mce_wedge_report.txt')   # ROW DB2.6 (register §1.-768): the m=1 wedge, read never typed
+# The m=1 recursion caveat (formerly wedge_note(), read from auspac/probes/mce_wedge_report.txt) left this table's note in the referee pass of
+# 2026-12-08: it belongs to the text on the model-consistent regime (Section 3.5), not to a table of peak responses.
 
 
-def wedge_note():
-    """The forward regimes' regime-comparability caveat: the largest IRF wedge of the hand-rolled m=1 recursion against Dynare's native order-m
-    PAC/MCE form (auspac/probes/mce_wedge_probe.m), read from its report's `IRF WEDGE LARGEST` line; absent report => the sentence says so."""
-    if not os.path.exists(WEDGE):
-        return 'MCE uses the m=1 forward recursion on each host\'s live target (no wedge report found: run auspac/probes/mce\\_wedge\\_probe.m). '
-    t = open(WEDGE, encoding='utf-8').read()
-    m = re.search(r'IRF WEDGE LARGEST: (\w+) ([0-9.e+-]+) \(ratio ([0-9.]+)\)', t)
-    tok = re.search(r'MCE WEDGE PROBE \(DB2\.6\): (\w+)', t)
-    if not m or not tok or tok.group(1) != 'MEASURED':
-        return 'MCE uses the m=1 forward recursion on each host\'s live target (the wedge probe\'s last run was not MEASURED). '
-    host = {'consumption': 'consumption', 'mining': 'mining investment', 'business_inv': 'business investment', 'dwelling': 'dwelling investment',
-            'employment': 'employment', 'prices': 'prices'}.get(m.group(1), m.group(1))
-    return ('MCE uses AUSPAC\'s m=1 forward recursion on each host\'s live target (the Hybrid keeps the hosts\' belief expectations), not Dynare\'s native order-$m$ PAC/MCE form; on the '
-            '+100 bp response the two forms\' expectation terms differ by up to %.1e per quarter (%s, ratio %.2f to the native term; row DB2.6). '
-            % (float(m.group(2)), host, float(m.group(3))))
 OUT = os.path.join(REPO, 'documentation', 'rdp', 'tables', 'tab_s11_auspac_three_regime.tex')
 COLS = [('R0', 'R0'), ('PF', 'MCE'), ('HY', 'HY')]
 LEGTEX = {
@@ -42,9 +28,31 @@ LEGTEX = {
     'dwelling_investment_pct': 'Dwelling inv.\\ (\\%)', 'exports_pct': 'Exports (\\%)', 'imports_pct': 'Imports (\\%)',
     'unemployment_rate_pp': 'Unemployment (pp)', 'unemployment_gap_pp': 'Unemployment gap (pp)',
     'cpi_inflation_yy_pp': 'CPI inflation y/y (pp)', 'cpi_inflation_qtr_pp': 'CPI inflation q/q (pp)',
-    'policy_rate_ann_pp': 'Policy rate (pp ann.)', 'real_exchange_rate_pct': 'Real exchange rate (\\%)',
-    'i10y_ann_pp': '10-year rate (pp ann.)',   # ROW 11.12
+    'policy_rate_ann_pp': 'Cash rate (pp)', 'real_exchange_rate_pct': 'Real exchange rate (\\%)',
+    'i10y_ann_pp': 'Ten-year yield (pp)',   # ROW 11.12
 }
+
+
+# Reader-facing presentation (programme RW readability pass, 2026-12-07): shocks are named, grouped and ordered as Section 7 discusses them;
+# the numbers and the inside/outside marks are unchanged.
+SHOCKTEX = [('eps_i', 'Monetary policy: 100 basis point innovation to the policy rule'), ('eps_s', 'Exchange rate: 10 per cent appreciation'),
+            ('eps_tot_perm', 'Commodity prices: permanent 10 per cent rise'), ('eps_wdr', 'World demand: permanent 1 per cent rise'),
+            ('eps_g', 'Government consumption: 1 per cent of GDP higher at peak')]
+
+
+def range_text(band):
+    """The comparator range as a reader states it: 'lo to hi'; one number when the ends are equal (one model's response); 'at least lo' /
+    'at most hi' when the bands file records only one end (NaN, from NA in auspac/parity/class_bands.txt)."""
+    lo, hi = band.split('..')
+    if lo == 'NaN' and hi == 'NaN':
+        return 'none'
+    if hi == 'NaN':
+        return 'at least %s' % lo
+    if lo == 'NaN':
+        return 'at most %s' % hi
+    if float(lo) == float(hi):
+        return lo
+    return '%s to %s' % (lo, hi)
 
 
 def tex_esc(s):
@@ -55,7 +63,10 @@ def build():
     txt = open(TABLE, encoding='utf-8').read()
     cells = C.parse_table(txt)
     stamp = re.search(r'run stamp:\s*(.+)', txt)
-    rows, inside = [], {k: [0, 0] for _, k in COLS}
+    rows, inside = {}, {k: [0, 0] for _, k in COLS}
+    # the window the peaks are read over: the latest argmax quarter any cell reports (a permanent shock's peak sits at the window's end)
+    horizon = max(q for c in cells.values() for q in c['q'].values() if q)
+    assert horizon % 4 == 0, 'make_auspac_regime_table: peak window %d quarters is not whole years' % horizon
     for (shock, leg) in sorted(cells):
         c = cells[(shock, leg)]
         if c['band'] == '(no band)':
@@ -71,23 +82,30 @@ def build():
                 inside[lab][0] += 1
             mark = '' if verdict == 'INSIDE' else '$^{\\dagger}$'
             vals.append('%+.2f%s' % (v, mark))
-        lo, hi = [('$\\infty$' if x == 'NaN' else x) for x in c['band'].split('..')]   # one-sided bands print an open end, never NaN
-        lo = '$-\\infty$' if lo == '$\\infty$' else lo
-        rows.append('%s & %s & [%s, %s] & %s \\\\' % (tex_esc(shock), LEGTEX.get(leg, tex_esc(leg)), lo, hi, ' & '.join(vals)))
+        rows.setdefault(shock, []).append('\\quad %s & %s & %s \\\\' % (LEGTEX.get(leg, tex_esc(leg)), range_text(c['band']), ' & '.join(vals)))
     L = ['% GENERATED by auspac/aux/make_auspac_regime_table.py from auspac/probes/class_table_report.txt -- DO NOT EDIT BY HAND.',
          '% class table run stamp: ' + (stamp.group(1).strip() if stamp else 'unknown'),
          '\\begin{table}[htbp]\\centering\\small',
-         '\\caption{dd/PF auspac: standard shocks under three expectation regimes against the class band}',
+         '\\caption{Peak Responses to Standard Shocks in the Three Expectation Regimes}',
          '\\label{tab:s11:auspac_three_regime}',
-         '\\begin{tabular}{llcrrr}', '\\hline',
-         'Shock & Variable & Class band & R0 (VAR) & MCE & Hybrid \\\\', '\\hline']
-    L += rows
-    L += ['\\hline',
-          'Inside band & & & %d/%d & %d/%d & %d/%d \\\\' % (inside['R0'][0], inside['R0'][1], inside['MCE'][0], inside['MCE'][1],
-                                                           inside['HY'][0], inside['HY'][1]),
-          '\\hline', '\\end{tabular}',
-          '\\par\\smallskip\\footnotesize Extremum of the response over the inner window; $^{\\dagger}$ outside the class band; '
-          'n.s.\\ = the regime refuses the arm. Bands: \\texttt{class\\_bands.txt} v2. ' + wedge_note().rstrip(),
+         '\\begin{tabular}{@{}lcrrr@{}}', '\\toprule',
+         ' & Comparable & Backward- & Model- & \\\\',
+         'Shock and variable & models & looking (R0) & consistent (MCE) & Hybrid (HY) \\\\']
+    known = [k for k, _ in SHOCKTEX]
+    for shock, title in SHOCKTEX + [(k, tex_esc(k)) for k in sorted(rows) if k not in known]:
+        if shock not in rows:
+            continue
+        L += ['\\midrule', '\\multicolumn{5}{@{}l}{\\emph{%s}} \\\\' % title] + rows[shock]
+    L += ['\\midrule',
+          'Responses inside the range & & %d of %d & %d of %d & %d of %d \\\\' % (inside['R0'][0], inside['R0'][1], inside['MCE'][0], inside['MCE'][1],
+                                                                              inside['HY'][0], inside['HY'][1]),
+          '\\bottomrule', '\\end{tabular}',
+          '\\par\\smallskip\\parbox{0.95\\textwidth}{\\footnotesize\\emph{Notes:} Each entry is the largest deviation from baseline, in either direction, in the '
+          '%d quarters (%d years) after the shock. The second column is the range of responses reported by comparable euro-area and Australian models; '
+          '$^{\\dagger}$ marks a response outside it, judged on the unrounded response, so a response that rounds to an end of the range can be marked. '
+          'A range given as a single number is one model\'s response; \\textquoteleft at least\\textquoteright{} or \\textquoteleft at most\\textquoteright{} '
+          'means that the comparable models report only one end. Appendix~\\ref{app:comparators} gives the source of each end. Interest rates are annual '
+          'rates. A negative real exchange rate response is an appreciation.}' % (horizon, horizon // 4),
           '\\end{table}', '']
     return '\n'.join(L)
 

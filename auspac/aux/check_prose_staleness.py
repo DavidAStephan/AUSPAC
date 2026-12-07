@@ -88,7 +88,7 @@ from model_facts import load_model, freshness, REGEN_HINT  # noqa: E402
 DD_JSON = os.path.join(REPO, "auspac", "aux", "auspac_model_object.json")
 DD_MOD = "auspac/model/consumption_joint.mod"
 DD_REGEN = "matlab -batch \"addpath('auspac/aux'); export_auspac_model_object\" (the battery's export leg)"
-DD_FILE_PREFIXES = ("auspac/", "research/dd_", "documentation/rdp/sections_rw/")   # sections_rw/: programme RW's rewrite of the paper describes the dd model only (register §1.-1244)
+DD_FILE_PREFIXES = ("auspac/", "research/dd_", "documentation/rdp/sections_rw/", "documentation/rdp/appendix/detail/")   # sections_rw/ and appendix/detail/: programme RW's rewrite of the paper and its detail appendices describe the dd model only (register §1.-1244)
 DD_LINE_MARKERS = re.compile(r"\b(auspac|dd[- ]form|dd model|model of record|consumption_joint)\b", re.I)
 
 

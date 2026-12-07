@@ -55,35 +55,91 @@ def parse():
             if m: params.append(tuple(x.strip() for x in m.groups()))
     return (sha.group(1) if sha else 'unknown'), blocks, glossary, params
 
+# Reader-facing labels (referee pass 2026-12-08: Appendices B-D read as machine output). The block files' names, the provenance classes and the
+# unit classes are mapped to the words the paper's body uses; a name with no mapping fails the build instead of printing raw.
+BLOCK_TITLE = {'consumption': 'Household Consumption', 'business_inv': 'Non-mining Business Investment', 'dwelling': 'Dwelling Investment',
+               'mining': 'Mining Investment', 'employment': 'Employment and Hours', 'wages': 'Wages', 'prices': 'Prices', 'exports': 'Exports',
+               'imports': 'Imports', 'fiscal': 'Fiscal Policy', 'financial': 'Interest Rates and the Exchange Rate',
+               'policy': 'Inflation Target and Anchor', 'supply': 'Supply', 'identities': 'Identities', 'generated': 'Other Equations'}
+CLASS_LABEL = {'ESTIMATED-AU': 'Estimated', 'CALIBRATED': 'Calibrated', 'PORTED': 'Carried over', 'PORTED-BY-VALUE (unverified)': 'Carried over (by value)',
+               'RESTRICTION': 'Imposed', 'DERIVED-FROM-ESTIMATE': 'Derived', 'LAUNCH/NORMALISATION': 'Normalisation', 'MINTED': 'Computed',
+               'TYPED/SWITCH': 'Switch', 'UNCLASSIFIED': 'Not classified'}
+UNIT_LABEL = {'level ($bn, index) or ratio': 'Level or ratio', 'log level / log units': 'Log level', 'percent (pp or %/q)': 'Per cent',
+              'fraction (0.01 = 1 pp)': 'Fraction'}
+CHANGED = {'yes': 'yes', 'no': 'no', 'new': 'new'}
+GLOSS = os.path.join(ROOT, 'documentation', 'rdp', 'tools', 'glossary')
+
+
+def symbols():
+    """the symbol the paper's coefficient tables print for a parameter (documentation/rdp/tools/glossary/params_*.tsv, read-only)"""
+    G = {}
+    if os.path.isdir(GLOSS):
+        for fn in sorted(os.listdir(GLOSS)):
+            if fn.startswith('params_') and fn.endswith('.tsv'):
+                for line in open(os.path.join(GLOSS, fn), encoding='utf-8'):
+                    c = line.rstrip('\n').split('\t')
+                    if line.startswith('#') or len(c) < 3 or not c[1].strip():
+                        continue
+                    G[c[0].strip()] = c[1].strip()
+    return G
+
+
+def value(v):
+    """a parameter value at six significant digits (the model file carries up to seventeen)"""
+    try:
+        x = float(v)
+    except ValueError:
+        return tex(v)
+    t = '%.6g' % x
+    if 'e' in t:
+        m, e = t.split('e')
+        return r'$%s\times10^{%d}$' % (m, int(e))
+    return t.replace('-', '$-$')
+
+
 def build():
     sha, blocks, glossary, params = parse()
     neq = sum(len(b['eqs']) for b in blocks)
-    B = [HDR, '%% model %s; %d equations in %d blocks\n' % (sha, neq, len(blocks)),
-         'Each equation is printed in the model\'s own Dynare text, read from the compiled joint model (\\texttt{auspac/model/consumption\\_joint.mod}); '
-         'a name is the equation\'s left-hand variable, \\texttt{diff()} is the first difference, \\texttt{(-1)} a lag and \\texttt{(+1)} a lead '
-         '(leads appear only in the forward regimes\' variants). Residuals are the \\texttt{res\\_} exogenous: on history they carry what an equation does not explain, and in simulation they are zero unless a scenario sets them. A few identities and accumulation laws carry one as well (the statistical discrepancy of expenditure GDP among them), which reconciles them with the published accounts on history. '
-         'The block\'s economics are summarised before its equations; Sections~\\ref{sec:dd_supply}--\\ref{sec:dd_fiscal_monetary} discuss them.\n']
-    k = 0
     for b in blocks:
-        B.append('\n\\subsection*{%s (%d equations)}\n\\addcontentsline{toc}{subsection}{%s}\n' % (tex(b['name'].replace('_', ' ')).upper(), len(b['eqs']), tex(b['name'].replace('_', ' '))))
-        if b['prose']: B.append('{\\small %s}\n' % tex(b['prose']))
+        assert b['name'] in BLOCK_TITLE, 'make_dd_appendices: block %s has no title' % b['name']
+    B = [HDR, '%% model %s; %d equations in %d blocks\n' % (sha, neq, len(blocks)),
+         'Each equation is printed as it is written in the model code. A name in capitals is a variable and a name in lower case a parameter or '
+         'an expectation term; \\texttt{diff()} is the first difference, \\texttt{log()} the natural logarithm, \\texttt{(-1)} a lag and '
+         '\\texttt{(+1)} a lead (leads appear only in the forward-looking regimes). A variable whose name begins \\texttt{res\\_} is a residual: '
+         'on history it carries what the equation does not explain, and in a simulation it is zero unless a scenario sets it. A few identities '
+         'and accumulation equations also carry a residual (the statistical discrepancy of expenditure GDP among them), which reconciles them '
+         'with the published national accounts on history. Sections~\\ref{sec:dd_supply}--\\ref{sec:dd_fiscal_monetary} discuss the economics '
+         'of each block.\n']
+    k = 0
+    block_of = {}
+    for b in blocks:
+        title = BLOCK_TITLE[b['name']]
+        B.append('\n\\subsection*{%s (%d Equations)}\n\\addcontentsline{toc}{subsection}{%s}\n' % (title, len(b['eqs']), title))
         B.append('\\begin{flushleft}\\footnotesize\n')
         for name, eq in b['eqs']:
             k += 1
+            block_of.setdefault(name.split(' [')[0], title)
             tag = ' {\\itshape [%s]}' % name.split(' [')[1].rstrip(']') if ' [' in name else ''
             B.append('(B%d)%s~%s\\\\[2pt]\n' % (k, tag, code(eq)))
         B.append('\\end{flushleft}\n')
     C = [HDR, '%% model %s; %d variables\n' % (sha, len(glossary)),
-         '{\\footnotesize\n\\begin{longtable}{p{4.6cm}p{4.2cm}p{5.6cm}}\n\\caption{Variables of the model of record: unit class and defining equation}\\label{tab:dd_variables}\\\\\n\\toprule\n'
-         'Variable & Unit class & Defined by \\\\\n\\midrule\n\\endfirsthead\n\\toprule\nVariable & Unit class & Defined by \\\\\n\\midrule\n\\endhead\n']
+         '{\\footnotesize\n\\begin{longtable}{p{5.6cm}p{3.0cm}p{5.6cm}}\n\\caption{Variables: Unit Class and Block}\\label{tab:dd_variables}\\\\\n\\toprule\n'
+         'Variable & Unit class & Block of its equation \\\\\n\\midrule\n\\endfirsthead\n\\toprule\nVariable & Unit class & Block of its equation \\\\\n\\midrule\n\\endhead\n']
     for v, u, d in glossary:
-        C.append('%s & %s & %s \\\\\n' % (code(v), tex(u), tex(re.sub(r'\s*\(\.mod:\d+\)', '', d))))
+        assert u in UNIT_LABEL, 'make_dd_appendices: unit class %r has no label' % u
+        m = re.match(r'equation `([^`]+)`', d)
+        blk = block_of.get(m.group(1)) if m else None
+        assert blk, 'make_dd_appendices: variable %s: no block for %r' % (v, d)
+        C.append('%s & %s & %s \\\\\n' % (code(v), UNIT_LABEL[u], blk))
     C.append('\\bottomrule\n\\end{longtable}\n}\n')
+    S = symbols()
     D = [HDR, '%% model %s; %d parameters\n' % (sha, len(params)),
-         '{\\footnotesize\n\\begin{longtable}{p{5.2cm}p{2.6cm}p{4.4cm}p{1.6cm}}\n\\caption{Parameters of the model of record: value and provenance class}\\label{tab:dd_parameters}\\\\\n\\toprule\n'
-         'Parameter & Value & Provenance class & Data-dep. \\\\\n\\midrule\n\\endfirsthead\n\\toprule\nParameter & Value & Provenance class & Data-dep. \\\\\n\\midrule\n\\endhead\n']
+         '{\\footnotesize\n\\begin{longtable}{p{4.8cm}p{2.0cm}p{2.0cm}p{3.6cm}p{1.6cm}}\n\\caption{Parameters: Value and Basis}\\label{tab:dd_parameters}\\\\\n\\toprule\n'
+         'Parameter & Symbol & Value & Basis & Changed \\\\\n\\midrule\n\\endfirsthead\n\\toprule\nParameter & Symbol & Value & Basis & Changed \\\\\n\\midrule\n\\endhead\n']
     for name, val, cls, dd, ref in params:
-        D.append('%s & %s & %s & %s \\\\\n' % (code(name), tex(val), tex(cls), tex(dd)))
+        assert cls in CLASS_LABEL, 'make_dd_appendices: class %r has no label' % cls
+        assert dd in CHANGED, 'make_dd_appendices: change flag %r has no label' % dd
+        D.append('%s & %s & %s & %s & %s \\\\\n' % (code(name), ('$%s$' % S[name]) if name in S else '', value(val), CLASS_LABEL[cls], CHANGED[dd]))
     D.append('\\bottomrule\n\\end{longtable}\n}\n')
     return {'ddB_equations.tex': ''.join(B), 'ddC_variables.tex': ''.join(C), 'ddD_parameters.tex': ''.join(D)}, (neq, len(blocks), len(glossary), len(params), sha)
 

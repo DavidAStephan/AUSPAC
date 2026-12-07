@@ -1,4 +1,4 @@
-%% G_oos.tex — Appendix G: Forecast validation of the model of record (auspac/)
+%% G_oos.tex — Appendix G: Forecast validation of the model (auspac/)
 %% RE-TARGETED 2026-10-09 (row DB6.2 G, register §1.-770). Sources, every number a pointer: research/forecasting/forecast_evaluation_2026-10-01/REPORT.md
 %% (the dd pseudo-out-of-sample evaluation, register §1.-715..-717; its tables in results/*/RESULTS.md and results/COMPARISON.md) and
 %% research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/episodes/SUMMARY.md (DB4.3, register §1.-765; per-episode
@@ -9,232 +9,254 @@
 %% the re-run's failures, its wage-lag substitution and its 7 added pre-COVID origins are REPORT.md:42-58; the launch-anchoring reason is
 %% REPORT.md:63-66; the episodes ran on 8234b53d3a93 (episodes/SUMMARY.md:1); the launch trace and its 0.80 coefficient are
 %% evidence/db4/launch_trace.md (Summary, au_n_pac_L1 on AU_N_MKT). Every number below is on those October 2026 builds, not on 547db798bba7.
+%% Readability pass 2026-12-07: tier names (T0/T1/T2), PREREG section numbers, harness and file names cut from the text; the relaunch
+%% results moved from prose into Table tab:oos_relaunch, copied unrounded from results/rw_oos/RESULTS.md (HEADLINE, N = 43); no number changed.
+%% Referee pass 2026-12-07 (findings 103-106, 135, 138, 148): the appendix now leads with the evaluation of the present specification
+%% (Table tab:oos_relaunch, with the model's RMSE added from results/rw_oos/RESULTS.md 'RMSE model'), lists the three runs in Table tab:oos_runs,
+%% and compresses the two recursive runs on the October 2026 version into one subsection; 'the October version' is defined once, 'adoption
+%% threshold' is replaced. Every number below was in the previous text of this file or is in the file cited beside it.
 
 \section{Forecast Validation}
 \label{app:oos}
 
-The responses of Section~\ref{sec:properties} characterise the model's conditional dynamics
-and say nothing about forecast accuracy.  This appendix reports how an earlier version of the
-model performed as a forecaster, in two exercises: a pseudo-out-of-sample evaluation over the origins
-2010--2024, and four historical episodes replayed from that version with the episode's
-drivers imposed.  Both are reported with the result that is unfavourable to the model, and
-neither is a real-time record: the data are the final 2026Q2 vintage throughout, so the
-results are free of the revision penalty a genuine forecast record carries.  Both were run on
-the model of record as it stood in October 2026, before the industry layer's accounting, the
-deflators, the external accounts, the house-price law and the expectations of the backward
-regime were revised.  The recursive evaluation cannot be repeated on the specification this paper describes,
-for the reason given at the end of the next subsection, and the episodes have not been re-run; their results are
-evidence about that earlier version and about the design the two share, and every such result below carries that
-scope.  The evaluation's relaunch tier, which keeps the model's full-sample estimates, has been run on the
-present specification and is reported at the end of the next subsection.
+The baseline of Section~\ref{sec:properties} is a reference path from which scenarios are measured, and it is not offered as a forecast.
+This appendix asks how projections built in the same way at past dates compare with the outturns. It reports two exercises. The first is a
+pseudo-out-of-sample evaluation over forecast origins from 2010 to 2024. The second replays four historical episodes with the episode's
+drivers imposed. Neither is a real-time record. The data are the final vintage, from the June quarter 2026, throughout, so the results are
+free of the revision errors that a genuine forecast record contains.
 
-\subsection{The pseudo-out-of-sample evaluation}
+Both exercises were first run on the model as it stood in October 2026, which we call the October 2026 version. Since then we have revised
+the accounting of the industry sectors, the deflators, the external accounts, the house-price equation and the expectations of the
+backward-looking regime. Table~\ref{tab:oos_runs} lists the three runs of the evaluation. Only the first is on the specification described
+in this paper, and it keeps the model's full-sample estimates. The two recursive runs, which re-estimate the model at each origin, are on
+the October 2026 version, and the episodes have not been re-run.
+
+\begin{table}[htbp]\centering\small
+\caption{The Three Runs of the Out-of-sample Evaluation}
+\label{tab:oos_runs}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.2cm}p{3.9cm}p{4.3cm}p{2.6cm}@{}}
+\hline
+Run & Model & Estimates & Origins run \\
+\hline
+Present specification & The model of this paper & Full sample, at every origin; the baseline's calibration re-fitted at each origin & 43 of 43 headline; 53 of 58 \\[2pt]
+First recursive run & October 2026 version & Re-estimated on data to each origin & 25 of 43 headline \\[2pt]
+Recursive re-run & October 2026 version, with the momentum lags of the price and wage equations estimated with pandemic dummies & Re-estimated on data to each origin & 42 of 43 headline; 47 of 58 \\
+\hline
+\end{tabular}
+\par\smallskip\footnotesize Notes: The headline origins are the 43 whose eight-quarter outcome window avoids 2020 and 2021
+(2010:Q1--2017:Q4 and 2021:Q4--2024:Q2); the full set has 58 quarterly origins from 2010:Q1 to 2024:Q2.
+\end{table}
+% Counts: results/rw_oos/RESULTS.md ('Origins scored: 53 of 58 (headline 43 of 43)'); first run 25 of 43 and re-run 47 of 58 / 42 of 43 from the
+% previous text of this appendix (REPORT.md:42-58).
+
+\subsection{The Pseudo-out-of-sample Evaluation}
 \label{app:oos:evaluation}
 
-The exercise runs the forecasting mode exactly as production runs it (R0, the add-factored
-backward projection from the data-launched baseline; Appendix~\ref{app:solution:method}) at
-every origin from 2010Q1 to 2024Q2 and scores GDP year-ended growth, CPI year-ended inflation,
-the unemployment rate and the cash rate at horizons $h=1,2,4,8$ against the outturns and
-against three benchmarks re-fitted at each origin: no change, an AR with lag order chosen by
-BIC, and a small Bayesian VAR.  Three tiers differ in what is re-done at each origin: a fixed
-tier that re-launches today's model at the origin (the most look-ahead), a relaunch tier that
-also re-fits the baseline's steady-state scalars, and the \emph{recursive} tier, pre-registered
-as the headline, in which the whole pipeline --- the data bridge, every block re-estimated on
-data cut at the origin, the joint model rebuilt and gated --- runs in a scratch clone before
-the forecast.
-The recursive tier re-computes from the data to the origin everything the pipeline filters or
-estimates: the bridge's series, every trend and gap filter (the two-sided Hodrick--Prescott trend that
-defines the NAIRU is re-run on the unemployment rate to the origin, so the launch gap is an end-point
-estimate), the normalisations and launch shares, the drift rates and the blocks' own regressions.  At
-one origin, a run in which every later observation in the dated CSV input files was scaled by a constant
-gave a bit-identical build and forecast (workbook inputs and undated files were not perturbed).  The recursive tier does not re-compute the coefficients
-carried from the feature reference, which were estimated on that model's full sample, the shared
-belief core and the other frozen belief-companion coefficients, the 2021--22 input--output weights or
-the capital shares fixed at their 2025 values; these are held at their full-sample values at every
-origin.  Nor does it undo pre-processing done before the pipeline runs: the temporal disaggregation of
-annual mining investment on its annual benchmarks, the seasonal adjustment of world demand and the
-house-price splice.  The observations themselves are the final vintage.  The evaluation therefore
-measures accuracy with the estimation sample cut at each origin; it does not measure feasible
-real-time performance.
-Unemployment and the cash rate are scored launch-anchored (the observed value at
-the origin plus the model's forecast change) because, in the version evaluated, the model's
-unemployment rate was reconstituted from its labour-market identities and its cash rate carried a
-small deterministic wedge, so neither equalled the observed series at the origin; the raw levels are
-reported as secondaries and do not change the conclusions.
-The headline sample is the 43 origins whose eight-quarter outcome window does not touch 2020--21
-(2010Q1--2017Q4 and 2021Q4--2024Q2), and the pre-registration counts the headline complete when at
-least 39 of them run.
-Everything is pre-registered in \texttt{research/forecasting/forecast\_evaluation\_2026-10-01/PREREG.md}
-and reported in \texttt{REPORT.md} beside it.
+At every quarterly origin from 2010:Q1 to 2024:Q2, we project the model in the backward-looking regime with add-factors from a baseline
+that starts from the data at the origin (Appendix~\ref{app:solution:method}), exactly as the paper's baseline is built. We score
+projections of year-ended GDP growth, year-ended CPI inflation, the unemployment rate and the cash rate at horizons of one, two, four and
+eight quarters against the outturns. We compare them with three benchmarks re-estimated at each origin: no change (a random walk), an
+autoregression with its lag order chosen by the Bayesian information criterion (AR), and a small Bayesian VAR. The evaluation was
+designed, and its sample and the criteria for stating results fixed, before it was run. We test the difference in root mean squared error
+(RMSE) with the Diebold--Mariano test on squared errors, with a Newey--West estimate of the long-run variance using $h-1$ lags at horizon
+$h$ and the small-sample correction of Harvey, Leybourne and Newbold, two-sided at the 5 per cent level. We score unemployment and the
+cash rate as the observed value at the origin plus the model's projected change; scoring the levels directly does not change the
+conclusions. We set in advance that the headline would count as complete only if at least 39 of the 43 headline origins ran.
+% DM details: research/forecasting/forecast_evaluation_2026-10-01/tools/score.py:237-246 (dm_hln: d = e1^2 - e2^2; Bartlett weights, h-1 lags;
+% HLN factor sqrt((N+1-2h+h(h-1)/N)/N); p from t with N-1 df, two-sided).
 
-\paragraph{The headline, as pre-registered: incomplete, and not favourable.}
-Only 25 of the 43 headline origins could be run recursively, all of them before the pandemic
-(2010--2017).  At the seven earlier origins without a run the backward solver stalled.  At every
-post-pandemic origin the re-estimated pipeline failed to replicate its own history: at the first two
-narrowly, on the exchange-rate gap, and at the later ones with the backward solver stalling in the
-re-fit or the replication (at the one origin diagnosed, on the price-level chain), a defect taken up in
-the re-run below.  Under the
-pre-registered claim rules the exercise is therefore INCOMPLETE and the
-model \emph{may not be described as forecasting any of the four variables better than the AR
-benchmark}.  On the 25 origins that ran, the recursive forecast has a lower root-mean-square
-error than the AR benchmark in three of the 16 headline cells (significant at 5 per cent in one,
-Diebold--Mariano with the small-sample correction), and the AR benchmark is significantly better
-in eight; against no change the model is better in none of the 16 cells; against the Bayesian VAR in four.
-As a coverage check, the 18 headline origins without a recursive run (the 11 post-pandemic ones and
-seven earlier ones) were run on that version's full-sample estimates (launch at the origin, the
-baseline's scalars re-fitted there); all 18 pass their walls.  The
-resulting 43-origin \emph{composite} is a coverage statement, not the pre-registered test, because those
-origins carry the look-ahead the recursive tier removes: on it the model has a lower RMSE than the AR in
-six of 16 cells (two significant) and is significantly worse in eight; on the 11 post-pandemic origins alone it
-is lower in nine of 16 but significantly so in only one.  In this first run, then, the forecasts at the
-post-pandemic origins rest on full-sample estimates, not on estimates cut at the origin.
-Unemployment is the weakest variable (RMSE 3.3 to 7.5 times the AR's at every horizon), and most
-of its error at short horizons is a systematic launch dive: the forecast falls about 0.6
-percentage points in the first quarter and 1.2 by the second while the outturn is unchanged.
-GDP growth is 1.5 to 4.6 times worse than the AR at every horizon; CPI inflation is close to the
-AR (ratios 1.09 to 1.40, none significant); the cash rate beats the AR at $h\geq2$ but loses to
-no change at every horizon.  The feature reference gave the same answer on its own evaluations
-(none of six valid cells against the random walk); this evaluation is the larger, quarterly,
-recursively re-estimated test of it.
+\paragraph{The present specification.}
+The variant that runs on the present specification restarts the model from the data at each origin and re-fits the baseline's
+calibration there, but every parameter is estimated on the full sample. It therefore gives an upper bound on the accuracy of a recursive
+projection rather than a measure of it. It runs at 53 of the 58 origins and at all 43 headline origins. The five failures (2018:Q4,
+2019:Q2, 2019:Q3, 2020:Q1 and 2020:Q2) are starting quarters at which the residual component of demand is not positive in the data, so
+that the baseline cannot be built there. The same condition prevents the pandemic episode below from being run; for the October 2026
+version it held at the starting quarters from 2019:Q2 to 2020:Q1. Table~\ref{tab:oos_relaunch} gives the results.
+% Failures: register 1.-1244, 2026-12-06 bullet ("all the disclosed class C of A2 (AU_REST_DEM <= 0 at launch in the data): 2018Q4, 2019Q2, 2019Q3,
+% 2020Q1 and 2020Q2"); October set: episodes/SUMMARY.md 'Pandemic' (launches 2019Q2-2020Q1).
 
-\paragraph{The headline re-run on a revised model: complete coverage.}
-The post-pandemic failure was traced to two lags fitted through
-the pandemic quarters --- the price host's (2.23 on a sample ending 2022Q2, an explosive value with an
-implausibly small standard error) and the wage equation's --- and both were then estimated with one free dummy per
-quarter of 2020Q1--2021Q4, the device the employment host already used.  The recursive pipeline then runs
-at 47 of the 58 origins and at 42 of the 43 headline origins.  The 11 origins that fail are 2019Q2--2021Q4,
-which fail at the re-fitting stage of the pipeline; the one headline origin among them is 2021Q4.  Each origin's forecast
-comes from its own pipeline, re-estimated on data to that origin, so these failures remove those origins
-and change no forecast scored at another.  One carried value does stand in for an estimate: on samples
-ending 2022Q1--2024Q2 the wage lag's estimate without the pandemic quarters falls just short of the
-adoption threshold, so those origins forecast with the value carried from the feature reference, not
-with the value the model adopts on the full sample.  The re-run meets the pre-registered coverage rule,
-but it is not the pre-registered test itself: the pre-registration allows a fix to the evaluation
-harness followed by a re-run of the whole tier, not a change to the model's estimation after results
-exist, so the re-run applies the pre-registered scorer, benchmarks and claim rules to a revised model.
-With those unchanged, the recursive forecast has a lower RMSE than the
-AR benchmark in six of the 16 headline cells (three significant) and the AR is significantly better in nine;
-against no change the model is better in eight of 16 (no change significantly better in seven); against the
-Bayesian VAR in six.  Only the cash rate may be described as forecast better than the AR (ratios 0.54 to
-0.72 at $h \geq 2$, significant), and it is also lower than no change at every horizon though not
-significantly.  Unemployment remains the weakest variable (2.9 to 4.0 times the AR), and GDP growth is
-1.5 to 3.5 times worse.  This is not a same-sample comparison with the paragraph above: the 42 origins
-add ten of the 11 post-pandemic headline origins (all but 2021Q4) and seven earlier ones to the 25, and the model changed in
-between.  Neither run includes a recursive launch at the origins of 2019Q2--2021Q4, so neither shows how
-the model would have forecast when re-estimated and launched during the pandemic or at the start of
-the inflation surge in 2021.
-
-\paragraph{The specification described here: the relaunch tier only.}
-The recursive tier cannot be run on the present specification.  Estimated on data ending at origins from
-2010Q1 to 2022Q2, the policy rule's long-run response of the cash rate to inflation lies between 0.43 and 0.80,
-below one, and the estimation pipeline stops there, as it is built to for a rule that violates the Taylor principle;
-on the full sample to 2026Q2 the response is 1.02.  The model's own rule therefore satisfies the Taylor principle only
-on the latest data, which is itself evidence on how stable that estimate is.  With that check switched off in a
-scratch copy, the pipeline stops at the next estimate that fails its adoption test (the hours-per-worker slope on the
-output gap, $t = 1.47$ on data ending 2022Q2).  The pre-registered relaunch tier does run.  It keeps every estimate of
-the model of record and, at each origin, launches from the data to that origin with the launch calibration re-fitted
-there, so it carries look-ahead in every parameter and bounds the accuracy of a recursive forecast from above rather
-than measuring it.  It runs at 53 of the 58 origins and at all 43 headline origins; the five that fail (2018Q4,
-2019Q2, 2019Q3, 2020Q1 and 2020Q2) are launch quarters at which a residual demand item is not positive in the data,
-the limitation disclosed above.  Against the AR benchmark the model has a lower RMSE in eight of the 16 headline
-cells, three of them significantly (the cash rate at two, four and eight quarters, ratios 0.49 to 0.64), and the AR
-is significantly better in four, all of them unemployment (ratios 3.5 to 4.8).  GDP growth (ratios 0.74 to 1.13) and
-CPI inflation (0.81 to 1.16) are not significantly different from the AR at any horizon.  Against no change the model
-is better in nine cells, none significantly, and against the Bayesian VAR in eight, two significantly; each benchmark
-is significantly better in the four unemployment cells.  On the October version the same tier's GDP ratios to the AR
-were 2.1 to 3.0 at one to four quarters, so the revisions since have removed most of the GDP error, and not the
-unemployment error.  The control that ties the evaluation to the forecast of record fails its pre-registered
-tolerance and is reported as failed: at the 2026Q2 origin the forecast differs from the record by a relative
-$1.1\times10^{-6}$, because the re-fitted launch calibration matches the record's only to the re-fit's convergence
-tolerance.
+Against the AR benchmark, the model's RMSE is lower in eight of the 16 headline cells. Three of these are significant: the cash rate at
+two, four and eight quarters, with ratios of 0.49 to 0.64. The AR is significantly better in four cells, all of them for unemployment,
+with ratios of 3.5 to 4.8. For GDP growth (ratios of 0.74 to 1.13) and CPI inflation (0.81 to 1.16) the model is not significantly
+different from the AR at any horizon. Against no change the model is better in nine cells, none significantly, and against the Bayesian
+VAR in eight, two of them significantly. Every benchmark is significantly better for unemployment at every horizon. In the October 2026
+version the same variant's GDP ratios to the AR were 2.1 to 3.0 at one to four quarters, so the revisions since then have removed most of
+the GDP error but not the unemployment error.
 % research/forecasting/forecast_evaluation_2026-10-01/results/rw_oos/RESULTS.md (score.py --runset rw_oos --tiers T1, UNCHANGED; runs/rw_oos/T1/,
 % joint f6c35d675e6f, 2026-12-06): headline N 43; AR ratios GDP_YE 1.074/1.128/1.061/0.736, CPI_YE 0.857/0.828/0.807/1.160,
 % U 4.068/4.543/4.799/3.549 (p <= 0.012), CASH 0.974/0.555/0.492/0.635 (p 0.888/0.013/0.002/0.024); cell counts: AR 8 better (3 sig) / 4 sig worse,
 % RW 9 (0) / 4, BVAR 8 (2) / 4. October T1 (results/COMPARISON.md, N 40): GDP_YE 2.347/3.013/2.132/1.054.
-% T2 cannot run: register 1.-1244 (2026-12-06 bullet): R387 at pi_r/(1-rho) 0.4252 (2010Q1), 0.4973 (2015Q1), 0.7795 (2017Q4), 0.7965 (2022Q2);
-% scratch probe runs/rw_oos_probe/T2/2022Q2 (supply ROW SP.C1, +0.0758, t 1.47). C1 (T1 2026Q2): check_c1.py max rel diff 1.065e-06 at 2028Q1 AU_U_GAP;
+
+The projection from the 2026:Q2 origin should reproduce the paper's baseline to within a relative difference of $10^{-9}$, and it fails
+that check: the two differ by a relative $1.1\times10^{-6}$, because the re-fitted calibration matches the baseline's only to the
+convergence tolerance of the re-fit.
+% C1 (T1 2026Q2): tools/check_c1.py (|diff| <= 1e-9*max(1,|x|), :5 and :22), max rel diff 1.065e-06 at 2028Q1 AU_U_GAP;
 % re-fit YUP -0.0122993065 vs record -0.0122992540. The T2 C1 also fails (the A2 reference-year rule against row IS1's; register 1.-1244).
 
-\paragraph{The launch dive, traced on the same version.}
-A decomposition of that version's no-shock projection at five historical launches attributes the first
-quarters' unemployment move to the employment host's momentum term --- whose coefficient in that version
-was 0.8 on the launch quarter's observed growth of market employment --- compounded by the output-growth
-leg and the belief expectation, while the error correction towards the employment target pulls the other
-way at four of the five launches and the launch add-factor is an order of magnitude smaller.  The trace
-decomposes that version's host, which chose market employment.  The host of
-Section~\ref{sec:dd_labour_employment} chooses market total hours with a smaller momentum coefficient
-(equation~\eqref{eq:dd_labour_host}), and its launch swing has not been decomposed in the same way, so the
-trace does not size the present launch swing.  The employment target starts at its launch level, and the
-no-shock projection's launch swing is a disclosed property (disclosure~6) that scenarios, published as
-deviations, do not carry.
+% Table values: results/rw_oos/RESULTS.md, HEADLINE (ex-COVID) sample N = 43, columns 'RMSE model', 'AR ratio (p)', 'RW ratio (p)', 'BVAR ratio (p)';
+% * marks p < 0.05 in that file.
+\begin{table}[htbp]\centering\small
+\caption{Forecast Accuracy with Full-sample Estimates, Present Specification}
+\label{tab:oos_relaunch}
+\begin{tabular}{llrrrr}
+\hline
+ & & Model RMSE & \multicolumn{3}{c}{Ratio to the benchmark's RMSE} \\
+Variable & Horizon (quarters) & (pp) & AR & No change & Bayesian VAR \\
+\hline
+GDP growth (y/y)    & 1 & 0.455 & 1.074 & 1.111 & 1.056 \\
+                    & 2 & 0.739 & 1.128 & 1.131 & 1.169 \\
+                    & 4 & 1.225 & 1.061 & 0.955 & 1.368 \\
+                    & 8 & 0.874 & 0.736 & 0.593 & 1.335 \\
+CPI inflation (y/y) & 1 & 0.429 & 0.857 & 0.906 & 0.837 \\
+                    & 2 & 0.743 & 0.828 & 0.880 & 0.824 \\
+                    & 4 & 1.164 & 0.807 & 0.787 & 0.785 \\
+                    & 8 & 1.078 & 1.160 & 0.622 & 0.884 \\
+Unemployment rate   & 1 & 0.674 & 4.068* & 4.069* & 4.007* \\
+                    & 2 & 1.092 & 4.543* & 4.457* & 3.936* \\
+                    & 4 & 1.666 & 4.799* & 4.649* & 3.466* \\
+                    & 8 & 1.590 & 3.549* & 3.123* & 2.292* \\
+Cash rate           & 1 & 0.262 & 0.974 & 0.774 & 0.870 \\
+                    & 2 & 0.356 & 0.555* & 0.571 & 0.542* \\
+                    & 4 & 0.695 & 0.492* & 0.645 & 0.511* \\
+                    & 8 & 1.510 & 0.635* & 1.022 & 0.685 \\
+\hline
+\end{tabular}
+\par\smallskip\footnotesize Notes: Root mean squared errors of the model in percentage points, and ratios of the model's RMSE to the
+benchmark's, over the 43 headline origins (2010:Q1--2017:Q4 and 2021:Q4--2024:Q2); a ratio below one means the model is more accurate. The
+benchmark's RMSE is the model's divided by the ratio. The model keeps its full-sample estimates and restarts from the data at each origin.
+* denotes a difference significant at the 5 per cent level (Diebold--Mariano test on squared errors with the small-sample correction).
+\end{table}
 
-\subsection{Four episodes, replayed}
+\paragraph{Why the recursive evaluation cannot be run on the present specification.}
+The evaluation we set as the headline in advance is fully recursive, and it cannot be run on the present specification. Estimated on
+data ending at origins from 2010:Q1 to 2022:Q2, the policy rule's long-run response of the cash rate to inflation lies between 0.43 and
+0.80, below one. Our estimation procedure does not accept a rule that violates the Taylor principle, so the model cannot be built on those
+samples. On the full sample to 2026:Q2 the response is 1.02. The model's estimated rule therefore satisfies the Taylor principle only on
+the latest data, which is itself evidence on how stable that estimate is. Without that requirement the estimation stops at the next
+estimate that is not significant at the level we require to adopt it: the slope of hours per worker on the output gap, with $t = 1.47$
+on data ending in 2022:Q2.
+% T2 cannot run: register 1.-1244 (2026-12-06 bullet): R387 at pi_r/(1-rho) 0.4252 (2010Q1), 0.4973 (2015Q1), 0.7795 (2017Q4), 0.7965 (2022Q2);
+% scratch probe runs/rw_oos_probe/T2/2022Q2 (supply ROW SP.C1, +0.0758, t 1.47).
+
+\paragraph{The recursive runs on the October 2026 version.}
+The recursive variant re-estimates every block on data cut at the origin, rebuilds the model and checks it, and only then projects. It
+re-computes from the data to the origin everything that the model filters or estimates: the constructed series, every trend and gap
+filter, the normalisations and starting shares, the drift rates and the regressions of every block. The two-sided Hodrick--Prescott trend
+that defines the NAIRU, for example, is re-run on the unemployment rate to the origin, so the starting unemployment gap is an end-point
+estimate. As a check that no later data leak in, at one origin we scaled every later observation in the dated input files by a constant;
+the model and the projection were unchanged to the last digit (inputs held in workbooks or without dates were not perturbed). Some inputs
+are held fixed: the coefficients carried over from the earlier version of the model, which were estimated on that model's full sample, the
+core equations and other fixed coefficients of the belief VAR, the 2021--22 input--output weights and the capital shares fixed at their
+2025 values. Nor does the recursive variant undo processing done before estimation: the temporal disaggregation of annual mining
+investment, the seasonal adjustment of world demand and the house-price splice (Appendix~\ref{app:data}). The evaluation therefore
+measures accuracy with the estimation sample cut at each origin, not the accuracy that could have been achieved in real time.
+
+The first recursive run was incomplete and not favourable. Only 25 of the 43 headline origins ran, all of them before the pandemic. At
+seven earlier origins the solver stalled, and at every post-pandemic origin the re-estimated model failed to reproduce its own history.
+By the criteria set in advance the exercise is incomplete, and the model may not be described as forecasting any of the four variables
+better than the AR benchmark. On the 25 origins that ran, the model's RMSE is lower than the AR's in three of the 16 headline cells
+(significantly so in one), and the AR is significantly better in eight. The model beats no change in none of the 16 cells, and beats the
+Bayesian VAR in four. Unemployment is the weakest variable, with an RMSE 3.3 to 7.5 times the AR's at every horizon, and most of its
+short-horizon error is a systematic fall at the start of the projection: the projection drops about 0.6 percentage points in the first
+quarter and 1.2 points by the second, while the outturn is unchanged. GDP growth is 1.5 to 4.6 times worse than the AR, CPI inflation is
+close to it (ratios of 1.1 to 1.4, none significant), and the cash rate beats the AR from two quarters ahead but loses to no change at
+every horizon. Running the 18 missing headline origins with full-sample estimates gives a composite in which the model's RMSE is lower than
+the AR's in six of 16 cells (two significantly) and significantly higher in eight; that composite is a statement about coverage, not the
+test we set out. The earlier version of the model gave the same answer on its own, smaller evaluations, with none of six valid cells
+better than the random walk.
+
+We traced the post-pandemic failures to the coefficients on the lagged dependent variable (the momentum lags) of the price and wage
+equations, estimated through the pandemic quarters. That of the price equation was 2.23 on a sample ending in 2022:Q2, an explosive value
+with an implausibly small standard error. We then estimated both with one free dummy for each quarter from 2020:Q1 to 2021:Q4, as the
+employment equation already was. The recursive evaluation then runs at 47 of the 58 origins and at 42 of the 43 headline origins; the 11
+failures are the origins from 2019:Q2 to 2021:Q4, which fail when the model is re-fitted. On samples ending between 2022:Q1 and 2024:Q2
+the estimate of the wage lag without the pandemic quarters falls just short of the significance level at which we adopt an estimate, so
+those origins use the value carried over from the earlier version of the model. This re-run is not the test we set out in advance,
+because the model's estimation was changed after results were known. In the re-run the model's RMSE is lower than the AR's in six of the 16 headline
+cells (three significantly), and the AR is significantly better in nine. Against no change the model is better in eight of 16 cells, and
+no change is significantly better in seven; against the Bayesian VAR the model is better in six. Only the cash rate is forecast better
+than by the AR, with significant ratios of 0.54 to 0.72 from two quarters ahead. Unemployment remains the weakest variable, at 2.9 to 4.0
+times the AR's RMSE, and GDP growth is 1.5 to 3.5 times worse. Neither recursive run includes a projection from the origins of 2019:Q2 to
+2021:Q4, so neither shows how the model would have performed had it been re-estimated during the pandemic or at the start of the inflation
+surge in 2021.
+
+\paragraph{The initial fall in unemployment.}
+We decomposed the October 2026 version's baseline projection at five historical starting points. The fall in unemployment in the first
+quarters comes from the momentum term of that version's employment equation, whose coefficient was 0.8 on the latest quarter's observed
+growth of market employment, reinforced by the output-growth term and the belief-VAR expectation. The error correction towards the
+employment target pulls the other way at four of the five starting points, and the add-factor at the start is an order of magnitude
+smaller. That version's equation determined market employment. The equation in Section~\ref{sec:dd_labour_employment} determines total
+market hours with a smaller momentum coefficient (equation~\eqref{eq:dd_labour_host}), and we have not decomposed its initial movement in
+the same way, so this analysis does not tell us the size of the present one. The employment target starts at its latest level, and
+scenarios, which are reported as deviations from the baseline, remove the initial movement to first order.
+
+\subsection{Four Historical Episodes}
 \label{app:oos:episodes}
 
-A different question is whether the model, given the drivers of an episode, reproduces its
-shape.  Four episodes were set up on the October 2026 version launched at the origin --- the mining
-boom (2003Q4, forty quarters), the global financial crisis (2008Q2, twelve), the mining unwind
-(2012Q2, twenty) and the pandemic (2019Q4) --- each to be run twice: conditioned on the outturn paths
-of the episode's drivers (commodity prices and world demand for the mining episodes; the eight
-foreign and fiscal drivers for the crisis) and unconditional, with the policy rule on and the
-exchange rate endogenous.  Three episodes give that comparison; the pandemic launch could not be
-built, because the residual component of demand is negative in the data at launches from 2019Q2 to
-2020Q1.  These are in-sample replications, not forecasts: that version's
-estimates were fitted on data to 2026Q2.  The mining-investment equation, among others, has been
-re-specified since, so the two mining episodes describe the earlier equation and are design history
-for the present one.  Table~\ref{tab:oos_episodes} gives the root-mean-square
-errors against the no-change benchmark; the per-episode tables with the AR and Bayesian-VAR
-benchmarks, the biases and the sign counts are in \texttt{evidence/db4/episodes/SUMMARY.md}
-under the deployment-blockers programme folder.
+A different question is whether the model, given the drivers of an episode, reproduces its shape. We set up four episodes on the October
+2026 version, each starting at its origin: the mining boom (from 2003:Q4, over 40 quarters), the global financial crisis (2008:Q2, 12
+quarters), the unwinding of the mining boom (2012:Q2, 20 quarters) and the pandemic (2019:Q4). Each was to be run twice: conditioned on
+the actual paths of the episode's drivers (commodity prices and world demand for the mining episodes, and eight foreign and fiscal drivers
+for the financial crisis), and unconditionally. In both cases the policy rule operates and the exchange rate is endogenous. Three episodes
+give that comparison. The pandemic episode could not be run, because the residual component of demand is negative in the data for
+starting points from 2019:Q2 to 2020:Q1.
+
+These are in-sample replications, not forecasts, since the October 2026 version's estimates were fitted on data to 2026:Q2. The mining
+investment equation, among others, has been re-specified since, so the two mining episodes describe the earlier equation.
+Table~\ref{tab:oos_episodes} gives the RMSEs against the no-change benchmark.
 
 \begin{table}[htbp]\centering\small
-\caption{Episode replications on the October 2026 version of the model: RMSE, conditioned on the episode's drivers and
-unconditional, against the no-change benchmark (percentage points, or per cent for the volume series)}
+\caption{Episode Replications, October 2026 Version of the Model}
 \label{tab:oos_episodes}
-\begin{tabular}{llrrrr}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{2.6cm}p{3.2cm}rrrp{4.2cm}@{}}
 \hline
 Episode (origin, horizon) & Variable & Conditioned & Unconditional & No change & Reading \\
 \hline
 Mining unwind (2012Q2, 20) & GDP growth (y/y) & 1.41 & 1.40 & 1.84 & direction and size reproduced \\
- & CPI inflation (y/y) & 0.69 & 1.21 & 0.94 & beats every benchmark \\
- & Mining investment (\% from launch) & 22.5 & 28.1 & 54.1 & the decline reproduced \\
- & Nominal effective rate (pp from launch) & 6.5 & 7.6 & 17.1 & the depreciation reproduced \\
+ & CPI inflation (y/y) & 0.69 & 1.21 & 0.94 & conditioned run beats no change; unconditional does not \\
+ & Mining investment (\% from origin) & 22.5 & 28.1 & 54.1 & the decline reproduced \\
+ & Nominal effective rate (\% from origin) & 6.5 & 7.6 & 17.1 & the depreciation reproduced \\
 Mining boom (2003Q4, 40) & GDP growth (y/y) & 1.76 & 1.51 & 1.42 & no better than no change \\
- & Mining investment (\% from launch) & 72.4 & 115.4 & 101.0 & the surge under-predicted (bias $-62$); unconditional, it falls \\
- & Nominal effective rate (pp from launch) & 8.9 & 25.7 & 12.5 & the AUD appreciates too little (bias $+3.6$) \\
- & Non-mining market output (\%) & 2.5 & 5.1 & 17.2 & tracks \\
-GFC (2008Q2, 12; eight drivers) & Unemployment rate & 0.35 & 0.75 & 0.99 & the model's strength (bias $-0.03$) \\
+ & Mining investment (\% from origin) & 72.4 & 115.4 & 101.0 & the surge under-predicted; unconditional, it falls \\
+ & Nominal effective rate (\% from origin) & 8.9 & 25.7 & 12.5 & the AUD appreciates too little \\
+ & Non-mining market output (\% from origin) & 2.5 & 5.1 & 17.2 & conditioned error a seventh of no change's \\
+GFC (2008Q2, 12; eight drivers) & Unemployment rate & 0.35 & 0.75 & 0.99 & the model's strength \\
  & GDP growth (y/y) & 2.82 & 1.61 & 0.90 & over-predicted; conditioning worsens the fit; cause not isolated \\
- & Cash rate & 3.45 & 3.38 & 3.08 & the rule stays about 3\,pp above the cuts \\
-Pandemic (2019Q4) & --- & \multicolumn{4}{l}{not run: the residual demand component is negative in the data at 2019Q2--2020Q1 launches} \\
+ & Cash rate & 3.45 & 3.38 & 3.08 & the rule's rate on average about 3\,pp above the actual \\
+Pandemic (2019Q4) & --- & \multicolumn{4}{p{9cm}}{not run: the residual demand component is negative in the data at 2019Q2--2020Q1 origins} \\
 \hline
 \end{tabular}
-\par\smallskip\footnotesize A ten-leg GFC run that also imposed the cash rate and the exchange rate missed those two legs after the
-conditioning loop's iteration cap and is reported as indicative in the evidence file, not here.
+\par\smallskip\footnotesize Notes: Root mean squared errors, in percentage points for GDP growth, CPI inflation, the unemployment rate and
+the cash rate, and in per cent of the origin level for mining investment, the nominal effective exchange rate and non-mining market output.
+Conditioned runs impose the actual paths of the episode's drivers; unconditional runs do not. A financial crisis run that also imposed the
+cash rate and the exchange rate (ten drivers in all) missed those two paths when the conditioning procedure reached its iteration limit,
+and is not reported.
 \end{table}
+% research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/episodes/SUMMARY.md: RMSE columns as above; the NEER row is
+% AU_E_L 'log level x100: pp change from launch', i.e. a per cent change (referee finding 105). 'Bias' numbers removed from the Reading column
+% (not tabulated, sign convention not stated in the paper). GFC cash rate: conditioned bias +3.24 (model less outturn: the no-change rows'
+% biases fix the sign). Non-mining output: 2.45 against 17.17 = 0.14 [computed]. CPI unwind: conditioned 0.69 < no change 0.94 < unconditional 1.21.
 
-\subsection{What the validation evidence supports}
+\subsection{What the Validation Evidence Supports}
 \label{app:oos:reading}
 
-Read together, the two exercises, both on the October 2026 version, support a narrow claim and
-refute a broad one.  The narrow
-claim is that that version, given the right drivers, reproduces the direction and much of the size
-of a terms-of-trade unwind and the exchange rate's path through it, and tracks unemployment through
-the financial crisis; in the same crisis run, conditioning on the drivers makes the GDP-growth fit
-worse than the unconditional run, the cause of the GDP miss is not isolated, and the policy rate stays
-well above the cuts.  The broad claim the exercises refute is that the model is an unconditional
-forecasting device: on the pre-registered recursive test as first run it beats no change in none of the
-headline cells, in the re-run on the revised model only the cash rate is forecast better than the AR
-benchmark, its unemployment forecast dives at launch, and before the two pandemic lags were
-estimated with quarterly dummies it could not be re-estimated recursively at any post-pandemic
-origin.  Two mechanisms in the episodes are
-the same two the comparator exhibits flagged at the time: the commodity-price-to-exchange-rate channel was too
-weak (the boom's appreciation under-predicted) and the
-mining-investment response to commodity prices too small, both recorded then as open design
-questions.  Both belong to the earlier mining specification, which had no stock adjustment, read the
-world rather than the Australian-dollar commodity price and ran at a different speed, so they describe
-that specification and not the host of Section~\ref{sec:dd_investment}.  Nor is the present model's
-long-run real appreciation after a permanent commodity shock a like-for-like test of the boom's
-nominal exchange-rate path.  The feature reference's own two evaluations,
-frozen under \texttt{archive/forecast/}, reached the same verdict on their smaller samples and are
-not re-run.
+Taken together, the two exercises support a narrow claim and refute a broad one. The narrow claim is that the October 2026 version, given
+the right drivers, reproduces the direction and much of the size of a terms-of-trade unwind and the path of the exchange rate through it,
+and tracks unemployment through the global financial crisis. In the same crisis run, conditioning on the drivers makes the fit for GDP
+growth worse than in the unconditional run, we have not isolated the cause of the GDP miss, and the policy rate stays well above the actual
+cuts.
+
+The broad claim the exercises refute is that the model is a good unconditional forecasting device. On the present specification, with
+full-sample estimates, the cash rate is the only variable projected significantly better than by the AR, GDP growth and inflation are not
+significantly different from it, and the unemployment projection is significantly worse than every benchmark. In the recursive runs on
+the October 2026 version the model beat no change in none of the headline cells as first run, and only the cash rate was projected better
+than by the AR in the re-run.
+
+Two weaknesses in the episodes are the same two found when the model's responses were compared with those of other models at the time:
+the channel from commodity prices to the exchange rate was too weak, so the appreciation during the boom is under-predicted, and the
+response of mining investment to commodity prices was too small. Both belong to the earlier mining specification, which had no stock
+adjustment, used the world rather than the Australian dollar commodity price and adjusted at a different speed. They describe that
+specification, not the equation in Section~\ref{sec:dd_investment}. Nor is the present model's long-run real appreciation after a
+permanent commodity price shock a like-for-like test of the nominal exchange rate's path during the boom.

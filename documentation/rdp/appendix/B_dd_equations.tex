@@ -1,8 +1,14 @@
 %% B_dd_equations.tex -- row DB6.2 (register §1.-777): HAND-OWNED WRAPPER; the body is generated (make_dd_appendices.py, Check DD-APP)
-\section{Equations of the Model of Record}
+%% Referee pass 2026-12-08: block titles in Title Case, the block summaries (internal prose) dropped in favour of the body's sections.
+\section{Equations}
 \label{app:equations}
 
 \noindent
-This appendix lists every equation of the model of record by block, generated from the compiled joint model, so it cannot drift from what is solved. The feature reference's equation listing, in closed mathematical form, is kept with the archived model (Appendix~\ref{app:ref_equations}).
+This appendix lists every equation of AUSPAC, grouped by block, as it is written in the model code that is solved. Equations are
+numbered B1, B2 and so on. Because the listing uses the names in the code rather than the notation of the body, Appendix~\ref{app:variables}
+gives the unit and block of each variable and Appendix~\ref{app:parameters} the value and basis of each parameter. Two kinds of term in the
+listing have no counterpart in the body's notation. A name beginning \texttt{pe\_} or \texttt{pac\_expectation} is a PAC expectation, the
+weighted sum of belief-VAR states described in Section~\ref{sec:rw_pac}, and a parameter beginning \texttt{h\_pac} is one of its weights; a parameter whose name ends in \texttt{\_on} is a switch, equal to one
+when its term is active and zero when it is not. An equation marked \emph{[long-run]} is the form used to compute the model's long run.
 
 \input{appendix/gen/ddB_equations}

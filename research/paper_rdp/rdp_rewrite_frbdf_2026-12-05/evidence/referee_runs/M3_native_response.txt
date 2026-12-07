@@ -1,0 +1,42 @@
+REF M3 -- eps_i (100 bp) in MCE, m=1 hand recursion vs native order-m expectation RESPONSE fed as a fixed-point residual | joint f6c35d675e6f | MT 100 | run 2026-12-08 07:09:17
+
+set-up + no-shock + eps_i: 178 s | relres no-shock 5.0e-15 eps_i 1.3e-14
+CONTROL 1: max|GDP response - class_table_paths.csv (eps_i, gdp_pct, MCE)| Q1-80 = 2.183e-04 : true
+CONTROL 2 (index): max|probe hand recursion on the solved target - solved PE_MCE_| on the no-shock path, per host: [1.77e-05 4.77e-05 0.000512 0.000107 3.9e-05 0.000223] at Q [100 100 100 100 100 100]
+CONTROL 2b (index, RESPONSE): max|response of the probe hand recursion - response of the solved PE_MCE_| on eps_i, per host, Q1-80: [3.36e-07 1.31e-06 6.4e-07 4.56e-09 2.51e-09 4.74e-07] | Q1-100: [6.49e-06 3.61e-06 5.08e-06 1.76e-07 4.72e-06 1.98e-06]
+iter 1: max|change in fed residual| 4.716e-04
+  the IRF wedge at iteration 1 (native minus hand RESPONSE of the expectation term, fraction per quarter), max over Q1-100 and Q1/2/4/8/20:
+    consumption   max 1.655e-04 | [2.1e-05 -6.2e-05 -0.00012 -5.3e-05 4.9e-06] | max|hand response| 4.315e-04
+    mining        max 9.544e-06 | [-9.5e-06 -9.2e-06 -7.9e-06 -4.6e-06 -3.5e-07] | max|hand response| 1.732e-04
+    business_inv  max 4.716e-04 | [0.00045 0.00046 5e-05 -0.00039 -0.00034] | max|hand response| 1.133e-03
+    dwelling      max 1.892e-04 | [-9.8e-05 -0.00014 -0.00018 -0.00016 2.6e-05] | max|hand response| 1.020e-03
+    employment    max 1.571e-04 | [0.00016 6.8e-05 -7.9e-05 -0.00015 -3.5e-05] | max|hand response| 7.690e-04
+    prices        max 1.679e-04 | [-0.00012 -0.00014 -0.00017 -0.00011 1.1e-05] | max|hand response| 1.436e-04
+iter 2: max|change in fed residual| 3.630e-05
+iter 3: max|change in fed residual| 1.354e-05
+iter 4: max|change in fed residual| 2.023e-06
+iter 5: max|change in fed residual| 2.935e-07
+iter 6: max|change in fed residual| 5.966e-08
+
+RESPONSES to eps_i (MCE), deviations from the no-shock path | A = model of record (m=1 recursion), B = native order-m expectation response fed (fixed point)
+leg                            A peak @Q            B peak @Q            B - A at A's peak quarter | max|B-A| Q1-W
+GDP %                            -0.3533 @Q8          -0.3624 @Q8          -0.0090 | 0.0244
+unemployment rate pp             +0.2261 @Q5          +0.2502 @Q6          +0.0150 | 0.0396
+CPI year-ended pp                -0.2049 @Q9          -0.2955 @Q8          -0.0831 | 0.0935
+
+Q           GDP A      GDP B |        U A        U B |    CPIyy A    CPIyy B
+Q1        -0.0383    -0.0324 |    +0.0466    +0.0341 |    -0.0179    -0.0250
+Q2        -0.1009    -0.0897 |    +0.1096    +0.0904 |    -0.0447    -0.0653
+Q3        -0.1763    -0.1670 |    +0.1675    +0.1536 |    -0.0791    -0.1183
+Q4        -0.2473    -0.2424 |    +0.2082    +0.2076 |    -0.1208    -0.1821
+Q5        -0.3024    -0.3022 |    +0.2261    +0.2411 |    -0.1506    -0.2289
+Q6        -0.3373    -0.3410 |    +0.2221    +0.2502 |    -0.1754    -0.2646
+Q8        -0.3533    -0.3624 |    +0.1705    +0.2101 |    -0.2042    -0.2955
+Q10       -0.3269    -0.3397 |    +0.1041    +0.1394 |    -0.1965    -0.2666
+Q12       -0.2876    -0.3041 |    +0.0541    +0.0800 |    -0.1589    -0.1953
+Q16       -0.2190    -0.2407 |    +0.0108    +0.0219 |    -0.0589    -0.0366
+Q20       -0.1766    -0.1970 |    -0.0005    +0.0010 |    +0.0099    +0.0536
+Q30       -0.1322    -0.1483 |    -0.0078    -0.0129 |    +0.0418    +0.0682
+Q40       -0.1121    -0.1341 |    -0.0105    -0.0136 |    +0.0270    +0.0345
+
+REF M3: DONE (fixed point true after 6 iterations, 215 s)

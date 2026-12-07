@@ -57,6 +57,11 @@ def tex_files():
     out = [os.path.join(RDP, 'main.tex')]
     out += sorted(glob.glob(os.path.join(RDP, 'sections', '*.tex')))
     out += sorted(glob.glob(os.path.join(RDP, 'appendix', '*.tex')))
+    # programme RW (register §1.-1244, 2026-12-07): the FR-BDF-ordered rewrite (main_rw.tex over sections_rw/ and appendix/detail/) is
+    # checked now, not only at its landing, so its dimension claims cannot drift while both papers exist.
+    out += [os.path.join(RDP, 'main_rw.tex')]
+    out += sorted(glob.glob(os.path.join(RDP, 'sections_rw', '*.tex')))
+    out += sorted(glob.glob(os.path.join(RDP, 'appendix', 'detail', '*.tex')))
     return [f for f in out if os.path.exists(f)]
 
 

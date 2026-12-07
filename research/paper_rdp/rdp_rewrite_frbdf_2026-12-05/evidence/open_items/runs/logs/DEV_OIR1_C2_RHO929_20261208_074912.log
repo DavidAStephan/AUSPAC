@@ -1,0 +1,45 @@
+DEV OIR1_C2_RHO929 START 12-08 07:49:12 | record f6c35d675e6f | sync 0s
+DEV_SET au_rkb_ar_L1: 0.8907411805671234 -> 0.929
+DEV_SET au_rkb_i10y: 0.1092588194328766 -> 0.071
+DEV_SET au_rkb_fisher: 0.1092588194328766 -> 0.071
+DEV_SET au_rkb_rpk: 0.2702962674655489 -> 0.175647468
+DEV_SET au_rkb_cgk: 0.1077947512524761 -> 0.0700486
+DEV_SET au_rkb_cit: 0.3861375249507842 -> 0.250924954
+edited joint c9e3f27fee44 (6 line(s) changed) | 0s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_i          business_investment_pct      record   -1.3806  screen   -1.1506  MOVE
+  eps_i          imports_pct                  record   -0.4505  screen   -0.4029  MOVE
+  eps_pibar_au   business_investment_pct      record   +3.2239  screen   +2.6905  MOVE
+  eps_pibar_au   cpi_inflation_qtr_pp         record   +0.0287  screen   +0.0243  MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   +0.1130  screen   +0.0960  MOVE
+  eps_pibar_au   dwelling_investment_pct      record   -0.1589  screen   -0.1320  MOVE
+  eps_pibar_au   gdp_pct                      record   +0.3472  screen   +0.3011  MOVE
+  eps_pibar_au   i10y_ann_pp                  record   +0.0251  screen   +0.0216  MOVE
+  eps_pibar_au   imports_pct                  record   +0.8586  screen   +0.7305  MOVE
+  eps_pibar_au   policy_rate_ann_pp           record   +0.1200  screen   +0.1033  MOVE
+  eps_pibar_au   policy_rate_qtr_pp           record   +0.0300  screen   +0.0258  MOVE
+  eps_pibar_au   real_exchange_rate_pct       record   -0.1667  screen   -0.1461  MOVE
+  eps_pibar_au   unemployment_gap_pp          record   -0.0706  screen   -0.0545  MOVE
+  eps_pibar_au   unemployment_rate_pp         record   -0.0706  screen   -0.0545  MOVE
+  eps_tp         business_investment_pct      record   -1.7928  screen   -1.4521  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   -0.0157  screen   -0.0126  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0614  screen   -0.0494  MOVE
+  eps_tp         dwelling_investment_pct      record   +0.0998  screen   +0.0815  MOVE
+  eps_tp         exports_pct                  record   +0.0509  screen   +0.0444  MOVE
+  eps_tp         gdp_pct                      record   -0.2133  screen   -0.1757  MOVE
+  eps_tp         imports_pct                  record   -0.5457  screen   -0.4529  MOVE
+  eps_tp         policy_rate_ann_pp           record   -0.0722  screen   -0.0605  MOVE
+  eps_tp         policy_rate_qtr_pp           record   -0.0180  screen   -0.0151  MOVE
+  eps_tp         real_exchange_rate_pct       record   +0.0993  screen   +0.0845  MOVE
+  eps_tp         unemployment_gap_pp          record   +0.0577  screen   +0.0471  MOVE
+  eps_tp         unemployment_rate_pp         record   +0.0577  screen   +0.0471  MOVE
+  eps_wdr        dwelling_investment_pct      record   -0.0130  screen   +0.0131  SIGN, MOVE
+R0 SCREEN DIFF: 1 sign, 0 band (0 in / 0 out), 27 move | 208 cells
+R0 panel: 139s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 89 PASS, 3 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.913423    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915735    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -3.993835  Q(T-40)   -2.625456  Q(T)   -2.047235    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.047235    FAIL MOVING HDEP
+R0 LR: 187s
+DEV OIR1_C2_RHO929: DONE (187s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_OIR1_C2_RHO929_20261208_074912.log

@@ -192,6 +192,9 @@ run_guard "check_supply_tab" "python3 documentation/rdp/tools/make_supply_tables
 run_guard "check_baseline_fig" "python3 documentation/rdp/tools/make_baseline_figure.py --check 2>&1 | grep -E '^CHECK BASELINE-FIG'"
 run_guard "check_contrib_figs" "python3 documentation/rdp/tools/make_contrib_figs.py --check 2>&1 | grep -E '^CHECK CONTRIB-FIGS'"   # programme RW G7 (register 1.-1244): the nine dynamic-contribution charts
 run_guard "check_martin_overlay" "python3 documentation/rdp/tools/make_martin_overlay.py --check 2>&1 | grep -E '^CHECK MARTIN-OVERLAY'"   # programme RW (register 1.-1244): AUSPAC on MARTIN RDP 2019-07
+run_guard "check_structure_figs" "python3 documentation/rdp/tools/make_structure_figs.py --check 2>&1 | grep -E '^CHECK STRUCTURE-FIGS'"
+run_guard "check_data_tab" "python3 documentation/rdp/tools/make_data_table.py --check 2>&1 | grep -E '^CHECK DATA-TAB'"   # programme RW (register 1.-1244): Appendix E's series table, from tools/data_sources.tsv
+run_guard "check_comparators" "python3 documentation/rdp/tools/make_comparator_table.py --check 2>&1 | grep -E '^CHECK COMPARATORS'"   # referee pass 2026-12-08: the comparator-range sources appendix, from auspac/parity/class_bands.txt
 
 echo "----------------------------------------------------------------------------------------------------"
 for l in "${nonlist[@]}"; do echo "  ! $l"; done

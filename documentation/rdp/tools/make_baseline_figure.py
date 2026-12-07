@@ -53,7 +53,7 @@ def main():
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    matplotlib.rcParams.update({'font.size': 8, 'axes.titlesize': 9, 'pdf.fonttype': 42, 'axes.spines.top': False, 'axes.spines.right': False})
+    matplotlib.rcParams.update({'font.size': 7.5, 'axes.titlesize': 8.5, 'pdf.fonttype': 42, 'axes.spines.top': False, 'axes.spines.right': False})
     _, sha, last, R = read()
     q = [r['date'] for r in R]
     x = [int(d[:4]) + (int(d[-1]) - 1) / 4 for d in q]
@@ -74,7 +74,7 @@ def main():
         ('Investment share of GDP', '%', [(share([a + b for a, b in zip(g('AU_IB'), g('AU_IH'))]), 'business + dwelling', '-')]),
         ('Net exports share of GDP', '%', [(share([a - b for a, b in zip(g('AU_X'), g('AU_M'))]), None, '-')]),
     ]
-    fig, axes = plt.subplots(3, 3, figsize=(10.5, 8))
+    fig, axes = plt.subplots(3, 3, figsize=(8.2, 6.4))
     for ax, (title, unit, series) in zip(axes.flat, panels):
         for y, lab, ls in series:
             ax.plot(x, y, ls, color='#1f6fb4' if ls != ':' else '0.35', lw=1.6 if ls != ':' else 1.0, label=lab)
@@ -82,8 +82,7 @@ def main():
         ax.set_title(title); ax.set_ylabel(unit); ax.grid(True, color='0.9', lw=0.5)
         if any(lab for _, lab, _ in series):
             ax.legend(frameon=False, fontsize=7)
-    fig.suptitle('The Unconditional Baseline: History and Projection', fontweight='bold', fontsize=11)
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.tight_layout()
     fig.savefig(os.path.join(FIG, 'dd_baseline_convergence.pdf'), metadata={'CreationDate': None, 'ModDate': None})
     plt.close(fig)
     open(MAN, 'w', encoding='utf-8').write(manifest(sha, last))

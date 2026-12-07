@@ -51,13 +51,25 @@ SYM = {'AU_YHAT_NM': r'b^{\secnm}', 'AU_I_GAP': r'b^{i}', 'AU_I_GAP_LAG': r'b^{i
 UNIT = {'AU_YHAT_NM': 'fraction', 'AU_I_GAP': '%/q', 'AU_I_GAP_LAG': '%/q', 'AU_PI_GAP': '%/q', 'AU_U_GAP': 'pp', 'AU_QM_GAP': 'fraction',
         'AU_YHAT_NMK_GAP': 'fraction', 'AU_YHAT_DW_GAP': 'fraction', 'AU_S_GAP': '%', 'AU_S_GAP_LAG': '%', 'AU_G_GAP': 'fraction',
         'AU_YHAT_US': '%', 'AU_DPCOM': 'fraction', 'AU_PIBAR': '%/q', 'AU_PI_M': '%/q'}
-# symbols of the coefficients, for the estimates table
-CSYM = {'bc_lambda_q': r'\lambda_q', 'bc_sigma_q': r'\sigma_q', 'bc_delta': r'\delta', 'bc_rho_qm_belief': r'\rho_{\secm}',
-        'bc_psi_qm_wd_belief': r'\psi_{\secm}', 'bc_lambda_pi_belief': r'\lambda_\pi', 'bc_kappa_pi_belief': r'\kappa_\pi',
-        'bc_beta_pc_m_belief': r'\beta_{m}', 'bc_gamma_oil_belief': r'\gamma_{com}', 'bc_rho_u_gap': r'\rho_u', 'bc_okun_coeff': r'\omega',
-        'bc_alpha_i_belief': r'\alpha_i', 'bc_beta_u_belief': r'\beta_u', 'bc_lambda_q_us_belief': r'\lambda_{us}', 'bc_rho_s_belief': r'\rho_s',
-        'bc_rho_dw': r'\rho_{\secdw}', 'bc_rho_nmk': r'\rho_{\secnmk}', 'bc_beta_nmk_xed': r'\beta_{\secnmk,us}', 'bc_beta_nmk_c': r'\beta_{\secnmk,\secnm}',
-        'bc_rho_pcom': r'\rho_{com}', 'bc_rho_pm': r'\rho_{m}', 'bc_b_pm_s_belief': r'\beta_{m,s}'}
+# symbols of the coefficients, for the estimates table. The superscript b marks a coefficient of the belief VAR: several of these
+# letters are used again, for different coefficients, in the model's own equations (referee finding, 2026-12-07).
+CSYM = {'bc_lambda_q': r'\lambda^{b}_q', 'bc_sigma_q': r'\sigma^{b}_q', 'bc_delta': r'\delta^{b}', 'bc_rho_qm_belief': r'\rho^{b}_{\secm}',
+        'bc_psi_qm_wd_belief': r'\psi^{b}_{\secm}', 'bc_lambda_pi_belief': r'\lambda^{b}_\pi', 'bc_kappa_pi_belief': r'\kappa^{b}_\pi',
+        'bc_beta_pc_m_belief': r'\beta^{b}_{m}', 'bc_gamma_oil_belief': r'\gamma^{b}_{com}', 'bc_rho_u_gap': r'\rho^{b}_u', 'bc_okun_coeff': r'\omega^{b}',
+        'bc_alpha_i_belief': r'\alpha^{b}_i', 'bc_beta_u_belief': r'\beta^{b}_u', 'bc_lambda_q_us_belief': r'\lambda^{b}_{us}', 'bc_rho_s_belief': r'\rho^{b}_s',
+        'bc_rho_dw': r'\rho^{b}_{\secdw}', 'bc_rho_nmk': r'\rho^{b}_{\secnmk}', 'bc_beta_nmk_xed': r'\beta^{b}_{\secnmk,us}', 'bc_beta_nmk_c': r'\beta^{b}_{\secnmk,\secnm}',
+        'bc_rho_pcom': r'\rho^{b}_{com}', 'bc_rho_pm': r'\rho^{b}_{\pi m}', 'bc_b_pm_s_belief': r'\beta^{b}_{\pi m,s}'}
+# the term each coefficient multiplies in the displayed system (system_tex), with the sign it carries there: the system prints numbers
+# and the estimates table symbols, so this column is the map between them. Each entry is checked against the law's text in read_inputs.
+CTERM = {'bc_lambda_q': r'b^{\secnm}_{t-1}', 'bc_sigma_q': r'-(b^{i}-b^{\pi})_{t-1}', 'bc_delta': r'b^{us}_{t-1}/100', 'bc_rho_qm_belief': r'b^{\secm}_{t-1}',
+         'bc_psi_qm_wd_belief': r'b^{us}_{t-1}/100', 'bc_lambda_pi_belief': r'b^{\pi}_{t-1}', 'bc_kappa_pi_belief': r'\text{weighted gaps}_{t-1}',
+         'bc_beta_pc_m_belief': r'(\pi^{m}-\trend{\pi})_{t-1}', 'bc_gamma_oil_belief': r'100\,\Delta p^{com}_{t-1}', 'bc_rho_u_gap': r'b^{u}_{t-1}',
+         'bc_okun_coeff': r'100\times\text{weighted gaps}_{t}', 'bc_alpha_i_belief': r'b^{\pi}_{t-1}', 'bc_beta_u_belief': r'-b^{u}_{t}',
+         'bc_lambda_q_us_belief': r'b^{us}_{t-1}', 'bc_rho_s_belief': r'b^{s}_{t-1}', 'bc_rho_dw': r'b^{\secdw}_{t-1}', 'bc_rho_nmk': r'b^{\secnmk}_{t-1}',
+         'bc_beta_nmk_xed': r'b^{us}_{t-1}/100', 'bc_beta_nmk_c': r'b^{\secnm}_{t-1}', 'bc_rho_pcom': r'\Delta p^{com}_{t-1}', 'bc_rho_pm': r'\pi^{m}_{t-1}',
+         'bc_b_pm_s_belief': r'(b^{s}_{t-1}-b^{s}_{t-2})/100'}
+# the coefficients that enter their law with a minus sign (asserted against the law's text below)
+CNEG = ('bc_sigma_q', 'bc_beta_u_belief')
 ROWNAME = {'IS': 'non-mining market gap', 'QM': 'mining gap', 'PI': 'inflation gap', 'U': 'unemployment gap', 'I': 'cash-rate gap',
            'US': 'US output gap', 'S': 'exchange-rate gap', 'DW': 'dwellings gap', 'NMK': 'non-market gap', 'DPCOM': 'commodity-price growth',
            'PIM': 'imported inflation'}
@@ -79,6 +91,11 @@ def read_inputs():
         m = re.search(r"\[name='%s'\]\s*(.*?;)" % st, txt, re.S)
         assert m, 'make_belief_core_tables: no law for %s in belief_core_eqns.inc' % st
         assert norm(m.group(1)) == norm(law), 'make_belief_core_tables: the law of %s changed in belief_core_eqns.inc:\n  now  %s\n  here %s' % (st, norm(m.group(1)), norm(law))
+    for nm in CSYM:   # the sign each tabulated coefficient carries in its law: minus for CNEG, plus for every other
+        if nm == 'bc_okun_coeff':
+            continue   # enters through bc_okun_map = 100 x okun_coeff x the weight sum (asserted below)
+        hits = [m.group(1) for law in LAWS.values() for m in re.finditer(r'([-+=])\s*%s\*' % nm, law)]
+        assert hits and all((h == '-') == (nm in CNEG) for h in hits), 'make_belief_core_tables: the sign of %s in its law is not the one the estimates table states' % nm
     n_laws = len(re.findall(r"\[name='", txt))
     assert n_laws == len(LAWS), 'make_belief_core_tables: belief_core_eqns.inc has %d laws, this generator knows %d' % (n_laws, len(LAWS))
     bv_bytes = open(BV, 'rb').read()
@@ -168,7 +185,7 @@ def matrix_tex(Phi):
     import numpy as np
     L = [r'%% GENERATED by documentation/rdp/tools/make_belief_core_tables.py -- DO NOT EDIT BY HAND.',
          r'\begin{table}[htbp]\centering\scriptsize\setlength{\tabcolsep}{2.2pt}',
-         r'\caption{The Belief Core in VAR Form: $z_t = \Phi\, z_{t-1} + A_0^{-1}\varepsilon_t$}\label{tab:rw_core_phi}',
+         r'\caption{The Belief VAR in Companion Form: $z_t = \Phi\, z_{t-1} + A_0^{-1}\varepsilon_t$}\label{tab:rw_core_phi}',
          r'\begin{tabular}{l' + 'r' * len(STATES) + '}', r'\toprule',
          ' & ' + ' & '.join('$%s$' % SYM[s].replace('_{-1}', '_{t-2}') if '_{-1}' in SYM[s] else '$%s_{t-1}$' % SYM[s] for s in STATES) + r' \\', r'\midrule']
     for i, s in enumerate(STATES):
@@ -181,7 +198,7 @@ def matrix_tex(Phi):
     L += [r'\bottomrule', r'\end{tabular}',
           r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Entries are $\Phi = A_0^{-1}A_1$ in each state\textquotesingle s own units '
           r'(fraction for the output gaps and commodity-price growth, per cent for the exchange-rate and US output gaps, percentage points for '
-          r'unemployment, per cent a quarter for rates and inflation), so the unit bridges of the displayed laws are folded into the entries. '
+          r'unemployment, per cent a quarter for rates and inflation), so the entries include the unit conversions of the equations as displayed in the text. '
           r'Blank cells are zero. Constants are omitted. $A_0$ carries the two contemporaneous links: the cash rate reads the current unemployment gap, '
           r'and the unemployment gap reads the current output gaps.}', r'\end{table}']
     return '\n'.join(L) + '\n'
@@ -190,32 +207,37 @@ def matrix_tex(Phi):
 def estimates_tex(bv):
     L = [r'%% GENERATED by documentation/rdp/tools/make_belief_core_tables.py from bv_est_A.json (batch BV, set A) -- DO NOT EDIT BY HAND.',
          r'\begin{table}[htbp]\centering\footnotesize',
-         r'\caption{Estimates of the Belief Core}\label{tab:rw_core_est}',
-         r'\begin{tabular}{llrrrl}', r'\toprule',
-         r'Law & Coefficient & Estimate & s.e. & In the model & Status \\', r'\midrule']
+         r'\caption{Estimates of the Belief VAR}\label{tab:rw_core_est}',
+         r'\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}llrrr>{\raggedright\arraybackslash}p{3.0cm}@{}}', r'\toprule',
+         r'Equation & Coefficient & Multiplies & Estimate & s.e. & In the model & Basis \\', r'\midrule']
     last = None
     for c in bv['coefficients']:
         est = c['t0'] * c['se']
         row = ROWNAME[c['row']] if c['row'] != last else ''
         last = c['row']
-        status = 'estimated' if c['status'] == 'ESTIMATED' else ('reference (law not adopted)' if 'row not in set A' in c['reason'] else 'reference (insignificant)')
-        L.append(r'%s & $%s$ & %s & %s & %s & %s \\' % (row, CSYM[c['name']], '%.4f' % est if abs(est) < 100 else '%.1f' % est, '%.4f' % c['se'] if c['se'] < 100 else '%.1f' % c['se'],
+        status = 'Estimated' if c['status'] == 'ESTIMATED' else ('Carried over (estimated equation not adopted)' if 'row not in set A' in c['reason'] else 'Carried over (estimate not significant)')
+        L.append(r'%s & $%s$ & $%s$ & %s & %s & %s & %s \\' % (row, CSYM[c['name']], CTERM[c['name']], '%.4f' % est if abs(est) < 100 else '%.1f' % est, '%.4f' % c['se'] if c['se'] < 100 else '%.1f' % c['se'],
                                                        '%.4f' % c['value'] if abs(c['value']) < 100 else '%.1f' % c['value'], status))
     wins = sorted(set(c['window'] for c in bv['coefficients']))
     L += [r'\bottomrule', r'\end{tabular}',
-          r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Each law is estimated equation by equation by ordinary least squares (classical standard errors) on Australian and US data, '
-          r'samples %s. A coefficient enters the model at its estimate when it is significant at the 5 per cent level against zero and its law is adopted; '
-          r'otherwise the model keeps the feature reference\textquotesingle s value. Not estimated: the fiscal-gap pair, the cash-rate smoothing (imposed), '
-          r'two zero restrictions, the activity weights (output shares) and the inflation anchor\textquotesingle s persistence.}' % ' and '.join(w.replace('..', '--') for w in wins),
+          r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Each equation is estimated separately by ordinary least squares (classical standard errors) on Australian and US data, '
+          r'samples %s. A coefficient enters the model at its estimate when it is significant at the 5 per cent level and the estimated equation is adopted; '
+          r'otherwise the model keeps the value carried over from its earlier version. Not estimated: the fiscal-gap pair, the cash-rate smoothing (imposed), '
+          r'two zero restrictions, the activity weights (output shares) and the inflation anchor\textquotesingle s persistence. '
+          r'The table has %d coefficients, of which %d are estimated. The superscript $b$ marks a coefficient of the belief VAR. The column headed Multiplies gives the term of '
+          r'the equation in Section~\ref{sec:rw_var_spec} that the coefficient multiplies; $%s$ enter their equations with a minus sign, so a positive value in the table '
+          r'is a negative response. The weighted gaps are the weighted sum of sector output gaps in the bracket of the inflation or the Okun equation.}'
+          % (' and '.join(w.replace('..', '--') for w in wins), len(bv['coefficients']), sum(c['status'] == 'ESTIMATED' for c in bv['coefficients']),
+             '$ and $'.join(CSYM[n] for n in CNEG)),
           r'\end{table}']
     return '\n'.join(L) + '\n'
 
 
 IRF_SPECS = [  # (file stem, shocked state, impulse in the state's units, title, panels [(state, title, scale, unit)])
-    ('rate', 'AU_I_GAP', 0.25, 'Belief Core: Cash-Rate Shock of 100 Basis Points (Annualised)',
+    ('rate', 'AU_I_GAP', 0.25, 'Belief VAR: Cash Rate Shock of 100 Basis Points (Annualised)',
      [('AU_I_GAP', 'Cash rate (annualised)', 4, 'pp'), ('AU_PI_GAP', 'Inflation (annualised)', 4, 'pp'), ('AU_U_GAP', 'Unemployment gap', 1, 'pp'),
       ('AU_YHAT_NM', 'Non-mining market output gap', 100, '%'), ('REAL', 'Real cash rate (annualised)', 4, 'pp'), ('AU_YHAT_NMK_GAP', 'Non-market output gap', 100, '%')]),
-    ('world', 'AU_YHAT_US', 1.0, 'Belief Core: US Output Gap Shock of 1 Per Cent',
+    ('world', 'AU_YHAT_US', 1.0, 'Belief VAR: US Output Gap Shock of 1 Per Cent',
      [('AU_YHAT_US', 'US output gap', 1, '%'), ('AU_YHAT_NM', 'Non-mining market output gap', 100, '%'), ('AU_QM_GAP', 'Mining output gap', 100, '%'),
       ('AU_YHAT_NMK_GAP', 'Non-market output gap', 100, '%'), ('AU_U_GAP', 'Unemployment gap', 1, 'pp'), ('AU_PI_GAP', 'Inflation (annualised)', 4, 'pp'),
       ('AU_I_GAP', 'Cash rate (annualised)', 4, 'pp')]),

@@ -404,6 +404,18 @@ REGISTRY = [
      r'auxiliaries\), \\textbf\{(\d+) exogenous shocks\}', ('auspacdim', 'exo')),
     ('RDP auspac param count', 'documentation/rdp/sections/S02_overview.tex',
      r'\\textbf\{(\d+) parameters\}, across thirteen blocks', ('auspacdim', 'param')),
+    # -- programme RW (register §1.-1244, 2026-12-07): the rewrite's dimensions paragraph (Section 2.6, sections_rw/W02_glance.tex),
+    #    guarded now rather than at landing. Each regex is anchored on its own sentence (the §1.-133 lesson above).
+    ('RDP-RW auspac declared count', 'documentation/rdp/sections_rw/W02_glance.tex',
+     r'AUSPAC has (\d+) equations, grouped into fifteen blocks', ('auspacdim', 'orig_endo')),
+    ('RDP-RW auspac aux count', 'documentation/rdp/sections_rw/W02_glance.tex',
+     r'Dynare adds (\d+) auxiliary variables for longer lags', ('auspacdim', 'aux')),
+    ('RDP-RW auspac endo count', 'documentation/rdp/sections_rw/W02_glance.tex',
+     r'so AUSPAC solves for (\d+) endogenous variables', ('auspacdim', 'endo')),
+    ('RDP-RW auspac exo count', 'documentation/rdp/sections_rw/W02_glance.tex',
+     r'AUSPAC has (\d+) exogenous variables, which are the residuals', ('auspacdim', 'exo')),
+    ('RDP-RW auspac param count', 'documentation/rdp/sections_rw/W02_glance.tex',
+     r'AUSPAC has (\d+) parameters, a count that includes the expectation weights', ('auspacdim', 'param')),
     # -- ⭑ THE RDP's PORTED-SPEEDS DISCLOSURE (§1.-357, R-CUT-1 = NO). Each regex is ANCHORED on
     #    this paragraph's own wording, per the §1.-133 lesson: an unanchored count in a file that
     #    describes TWO models once matched production's number and printed PASS.

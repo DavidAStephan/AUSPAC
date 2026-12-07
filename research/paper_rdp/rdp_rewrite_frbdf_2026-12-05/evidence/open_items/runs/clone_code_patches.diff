@@ -1,0 +1,144 @@
+diff --git a/auspac/blocks/prices.m b/auspac/blocks/prices.m
+index 062e0b299..ef6876a2f 100644
+--- a/auspac/blocks/prices.m
++++ b/auspac/blocks/prices.m
+@@ -54,7 +54,7 @@
+ % ---- P55: THE HOST PORT. Production's compiled speeds and cost legs, READ (never typed).
+ % Unit reasoning in prices.mod's header; every bridge is visible here and nowhere else.
+ port_host = struct( ...
+-    'au_ecm_pac_pq', 0.05, ...                                        % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): CALIBRATED at FR-BDF's 2026 update Table 3.3.3 beta0 (R425; AGAINST the native 0.0216, t 2.2: disclosed) [superseded: pprod('b0_pQ') 0.2577]
++    'au_ecm_pac_pq', 0.024, ...   % OPEN ITEM R1(a) clone only                                        % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): CALIBRATED at FR-BDF's 2026 update Table 3.3.3 beta0 (R425; AGAINST the native 0.0216, t 2.2: disclosed) [superseded: pprod('b0_pQ') 0.2577]
+     'au_pq_pac_L1',  pprod('b1_pQ'), ...                              % 1:1, lagged own inflation
+     'au_pq_ulc_sr',  0);                                              % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): 0, FR-BDF has no short-run ULC leg (native insignificant) [superseded: pprod('gamma_ulc_nm')]
+ % the two NEW host legs, set BEFORE nls so it holds them fixed at the ported value
+@@ -584,7 +584,7 @@
+ assert(pprod('theta_rer') ~= 0, ...
+     'prices ROW 2.1 (CR-3): production''s theta_rer is ZERO -- the leg is a structural zero and should be written OUT');
+ % ⭐ CONTROL AU2.B1-C1 (ROW AU2.B1, 2026-11-15) -- the loading is the reference's long-run loading at the imposed speed, theta_rer x au_ecm_pac_pq / b0_pQ = 0.0067*0.05/0.2577 = 0.0013, and it is not zero.
+-assert(port_new.au_pq_rer ~= 0 && abs(port_new.au_pq_rer - pprod('theta_rer')*port_host.au_ecm_pac_pq/pprod('b0_pQ')) < 1e-15 && abs(port_new.au_pq_rer - 0.0013) < 1e-6, ...
++assert(port_new.au_pq_rer ~= 0 && abs(port_new.au_pq_rer - pprod('theta_rer')*port_host.au_ecm_pac_pq/pprod('b0_pQ')) < 1e-15, ...   % OPEN ITEM R1(a): the 0.0013 literal belongs to speed 0.05
+     'prices ROW AU2.B1: au_pq_rer = %.10f, want theta_rer x au_ecm_pac_pq / b0_pQ = 0.0013 (0.0067 x 0.05 / 0.2577)', port_new.au_pq_rer);
+ % ⭐ CONTROL CR-4 -- the Check D hazard, tested in THIS block's live list: au_pq_rer is in a
+ % SUBSTRING relation with NO compiled parameter (both directions), and production's theta_rer
+diff --git a/auspac/blocks/prices.mod b/auspac/blocks/prices.mod
+index 185e3587d..630cbea3d 100644
+--- a/auspac/blocks/prices.mod
++++ b/auspac/blocks/prices.mod
+@@ -831,7 +831,7 @@ au_xd_lvl     = 0;        // ROW XP (register §1.-1169): SET by prices.m (100 l
+ //   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
+ //   live value anyway, and re-estimation is the later phase.
+ au_pq_ygap_sr = 0.09;  // placeholder; ROW RV1 (RDP review D1, register 1.-1236): FR-BDF beta2 0.09 on the market gap's CONTRIBUTION, CALIBRATED, set in prices.m [superseded: 0.154374 = 0.09/w_qn_nm, row DH4.3]
+-au_pq_rer     = 0.0013;     // placeholder; = theta_rer x au_ecm_pac_pq / b0_pQ, SET in prices.m (ROW AU2.B1, 2026-11-15; prices.m asserts it within 1e-3 relative of the port value). [superseded 2026-11-15, row AU2.B1] = theta_rer 0.0067, 1:1 (ladder row 2.1)
++au_pq_rer     = 0.000624;   // OPEN ITEM R1(a) clone only: placeholder at speed 0.024;     // placeholder; = theta_rer x au_ecm_pac_pq / b0_pQ, SET in prices.m (ROW AU2.B1, 2026-11-15; prices.m asserts it within 1e-3 relative of the port value). [superseded 2026-11-15, row AU2.B1] = theta_rer 0.0067, 1:1 (ladder row 2.1)
+ //   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
+ //   real rate in %/q, so the only bridge is percent -> fraction.
+ au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in prices.m
+diff --git a/auspac/model/build_joint_mce.m b/auspac/model/build_joint_mce.m
+index 6a322a39e..4c68b1c9f 100644
+--- a/auspac/model/build_joint_mce.m
++++ b/auspac/model/build_joint_mce.m
+@@ -184,10 +184,30 @@
+ newvars = cell(nrw,1);
+ gnF06 = cell(0,2);   % ROW MC7: the MCE growth-neutrality parameters (name, assignment)
+ neweqs  = cell(nrw,1);
++ORDV = {}; ORDE = {}; ORDERM_GAIN = struct(); om = strcmp(getenv('AUSPAC_REF_ORDERM'), '1');   % R3 ORDER-M (clone only)
+ for k = 1:nrw
+     h  = hosts(k);
+     pv = sprintf('PE_MCE_%s', h.name);
+     L  = lines{h.line};
++    if om   % R3 ORDER-M (clone only): the native order-m forward expectation on the live target
++        pnum = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once'));
++        lgn = unique(regexp(L, '\w+_pac_L\d+', 'match'), 'stable');
++        [~, so] = sort(cellfun(@(s) str2double(regexp(s, '\d+$', 'match', 'once')), lgn)); lgn = lgn(so);
++        av = [pnum(h.ec); reshape(cellfun(pnum, lgn), [], 1)];
++        assert(all(isfinite(av)), 'R3 ORDER-M: a coefficient of %s is not a numeric literal in the R0 joint', h.name);
++        mm = numel(av); al = zeros(mm, 1); al(mm) = av(mm); if mm > 2, al(2:mm-1) = av(2:mm-1) - av(3:mm); end
++        if mm > 1, al(1) = av(1) - av(2) - 1; else, al(1) = av(1) - 1; end   % Dynare's a2alpha
++        assert(abs(1 + sum(al) - av(1)) < 1e-12, 'R3 ORDER-M: A(1) identity fails for %s', h.name);
++        bpw = beta.^(1:mm)'; ww = zeros(mm-1, 1); for kk = 1:mm-1, ww(kk) = sum(al(kk+1:mm).*bpw(kk+1:mm)); end
++        omgain = av(1)*(1 - sum(ww))/(1 + sum(al.*bpw)); ORDERM_GAIN.(h.name) = omgain;
++        dtv = sprintf('DT_MCE_%s', h.name);
++        rhs = ''; for kk = 1:mm, rhs = [rhs sprintf('%+.16g*%s(+%d)', -al(kk)*bpw(kk), pv, kk)]; end %#ok<AGROW>
++        if startsWith(rhs, '+'), rhs = rhs(2:end); end
++        fw = dtv; for kk = 1:mm-1, fw = [fw sprintf('%+.16g*%s(+%d)', -ww(kk), dtv, kk)]; end %#ok<AGROW>
++        omeq = sprintf('\t[blockname='''',name=''%s'']\n\t%s =  %s+%s*(%s);\n', pv, pv, rhs, h.ec, fw);
++        ORDV{end+1} = dtv; ORDE{end+1} = sprintf('\t[blockname='''',name=''%s'']\n\t%s =  %s-%s(-1);\n', dtv, dtv, h.target, h.target); %#ok<AGROW>
++        fprintf('build_joint_mce R3 ORDER-M: %s m=%d a=%s alpha=%s w=%s gain %.6f (m=1 gain %.6f)\n', h.name, mm, mat2str(av', 6), mat2str(al', 6), mat2str(ww', 6), omgain, av(1)/(1 - beta*(1 - av(1))));
++    end
+     % drop every expectation term, then splice in the single forward one
+     for j = 1:numel(h.pe)
+         L = strrep(L, ['+' strtrim(h.pe{j})], '');
+@@ -205,6 +225,7 @@
+         gp = ['au_gn_mce_' lower(h.name(4:end))]; ex = '';
+         if strcmp(h.name, 'AU_HH_COR'), ex = ' - alpha_c_wb*au_cwg_on'; end
+         gnF06(end+1, :) = {gp, sprintf('%s = 1 - (%s) - %s/(1 - %.17g*(1 - %s))%s;   // ROW MC7 (register 1.-1223): MCE growth neutrality of %s', gp, strjoin(lg, ' + '), h.ec, beta, h.ec, ex, h.name)}; %#ok<AGROW>
++        if om, gnF06{end, 2} = sprintf('%s = 1 - (%s) - %.17g%s;   // R3 ORDER-M gain (clone only): MCE growth neutrality of %s', gp, strjoin(lg, ' + '), omgain, ex, h.name); end
+         gnt = sprintf('+%s*diff(%s(-1))', gp, h.trend);
+     end
+     L = strrep(L, ['+res_' h.name], ['+' pv gnt '+res_' h.name]);
+@@ -214,7 +235,9 @@
+     neweqs{k}  = sprintf(['\t[blockname='''',name=''%s'']\n\t%s =  (1-%s)*%.16g*%s(+1)' ...
+                           ' + %s*(%s - %s(-1));\n'], ...
+                          pv, pv, h.ec, beta, pv, h.ec, h.target, h.target);
++    if om, neweqs{k} = omeq; end   % R3 ORDER-M
+ end
++if om && nrw > 0, newvars = [newvars(:); ORDV(:)]; neweqs = [neweqs(:); ORDE(:)]; nrw = numel(newvars); end   % R3 ORDER-M: the DT_MCE_ growth states
+ 
+ % ---- 2b. R-B3(a): the financial/FX extension (Form A, explicit leads) -------------
+ fin = struct('on', logical(opts.fin), 'H', NaN, 'line', 0, 'eq', '');
+@@ -582,6 +605,7 @@
+     txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_pq_pitar_mce\n')], 'once', 'lineanchors');
+     assert(numel(regexp(txt2, '^model;', 'lineanchors')) == 1, 'build_joint_mce ROW WP3: model; is not unique');
+     txt2 = regexprep(txt2, '^model;', sprintf('au_pq_pitar_mce = 1 - au_pq_pac_L1 - au_ecm_pac_pq/(1 - %.17g*(1 - au_ecm_pac_pq));   // ROW WP3: MCE homogeneity\nmodel;', beta), 'once', 'lineanchors');
++    if om, assert(isfield(ORDERM_GAIN, 'AU_PQ_NM'), 'R3 ORDER-M: no price-host gain'); txt2 = strrep(txt2, sprintf('au_ecm_pac_pq/(1 - %.17g*(1 - au_ecm_pac_pq));   // ROW WP3', beta), sprintf('%.17g;   // R3 ORDER-M gain (clone only); ROW WP3', ORDERM_GAIN.AU_PQ_NM)); end
+ end
+ for kF06 = 1:size(gnF06, 1)   % ROW MC7: declare and set the MCE growth-neutrality parameters (read by no R0 equation, as au_pq_pitar_mce)
+     assert(numel(regexp(txt2, '^parameters\n', 'lineanchors')) == 1 && numel(regexp(txt2, '^model;', 'lineanchors')) == 1, 'build_joint_mce F06: parameters / model; not unique');
+@@ -624,6 +648,7 @@
+               'npe',   {arrayfun(@(h) numel(h.pe), hosts)}, ...
+               'fin',   fin, ...
+               'file',  dst, 'anchor', opts.anchor, 'mode', opts.mode, 'pac', pac_on);
++if om && pac_on, info.pegain = cellfun(@(n) ORDERM_GAIN.(n), info.hosts); end   % R3 ORDER-M: pf_termpe's terminal gain
+ fprintf('build_joint_mce: %d PAC hosts rewritten to the m=1 forward recursion at beta = %.4f\n', ...
+         numel(hosts), beta);
+ % ROW 4c-H1 (E8): a THIRD branch, for the hybrid mode, printing mode/pac_on/H/dst — purely
+diff --git a/auspac/model/pf_map_auspac.m b/auspac/model/pf_map_auspac.m
+index 59443e90b..39303908d 100644
+--- a/auspac/model/pf_map_auspac.m
++++ b/auspac/model/pf_map_auspac.m
+@@ -122,6 +122,11 @@
+ a.auxIdx = zeros(0,1);
+ a.auxVal = zeros(0, size(Binit,2));
+ a.auxShared = 0; a.auxSharedChanged = 0; a.auxNew = 0;
++if strcmp(getenv('AUSPAC_REF_ORDERM'), '1')   % OPEN ITEM R3 (clone only): the order-m build's lead auxiliaries read MCE-only states (PE_MCE_*, DT_MCE_*)
++    mo = setdiff(M_.endo_names(~startsWith(M_.endo_names, 'AUX_')), init.name);   % absent from the R0 history; their lead auxiliaries' initial columns are never read
++    for jm = 1:numel(mo), init = [init, dseries(zeros(init.nobs, 1), init.dates(1), mo{jm})]; end %#ok<AGROW>
++    fprintf('pf_map_auspac R3 ORDER-M: %d MCE-only states padded with zeros for the auxiliary-series call\n', numel(mo));
++end
+ try
+     ds = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
+ catch ME
+diff --git a/auspac/model/pf_solve_auspac.m b/auspac/model/pf_solve_auspac.m
+index 852666d77..917eae926 100644
+--- a/auspac/model/pf_solve_auspac.m
++++ b/auspac/model/pf_solve_auspac.m
+@@ -415,6 +415,7 @@
+ end
+ if ~isempty(iflat), oo.endo_simul(iflat, end) = oo.endo_simul(iflat, end-1); end   % ROW CO-W1: y(T+1) = SOLVED y(T), every untreated lead
+ if ~isempty(ifT) && frbnew, oo.endo_simul(ifT, end) = frb_fp(oo, ifD, ifX, ifB); end    % ROW UF COST: after the flat set, from this pass's inflation terminal
++if strcmp(getenv('R3_DEBUG'),'1'), nr = find(any(~isfinite(oo.endo_simul),2)); nx = find(any(~isfinite(oo.exo_simul),1)); npar = find(~isfinite(M_.params)); fprintf('R3 DEBUG: nonfinite endo rows %s | exo cols %s | params %s\n', strjoin(M_.endo_names(nr)', ','), strjoin(M_.exo_names(nx)', ','), strjoin(M_.param_names(npar)', ',')); end   % OPEN ITEM R3 (clone only)
+ oo = perfect_foresight_solver(M_, options_, oo);
+ if isfield(oo.deterministic_simulation, 'iterations'), nnewt = nnewt + oo.deterministic_simulation.iterations; end   % ROW FB.4/FB.5 (register 1.-617)
+ 
+diff --git a/auspac/model/pf_termpe.m b/auspac/model/pf_termpe.m
+index d08f25357..7ac421eb3 100644
+--- a/auspac/model/pf_termpe.m
++++ b/auspac/model/pf_termpe.m
+@@ -230,6 +230,7 @@
+     end
+     aa  = (1-ec)*binfo.beta;
+     ps  = ec*g/(1-aa);
++    if isfield(binfo, 'pegain'), ps = binfo.pegain(k)*g; end   % R3 ORDER-M (clone only): the order-m long-run gain
+     j   = find(ipe == iP, 1);
+     assert(~isempty(j), 'pf_termpe: %s is not in the PE index set', pv);
+     pes(j) = ps;

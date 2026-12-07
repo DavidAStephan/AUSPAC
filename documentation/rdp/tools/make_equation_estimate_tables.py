@@ -7,8 +7,9 @@ where an estimate records one, and its provenance class. Sources (compiled or ge
   auspac/model/consumption_joint.mod   the equations, by their [name='...'] tag. Terms switched off (a 0/1 switch evaluating to 0) are pruned,
                                        so a parameter is listed only if it acts on the record.
   auspac/aux/auspac_model_object.json  values (freshness asserted against the joint's sha1)
-  research/.../evidence/db2/provenance.tsv   class and the block-report tag (DB2.1's table, Check V/PV-TAB): s.e. is read from a tag that
-                                       states one ("s.e. x"), or computed as |value / t| from a tag that states the estimate's own t ("t x").
+  research/.../evidence/db2/provenance.tsv   class and the block-report tag (DB2.1's table, Check V/PV-TAB)
+  auspac/blocks/*_block_report.txt     s.e. (or |value / t|, or a 95% LR set) of each ESTIMATED coefficient, and the estimation notes
+  research/.../open_economy_beliefs_2026-12-03/evidence/BV3_P2_bv2_*.txt   the PAC speeds' profile sets, host sample, T, residual sd
 Writes documentation/rdp/tables/gen_est_<key>.tex.   --check: PASS iff every file regenerates byte-identically.
 """
 import json, os, re, subprocess, sys
@@ -31,9 +32,27 @@ SPECS = [
     ('exports', 'Exports', ['AU_X_NR_O', 'AU_X_AG_O', 'AU_X_RES_O'], ['AU_X_NR', 'AU_X_AG', 'AU_X_RES']),
     ('imports', 'Imports', ['AU_M_O'], ['AU_M']),
 ]
-STATUS = {'ESTIMATED-AU': 'estimated', 'CALIBRATED': 'calibrated', 'PORTED': 'ported', 'PORTED-BY-VALUE (unverified)': 'ported (by value)',
-          'RESTRICTION': 'restriction', 'DERIVED-FROM-ESTIMATE': 'derived from an estimate', 'LAUNCH/NORMALISATION': 'normalisation',
-          'MINTED': 'minted', 'UNCLASSIFIED': 'unclassified'}
+# Reader-facing wording (programme RW readability pass, 2026-12-07): the paper's tables print a symbol and a description for each coefficient,
+# from documentation/rdp/tools/glossary/params_*.tsv (name<TAB>symbol<TAB>description, written with the section text), not the code name;
+# Appendix D lists every parameter by its code name. A parameter with no glossary row falls back to its code name.
+STATUS = {'ESTIMATED-AU': 'Estimated', 'CALIBRATED': 'Calibrated', 'PORTED': 'Carried over', 'PORTED-BY-VALUE (unverified)': 'Carried over',
+          'RESTRICTION': 'Imposed', 'DERIVED-FROM-ESTIMATE': 'Derived', 'LAUNCH/NORMALISATION': 'Normalisation',
+          'MINTED': 'Computed', 'UNCLASSIFIED': 'See text'}
+GLOSS = os.path.join(REPO, 'documentation', 'rdp', 'tools', 'glossary')
+
+
+def glossary():
+    G = {}
+    for fn in sorted(os.listdir(GLOSS)):
+        if not (fn.startswith('params_') and fn.endswith('.tsv')):
+            continue
+        for line in open(os.path.join(GLOSS, fn), encoding='utf-8'):
+            if line.startswith('#') or not line.strip():
+                continue
+            c = line.rstrip('\n').split('\t')
+            assert len(c) >= 3, 'make_equation_estimate_tables: %s: expected name<TAB>symbol<TAB>description, got %r' % (fn, line)
+            G[c[0].strip()] = (c[1].strip(), c[2].strip())
+    return G
 SKIP_CLASSES = {'TYPED/SWITCH', 'MINTED'}   # switches are evaluated away; minted terms (h-loadings, growth neutrality) are the expectations tables'
 
 
@@ -101,19 +120,205 @@ def fmt(v):
     if v == 0:
         return '0'
     if 1e-3 <= abs(v) < 1e4:
-        return '%.4f' % v
+        return ('%.4f' % v).replace('-', '$-$')
     m, e = ('%.2e' % v).split('e')
     return r'$%s\times10^{%d}$' % (m, int(e))
 
 
-def se_of(value, tag):
-    m = re.search(r's\.e\.\s*([0-9.]+(?:e-?\d+)?)', tag)
-    if m:
-        return float(m.group(1))
-    m = re.search(r'(?:R89|OLS|NLS|estimate)[^;|]*?\bt\s*(-?[0-9]+\.[0-9]+)', tag)
-    if m and float(m.group(1)) != 0 and value:
-        return abs(value / float(m.group(1)))
+# ---- standard errors, fit statistics and samples: READ from the estimators' own reports, never typed (referee pass, 2026-12-08) ----------------
+BLOCKS = os.path.join(REPO, 'auspac', 'blocks')
+# The six PAC equations' likelihood profiles and residual statistics (batch BV3, programme OB; cited by W03 and W05 for the confidence sets).
+BV3 = os.path.join(REPO, 'research', 'model_build', 'programmes', 'open_economy_beliefs_2026-12-03', 'evidence', 'BV3_P2_bv2_%s.txt')
+BV3_NAME = {'pq': 'price', 'l': 'hours', 'consumption': 'consumption', 'binv': 'binv', 'mining': 'mining', 'ih': 'dwelling'}
+MONTH = {'1': 'March', '2': 'June', '3': 'September', '4': 'December'}
+
+
+def qdate(s):
+    m = re.fullmatch(r'(\d{4})Q([1-4])', s)
+    assert m, 'make_equation_estimate_tables: not a quarter %r' % s
+    return '%s quarter %s' % (MONTH[m.group(2)], m.group(1))
+
+
+def report_lines():
+    R = {}
+    for fn in sorted(os.listdir(BLOCKS)):
+        if fn.endswith('_block_report.txt'):
+            R[fn] = open(os.path.join(BLOCKS, fn), encoding='utf-8').read().split('\n')
+    return R
+
+
+def bv3(key):
+    """(sample start, end, T, residual sd, {variant: (opt, lo, hi, LR at the model's value)}) of a PAC equation's profile file, or None."""
+    if key not in BV3_NAME:
+        return None
+    t = open(BV3 % BV3_NAME[key], encoding='utf-8').read()
+    m = re.search(r'host sample (\d{4}Q\d)\.\.(\d{4}Q\d) \(T (\d+);.*?record residual sd ([0-9.]+)', t)
+    assert m, 'make_equation_estimate_tables: no host-sample line in %s' % (BV3 % BV3_NAME[key])
+    prof = {}
+    for g in re.finditer(r'^BV3K \| \w+ \| DUMMIES \| ([\w+]+) \| opt ([0-9.]+) \| set ([0-9.]+) ([0-9.]+) \| LR0 [0-9.]+ \| LRc ([0-9.]+)', t, re.M):
+        prof[g.group(1)] = (float(g.group(2)), g.group(3), g.group(4), float(g.group(5)))
+    return m.group(1), m.group(2), int(m.group(3)), float(m.group(4)), prof
+
+
+def report_stat(p, value, tags, R, key):
+    """What the estimator printed for an estimated coefficient: ('se', s.e.) | ('t', s.e. = |value/t|) | ('set', 'lo, hi') | None.
+    Order: the PAC speed's likelihood profile (BV3, the variant fitted with the 2020-21 dummies whose LR at the model's value is smallest);
+    a 95% LR set on the coefficient's own report line; an s.e. on that line; a t on that line; the report's 'last NLS t' line; a number equal to
+    the value (4 dp) followed by '(s.e.' or '(t' in the same report."""
+    if p.startswith('au_ecm_pac_') and bv3(key):
+        prof = bv3(key)[4]
+        if prof:
+            v = min(prof.values(), key=lambda x: x[3])
+            return ('set', '%s, %s' % (v[1], v[2]))
+    files = []
+    lines = []
+    for f, n in re.findall(r'(\w+_block_report\.txt):(\d+)', tags):
+        if f in R and f not in files:
+            files.append(f)
+        if f in R and int(n) <= len(R[f]):
+            lines.append(R[f][int(n) - 1])
+    for f in R:
+        lines += [l for l in R[f] if re.match(r'^\s+%s\s+=\s*[-+]?[0-9]' % re.escape(p), l)]
+    for l in lines:
+        m = re.search(r'95% LR set ([0-9.]+)\.\.([0-9.]+)', l)
+        if m:
+            return ('set', '%s, %s' % (m.group(1), m.group(2)))
+        m = re.search(r's\.e\.\s*([0-9.]+(?:e-?\d+)?)', l)
+        if m:
+            return ('se', float(m.group(1)))
+        m = re.search(r'(?:^|[\s(;,])(?:NW\s+)?t\s+(-?[0-9]+\.[0-9]+)', l)
+        if m and float(m.group(1)) != 0 and value:
+            return ('t', abs(value / float(m.group(1))))
+    for f in R:
+        for l in R[f]:
+            m = re.match(r'^\s+last NLS t:\s+%s\s+([-+]?[0-9.]+)' % re.escape(p), l)
+            if m and float(m.group(1)) != 0 and value:
+                return ('t', abs(value / float(m.group(1))))
+    v4 = '%.4f' % value
+    pat = r'(?<![\d.])%s%s\s*\((?:s\.e\.\s*([0-9.]+)|t\s*(-?[0-9.]+))' % ('' if value < 0 else r'\+?', re.escape(v4))
+    for f in files:
+        for l in R[f]:
+            m = re.search(pat, l)
+            if m:
+                return ('se', float(m.group(1))) if m.group(1) else ('t', abs(value / float(m.group(2))))
     return None
+
+
+def se_cell(st):
+    if st is None:
+        return ''
+    if st[0] == 'set':
+        return '[%s]' % st[1]
+    return fmt(st[1])
+
+
+# Basis labels the provenance class states too coarsely (referee pass, 2026-12-08: findings on Tables 9, 13, 15, 16 and the supply table).
+# name: (the provenance class it must still carry, the label, the source of the finer basis). The class is asserted, so a re-classification
+# upstream fails here instead of printing a stale label.
+OVERRIDE = {
+    'au_pq_hat_y': ('CALIBRATED', 'Carried over', 'prices_block_report.txt:161 PORTED from the earlier version'),
+    'au_pq_pitar': ('LAUNCH/NORMALISATION', 'Derived', 'prices_block_report.txt:88 DERIVED from L1, GN and the weights'),
+    'au_pq_rer': ('LAUNCH/NORMALISATION', 'Carried over (rescaled)', "prices_block_report.txt:91 the earlier version's loading x speed ratio"),
+    'au_w_kappa': ('LAUNCH/NORMALISATION', 'Derived', "wages_block_report.txt:158 DERIVED from the earlier version's slope"),
+    'au_w_anchor': ('LAUNCH/NORMALISATION', 'Imposed', 'wages_block_report.txt:14 dynamic homogeneity'),
+    'au_w_prod_sr': ('LAUNCH/NORMALISATION', 'Imposed', 'wages_block_report.txt:16 1 - L1, labour-augmenting trend'),
+    'au_gamma_m_e_w': ('LAUNCH/NORMALISATION', 'Derived (earlier version)', "imports_block_report.txt:96 w_m_e x the earlier version's elasticity"),
+    'au_gamma_m_ne_w': ('LAUNCH/NORMALISATION', 'Derived (earlier version)', "imports_block_report.txt:95 w_m_ne x the earlier version's elasticity"),
+    'chi_m_cyc_w': ('PORTED', 'Derived (earlier version)', "imports_block_report.txt:98 the earlier version's chi_m_cyc / w_qn_nm"),
+    'au_binv_df': ('CALIBRATED', 'Calibrated (full-sample estimate)', 'business_inv_block_report.txt:21 the full-sample estimate'),
+    'au_gn_rho': ('ESTIMATED-AU', 'Estimated (grid)', 'provenance.tsv: ESTIMATED (grid; least squares on the heads history)'),
+}
+
+
+def basis(p, d):
+    if p in OVERRIDE:
+        cls, lab, _ = OVERRIDE[p]
+        assert d['class'] == cls, 'make_equation_estimate_tables: %s is now %s, not %s -- review its label' % (p, d['class'], cls)
+        return lab
+    return STATUS.get(d['class'], d['class'].lower())
+
+
+# Rows a table drops: reporting constants and de-drifting rates that a reader does not need to read the equation (finding on Table 15).
+EXCLUDE = {'wages': {'au_wage_tar_const', 'au_g_km', 'au_pi_ss'}}
+# The growth-neutrality correction, in each PAC equation's own symbol (W05a/W05b).
+GN_SYM = {'pq': r'\phi^{gn}_{p}', 'l': r'\phi^{gn}_{n}', 'consumption': r'\phi^{gn}_{c}', 'binv': r'\phi^{gn}_{ib}', 'mining': r'\phi^{gn}_{\secm}',
+          'ih': r'\gamma^{h}'}
+
+
+def literal(E, eq, rx):
+    m = re.search(rx, E[eq])
+    assert m, 'make_equation_estimate_tables: %s no longer matches %r' % (eq, rx)
+    return float(m.group(1))
+
+
+def extras(key, E, P, PV):
+    """(panel, symbol, description, value, s.e. cell, basis) rows for coefficients that are literals of the compiled model, not parameters."""
+    X = []
+    if key == 'consumption':
+        X.append(('Target', r'\omega_{yh}', r'present-value weight on the income ratio, $\rho_{yh}(1-\rho_{P})/(1-\rho_{P}\rho_{yh})$',
+                  literal(E, 'AU_PV_YH', r'AU_YH_RATIO\(-1\)\*([0-9.]+)'), '', 'Derived'))
+        assert PV['au_yp_rho']['class'] == 'CALIBRATED'
+        X.append(('Target', r'\rho_{P}', 'persistence of the permanent component of the income ratio', P['au_yp_rho'], '', 'Calibrated'))
+    if key == 'wages':
+        bw = literal(E, 'AU_PV_U', r'\(1-([0-9.]+)\)\*AU_U_GAP\(-1\)')
+        X.append(('Dynamic equation', r'\beta_w', 'discount factor in the unemployment term', bw, '', 'Calibrated'))
+        X.append(('Dynamic equation', r'\kappa_w(1-\beta_w)/100', 'slope: wage growth per percentage point of the unemployment gap, per cent a quarter',
+                  P['au_w_kappa'] * (1 - bw) / 100, '', 'Derived'))
+    return X
+
+
+def notes(key, R, P):
+    """The table's estimation note: estimator, sample, observations and the fit statistics the reports print. Every number is read."""
+    S = []
+    b = bv3(key)
+    if b:
+        S.append('The short-run equation\'s sample runs from the %s to the %s (%d quarters); at the coefficients shown, the standard deviation '
+                 'of its residual over that sample is %.4f (a quarterly log change, 0.01 being one per cent).'
+                 % (qdate(b[0]), qdate(b[1]), b[2], b[3]))
+
+    def grab(fn, rx, what):
+        for l in R[fn]:
+            m = re.search(rx, l)
+            if m:
+                return m
+        raise AssertionError('make_equation_estimate_tables: %s: no %s line' % (fn, what))
+    if key == 'pq':
+        S.append(r'$b_1$ is estimated by non-linear least squares with the error-correction speed held at its calibrated value and a dummy for '
+                 r'each quarter of 2020 and 2021.')
+    if key == 'binv' or key == 'ih':
+        S.append('The adjustment speed%s by a likelihood profile that recomputes the expectation weights and the growth-neutrality correction '
+                 'at each candidate speed, with %sa dummy for each quarter of 2020 and 2021.'
+                 % (' is estimated' if key == 'binv' else ' and the lag coefficient are estimated', 'a linear trend in the target and ' if key == 'ih' else ''))
+    if key == 'mining':
+        S.append(r'$b^{\secm}_1$, $b^{\secm}_3$ and $b^{\secm}_4$ are estimated jointly by non-linear least squares with the adjustment speed '
+                 r'held at %s. Only the product $\theta_{cf}(1-s_{rent}) = %.4f$ enters the model; the two factors are not separately identified.'
+                 % (('%.2f' % P['au_ecm_pac_mining']), P['au_ibm_cf_load'] * (1 - P['au_s_rent_m'])))
+    if key == 'consumption':
+        S.append(r'$\rho_{yh}$ is the first-order autoregressive coefficient of the household income ratio; its standard error is not reported.')
+    if key == 'l':
+        S.append('No coefficient of this equation is estimated.')
+    if key == 'wages':
+        m = grab('wages_block_report.txt', r'(\d{4}Q\d) on without (\d{4})Q\d-(\d{4})Q\d, T (\d+)', 'sample')
+        k = grab('wages_block_report.txt', r'au_w_kappa estimate [0-9.]+ \(s\.e\. [0-9.]+, t ([0-9.]+);.*?= ([0-9.]+) %/q of wage growth per pp', 'slope')
+        S.append('No coefficient of this equation is estimated. Least squares on the equation with the other coefficients held, on data from the '
+                 '%s onwards, excluding %s and %s (%s observations), gives a slope of %.2f per cent a quarter per percentage point of the unemployment gap '
+                 '($t = %s$); we use the value derived from the earlier version of the model.'
+                 % (qdate(m.group(1)), m.group(2), m.group(3), m.group(4), float(k.group(2)), k.group(1)))
+    if key == 'exports':
+        t = grab('exports_block_report.txt', r'one dummy per quarter (\d{4})Q\d-(\d{4})Q\d, Newey-West\((\d+)\)', 'target estimator')
+        n = grab('exports_block_report.txt', r'au_xnr_gamma .*?(\d+) obs', 'target observations')
+        r = grab('exports_block_report.txt', r'ex (\d{4})Q\d-(\d{4})Q\d\s*: ec .*?(\d+) obs, R2 ([0-9.]+)', 'short-run fit')
+        x = grab('exports_block_report.txt', r'resource host ESTIMATED: .*?(\d+) obs', 'resource observations')
+        S.append('The non-resource target is estimated by least squares with a dummy for each quarter of %s and %s (%s observations); its '
+                 'standard errors are Newey--West with %s lags. The non-resource short-run equation is estimated by least squares excluding %s and %s '
+                 '(%s observations, $R^2 = %s$). The farm and resource equations are estimated by least squares without a constant '
+                 '(%s observations).' % (t.group(1), t.group(2), n.group(1), t.group(3), r.group(1), r.group(2), r.group(3), r.group(4), x.group(1)))
+    if key == 'imports':
+        o = grab('imports_block_report.txt', r'au_ecm_pac_m .*?T (\d+) \((\d{4}Q\d)\.\.(\d{4}Q\d); joint OLS', 'speed sample')
+        S.append('The error-correction speed is estimated by least squares in the equation\'s form, with the lag coefficient held, on data from '
+                 'the %s to the %s (%s observations). The step $\\delta_m$ is estimated by least squares on the level of imports; its standard error '
+                 'is the classical one.' % (qdate(o.group(2)), qdate(o.group(3)), o.group(1)))
+    return ' '.join(S)
 
 
 def build():
@@ -129,39 +334,60 @@ def build():
         d = dict(zip(hdr, r)); PV[d['name']] = d
     SW = {n: P[n] for n, d in PV.items() if d['class'] == 'TYPED/SWITCH' and n in P}
     E = equations()
+    G = glossary()
+    R = report_lines()
     files = {}
     for key, title, tgt, sr in SPECS:
         for n in tgt + sr:
             assert n in E, 'make_equation_estimate_tables: no equation tagged %s in the joint' % n
-        seen = set(); panels = []
+        seen = set(); panels = []; gn = []
         for label, names in (('Target', tgt), ('Dynamic equation', sr)):
             ps = []
             for n in names:
                 for p in sorted(active_names(E[n], SW)):
+                    if p in P and 'growth_neutrality' in p and label == 'Dynamic equation' and p not in gn:
+                        gn.append(p)
                     if p in P and p not in seen and not p.startswith('h_pac_') and 'growth_neutrality' not in p and PV.get(p, {}).get('class') not in SKIP_CLASSES \
-                            and not (PV.get(p, {}).get('class') == 'RESTRICTION' and P[p] == 0):   # a zero restriction is a term imposed off
+                            and not (PV.get(p, {}).get('class') == 'RESTRICTION' and P[p] == 0) and p not in EXCLUDE.get(key, ()):   # a zero restriction is a term imposed off
                         assert p in PV, 'make_equation_estimate_tables: %s has no provenance row' % p
                         seen.add(p); ps.append(p)
             panels.append((label, ps))
+        assert len(gn) <= 1, 'make_equation_estimate_tables: %s has %d growth-neutrality terms' % (key, len(gn))
+        X = extras(key, E, P, PV)
         L = ['%% GENERATED by documentation/rdp/tools/make_equation_estimate_tables.py -- DO NOT EDIT BY HAND.',
              '%% model %s; equations %s' % (live[:12], ', '.join(tgt + sr)),
+             '%% s.e. and estimation notes read from auspac/blocks/*_block_report.txt and, for the PAC equations, %s' % os.path.relpath(BV3 % BV3_NAME.get(key, '*'), REPO),
              r'\begin{table}[htbp]\centering\small',
              r'\caption{Coefficients of %s}\label{tab:rw_est_%s}' % (title, key),
-             r'\begin{tabular}{lrrl}', r'\toprule', r'Parameter & Value & s.e. & Status \\']
+             r'\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.0cm}rr>{\raggedright\arraybackslash}p{2.7cm}@{}}', r'\toprule', r'Coefficient & Description & Value & s.e. & Basis \\']
+        has_set = False; has_t = False
         for label, ps in panels:
             L.append(r'\midrule')
-            L.append(r'\multicolumn{4}{l}{\emph{%s}} \\' % label)
-            if not ps:
-                L.append(r'\multicolumn{4}{l}{\quad none} \\')
+            L.append(r'\multicolumn{5}{@{}l}{\emph{%s}} \\' % {'Target': 'Long-run target', 'Dynamic equation': 'Short-run equation'}[label])
+            rows_out = []
             for p in ps:
                 d = PV[p]
-                se = se_of(P[p], d.get('block_report_tags', '') + ' ' + d.get('rule', '')) if d['class'] == 'ESTIMATED-AU' else None
-                L.append(r'\texttt{%s} & %s & %s & %s \\' % (p.replace('_', r'\_'), fmt(P[p]), fmt(se), STATUS.get(d['class'], d['class'].lower())))
+                st = report_stat(p, P[p], d.get('block_report_tags', '') + ' ' + d.get('rule', ''), R, key) if d['class'] == 'ESTIMATED-AU' else None
+                has_set |= bool(st and st[0] == 'set'); has_t |= bool(st and st[0] == 't')
+                sym, desc = G.get(p, ('', ''))
+                if not desc:
+                    desc = r'\texttt{%s}' % p.replace('_', r'\_')
+                rows_out.append(r'%s & %s & %s & %s & %s \\' % ('$%s$' % sym if sym else '', desc, fmt(P[p]), se_cell(st), basis(p, d)))
+            if label == 'Dynamic equation' and gn and key in GN_SYM:
+                rows_out.append(r'$%s$ & growth-neutrality correction & %s &  & Computed \\' % (GN_SYM[key], fmt(P[gn[0]])))
+            for pan, sym, desc, val, sec, bas in X:
+                if pan == label:
+                    rows_out.append(r'$%s$ & %s & %s & %s & %s \\' % (sym, desc, fmt(val), sec, bas))
+            L += rows_out or [r'\multicolumn{5}{l}{\quad none} \\']
+        est = notes(key, R, P)
         L += [r'\bottomrule', r'\end{tabular}',
-              r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Parameters acting on the record (terms switched off, and coefficients restricted to zero, are omitted). '
-              r'Status follows the provenance classes of Appendix~D: estimated on Australian data, calibrated (with its source in the text), ported from the '
-              r'feature reference, or a theory restriction. Standard errors are those the estimator records; blank where none applies. Expectation loadings '
-              r'and the growth-neutrality correction are in the expectations table.}', r'\end{table}']
+              r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Coefficients of terms that are switched off or restricted to zero are omitted. '
+              r'Basis: estimated on Australian data; calibrated; carried over from the earlier version of the model; imposed by theory (homogeneity '
+              r'or a unit coefficient); derived from other coefficients; computed from the belief VAR; or a normalisation constant that aligns the '
+              r'equation with the data. A standard error is shown where the estimator reports one'
+              + (r'; where it reports only a $t$-statistic, the standard error is the coefficient divided by it' if has_t else '')
+              + (r'. A bracket gives the 95 per cent confidence set from a likelihood profile' if has_set else '')
+              + r'. ' + (est + ' ' if est else '') + r'Appendix~\ref{app:parameters} lists every parameter by its name in the model code.}', r'\end{table}']
         files[os.path.join(TAB, 'gen_est_%s.tex' % key)] = '\n'.join(L) + '\n'
     return files
 

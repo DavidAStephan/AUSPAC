@@ -1,0 +1,589 @@
+%% D05a_pac.tex -- supporting detail for Sections 5.1-5.3 (sections_rw/W05a_pac.tex), moved out of the body in the readability pass
+%% of 2026-12-07 (STYLE_GUIDE_RDP.md, section 5). No \section here: the editor wraps this file in Appendix app:detail.
+%% Compiled joint f6c35d675e6f; the provenance comments travelled with the text they support.
+%% Labels moved here from W05a_pac.tex: eq:dd_households_wealth, eq:dd_households_c_ypot, eq:dd_households_c_aux,
+%% eq:dd_households_c_total, eq:dd_households_c_pe, eq:dd_households_mce.
+
+%===========================================================================
+\subsection{Fit of the Behavioural Equations}
+\label{app:detail_fit}
+
+Table~\ref{tab:rw_fit} summarises how closely the eleven behavioural equations track the data.  The residuals are those that make each
+equation, in the form in which it is simulated, reproduce the data over history, and the statistics are computed over a common sample from
+the September quarter 1997 to the June quarter 2026.  That sample starts a little later than the estimation samples given in the
+estimates tables, so the standard deviations differ slightly from the ones printed there (by at most 5 per cent, for non-mining business
+investment).  The wage and non-resource export equations exclude 2020 and 2021, as in their estimation.
+
+The share of the variance of quarterly growth that the equations explain ranges from about 0.07 for wages to 0.57 for imports.  The PAC
+equations are not fitted by least squares to growth rates, so this share is not the $R^2$ of their estimation.  We do not report it for two equations.  For non-mining
+business investment it is negative, so the residual varies more than growth itself.  For resource exports it is close to one by
+construction, because the equation's growth is almost entirely the change in its target.  The Ljung--Box test on four lags rejects
+serially uncorrelated residuals at the 5 per cent level for the value-added price, non-mining business investment and resource exports,
+and is close to rejecting, with $p$-values of about 0.1, for market hours, consumption and mining investment.
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{Fit of the Behavioural Equations}
+\label{tab:rw_fit}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Equation & Quarters & Residual s.d. & $R^2$ of growth & Durbin--Watson & Ljung--Box $Q(4)$, $p$ \\
+\midrule
+Non-mining value-added price & 116 & 0.0039 & 0.40 & 2.17 & 0.000 \\
+Market hours & 116 & 0.0158 & 0.08 & 2.46 & 0.093 \\
+Consumption & 116 & 0.0167 & 0.13 & 2.08 & 0.099 \\
+Non-mining business investment & 116 & 0.0476 & -- & 2.78 & 0.000 \\
+Mining investment & 116 & 0.0757 & 0.20 & 2.16 & 0.094 \\
+Dwelling investment & 116 & 0.0411 & 0.09 & 1.58 & 0.164 \\
+Wages & 108 & 0.0072 & 0.07 & 2.08 & 0.591 \\
+Non-resource exports & 108 & 0.0253 & 0.29 & 1.85 & 0.767 \\
+Agricultural exports & 116 & 0.0852 & 0.32 & 1.94 & 0.610 \\
+Resource exports & 116 & 0.0054 & -- & 3.24 & 0.000 \\
+Imports & 116 & 0.0214 & 0.57 & 1.84 & 0.294 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize
+\emph{Notes:} September quarter 1997 to June quarter 2026; wages and non-resource exports exclude 2020 and 2021.  Residuals of the
+equations as simulated, in log points a quarter.  $R^2$ is one less the ratio of the residual variance to the variance of quarterly log
+growth, and is not shown where it does not measure fit.  It is not comparable with the $R^2$ in the estimates table for non-resource
+exports, which uses that equation's own dependent variable and sample.  The $Q(4)$ $p$-values make no allowance for estimated
+coefficients.
+\end{table}
+% Every number: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/fit/fit_stats.tsv (compute_fit.py, from
+% auspac/probes/contrib_history.csv stamped mod_sha1 f6c35d675e6f = the model of record); caveats: fit/RESULTS.md (first residual 1997Q3, T 116 not the
+% 121/118/117/126/124 of the table notes; IB_NM R2 -0.159; X_RES R2 0.966 and DW 3.24 mechanical; X_NR 0.288 not comparable with gen_est_exports 0.231).
+% Printed sds in tables/gen_est_*.tex: 0.0039, 0.0155, 0.0164, 0.0500, 0.0770, 0.0406 (IB_NM 0.0476 vs 0.0500 is the largest gap, 4.8 per cent).
+% Three statistics recomputed independently by the verifier (IB_NM, W, IH): exact match.
+
+%===========================================================================
+\subsection{The Non-mining Value-added Price}
+\label{app:detail_pq}
+
+\paragraph{Construction of the series.}
+The Australian Bureau of Statistics publishes quarterly industry value added in chain volumes only. We benchmark annual current-price
+industry value added (ABS 5204) to the quarterly chain volumes (ABS 5206) by the proportional first-difference Denton--Cholette
+method, with the domestic-final-demand deflator as the within-year indicator. The market-sector deflator is current-price over
+chain-volume value added for gross value added less mining, agriculture, the non-market industries and ownership of dwellings.
+% source: data/build_industry_deflators_q.py (Denton-Cholette, as recorded in the old S08 header), auspac/data/build_dbase.m:256
+% (AU_PQ_NM = the market deflator, an index).
+The quarters after the last published financial year are treated differently. There the market sector is the residual of a total
+interpolated on the GDP deflator, carried forward with the benchmark ratio until the annual accounts are published. Within each year
+the quarterly path is set by the indicator, so the momentum lag of the price equation is fitted in part to the indicator's
+persistence, and the level from which a projection starts depends on how the most recent quarters are extended.
+% source: data/build_industry_deflators_q.py:13-14 (Denton-Cholette proportional first difference), :84 (DFD IPD indicator), :125-137
+% (market on its own indicator; the extrapolated quarters keep the GDP-IPD residual). The old text's 'last four quarters' is not
+% re-counted here.
+
+\paragraph{The target and the real exchange rate.}
+The capital deepening $\kappa_t$ in equation~\eqref{eq:dd_prices_o} is potential output per unit of effective labour, measured as a
+deviation from its reference path, and the residual $\varepsilon^{O}_t$ is zero over history. In the terms of
+Section~\ref{sec:rw_var_pac}, the long-run price is the target's trend component, whose growth agents forecast, and $h^{Q}_t$ is its
+stationary component, whose changes they forecast. The real exchange rate enters the short-run equation through its gap from
+equilibrium,
+\begin{equation}
+  q_t = \left(pcm^{aud}_t - p^{cyc}_t\right)/100 , \qquad q^{eq}_t = q_t - \left(\trend{s}_t - \trend{s}^{ref}_t\right)/100 , \label{eq:dd_prices_rer}
+\end{equation}
+% .mod:3157-3158 (AU_RER_PQ_GAP), .mod:3160-3161 (AU_RER_PQ_EQ)
+where $pcm^{aud}_t$ is the competitors' import price in Australian dollars, as 100 times its log, $p^{cyc}_t$ is the VA price net of
+its drift (equation~\eqref{eq:dd_prices_cyc}) and $\trend{s}_t$ is the equilibrium
+real exchange rate. The reference $\trend{s}^{ref}_t$ equals the equilibrium rate over history and is
+held at its last historical value over the projection, so a permanent move in the equilibrium rate leaves no permanent constant in
+this growth equation.
+% reference path: auspac/blocks/prices.mod:335 (AU_S_BAR on history, held at launch on the projection)
+The short-run equation uses the level demand gap $\gap{y}^{\secnm,dem}$, whereas equation~\eqref{eq:dd_prices_hat} uses the
+demand-growth filter $\gap{y}^{\secnm}$ of equation~\eqref{eq:rw_supply_filter}. Section~\ref{sec:rw_supply_potential} defines
+both.
+
+\paragraph{Units.}
+Equation~\eqref{eq:dd_prices_hat} keeps the units in which its coefficients were defined in the earlier version of the model. The
+stationary component $h^{Q}_t$, the cash-rate and inflation gaps and the wage-inflation gap are in per cent. The demand-growth filter and the
+GST-rate gap are fractions. The unemployment gap, which this model measures in percentage points, is divided by 100 to return it to
+a fraction. A filter value of 1 per cent therefore moves $h^{Q}_t$ by $0.00043$ percentage points % = 0.043 x 0.01 (model_facts au_pq_hat_y)
+and a 1 percentage point unemployment gap by $-0.00021$, % = -0.021/100 (model_facts au_pq_hat_u)
+against $0.4367$ for a 1 percentage point wage-inflation gap. % model_facts au_pq_hat_w
+The target and the short-run equation divide $h^{Q}_t$ and its expectation by exactly 100, which converts per cent to a log
+fraction. The residual $\varepsilon^{pw}_t$ of the wage-inflation gap in equation~\eqref{eq:dd_prices_piw} is zero over history. It
+is separate from the wage equation's shock, which reaches the gap only through $\Delta\ln W_t$, so a wage shock is counted once.
+
+\paragraph{Evidence on the markup.}
+With the unit vector imposed, an augmented Dickey--Fuller test on the markup gap gives a statistic of $-2.48$ against a 5 per cent
+critical value of $-2.88$, so a unit root is not rejected. Without the capital-deepening term the statistic is $-2.88$, at the
+critical value. An Engle--Granger test with the vector estimated freely gives $-2.36$ against a critical value of about $-3.37$.
+% research/model_build/wage_price/va_price_ulc_scope_2026-11-07/evidence/wp1_t0.txt:3-5 (ADF t -2.48 vs -2.88; free vector EG -2.36
+% vs about -3.37; control without the K/E term -2.88), evidence/wp5_speed.txt:2 (ADF -2.32; with trend -2.68 vs -3.45).
+The markup swings over decades with the non-mining labour share, and the single-equation error-correction speed is small under each
+variant we tried. These tests were run before the capital-deepening term took its present form, a deviation from a reference path,
+and have not been repeated on the present series.
+% These tests were run on the history of 2026-11-07, before capital deepening entered in its present gap form (au_kd_on); not re-run
+% on f6c35d675e6f.
+
+\paragraph{The calibrated speed and the other coefficients.}
+Within the imposed target, non-linear least squares on 121 quarters from the June quarter 1996 to the June quarter 2026 gives an
+error-correction speed of $0.024$ with a standard error of $0.009$. The $t$-statistic against the calibrated $0.05$ is $-3.00$.
+% prices_block_report.txt:254 (native 0.023786, s.e. 0.008738, t vs anchor -3.00, T 121)
+The estimate says how fast the markup gap would close if it were the right gap. Given the tests above, it is not by itself evidence
+of error correction. The momentum lag is estimated by non-linear least squares conditional on the calibrated speed and the zero
+coefficient on unit labour cost, with a dummy for each quarter of 2020 and 2021. On the full sample the same conditional fit gives
+$0.615$ ($t = 9.66$), and the unrestricted fit gives $0.624$, which does not differ from the value used ($t = 0.53$).
+% prices_block_report.txt:86 (0.6147, t 9.66), :255 (native 0.624425, t vs anchor +0.53)
+The unrestricted estimate of the unit-labour-cost coefficient is $0.013$ with a standard error of $0.020$.
+% model_facts au_pq_ulc_sr = 0; native 0.0130 (s.e. 0.0197), prices_block_report.txt:256
+
+The real-exchange-rate coefficient $\theta_{rer}$ is the long-run coefficient of the earlier version of the model, $0.0067$,
+multiplied by the ratio of the calibrated speed to the earlier speed of $0.2577$.
+% prices_block_report.txt:91; model_facts --prod theta_rer = 0.0067, b0_pQ = 0.2577
+The user-cost coefficient $\gamma_{uck}$ is the earlier long-run user-cost pass-through, $0.1878$, divided by 100, which converts a
+rate in per cent to a log-fraction price change. % prices_block_report.txt:90; reference gamma_uck_nm = 0.1878 (au_pac.mod:1114)
+In the earlier version the pass-through was a long-run effect. Here it is a short-run one, because the coefficient multiplies the
+change in the user-cost gap and the target has no user-cost term, so a permanent rise in the user cost moves the price level on
+impact and the error correction then pulls it back. The regressor is the composite user cost of
+equation~\eqref{eq:dd_investment_uc}, not the real long rate. It blends the cash-rate and ten-year yield gaps net of perceived trend
+inflation and adds the relative price of capital goods, the expected capital gain on them and the company-tax gap. A change in company
+tax therefore moves it with interest rates unchanged, and the VA price feeds back on its own growth through the relative price of
+capital goods.
+% .mod:2752-2753 (AU_RKB_GAP): (0.25 I_GAP + 0.75 I10Y_GAP)*au_rkb_i10y + au_rkb_ar_L1*lag - au_rkb_fisher*(PIBAR - pi_ss - PITAR_EFF)
+% + au_rkb_rpk*AU_RP_K/100 - au_rkb_cgk*AU_CG_K + au_rkb_cit*AU_TAU_CIT_GAP.
+
+The demand coefficient is FR-BDF's, and FR-BDF's regressor is the whole-economy output gap. We apply the coefficient, undivided, to
+the level demand gap $\gap{y}^{\secnm,dem}$, which is share-weighted and so is the non-mining market sector's contribution to the
+aggregate gap. After demand shocks
+that contribution moves nearly one for one with the whole-economy gap, while the unweighted sector gap moves about one and a half
+times as much.
+% [unverified on f6c35d675e6f: the 'nearly one for one' and 'one and a half times' ratios are carried from the old S08 text
+% (disclosure 108(a), record b7e77fdc54fb); 1/0.583 = 1.72 is the mechanical ratio of the unweighted to the weighted gap.]
+
+At the calibrated speed and the estimated lag the equation's own roots are real, $0.82$ and $0.73$, so it generates no cycle of its
+own.
+% roots of z^2 - (1 - b0 + b1) z + b1 at b0 = 0.05, b1 = 0.594362: 0.8158 and 0.7286 (computed; auspac/aux/host_roots_pin.txt is pinned on model 3610c4fbeebf and gives 0.8347, 0.6976 at the earlier lag).
+
+\paragraph{The inflation-anchor coefficient.}
+In the backward-looking regime the coefficient $a_{tar}$ is one less the momentum lag, the growth-neutrality correction and the
+weights of the expectation terms on target growth and on perceived trend inflation.
+% 1 - au_pq_pitar = 1 - 0.37523 = 0.62477 (model_facts); derivation prices_block_report.txt:88
+In the model-consistent regime the expectation is the forward recursion below. The lag and the recursion then pass through more than
+the whole of a permanent change in the inflation target, and the same derivation gives a negative coefficient, $-0.319$.
+% consumption_joint_mce.mod:2510 au_pq_pitar_mce = 1 - L1 - b0/(1-0.98(1-b0)) = -0.31900
+The term delivers homogeneity in the inflation target only. Neutrality with respect to growth in the markup target comes from the
+growth-neutrality correction $\phi^{gn}_{p}$ in the backward-looking regime, and the anchor term does not make the baseline of the equation
+the same in the two regimes.
+
+\paragraph{Expectation weights.}
+In the backward-looking regime each expectation term is a fixed linear combination of the lagged states of the equation's belief
+VAR, with weights computed at a discount factor of $0.98$, the calibrated speed and the momentum lag (the variables are in
+Table~\ref{tab:rw_vars_pq} in Appendix~\ref{app:blocktables}).
+The belief VAR of this equation includes the growth of the long-run price, the stationary component $h^{Q}$, the wage-inflation gap,
+the sectoral output gaps, the fiscal-demand gap, the interest-rate and inflation gaps, the unemployment gap, the US output gap, the
+real exchange-rate gap and its lag, commodity-price growth, perceived trend inflation, import-price inflation and the GST gap. The growth
+of the long-run price is forecast by a perceived equation estimated on its history, so its expectation $\PV^{O}_{p}$ has weights only
+on a constant and, weakly, on the lagged growth of the long-run price. The expectation of the stationary component is the forecast
+of its future changes. Its largest weights are on the lagged component itself, negative because the component is expected to revert,
+and on the belief VAR's non-mining gap, the perceived counterpart of the demand-growth filter. The wage-inflation gap, which dominates the component's own equation, has a smaller weight.
+Each weight is then divided by 100. The error correction on the full target supplies the pull on the level, and forecasting changes
+avoids counting the level of the component twice, once in the error correction and once in its forecast.
+% table values: gen_pac_policy_pq.tex (h-hat on own lag -0.0483, on b^nm 0.0153, on the wage gap 0.0030; pe_pq_o: constant 0.0023,
+% own growth -8.46e-4).
+
+\paragraph{The forward-looking regimes.}
+In the model-consistent regime both expectation terms and the growth-neutrality correction are replaced by a first-order forward
+recursion on the model's own target, $\PV_{t} = (1-b_0)\,0.98\,\PV_{t+1} + b_0\left(\tgt{p}_t - \tgt{p}_{t-1}\right)$, with the
+inflation-anchor coefficient re-derived as above (Section~\ref{sec:rw_var_regimes}). In the hybrid regime, in which only financial
+markets are forward-looking, the price equation keeps its belief-VAR expectations.
+% consumption_joint_mce.mod: AU_PQ_NM at :2818-2819 (no growth-neutrality term, au_pq_pitar_mce), PE_MCE_AU_PQ_NM at :3473-3474;
+% consumption_joint_hyb.mod: pe_pq_o at :2790.
+
+%===========================================================================
+\subsection{Market Hours: Labour Demand}
+\label{app:detail_l}
+
+\paragraph{Measurement.}
+Market hours are hours actually worked in the market industries in the ABS Labour Account (ABS 6150.0.55.003): all industries less
+agriculture, mining, public administration, education and health.
+% auspac/data/build_dbase.m:1700-1710 (AU_L_MKT = market heads x hours per worker x relative hours, Labour Account).
+
+\paragraph{Trend market hours.}
+The trend component of equation~\eqref{eq:dd_labour_target} moves one for one with trend market hours, lagged one quarter.
+Trend market hours in equation~\eqref{eq:dd_labour_target} are trend market employment $\trend{n}^{mkt}$ times trend hours per worker
+$h^{tr}$ times relative hours $h^{rel}$, all in logs. Trend hours per worker are trend labour supply in hours less trend labour
+supply in persons. Relative hours are the log ratio of market to all-industry hours per worker in the Labour Account, an exogenous
+series held at its last observed value over the projection. Trend market employment is trend employment net of the three industries
+whose employment is modelled separately,
+$\trend{n}^{mkt}_t = \ln\bigl(e^{\trend{n}_t} - N^{\secm}_t - N^{\secnmk}_t - N^{\secag}_t\bigr)$, where $N^{\secm}$, $N^{\secnmk}$
+and $N^{\secag}$ are employment in mining, the non-market industries and agriculture. Trend employment is labour supply in persons
+$n^{s}_t$ at the NAIRU $\trend{u}^{e}_t$, $\trend{n}_t = n^{s}_t + \ln(1-\trend{u}^{e}_t/100)$, the $n^{*}_t$ of
+equation~\eqref{eq:dd_supply_els}; $\trend{n}^{mkt}_t$ is the $n^{*,mkt}_t$ of equation~\eqref{eq:dd_supply_emp}. Trend market hours enter the target
+with a lag of one quarter, which keeps the labour equations recursive with respect to the demand side.
+% .mod:3847-3848 (AU_NSTAR_MKT_L), .mod:3475-3476 (AU_NSTAR_L), .mod:3832-3833 (AU_HRS_TR_L). The old text's mean and launch values of
+% h^rel (+0.027, +0.035) are not re-verified here and are dropped.
+
+\paragraph{Perceived population growth.}
+Over history the perceived population growth of equation~\eqref{eq:dd_labour_hat} is measured by actual population growth, not
+trend population growth, as it was in the earlier version of the model.
+% employment_block_report.txt:40-43 (AU_DPOP_BAR is diff(AU_POP_L), actual population growth; inherited substitution).
+
+\paragraph{The calibrated speed and momentum lag.}
+The earlier version of the model estimated its speed for non-mining employment, which is almost all of employment, whereas this
+equation is for market hours, about two-thirds of the total.
+The unrestricted estimate of the error-correction speed on market hours is $0.163$ with a standard error of $0.103$, on 121
+quarters from the June quarter 1996 to the June quarter 2026. The $t$-statistic against the earlier version's $0.5034$ is $-3.30$.
+% employment_block_report.txt:51 (native 0.162838, s.e. 0.103316, t vs 0.5034 -3.30, T 121)
+The model also converges at the earlier speed. At $0.30$, with the expectation weights recomputed, no unemployment response changes
+sign. The weights are a function of the speed and must be recomputed whenever the speed is changed.
+% [the sign statement is carried from the old S07:222-226 (disclosures 30 and 68) and not re-run on f6c35d675e6f.]
+Conditional on the calibrated speed and excluding 2020--21, the hours data give a momentum lag of $0.43$ ($t = 3.6$) and a
+coefficient on the change in the level demand gap of $0.33$ ($t = 2.0$). The calibrated lag of $0.40$ is a round value inside the 95 per
+cent interval of its estimate, and the estimate does not reject the value of $0.23$ at which we hold $b_q$.
+% employment_block_report.txt:54-55 (conditional NLS, ex-2020Q1-2021Q4: 0.432, t 3.60; 0.332, t 1.99)
+% (0.332 - 0.231)/(0.332/1.99) = 0.61: not rejected.
+Two alternative settings were tested and not adopted. A momentum lag of zero shrank every unemployment response two- to threefold.
+The set of coefficients estimated freely on the hours data, with its very slow speed, let the equation accumulate its level terms,
+so that unemployment fell after a monetary tightening.
+% The two alternatives: old S07:228-230 (disclosure 35), not re-run.
+
+\paragraph{Hours per worker.}
+Hours per worker follow $h_t = \rho_h h_{t-1} + a_h\,\gap{y}_t - \lambda_h(h_{t-1} - h^{*}_{t-1})$, where $\gap{y}$ is the aggregate
+output gap and $h^{*}$ a trend deviation in hours, an AR(1) with persistence $0.9$. % .mod:3580-3581, :3583-3584; model_facts au_rhoh_star = 0.9
+Market employment is the residual, $N^{mkt}_t = L^{mkt}_t / e^{h^{tr}_t + h_t + h^{rel}_t}$. % .mod:3829-3830
+Because hours per worker respond to the current aggregate gap and total hours to the current market gap, employment can move in the
+quarter of a shock. In the equation for hours per worker, the slope $a_h$ of $0.091$ is the Australian point estimate excluding 2020--21 ($t = 1.93$).
+The calibrated value of $0.50$ in the earlier version of the model is rejected by the same data ($t = -8.65$). The persistence
+$\rho_h$ of $0.823$ is the estimated own lag, $0.723$ ($t = 11.93$), plus the earlier version's $\lambda_h = 0.1$.
+% supply_block_report.txt:89,94-95; model_facts au_alpha_h_y = 0.09127, au_rho_h = 0.82283, au_lambda_h = 0.1
+The identity that defines market employment fixes neither the order in which hours per worker and employment move nor the
+cyclicality of GDP per hour.
+
+\paragraph{Expectation weights.}
+In the backward-looking regime the two expectation terms are fixed linear combinations of lagged belief-VAR states, computed at a
+discount factor of $0.98$ (the variables are in Table~\ref{tab:rw_vars_l} in Appendix~\ref{app:blocktables}). For the trend
+component agents forecast growth. For the stationary component they forecast changes, not the level, so the expectation term does not
+duplicate the error correction, which already closes the level.
+% employment_block_report.txt:113 (au_beta_discount_l = 0.98); .mod:2917-2921
+The expectation of the stationary component is not formed on equation~\eqref{eq:dd_labour_hat}. In the belief VAR the component follows
+$\gap{n}_t = \rho_n\gap{n}_{t-1} + a_y\,\kappa_{u}\,\gap{u}_{t-1}/100 + a_{pop}\,d^{pop}_{t-1}$, with $\rho_n + a_y = 1$.
+% auspac/blocks/employment.mod:264; model_facts au_l_hat_rho 0.743 + au_l_hat_y 0.257 = 1
+An equation of the VAR may include only the VAR's own variables, and the output gap is not one of them. The driver is therefore the
+unemployment gap, mapped into an output gap by an Okun relationship: a least-squares fit of the aggregate output gap on the
+unemployment gap over history excluding 2020--21. Because the target in the model reads the market sector's gap, the coefficient
+$\kappa_u$ is the fitted slope divided by the market sector's value-added weight. This makes the component in the belief VAR move as
+far as the one in the model to the extent that the aggregate gap moves with unemployment as the market sector's share-weighted
+contribution does. The fit does not test that approximation.
+% auspac/blocks/employment.m:85-94 (au_l_hat_okun = loks x OLS slope, loks = 1/w_qn_nm); employment_block_report.txt:34 prints the
+% scaled value -1.4411 (t -6.88, R2 0.290, N 118, 1995Q1-2026Q2 ex 2020Q1-2021Q4).
+
+The weights computed on the belief VAR are then applied to the model's variables. The weight on the VAR's non-mining gap is applied
+to the demand-growth filter $\gap{y}^{\secnm}$ over history and along the baseline. In deviations from the baseline it is applied to
+the deviation of the level demand gap divided by the sector's weight, $\gap{y}^{\secnm,dem}_{t-1}/w^{QN}_\secnm$, which is the driver
+that the target reads.
+The adjustment that substitutes one for the other is zero over history and along the baseline by construction.
+% .mod:2920-2921 (pe_l_hat, au_inv_y_on = 1, X_AU_GNMREF)
+The largest weights of the stationary term are on perceived population growth and, with a negative sign, on the lagged stationary
+component itself.
+% gen_pac_policy_l.tex: Delta pop 0.3625, l-hat -0.1340, b^nm 0.0096, b^u -0.0019.
+
+\paragraph{The forward-looking regimes.}
+In the model-consistent regime the two expectation terms are replaced by a first-order forward recursion on the model's own target,
+$\PV_t = (1-b_0)\,0.98\,\PV_{t+1} + b_0\left(\tgt{n}_t - \tgt{n}_{t-1}\right)$ (Section~\ref{sec:rw_var_regimes}), and the stationary
+component reads the market output gap as a deviation from that regime's own baseline. The hours equation has no growth-neutrality
+term in this regime, although the forward forms of the other spending equations have one. On the hours equation the term would read
+the cyclical movement of non-market employment, which trend market hours net off, as trend growth, and it deepens the fall in
+unemployment after a government-spending shock. The hybrid regime keeps the belief-VAR expectations of the hours equation.
+% consumption_joint_mce.mod: AU_L_MKT at :2798-2799 (no GN term), PE_MCE_AU_L_MKT at :3470-3471, AU_L_HAT with X_AU_YGAPREF;
+% consumption_joint_hyb.mod: AU_L_HAT as R0, pe_l_hat at :2772. The government-spending statement: old S07:162-164 (disclosure 100).
+
+\paragraph{The start of the baseline.}
+In a forecast the baseline adjusts the trend component at the start of the projection. The distance $\tgt{n} - \ln L^{mkt}$ in the
+first quarter is offset on the target's residual, and the offset decays at $0.9$ a quarter. The equation therefore starts at its
+target, and the path of unemployment in the first year is driven by the forecast instead of by the closing of that distance.
+% auspac/parity/auspac_baseline.m:539-557 (res_AU_L_O, decay 0.9 by default)
+The baseline still carries a swing in the unemployment gap in its first quarters. A term-by-term decomposition at five historical
+starting points attributes it to the momentum term, which carries the last observed growth in hours forward at the lag coefficient.
+The offset on the target is an order of magnitude smaller, and forecasting the changes of the stationary component, in place of its
+level, halves the swing. The unemployment identity converts a given proportional change in employment into percentage points at the
+baseline's employment rate, which is how the swing can reach a scenario response.
+% auspac/scenario/DISCLOSURES.txt:9 (item 6, five launches, momentum) and :39 (item 36, the dl kind halved the swing).
+
+%===========================================================================
+\subsection{Household Consumption}
+\label{app:detail_c}
+
+\paragraph{The household account.}
+The three stocks of the consumption target are built from a household account, after Muellbauer's consumption functions. With
+$\bar{g}$ trend nominal income growth a quarter and $g_y$ trend real growth in per cent a quarter,
+% model_facts au_hh_g = 0.013 (fraction), au_g_y = 0.5537 (per cent)
+\begin{align}
+\mathit{nlf}_t &= \mathit{ynp}_t + s_{div}\,\mathit{pr}_t + s_{dw}\,\mathit{dwh}_t + \frac{4\,d_D\,r^{D}_t - 4\,d_L\,r^{L}_t}{100}
+  - s_c\bigl(\ln C_t - \mathit{els}_t\bigr) - s_{ih}\bigl(\ln I^{H}_t - \mathit{els}_t\bigr) - s_{sup}\,\mathit{wt}_t , \notag \\
+\mathit{nla}_t &= \frac{\mathit{nla}_{t-1}}{1+\bar{g}} - \mathit{nla}_0\Bigl(\Delta\ln P^{cpi}_t + \Delta \mathit{ynp}_t + \Delta \mathit{els}_t - \frac{g_y}{100}\Bigr) + \frac{\mathit{nlf}_t}{4} , \notag \\
+\mathit{ifa}_t &= \frac{\mathit{ifa}^{ref}_{t-1}}{1+\bar{g}} + \frac{\mathit{ifa}_{t-1} - \mathit{ifa}^{ref}_{t-1}}{1+g_y/100}
+  + \mathit{ifa}_0\Bigl(v_e\,\Delta\tilde{\imath}^{coe}_t + v_b\,\Delta\tilde{\imath}^{10}_t - \Delta \mathit{ynp}_t
+  - \bigl(\Delta \mathit{els}_t - \frac{g_y}{100}\bigr)\Bigr) + \frac{s_{sup}\,\mathit{wt}_t + s_{imp}\,\mathit{pr}_t}{4} , \notag \\
+\mathit{ha}_t &= (1-\delta_{ha})\Bigl(\frac{\mathit{ha}^{ref}_{t-1}}{1+\bar{g}} + \frac{\mathit{ha}_{t-1} - \mathit{ha}^{ref}_{t-1}}{1+g_y/100}\Bigr)
+  + \mathit{ha}_0\Bigl(\Delta \mathit{ph}_t - \Delta \mathit{ynp}_t - \bigl(\Delta \mathit{els}_t - \frac{g_y}{100}\bigr)\Bigr)
+  + \frac{s_{ih}\bigl(\ln I^{H}_t - \mathit{els}_t\bigr)}{4} , \notag \\
+r^{L}_t &= r^{L}_{t-1} + k_L\bigl(i^{LH}_t - r^{L}_{t-1}\bigr), \qquad
+r^{D}_t = r^{D}_{t-1} + k_D\bigl(\pi^{tar,e}_t + \tilde{\imath}^{dep}_t - r^{D}_{t-1}\bigr).
+\label{eq:dd_households_wealth}
+\end{align}
+% .mod:3427-3428 (AU_HH_NLF), :3430-3431 (AU_HH_NLA; Delta ln P^cpi = diff(log(AU_PQ)), the headline CPI level), :3433-3434 (AU_HH_IFA,
+% with AU_HH_IFT = s_sup wt + s_imp pr at :3418-3419; written in the equivalent combined form of the reference terms), :3436-3437
+% (AU_HH_HA, same), :3421-3425 (AU_HH_RL, AU_HH_RD; pi^{tar,e} = AU_PITAR_EFF, .mod:2602).
+The flow into liquid assets net of debt, $\mathit{nlf}_t$, is non-property income $\mathit{ynp}_t$ plus dividends, the operating
+surplus of dwellings $\mathit{dwh}_t$ and interest received on deposits, less interest paid on debt, consumption, household capital
+formation $I^{H}_t$ and employer superannuation contributions. The dwelling surplus includes owner-occupiers' imputed rent, an income
+in kind. The spending share $s_c$ is total consumption including rent, $1.083$ of non-property income, % model_facts au_hh_sc = 1.083
+so the two offset at the start of the projection. The spending term moves with the consumption equation, however, which carries rent
+only at its trend. A deviation of dwelling value added from its path therefore moves the surplus, and liquid saving, with no
+matching movement in rent spent.
+
+Liquid assets net of debt are a nominal claim. Their ratio to income is diluted at trend nominal income growth and revalued by the
+excess of nominal income growth over trend real growth, with $P^{cpi}$ the consumer price index. Illiquid financial assets and
+housing are revalued in real terms. A deviation of either from its reference path is carried over at trend real growth, while the
+reference path itself is diluted at nominal growth. Illiquid financial assets accumulate employer contributions and part of property
+income and are revalued on changes in the cost-of-equity and 10-year yield gaps. The equity and bond coefficients, $v_e = -0.23128$
+and $v_b = -0.08938$, % model_facts au_fw_ve, au_fw_vb
+are calibrated in ECB-MC's form for household financial wealth. Each is the market-valued equity or bond share of household
+financial assets divided by the calibrated level of its yield in per cent a quarter, the revaluation $\Delta\ln P = -\Delta i/i$ of a
+perpetuity. Each coefficient divides by a level in the same unit as the change it multiplies, so the term is already a fraction and
+needs no division by 100. Housing is revalued by house prices $\mathit{ph}_t$, depreciates and accumulates dwelling investment.
+
+The two effective rates move towards the mortgage rate $i^{LH}$ and the deposit rate at speeds estimated on the household account,
+$k_L = 0.155$ (standard error $0.023$) and $k_D = 0.121$ (standard error $0.026$) a quarter, with long-run pass-through imposed at
+one. % model_facts au_hh_kl, au_hh_kd; standard errors from their comments at .mod:2462-2463
+The initial stock ratios, $\mathit{nla}_0 = -1.072$, $\mathit{ifa}_0 = 5.006$ and $\mathit{ha}_0 = 8.654$, are their values in the
+June quarter 2026, % model_facts au_hh_nla0, au_hh_ifa0, au_hh_ha0 (.mod:2464-2466, 2026Q2)
+and the income and spending shares and the debt and deposit ratios are data shares. The histories of the stocks are their own
+equations run on the data from zero, so only their deviations carry information. Illiquid assets are treated as real, and interest
+on a stock's own deviation is not included. Net interest therefore changes household net lending and next period's wealth, not the
+income that the target reads.
+
+\paragraph{The wealth propensities.}
+Over history the wealth measure of the target is the ABS-based net-worth gap $\mathit{nw}_t$: residential land and dwellings plus
+financial assets less liabilities (ABS 5232), relative to disposable income and less a statistical trend, as in ECB-BASE.
+The stock propensities of $0.0095$ are calibrated near the wealth sensitivity of the net-worth term, not at it, because the two
+terms use different income denominators and reference paths. At the latest stock ratios a 1 per cent rise in all three stocks raises
+the target by about $0.12$ per cent, against $0.1$ per cent for a 1 per cent rise in net worth.
+% 0.0095 x 0.01 x (-1.072 + 5.006 + 8.654) = 0.0012, i.e. 0.12 per cent (model_facts au_hh_gn, au_hh_nla0, au_hh_ifa0, au_hh_ha0) Larger propensities derived from the Reserve Bank's state-panel wealth
+elasticities, $0.035$ on the two financial stocks and $0.024$ on housing, were tested and are not used. With them the responses of
+consumption and mining investment to a permanent commodity-price rise in the forward-looking regimes were still moving at the end
+of the simulation horizon, because liquid assets net of debt then add a slow term to the target that nothing pulls back. That test
+is not independent support for the value used, and we do not report the sensitivity of the responses to the three propensities.
+% .mod:2449-2451 comments (the RBA state-panel 0.035, 0.024 fail wall W3e); the old text's 'about 1.3 times' ratio of stock ratios is
+% not re-verified and is dropped.
+
+\paragraph{Household potential income and the trading gain.}
+The base of the income anchor is household potential income,
+\begin{equation}
+Y^{P}_t = e^{y^{*}_t}\Bigl(1 - \phi_{fo}w_{\secm}\bigl(e^{\,q^{\secm}_{cyc,t} - \kappa_{qk}(\mathit{els}_t - \trend{q}^{\secm}_t - c_{els})} - 1\bigr)\Bigr) ,
+\label{eq:dd_households_c_ypot}
+\end{equation}
+% .mod:2521-2522 (AU_HH_YPOT); kappa_qk = au_ypot_qk = 0.51, c_els = au_elsqmt_launch (model_facts)
+which is potential output $e^{y^{*}}$ net of the foreign-owned share of mining capacity above its labour-scaled trend. The
+coefficient $\phi_{fo}w_{\secm} = 0.0826$ is the foreign-owned share of $0.7$ times mining's share of output of $0.118$.
+% model_facts phi_fo_w_qn_m = 0.0826; 0.7 x 0.118 = 0.0826
+The deduction is an approximation. It turns the proportional excess of mining capacity into a level with mining's fixed share of
+potential, so it equals the foreign-owned share of the excess in levels only while mining's benchmark capacity stays at that share
+of potential output. Government spending is not netted from household potential, as in FR-BDF and ECB-BASE. Netting government's own
+output would make a temporary rise in government spending lower the consumption target while household potential and the
+permanent-income state adjust.
+
+In equation~\eqref{eq:dd_households_c_anchor}, $P^{C}_t = \exp\{(p^{C}_t + p^{*}_t + p^{adj,C}_t)/100\}$ is the consumption price
+level built from the model's price indices, each 100 times a log, and $\bar{q}^{\secm}_{0} = 0.8451$ is the relative price of mining
+output at the start of the projection. % model_facts au_tg_rp0 = 0.84514
+The anchor reads the trading gain through its reference path, the actual term over history and the baseline over the projection, so
+that over history the consumption equation error-corrects to the same target that it simulates. The historical fit therefore
+includes the actual term at a weight of one, and does not test the transfer channel through which a simulated windfall reaches
+households. In simulation the budget collects the public share as company tax and royalties and returns it through its debt
+stabiliser, which household transfers read in full. The residents' private share of a windfall, mining owners' profit, reaches households as property income. Dividends
+flow into liquid assets net of debt and reach the target through that stock, not through the income ratio, which reads non-property
+income only. The model's anchor also contains the import counterpart of the trading gain, which
+equation~\eqref{eq:dd_households_c_anchor} does not display,
+\[
+  - d_{M}\,a_{tgm}\,\ln\!\Bigl(1 + s_{M}\,\frac{M_{t-1}\bigl(e^{(p^{M}_{t-1}-p^{C}_{t-1})/100} - e^{r^{ref}_t}\bigr)}{Y^{P}_{t-1}}\Bigr),
+\]
+% .mod:2515-2516 (AU_HH_OCOR_L), the term moved here from the body's display of the anchor (referee fix 2026-12-07).
+where $M$ is real imports and $p^{M}$ and $p^{C}$ are the import and consumption price indices. The term is written as a deviation
+from the baseline relative price $r^{ref}_t$. Its coefficient $a_{tgm}$ is zero and the indicator $d_M$ is one. % model_facts au_c_tgm = 0, au_tgm_on = 1
+The import-content weight $s_M$ is listed in Table~\ref{tab:rw_est_consumption} but acts only through that zero coefficient.
+% .mod:2429 (au_trx_on comment: transfers read the whole stabiliser, trading-gain add-on on its reference path).
+
+\paragraph{The income ratio and the income-tax gap.}
+The income ratio and the income-tax gap follow
+\begin{equation}
+\mathit{yh}_t = \mathit{ynp}_t - \mathit{yh}^{ref}_t - \bigl(\ln Y^{P}_t - \mathit{els}_t - h^{ref}_t\bigr),
+\qquad
+\tau^{P}_t = \rho_{\tau}\,\tau^{P}_{t-1} + \alpha_{\tau}\,\gap{y}_{t-1} + \varepsilon^{\tau}_t .
+\label{eq:dd_households_c_aux}
+\end{equation}
+% .mod:2530-2531 (AU_YH_RATIO, au_cty_on = 1, au_hy_on = 1), .mod:3400-3401 (AU_YH_DIS_REP; with au_hh_np = 1 the dwelling and
+% aggregate terms cancel and it equals AU_HH_YNP less references), .mod:2533-2534 (AU_HYDEEP), .mod:2536-2537 (AU_TAU_PAYG_GAP).
+% yh^ref collects X_AU_HHYREF - X_AU_HHDREF + X_AU_YHREF; h^ref = X_AU_HYREF.
+The first equation is the form to which the model's equation for the income ratio reduces: non-property income less reference
+paths, relative to household potential per unit of effective labour, $\ln Y^{P}_t - \mathit{els}_t - h^{ref}_t$. Non-property income
+is
+$\mathit{ynp}_t = \ln\bigl[(\omega_l e^{\mathit{wt}_t} + \omega_t e^{\mathit{tr}_t})/(\omega_l + \omega_t)\bigr] + \tau_{np}\,\tau^{P}_t$, % .mod:3415-3416 (AU_HH_YNP)
+with $\mathit{wt}_t$ and $\mathit{tr}_t$ real after-tax labour income and real transfers relative to trend effective labour. Potential
+cancels from the income part of the target only once the present value has settled. During adjustment a change in household
+potential passes partly through to the target, because the anchor reads it in full while the present value offsets only its weight
+$\omega_{yh}$ of it at once and the rest at the pace of the permanent-income state.
+
+The labour-income gap is $\mathit{wt}_t = \mathit{wb}_t - 0.4\,\tau^{P}_{t-1}$, with $\mathit{wb}_t$ real compensation at consumer
+prices relative to trend effective labour. With $\tau_{np} = -0.3587$ on tax payable, % .mod:3385-3386; model_facts au_alpha_wth_payg = -0.4, au_dis_tax_np = -0.358667
+a sustained one-point rise in the tax gap lowers the income that the target reads by $0.70$ points in total, the after-tax scale on
+labour income. % -0.358667 + (0.896/1.05) x (-0.4) = -0.70 (.mod:2440 comment)
+The total is a calibration, not a derivation from tax accounting. The lagged term is the earlier version's $0.4$ on labour income,
+at labour's weight in the aggregate, and the coefficient on tax payable is derived so that the two sum to $0.70$. A separate
+present-value tax term and a relative-price adjustment to the wealth term have zero coefficients in the target.
+% model_facts au_c_pvtax = 0, au_ctw_on = 0
+Both reference paths in $\mathit{yh}_t$ equal the actual series over history, so $\mathit{yh}_t$ is identically zero over history and
+along the baseline, moves only after a shock and cannot identify a persistence. The perceived autoregression of $\mathit{yh}_t$, from
+which the weight $\omega_{yh} = \rho_{yh}(1-\rho_{P})/(1-\rho_{P}\rho_{yh})$ and the belief VAR's income equation are formed, has
+persistence $\rho_{yh} = 0.9636$. The weight is the present value, at the discount factor $\rho_P = 0.95$, of an income ratio known
+with a lag of one quarter.
+% 0.9636*0.05/(1-0.95*0.9636) = 0.569638 = the literal at .mod:2543 (checked numerically 2026-12-07). It is the
+autoregression of measured real after-tax household income relative to potential, excluding 2020--21.
+% model_facts rho_yh_aux = 0.9636; auspac/aux/provenance_pin.txt (ROW CT, R404: AR(1) of actual real after-tax income relative to
+% potential, ex 2020-21; t 39 quoted in research/model_build/programmes/consumption_target_test_2026-11-02/FINDINGS.md:20, estimator
+% artefact not found [unverified]). The reference's own rho_yh_aux is 0.7837 (model_facts --prod), so 0.9636 is not the reference's.
+We re-estimated that autoregression on the current data, from 1997Q2 to 2026Q2 without a constant, dropping every observation whose current or
+lagged quarter falls in 2020 or 2021. It gives 0.962, with a Newey--West standard error of 0.038. The 95 per cent
+interval, 0.89 to 1.04, contains the value used, 0.9636, and also contains one, so the data do not distinguish the persistence from a
+unit root. With a constant the estimate is 0.957, and on data before 2020 alone it is 0.968. None of the variants we tried is more
+than 0.7 standard errors from the value used.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/pyest/RESULTS.md section (1); rho_yh_output.txt (no constant: n 107,
+% rho 0.9616, OLS s.e. 0.0239, NW 0.0383, NW CI [0.8866, 1.0367]; with constant 0.9566; pre-2020 with constant 0.9680, t vs 0.9636 +0.19;
+% largest |t vs 0.9636| over the variants 0.69). A re-estimate, not a reproduction of the original.
+
+The income-tax gap $\tau^{P}_t$ is the household income-tax rate on compensation of employees (ABS 5206) relative to its mean since
+1995. Its persistence $\rho_\tau = 0.776$ is estimated with each data update ($t = 13.3$). % model_facts rho_tau_PAYG = 0.77615; consumption_block_report.txt:29-30 (rho t 13.30, alpha t 0.04)
+Its output-gap coefficient $\alpha_\tau = 0.05$ is carried over from the earlier version of the model, because the estimate is
+insignificant. % model_facts alpha_tau = 0.05
+The same group of equations includes the GST-rate gap read by the price equation, an AR(1) with persistence $0.9$ and no output-gap
+term. % model_facts au_tau_gst_rho = 0.9, au_tau_gst_y = 0
+
+\paragraph{The external position.}
+In the target, $\mathit{nfd}_t$ is last quarter's shortfall of the net foreign asset stock from its anchor, measured against the
+baseline and in per cent of quarterly GDP, so the division by 400 expresses it as a fraction of annual GDP.
+% .mod:2800-2801 (AU_NFD_L), .mod:2845-2846 (AU_NFA_GDP); .mod:3851 (AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M)), :2845 (AU_NFA_GDP accumulates AU_TB_EFF)
+The net foreign asset stock is Australia's published net foreign asset position in per cent of quarterly GDP, measured from its
+sample mean. Over the projection it accumulates the effective trade-balance gap less the income-outflow gap, plus a revaluation on
+the exchange rate, and decays at $0.0118$ a quarter (Section~\ref{sec:rw_other_acc}).
+% .mod:2800-2801 (AU_NFD_L), .mod:2845-2846 (AU_NFA_GDP); model_facts au_theta_nfa = 0.0118
+
+\paragraph{The short-run terms.}
+The term in $\Delta \mathit{els}_{t-1} - \Delta \mathit{els}^{ref}_{t-1}$ ensures that a permanent step in population or
+participation does not pull consumption down for a quarter. A change in personal income tax reaches after-tax labour income a quarter later and the labour-income term of
+equation~\eqref{eq:dd_households_c_host} the quarter after. The term is a direct channel beside the route of the tax change through
+the income that the target reads, not a faster one. In the model-consistent regime the term reads the growth of trend effective
+labour itself, with no reference path. The estimates of the three cash-flow coefficients that we set to zero are $0.0040$
+($t = 1.04$) for debt service, $-0.0018$ ($t = -0.23$) for deposit income and $-0.022$ ($t = -2.88$) for transfers. The transfers
+estimate rejects the value of $+0.031$ based on the earlier version of the model ($t = -6.88$ against it).
+% DISCLOSURES.txt:88 (item 82(d): +0.0040 t 1.04, -0.0018 t -0.23); close_out_2026-11-13/evidence/a3/hh/stage2/HH_SR_T0.txt:29 (dTR(-1) -0.02229, t -2.88; t against +0.03094 -6.88)
+We keep a short-run term only if its estimate is significant with the sign that theory gives, and otherwise set it to zero. We do
+not adopt the transfers estimate, because its sign reads as transfers rising in downturns, not as households spending less when
+they are paid. Transfers and interest still reach consumption through the income that the target reads and through the household
+account.
+% model_facts au_c_dsr = au_c_dep = au_c_trwb = 0
+
+\paragraph{Total consumption and rent.}
+Total consumption including rent is not an expenditure aggregation of rent and other spending. It is an adjustment to the growth of
+the consumption equation,
+\begin{equation}
+\Delta\ln C^{tot}_t = \Delta\ln C_t + \chi_{c}\,s_{rent}\bigl(\gap{y}^{\secdw}_t - \gap{y}^{\secdw}_{t-1}\bigr),
+\label{eq:dd_households_c_total}
+\end{equation}
+% .mod:2539-2540 (AU_DLN_C)
+in which the rent share $s_{rent}$ of consumption, $0.2176$, moves with the dwelling-services output gap $\gap{y}^{\secdw}$ at a % model_facts au_s_crent = 0.217552
+pass-through $\chi_c$ of one. % model_facts au_chi_csup = 1
+The consumption equation is measured on total household consumption, imputed rent included, and carries rent at its trend, so its
+growth enters at a weight of one and the adjustment adds the rent share times the change in the dwelling-services gap. This measure
+feeds the demand indices, not GDP. The expenditure side of GDP adds to the equation only the rent moved by the dwelling-services
+shock, while dwelling value added follows the lagged dwelling stock and the whole gap. The part of the gap that responds to demand
+is therefore given up one for one by non-mining market value added, the residual of the output identity, and moves that sector's
+level demand gap.
+
+\paragraph{The calibrated speed.}
+We move the error-correction speed alone to $0.12$, and the momentum lag stays at the value of the earlier version of the model.
+Estimated on Australian data, with the expectation weights recomputed at each candidate speed and 2020--21 excluded, the speed lies
+between $0.04$ and $0.14$ in every specification we tried. We do not adopt a single Australian estimate, because the specifications
+span that range; $0.12$ is a benchmark value inside most of their confidence intervals.
+% model_facts au_ecm_pac_consumption = 0.12; --prod b0_c = 0.2006; DISCLOSURES.txt:40 (item 37)
+A regression of the consumption equation that does not impose the PAC restrictions gives a slower speed, $0.056$, which we do not
+use. % HH_SR_T0.txt:42 (S8, speed 0.0559)
+The equation's own roots are real, $0.88$ and $0.01$. % roots of z^2 - 0.89 z + 0.01 = 0.8786, 0.0114 (= host_roots_pin.txt consumption row)
+Estimated on 115 quarters from the December quarter 1997 to the June quarter 2026, with a dummy for each quarter of 2020--21, the
+output-gap coefficient is $0.18$ ($t = 1.76$ against the calibrated $0.08$) and the lagged labour-income coefficient is $0.10$
+($t = -1.45$ against the $0.18$ carried over). The output-gap estimate is biased upwards because consumption is part of output, and
+the labour-income estimate is a borderline difference from the value carried over, which we leave.
+% HH_SR_T0.txt:4, :27-28 (b3_c 0.18005, t vs 0.08 +1.76; alpha_c_wb 0.09939, t vs 0.18 -1.45, NW -2.00); model_facts b3_c = 0.08, alpha_c_wb = 0.18
+
+\paragraph{Expectation weights.}
+In the backward-looking regime each expectation term is a fixed linear function of lagged belief-VAR states,
+\begin{equation}
+\PV^{k}_{c,t} = h_{k,0} + \sum_{j} h_{k,j}\,z_{j,t-1},
+\label{eq:dd_households_c_pe}
+\end{equation}
+where $z$ collects the core states of the belief VAR and three states specific to consumption: the growth of the anchor, the income
+ratio and the income-tax gap. The weights $h_{k,j}$ are computed from the VAR's coefficients at a discount factor of $0.98$.
+% consumption_block_report.txt:87 (au_beta_discount_consumption = 0.98); .mod:2500-2510
+The anchor is the trend component: its expectation forecasts the anchor's growth and has weights only on a constant and on its own
+lagged growth. The rate gap, the inflation gap and the income ratio are stationary components, and their expectations forecast
+their future changes. Those forecasts still depend on the components' current and lagged levels through the belief VAR, so a level
+that the VAR expects to unwind moves the forecast change. A component's level enters the equation directly only through the error
+correction on the full target. In the backward-looking and hybrid regimes the expectation of the inflation component reads the same
+variable that the target reads, the belief VAR's inflation gap plus its wedge.
+% component kinds: auspac/blocks/consumption.mod:397-416 (AU_HH_OCOR_L dd; AU_I_GAP, AU_PI_GAP, AU_YH_RATIO dl); .mod:2506-2507
+% (pe_pi_gap reads AU_BS_PI_GAP(-1) + X_AU_PIWEDGE_L, au_cei_on = 1).
+
+The income expectation $\PV^{yh}_{c,t}$ is the one expectation term in the model with weights on variables outside the belief VAR.
+Like the others it is computed on the perceived autoregression of $\mathit{yh}_t$, but the target reads the present value of
+equation~\eqref{eq:dd_households_c_pv}, which is known a quarter ahead and whose permanent part $P_t$ is not expected to revert. The
+expectation therefore has four further terms, on the income gap $\mathit{yh}_t - \mathit{yh}^{P,ref}_t$ and on $P_t$ at their first
+and second lags. They are computed from the equation's own PAC weights so that the transitory part of income is expected to be gone
+next quarter and its permanent part to stay, and they are the last four rows of the expectation weights table (Table~\ref{tab:rw_policy_consumption}). Their sum,
+$0.0257$, cancels the weight on $\mathit{yh}_{t-1}$ of $-0.0257$. % model_facts au_cyx_y1 0.035081 + au_cyx_y2 -0.068357 + au_cyx_p1 0.110608 + au_cyx_p2 -0.051643 = 0.025689; gen_pac_policy_consumption.tex (y^h/y -0.0257)
+Without these terms, consumption in the backward-looking regime would fall short of the target's move after a lasting change in
+income, where the model-consistent regime delivers all of it. The cancellation holds once a lasting change has passed fully through
+the permanent-income state. We have not examined how the four
+terms treat a temporary change in income, or the transition after a lasting one. The terms are deviations from reference paths and
+are used in the backward-looking and hybrid regimes only.
+% .mod:2509-2510 (pe_yh + au_cyx_on*(au_cyx_y1*AU_YHD(-1) + au_cyx_y2*AU_YHD(-2) + au_cyx_p1*AU_YHP(-1) + au_cyx_p2*AU_YHP(-2))),
+% .mod:2548-2549 (AU_YHD = AU_YH_RATIO - X_AU_YHPREF); STAGE2_WORKLIST item 4.
+
+\paragraph{The forward-looking regimes.}
+In the model-consistent regime every expectation term and the growth-neutrality term of the backward-looking equation are replaced
+by a first-order forward recursion on the whole target and a forward growth-neutrality term,
+\begin{equation}
+\PV_t = (1-\beta^{c}_{0})\,\beta\,\PV_{t+1} + \beta^{c}_{0}\bigl(\tgt{c}_t - \tgt{c}_{t-1}\bigr),
+\qquad
+g^{c} = 1 - \beta^{c}_{1} - \frac{\beta^{c}_{0}}{1-\beta(1-\beta^{c}_{0})} - \alpha_{wb},
+\label{eq:dd_households_mce}
+\end{equation}
+% consumption_joint_mce.mod:3458-3459 (PE_MCE_AU_HH_COR), :2511 (au_gn_mce_hh_cor), :2524-2525 (AU_HH_COR)
+where the equation adds $\PV_t + g^{c}\,\Delta c^{O}_{t-1}$, $\beta = 0.98$ is the imposed discount factor, as in the earlier version
+of the model, and the system is solved under perfect foresight (Appendix~\ref{app:solution}). In this regime the labour-income term
+reads the growth of effective labour itself, $\alpha_{wb}(\Delta \mathit{wt}_{t-1} + \Delta \mathit{els}_{t-1})$, and $g^{c}$ subtracts
+its coefficient. On a balanced path, where the anchor and effective labour grow at a common rate $g$ and $\mathit{wt}_t$ is
+constant, the momentum lag, the recursion, the growth-neutrality term and the labour-income term together supply
+$\beta^{c}_{1}g + \beta^{c}_{0}g/(1-\beta(1-\beta^{c}_{0})) + g^{c}g + \alpha_{wb}g = g$. The forward equation therefore grows with
+its anchor at a zero target gap, along the baseline and after a permanent step in the trend. In the hybrid regime financial-market
+prices are forward-looking while the PAC equations keep the belief-VAR expectations of the backward-looking regime. The distinction
+between trend and stationary components therefore matters in the backward-looking and hybrid regimes and not in the
+model-consistent one. The forward-looking parts of the target follow the regime: in the model-consistent regime the income present
+value is the forward recursion $\mathit{pv}^{yh}_t = (1-\rho_P)\,\mathit{yh}_t + \rho_P\,\mathit{pv}^{yh}_{t+1}$ and expected inflation is next quarter's inflation gap, while the hybrid regime
+keeps the backward-looking forms of both.
+% consumption_joint_mce.mod:2544-2545 (the forward income recursion).
+% consumption_joint_hyb.mod: AU_PV_YH and AU_HH_TARGET as R0, pe_yh at :2498.
+
+\paragraph{Relation to the earlier version of the model.}
+The consumption equation keeps the economics of the earlier version of the model (Appendix~\ref{app:reference}) and several of its
+coefficients, among them the real-rate weight and the income present value of the target and the momentum lag of the short-run
+equation. What changes is the form. The earlier version error-corrected
+a de-trended level of consumption towards an autoregressive target written as a gap. This model simulates levels, so the target is
+a log level whose trend is an explicit income anchor on household potential income. The target reads non-property income relative
+to the potential that it adds back, through a present value of income alone with a permanent-income state, where the earlier
+version read a present value of a modelled income ratio with separate labour, transfer and property terms. Personal income tax
+enters once, through after-tax income. Wealth enters through three stocks of a household account, the real rate is deflated by
+expected inflation, and the public share of a commodity windfall reaches households through the budget. The earlier version's
+debt-service, deposit-income and transfer terms have zero coefficients here, and its hand-to-mouth terms, which were zero in the
+earlier version itself, are not included.
+% The old S05:659-678 paragraph's dwelling sentences belong to Section 5.6 (W05b) and are not carried here.

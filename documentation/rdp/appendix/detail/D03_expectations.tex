@@ -1,0 +1,478 @@
+%% D03_expectations.tex -- detail moved out of Section 3 (sections_rw/W03_expectations.tex) in the readability pass of 2026-12-07.
+%% No \section here: the editor wraps this file in the detail appendix (label app:detail).
+%% Labels defined here that the old Section 3 defined: tab:rw_core_phi (inside the generated tables/gen_belief_core_matrix.tex),
+%% tab:dd_expectations_rules, tab:dd_expectations_hvec.
+%% Sources are those of W03_expectations.tex: auspac/model/consumption_joint.mod (joint f6c35d675e6f) and the generated
+%% consumption_joint_mce.mod / consumption_joint_hyb.mod, auspac/aux/model_facts.py, auspac/blocks/belief_core_vals.inc,
+%% auspac/blocks/*_block_report.txt, documentation/AUSPAC_MODEL_DESCRIPTION.md section 4, and batch BV's evidence
+%% research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV_est.txt.
+
+\subsection{The Belief VAR in VAR Form}
+\label{app:detail_var_form}
+
+Two unit conventions coexist in the core equations of Section~\ref{sec:rw_var_spec}. Interest rates and inflation are in per cent
+a quarter, the unemployment gap is in percentage points, and the real exchange-rate gap and the US output gap are in per cent. The
+domestic output gaps, the fiscal-demand gap and commodity-price growth are log deviations, with $0.01$ equal to one per cent. Where an
+equation links the two conventions, the factor of 100 is written out.
+% Unit classes: make_belief_core_tables.py UNIT map and each law's own bridge in auspac/blocks/belief_core_eqns.inc
+% (AU_YHAT_US/100, 100*AU_DPCOM, okun_map = 100 x okun_coeff); AU_U_GAP pp, AU_S_GAP %, AU_I_GAP and AU_PI_* %/q (CLAUDE.md).
+In the inflation equation agriculture is included in the non-mining activity weight, so that the four weights sum to one. The Okun
+weights cover the three sectors that have an employment term. Imported inflation responds to the change in the perceived
+exchange-rate gap. In the structural form $A_0 z_t = A_1 z_{t-1} + \varepsilon_t$ the matrix $A_0$ carries the two contemporaneous
+links of the policy rule and the Okun relation, and $\Phi = A_0^{-1}A_1$.
+
+Table~\ref{tab:rw_core_phi} prints the reduced-form matrix $\Phi = A_0^{-1}A_1$ of the core equations of
+Section~\ref{sec:rw_var_spec}. Its entries are in each state's own units, so the factors of 100 in the displayed equations are
+included in them. The largest root of $\Phi$ is $0.9532$, the perceived persistence of the US output gap. The next largest moduli
+are about $0.94$ and $0.93$.
+% Spectral radius 0.953169: documentation/rdp/figures/belief_core_manifest.txt:3 (= bc_lambda_q_us_belief, belief_core_vals.inc:55).
+% Next moduli 0.93907 (twice) and 0.93: eigenvalues of Phi computed from make_belief_core_tables.build() (read only); which laws
+% they belong to is not attributed here.
+\input{tables/gen_belief_core_matrix}
+
+Two of the fifteen states are lags. The system carries a one-quarter lag of the cash-rate gap $b^{i}$ and of the exchange-rate gap
+$b^{s}$. The policy rule's coefficient on the first is restricted to zero, and the second enters only the imported-inflation
+equation.
+% bc_a2_i = 0 (belief_core_vals.inc:47); bc_psi_qm = 0 (:44), the second zero restriction.
+The state $b^{\secnm}$ needs one further remark. It is the perceived counterpart of the model's demand-growth filter for the
+non-mining market sector (Section~\ref{sec:dd_overview_gva}). The expectation terms use the lagged value of that filter in the
+position of $b^{\secnm}$, with the substitution described below for business investment and hours. The state $b^{\secnm}$ itself
+is carried as a belief state that follows the demand equation~\eqref{eq:rw_core_is}.
+
+\subsection{Where the Perceived Laws Differ from the Model's Own}
+\label{app:detail_var_laws}
+
+The perceived laws differ from the model's own equations for several of the states. The non-market output gap is one example, and
+every expectation term except mining investment's uses it. In the model this gap has a persistence of $0.14$ and responds
+negatively to the non-mining market demand gap. Its perceived law~\eqref{eq:rw_core_nmk} has a persistence of $0.23$ and a positive
+response to the non-mining gap.
+% Live AU_YHAT_NMK_GAP (consumption_joint.mod): au_rho_nmk 0.1363537, au_beta_nmk_c -0.2555198 (model_facts);
+% perceived bc_rho_nmk 0.2344, bc_beta_nmk_c 0.12 (belief_core_vals.inc:64, :67).
+The perceived US output gap is more persistent than the model's ($0.95$ against $0.81$). The perceived real exchange-rate gap
+decays at $0.90$ a quarter, while the model's gap adjusts partially with a coefficient of $0.775$ on its own lag. The perceived
+dwellings gap does not respond to demand, and the model's does.
+% au_lambda_q_us 0.8057, au_fr_rho 0.775, au_rho_dw 0.945 with au_beta_dw_c 0.053 (model_facts); bc_lambda_q_us_belief 0.9532,
+% bc_rho_s_belief 0.9007, bc_rho_dw 0.8961 (belief_core_vals.inc:55, :42, :65).
+
+Some states enter the expectation terms in transformed form. The first case is the non-mining output gap in the business-investment
+and hours equations. The expectation of each equation's stationary component uses, in the position of that gap, the demand-growth
+filter on the baseline plus the deviation from baseline of the non-mining market demand gap, scaled by the inverse of the sector's
+share of value added. Deviations from baseline are then those of the scaled level gap, while the level of the input is that of the
+filter on the baseline. This changes the input and not the perceived law, which still forecasts the state with its own equation.
+The second case is inflation. The consumption equation's expectation of the inflation gap and the expectation of the dwelling
+stationary component use expected inflation in the position of the inflation gap (Section~\ref{sec:rw_var_pac}). The consumption
+equation's expectation of the rate gap uses actual inflation there. The third case is business investment, whose expectation uses
+its two level states, the user-cost gap and its own stationary component, as deviations from their baseline values. A standing level
+of relative prices, which the VAR would forecast to return to zero, therefore does not become a standing expectation of investment
+growth.
+% pe_ibhat and pe_l_hat: consumption_joint.mod:2705, :2921 (au_inv_y_on*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm - AU_YHAT_NM(-1) - X_AU_GNMREF);
+% X_AU_RKBREF, X_AU_IBHREF with au_ibr_on = 1); pe_pi_gap :2507 and pe_ih_hat :2882 read AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L;
+% pe_i_gap :2504 reads AU_PI_GAP(-1). DISCLOSURES.txt items 102, 107.
+
+Where the perceived law for a
+component of an equation's target differs from the model's equation for it, the backward-looking and model-consistent regimes
+differ for a reason unrelated to expectations: the model-consistent regime uses the model's equation and the backward-looking
+regime the perceived one. We have therefore brought these perceived laws closer to the model's, without making them identical.
+In the business-investment VAR, the perceived law of the user cost has the persistence of the model's law in the backward-looking
+regime and, within a tolerance, the reduced form of its response to the policy rate. The model's law uses the current cash rate and
+ten-year yield, and the perceived law the lagged cash-rate gap. The perceived law has no term-premium state, and it does not match
+the hybrid regime's law, in which the ten-year yield is forward-looking.
+
+In the hours VAR, the perceived law matches the scale of the driver of the stationary component but not its dynamics. In the model the
+component moves with the current market demand gap, scaled by the inverse of the sector's share of value added. The perceived law
+adjusts partially towards the lagged unemployment gap, mapped through an Okun relation. In the dwelling VAR the stationary component
+uses expected inflation, as it does in the model. The consumption equation's inflation and income expectations use the expected
+inflation and the present value of income that its target contains. The income expectation does so through four income terms
+outside the belief VAR, which Section~\ref{sec:rw_pac_c} sets out. The core equations remain those of
+Section~\ref{sec:rw_var_spec}, which differ from several of the model's equations. A comparison of the backward-looking and
+model-consistent regimes therefore does not isolate the effect of model-consistent expectations with the forecasting laws held
+fixed.
+% Hours companion law: auspac/blocks/employment.mod:264 (au_l_hat_okun*(AU_U_GAP(-1)/100)). Income terms: pe_yh,
+% consumption_joint.mod:2510 (au_cyx_on = 1); tables/gen_pac_policy_consumption.tex rows d^yh, p^yh. DISCLOSURES.txt 71, 102, 107.
+
+\subsection{The Belief States and Their Separation from the Model}
+\label{app:detail_var_sep}
+
+The belief states of Section~\ref{sec:rw_var_spec} take, on history, the values of the gaps they stand for. In projection they are
+driven by their own innovations and by the three observed series in the inflation equation. Imported-goods inflation follows the
+actual exchange rate and the inflation anchor adapts in part to actual inflation, so shocks to the model reach beliefs through
+these series. The fiscal belief state moves in projection only by its own decay from its starting value, because none of the
+shocks we report moves its innovation. The belief states are used in three places: the two present values that price the long-term
+interest rate and the exchange rate in the backward-looking regime; expected inflation in the real interest rates of the
+consumption target and the dwelling equations; and, again as expected inflation, the consumption and dwelling expectation terms.
+% AU_BS_* laws: consumption_joint.mod:2551-2584 (e.g. AU_BS_I_GAP :2573 with 0.0504/-0.0271, AU_BS_U_GAP :2582 with -11.43).
+% Readers: AU_PV_I :2876, AU_PV_FRB :2744, AU_HH_TARGET :2528, AU_IH_HAT :2894, AU_UC_TREND :2900, AU_DLN_PH :2906, pe_pi_gap :2507,
+% pe_ih_hat :2882. AU_PV_I_UIP and AU_PV_PID also read them but feed the exchange-rate branch switched off by au_frb_on = 1.
+
+The instability that the separation removes is specific to a small open economy, because the loop runs through the exchange-rate
+present value, the exchange rate and trade. The separation also means that the backward-looking regime contains no forward-looking
+variable, so it is solved one quarter at a time without a terminal condition.
+
+The separation is not complete. The two financial present values use the actual cash-rate gap of the current quarter
+(Section~\ref{sec:rw_var_pac}), which restores one link from the model to financial prices. The model's policy rule responds to
+lagged gaps, so the cash rate is predetermined within the quarter and no simultaneous loop arises. Feedback across quarters remains
+possible, through the exchange rate and trade to the inflation and unemployment gaps to which policy later responds. The timing
+argument says nothing about that feedback. The evidence on it is the reversion of the simulated responses
+(Section~\ref{sec:rw_prop_lr}) and the solution checks of the forward-looking regimes (Appendix~\ref{app:solution}).
+
+For most shocks the belief states move only as far as the three observed series move them. A shock moves the actual states, and
+through equation~\eqref{eq:dd_expectations_pe} the PAC expectations one quarter later, but it reaches the financial present values
+and expected inflation only through those series. For a cash-rate shock and an
+exchange-rate shock we apply the innovation to the model's own equation and to the corresponding belief equation together. The
+actual cash-rate gap in the two present values carries the actual path of the policy rate into the long-term rate and the exchange
+rate whether or not the belief innovation is applied. Applying it adds the belief VAR's own propagation of the shock. The reported
+responses to the cash-rate and exchange-rate shocks combine the two, and we do not report their separate contributions.
+% Partnered convention: DISCLOSURES.txt item 8.
+
+\subsection{Estimation of the Belief VAR}
+\label{app:detail_var_est}
+
+Three carried-over coefficients inside adopted equations are rejected by the data. For each of them the data cannot determine the
+sign but reject the carried-over value at the 5 per cent level: the Okun coefficient, and the responses of the non-market gap to the
+US gap and to the non-mining gap. These three are calibrations that the Australian data do not support.
+% t against the reference value: okun +3.64 (BV_est.txt:78), beta_nmk_xed -2.29 (:90), beta_nmk_c -2.25 (:91).
+
+The demand equation~\eqref{eq:rw_core_is} is set aside because its real-rate slope is estimated with the wrong sign. The estimate
+implies that a higher perceived real rate raises the non-mining output gap: it is $-0.0024$, against $0.0042$ in the model, in the
+sign convention of~\eqref{eq:rw_core_is}, with a $t$-statistic of $-2.04$. The wrong sign appears in every alternative sample and set
+of dummy variables we tried, although it is not always significant. We therefore keep the carried-over slope and, with it, the
+equation's other coefficients. The data also reject the equation's persistence of $0.68$: the estimate is $0.09$, with a
+$t$-statistic of $-6.5$ against the value used.
+% sigma_q: BV_est.txt:66 (-0.0024103, se 0.00118, t0 -2.04, t_NW -2.76); unrestricted fit :68 (-0.0027347, t0 -2.66; lambda_q
+% +0.090443, t_anchor -6.47). Arms: BV_ADJUDICATION.md:350-352 (six dummies -0.0030 t -2.84; no dummies -0.0021 t -1.64; to 2019Q4
+% -0.0037 t -2.73; G-OMIT -0.0020 t -1.99; reference window -0.0018 t -1.54). Imported inflation: BV_est.txt:95-97 (rho_pm t0 +1.79).
+
+The selection rule uses the classical $t$-statistic. Three of the adopted estimates are not significant at the 5 per cent level
+with Newey--West standard errors: the persistence of inflation, the policy rule's response to unemployment and the persistence of
+the non-market gap. The residuals of the policy-rule and dwellings equations are serially correlated (Durbin--Watson statistics of
+$0.84$ and $0.44$), so their classical standard errors overstate the precision of the estimates.
+% Newey-West t: lambda_pi 1.81, beta_u 1.53, rho_nmk 1.33 (BV_est.txt:72, :81, :89). DW: rate law 0.84 (:82), dwellings law 0.44 (:88).
+
+\subsection{The Perceived and Actual Cash-rate Rules}
+\label{app:detail_var_rules}
+
+Table~\ref{tab:dd_expectations_rules} compares the perceived policy rule~\eqref{eq:rw_core_rate} with the model's own rule. The
+perceived rule responds to the perceived inflation gap, measured against the adaptive anchor, and to the current unemployment gap.
+Its smoothing parameter of $0.93$ is imposed, carried over from the earlier version of the model, and its two feedback coefficients
+are estimated. The model's rule is
+$\gap{\imath}_t = 0.92\,\gap{\imath}_{t-1} + 0.0815\,(\pi_{t-1}-\pi^{ss}-\pi^{tar}_{t-1}) - 0.0273\,\gap{u}_{t-1}$,
+on lagged gaps and with consumer price inflation measured against the target path. We calibrate its smoothing parameter at $0.92$.
+The full-sample Australian estimate is $0.96$, which gives a slower path for the cash rate and delays the recovery of consumption.
+The inflation coefficient is then set so that the long-run response to inflation equals its estimate, about $1.02$, and the
+unemployment coefficient is carried over from the earlier version of the model. The model's rule as a whole is therefore not an
+Australian estimate.
+% Live rule: consumption_joint.mod:2588; au_taylor_rho 0.92, au_taylor_pi_r 0.0815412, au_taylor_u_r -0.0273056 (model_facts);
+% AU_PI_GAP_TAR = 100*diff(log(AU_PQ)) - au_pi_ss - AU_PITAR_DEV (.mod), diff(log(AU_PQ)) = AU_PI_AU/100 (CPI, .mod:3077).
+% Smoothing estimate 0.9600: auspac/blocks/policy_block_report.txt:52, :85; LR response 1.0193: :41, :106.
+
+The long-run responses to unemployment are close, $-0.39$ in the perceived rule and $-0.34$ in the model's. The perceived long-run
+response to inflation, $0.72$, is about 70 per cent of the model's. The two inflation gaps are measured against different
+benchmarks, and the perceived rule's long-run inflation response is not a test of the Taylor principle in the model.
+% Gains: 0.0504089/(1-0.93) = 0.720; 0.0271045/0.07 = 0.387; 0.0815412/(1-0.92) = 1.019; 0.0273056/0.08 = 0.341.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The Perceived and Actual Cash-rate Rules}
+  \label{tab:dd_expectations_rules}
+  \small
+  \begin{tabular}{@{}L{3.8cm}L{5.0cm}L{5.4cm}@{}}
+    \toprule
+    & Perceived rule (belief VAR) & The model's rule \\
+    \midrule
+    Smoothing & $0.93$, imposed & $0.92$, calibrated (Australian estimate $0.960$) \\[2pt]
+    Inflation gap & perceived gap $b^{\pi}_{t-1}$, against the anchor $\trend{\pi}$
+      & $\pi_{t-1}-\pi^{ss}-\pi^{tar}_{t-1}$, against the target path \\[2pt]
+    Inflation coefficient (long-run response) & $0.0504$, estimated ($0.72$) & $0.0815$, derived ($1.02$) \\[2pt]
+    Unemployment gap & current perceived gap $b^{u}_t$ & lagged gap $\gap{u}_{t-1}$ \\[2pt]
+    Unemployment coefficient (long-run response) & $-0.0271$, estimated ($-0.39$) & $-0.0273$, carried over ($-0.34$) \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \noindent\footnotesize\textit{Notes:} The long-run response is the coefficient divided by one less the smoothing parameter,
+  holding the other gap fixed. ``Carried over'' and ``imposed'' values come from the earlier version of the model.
+\end{table}
+% Perceived values: belief_core_vals.inc:46, :48-49; live: model_facts au_taylor_*; estimate 0.960: policy_block_report.txt:52.
+
+\subsection{Targets, Adjustment Speeds and Expectation Weights}
+\label{app:detail_var_weights}
+
+\paragraph{The full target and the forecast components.}
+An equation's error correction uses its full target, while its expectation term decomposes the composite of
+Table~\ref{tab:dd_expectations_hosts} into components with weights $\omega_k$. The two coincide for market hours and the
+value-added price, whose full targets are the trend component plus the stationary component at its weight (one for hours, $0.01$ for
+the price). In the two investment equations the full target adds a capital-stock term that the composite does not contain. The
+business-investment target adds a capital gap of the Tobin's-Q type, and the dwelling target subtracts a term in dwelling capital
+per unit of effective labour. Consumption differs most. The composite weights the rate gap and the expected-inflation gap at
+$\mp0.0115$ and the income ratio at one. The full target replaces the income ratio with the present value of income $PV^{yh}$ and
+keeps the same rate and expected-inflation terms. It adds three lagged household balance-sheet stocks (net liquid assets,
+financial assets and housing) and net foreign debt.
+% Live targets: consumption_joint.mod:2714 (AU_IB_NM_TARGET), :2891 (AU_IH_TARGET), :2930 (AU_L_TARGET), :2963 (AU_PQ_TARGET),
+% :2528 (AU_HH_TARGET; au_c_tw_i_live -0.0114558, au_c_tw_pi_live +0.0114558, au_hh3_on 1, au_nfw_on 1; au_c_pvtax 0, au_ctw_on 0).
+
+In the backward-looking and hybrid regimes, then, the capital gap of business investment, the dwelling-stock term, and the
+household stocks and net foreign debt of the consumption target enter the error correction but are not forecast. Part of the mining
+target is not forecast either. The mining expectation applies its weight on the target to a narrower expression than the target on
+which the error correction closes. The expression omits effective labour from the Australian-dollar cash-flow term, the US-dollar
+cross-rate wedge, and the terms of the equilibrium exchange rate other than its direct commodity-trend part. A permanent shift in
+an omitted term therefore moves the error correction without a matching move in the expectation. In the model-consistent regime the
+recursion forecasts the full target of every equation.
+% Mining expression: pac_expectation_pac_mining, consumption_joint.mod:2606.
+
+\paragraph{Why stationary components are forecast in changes.}
+The agent could forecast either the level of a stationary component or its future changes. With the error correction acting on the
+full target, an expectation of the level of a gap pulls in the same direction as the error-correction term on that gap, so the gap
+is counted twice. A one-component example shows the sign. For a mean-reverting component, the weight on its own lagged state is
+positive when the level is forecast and negative when changes are forecast, and the ratio of the expectation part to the
+error-correction part has the sign of that weight. Forecasting changes is the PAC logic of a level target, and it removes the
+double count. In a multivariate VAR the sign of the own weight also depends on the cross-dynamics, so forecasting changes does not
+impose it. For our VARs the own weights in Table~\ref{tab:dd_expectations_hvec} are all negative. No target has a component whose
+level is forecast. The model-consistent regime is unaffected by the choice, because it replaces the whole expectation block.
+% Kinds: column heads of tables/gen_pac_policy_*.tex (dd for every trend component, dl for every gap component and the mining target).
+
+\paragraph{Adjustment speeds and lags.}
+The speeds of dwelling and business investment are the optima of each equation's PAC-consistent likelihood profile, for dwelling
+investment with a linear trend in the target. The dwelling lag lies inside its profile's 95 per cent set, and the
+business-investment lags are FR-BDF's values, carried over from the earlier version of the model. Consumption's speed is calibrated at FR-BDF's
+value. So is the price equation's, with its lag estimated conditional on that speed. The mining speed is held at a calibrated
+value, with its lag estimated conditional on it. The speed and first lag of market hours are calibrated.
+% Profiles: evidence/BV3_P2_bv2_dwelling.txt:61, :68 (speed set 0.08..0.21); dwelling_block_report.txt:14 (lag set 0.05..0.30); business investment BV3_ADJUDICATION.md:41 (0.080,
+% 0.020..0.150). Price: prices_block_report.txt:85-86; mining: mining_block_report.txt:9-10; hours: employment_block_report.txt:24-25.
+
+Table~\ref{tab:rw_var_speeds} sets the speed we use beside two estimates of it. The first is the likelihood profile, which
+recomputes the expectation weights at each candidate speed and holds the lags fixed (Appendix~\ref{app:pac},
+Section~\ref{sec:pac_itols}). The second is Dynare's nonlinear least-squares estimator, which estimates the speed and the lags
+jointly. The least-squares estimate of the speed is slower than the value we use, by a factor of about $1.5$ to $2.3$, including
+for the two speeds taken from a profile, and for mining investment it is zero. There is no such estimate for consumption.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Adjustment Speeds: Values Used and Estimates}
+  \label{tab:rw_var_speeds}
+  \small
+  \begin{tabular}{@{}L{4.6cm}rL{3.0cm}L{3.6cm}@{}}
+    \toprule
+    Equation & Value used & 95 per cent profile set & Least-squares estimate (s.e.) \\
+    \midrule
+    Consumption & 0.12 & .. & .. \\
+    Non-mining business investment & 0.08 & 0.02--0.15 & 0.052 (0.027) \\
+    Dwelling investment & 0.15 & 0.08--0.21 & 0.065 (0.041) \\
+    Mining investment & 0.03 & .. & 0.000 (0.002) \\
+    Market hours & 0.30 & .. & 0.163 (0.103) \\
+    Non-mining value-added price & 0.05 & .. & 0.024 (0.009) \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \noindent\footnotesize\textit{Notes:} The profile set is shown for the two speeds that are taken from a likelihood profile.
+  The least-squares estimates are joint estimates of the speed and the lags on 1996Q2--2026Q2 (121 quarters). `..' marks an
+  estimate that is not reported here. Appendix~\ref{app:detail} gives the tests equation by equation.
+\end{table}
+% Values used: model_facts au_ecm_pac_{consumption, binv, ih, mining, l, pq}. Profile sets: evidence/BV3_P2_bv2_binv.txt:65
+% (0.020 0.150), evidence/BV3_P2_bv2_dwelling.txt:61, :68 (0.080 0.210). Least squares ("ANCHOR TEST ... NLS native fit", T 121,
+% 1996Q2..2026Q2): business_inv_block_report.txt:35 (0.051953, s.e. 0.027029); dwelling_block_report.txt:45 (0.064726, 0.040884);
+% mining_block_report.txt:29 (0.000000, 0.001737); prices_block_report.txt:254 (0.023786, 0.008738);
+% employment_block_report.txt:24 (0.1628, s.e. 0.1033); consumption_block_report.txt:23 (no estimator in that block).
+
+ The speeds and lags enter the calculation of the expectation weights and of the growth-neutrality correction. The
+direction of the gap between the speed we use and the free estimate therefore does not indicate how the model's responses would
+change at the estimated speed. We have not computed the responses at the freely estimated speeds with the weights recomputed, so
+their sensitivity to the faster speeds we use is not established. At the freely estimated speed of the price equation, the
+forward-looking version of the model fails its growth-neutrality test.
+% Native/carried ratios: business_inv_block_report.txt:32 (1.54x), employment_block_report.txt:48 (1.84x),
+% prices_block_report.txt:250 (2.102x), dwelling_block_report.txt:41 (2.32x); mining_block_report.txt:26 (native 1e-10).
+% Native price speed fails wall W3e: BV3_ADJUDICATION.md:129 (W2 0.023786, R425's standing test W3e FAIL).
+
+\paragraph{The expectation weights.}
+The weights $h_k$ are computed with Dynare's PAC routines from the equation's belief VAR, its error-correction speed, its lags and
+the discount factor. The calculation does not use the expression inside the error-correction term, so the weights do not depend on
+which target the error correction closes on. Because every VAR but mining's contains the whole core, each expectation responds to
+the whole state of the economy. The expectation of the rate gap in the consumption equation, for example, puts weight on the
+non-mining output gap as well as on the rate gap itself, since the perceived policy rule responds to unemployment and unemployment,
+through the Okun relation, to activity. The expectation of a trend component depends only on a constant and, where the perceived
+law of the trend is an autoregression in its growth, on the trend's own lagged growth. Table~\ref{tab:dd_expectations_hvec} reports each component's weight on its own
+lagged state and on the non-mining output gap. Appendix~\ref{app:blocktables} gives the full set.
+% Invariance and the mint check: auspac/blocks/step5_belief_layer_report.txt.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Selected Expectation Weights $h_k$ (on Lagged States)}
+  \label{tab:dd_expectations_hvec}
+  \small
+  \begin{tabular}{@{}L{5.4cm}rrL{2.6cm}@{}}
+    \toprule
+    Component & Own state & Non-mining gap & Full set of weights \\
+    \midrule
+    Consumption: rate gap & $-0.0488$ & $+0.2325$ & Table~\ref{tab:rw_policy_consumption} \\
+    Consumption: expected-inflation gap & $-0.1133$ & $+0.1672$ & Table~\ref{tab:rw_policy_consumption} \\
+    Consumption: income ratio & $-0.0257$ & .. & Table~\ref{tab:rw_policy_consumption} \\
+    Business investment: stationary component & $-0.0631$ & $+0.0161$ & Table~\ref{tab:rw_policy_binv} \\
+    Dwelling investment: stationary component & $-0.1044$ & $+0.0303$ & Table~\ref{tab:rw_policy_ih} \\
+    Market hours: stationary component & $-0.1340$ & $+0.0096$ & Table~\ref{tab:rw_policy_l} \\
+    Value-added price: stationary component & $-0.0483$ & $+0.0153$ & Table~\ref{tab:rw_policy_pq} \\
+    Mining investment: cash-flow target & $-0.0300$ & .. & Table~\ref{tab:rw_policy_mining} \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \noindent\footnotesize\textit{Notes:} Every component shown is stationary and is forecast in changes. Each weight multiplies its
+  state in the state's own units; the output gaps are fractions. In business investment and market hours the non-mining gap is
+  replaced by the scaled non-mining market demand gap (Appendix~\ref{app:detail_var_laws}). The weight of the mining target on its
+  own state equals minus the error-correction speed. `..' marks a state on which the component has no weight.
+\end{table}
+% AUSPAC_MODEL_DESCRIPTION.md section 4 (lines 1950-1961): h_pac_consumption_component2 AU_I_GAP -0.048803, AU_YHAT_NM +0.23245;
+% component3 AU_PI_GAP -0.11325, AU_YHAT_NM +0.16716; component4 AU_YH_RATIO -0.025688; h_pac_binv_component2 AU_IB_NM_HAT
+% -0.063127, AU_YHAT_NM +0.016126; h_pac_ih_component2 AU_IH_HAT -0.10435, AU_YHAT_NM +0.030309; h_pac_l_component2 AU_L_HAT
+% -0.13401, AU_YHAT_NM +0.009641; h_pac_pq_component2 AU_PQ_HAT -0.048284, AU_YHAT_NM +0.015294; h_pac_mining AU_IB_M_O -0.03.
+% Same values printed by tables/gen_pac_policy_*.tex.
+
+\subsection{Growth Neutrality in the Backward-looking Equations}
+\label{app:detail_var_gn}
+
+The lagged changes and the expectation term do not by themselves make the decision variable grow at the rate of its target's
+trend, because their coefficients on trend growth need not sum to one. The correction $\mathrm{GN}$ is computed together with the
+expectation weights and multiplies the lagged growth of the trend component. In the mining equation, whose single target is
+stationary, it multiplies the lagged growth of effective labour, the trend of that target.
+In the four spending equations the coefficients on lagged changes, the trend expectation's weight on the trend's own lagged growth
+(the mining equation has none) and the correction $\mathrm{GN}$ together sum to less than one. A constant in the expectation term
+supplies the rest. In consumption, dwelling investment and business investment the constant of the trend expectation is set to one
+less those coefficients, times the model's balanced-path growth rate. The constant of the mining expectation carries the same share
+of balanced-path growth beside its level terms. At that growth rate the growth terms together deliver the growth of the target.
+
+The equations are therefore consistent with balanced growth at the model's steady-state growth rate, and are not homogeneous in
+trend growth. With the constant fixed, a sustained change in trend growth is met partly by a standing gap between the variable and
+its target, or by other terms. The mining expectation has a further limitation. It forecasts its target through the commodity-price
+and exchange-rate states of its own VAR, and not through the Australian-dollar commodity-price term that the full target contains.
+% Mining GN on diff(AU_ELS_L(-1)): consumption_joint.mod:2609.
+
+\subsection{The Financial Present Values, Expected Inflation and Expected Income}
+\label{app:detail_var_pv}
+
+\paragraph{The ten-year yield.}
+In equation~\eqref{eq:dd_expectations_pvi} the first term is the weight $1-\kappa_{10}$ on the current quarter. The bracket is the
+belief VAR's forecast of the rest of the sum, with a weight of $0.19$ on the actual cash-rate gap. The neutral rate enters one for
+one. The weights in the bracket of equation~\eqref{eq:dd_expectations_pvi} are $(1-\kappa_{10})\,e_i'\Phi(I-\kappa_{10}\Phi)^{-1}$, for
+the matrix $\Phi$ of the core equations and the selector $e_i$ of the cash-rate gap, applied to the current quarter's states. In
+the position of the cash-rate gap the bracket uses the actual gap. The vector $h_{10}$ collects the weights on the other current
+belief states and on two of the observed series of the inflation equation, imported-goods inflation less its steady state and
+commodity-price growth. The formula also gives the inflation anchor a small weight ($-0.0053$), which the model omits.
+% AU_PV_I: consumption_joint.mod:2876. Bracket loadings recomputed from make_belief_core_tables.build()'s Phi as
+% 0.03*e_i'Phi(I-0.97Phi)^-1: AU_I_GAP 0.190560, AU_YHAT_NM 1.588998, AU_G_GAP 0.221428 (match the .mod literals); that formula
+% also gives AU_PIBAR -0.005278, which the .mod omits.
+
+\paragraph{The exchange-rate present value.}
+The exchange-rate present value uses the same belief states as the ten-year present value, with two differences. Its weight on the
+US output gap is derived in closed form from the model's own US policy rule and US inflation equation. It also uses the actual US
+inflation gap, a series outside the belief VAR. Its weight on the actual cash-rate gap is $6.22$ and on the current US rate gap
+minus one. The model's US rule sets the US rate gap from last quarter's US inflation and output gaps with no smoothing, so an
+independent innovation to the US rate has no continuation. The current US rate gap therefore enters once, and the sum forecasts
+future US rates through its US inflation and output-gap terms.
+% AU_PV_FRB: consumption_joint.mod:2744 (6.219814409647*AU_I_GAP, -(AU_I_US-AU_IBAR_US), -164.78*AU_BS_YHAT_US/100,
+% -1.8208*AU_PI_US_GAP). Discount 0.92: the forward recursion literal, consumption_joint_hyb.mod:2655.
+
+\paragraph{The horizon of expected inflation.}
+Expected inflation enters the real interest rates of the consumption target and of three dwelling equations: the house-price
+equation, the trend of the user cost and the dwelling VAR. The belief state is formed from last quarter's states. In the
+backward-looking and hybrid regimes, expected inflation is therefore an estimate of the current quarter's inflation in the
+consumption target, and of last quarter's inflation in the lagged real rates of the dwelling equations. The model-consistent regime
+uses next quarter's inflation in the consumption target and, in the dwelling equations, the current quarter's inflation as expected
+a quarter earlier. In both places a comparison of the regimes changes the inflation horizon by one quarter as well as the
+forecasting rule.
+% R0: AU_HH_TARGET :2528 (au_cei_on*(AU_BS_PI_GAP + X_AU_PIWEDGE)); AU_IH_HAT :2894, AU_UC_TREND :2900, AU_DLN_PH :2906
+% (AU_BS_PI_GAP(-1) + X_AU_PIWEDGE_L). MCE: AU_HH_TARGET reads AU_PI_GAP(+1) (consumption_joint_mce.mod:2535); AU_PIE_DW =
+% AU_PI_GAP(+1) (:3477), read lagged by the dwelling laws (:2783, :2787). DISCLOSURES.txt 84, 102, 107.
+
+\paragraph{The present value of income.}
+The present value of household income in the consumption target is $0.5696$ of the lagged income ratio plus $0.4304$ of a
+permanent-income state that smooths the ratio at $0.95$. It is formed outside the belief VAR in the backward-looking and hybrid
+regimes alike.
+% AU_PV_YH: consumption_joint.mod:2543 (0.569638212343, au_yp_on 1, 1-0.569638 = 0.430362); AU_YHP :2546, au_yp_rho 0.95 (model_facts).
+
+\subsection{The Model-consistent Recursion}
+\label{app:detail_var_mce}
+
+\paragraph{The growth-neutrality coefficient.}
+Under a permanent rise $g$ in target growth the recursion~\eqref{eq:dd_expectations_mce} settles at
+$\mathrm{ec}\,g/[1-\beta(1-\mathrm{ec})]$, so homogeneity requires a growth-neutrality coefficient of its own,
+\begin{equation}
+  \label{eq:dd_expectations_mce_gn}
+  \mathrm{GN}^{mce} \;=\; 1 - \sum_{j} a_j - \frac{\mathrm{ec}}{1-\beta(1-\mathrm{ec})},
+\end{equation}
+on the lagged growth of the same trend that the backward-looking term uses.
+% PE_MCE_*: consumption_joint_mce.mod:3459-3474; au_gn_mce_*: :2511-2514.
+
+\paragraph{Growth neutrality equation by equation.}
+The four spending equations carry the coefficient $\mathrm{GN}^{mce}$ of equation~\eqref{eq:dd_expectations_mce_gn}. In the
+consumption equation the coefficient is also net of the weight of the wage-bill growth term. In the model-consistent regime that
+term uses effective-labour growth directly, while in the other two regimes it is in gap form, so the subtraction holds on the
+baseline as well as for a step in trend growth.
+% au_gn_mce_hh_cor nets alpha_c_wb*au_cwg_on (0.18 x 1): consumption_joint_mce.mod:2511.
+
+The hours equation carries no such coefficient, because its trend moves with non-market employment and the term would treat
+cyclical non-market hiring as trend growth. The equation is then not growth-neutral at a zero gap to the target. Suppose the
+cyclical terms are zero and hours and their target grow at a common rate $g$. The lagged changes and the recursion supply about
+$1.37\,g$, so hours keep pace with the target only by standing above it, in logs, by about $1.24$ times the quarterly growth rate.
+The offset is the same on a shocked path and on the baseline at a given growth rate. It does not make the equation neutral to a
+change in trend growth. We have not measured how much of the larger response of unemployment in this regime is due to the offset
+and how much to model-consistent expectations.
+% Hours: 0.4 - 0.0048 + 0.0201 = 0.4153; 0.3/(1 - 0.98*0.7) = 0.9554; sum 1.3707; offset (1.3707 - 1)/0.3 = 1.236 (au_ecm_pac_l,
+% au_l_pac_L1..L3; mce hours eq :2799).
+
+The price equation carries no separate correction. The coefficient on its term in the path of the inflation target is recalculated
+for the recursion, and is negative there. This makes the equation homogeneous in a permanent change in the inflation target, which
+the backward-looking value of the coefficient would count twice. It does not make the equation growth-neutral in the growth of the
+markup target, and it does not give the model-consistent baseline the growth path of the backward-looking one
+(Section~\ref{sec:rw_pac_pq}).
+% au_pq_pitar_mce = 1 - au_pq_pac_L1 - ec/(1-0.98(1-ec)) = 1 - 0.59436 - 0.72464 = -0.319 (consumption_joint_mce.mod:2510, :2819).
+
+\paragraph{The other expectations.}
+In the model-consistent regime expected inflation is next quarter's inflation in the consumption target and, in the dwelling
+equations, the expectation formed a quarter earlier. The income present value becomes the forward recursion
+$PV^{yh}_t = (1-\beta_c)\,\widehat{yh}_t + \beta_c\,PV^{yh}_{t+1}$ with $\beta_c=0.95$. The adaptive inflation anchor $\trend{\pi}$,
+which enters the price equations and the business user cost, keeps its backward-looking law, so not every expectation is
+model-consistent in this regime. The perfect-foresight solution over $T=200$ quarters uses a terminal condition derived at 400
+quarters and a relative residual tolerance of $10^{-10}$.
+% AU_PV_YH: consumption_joint_mce.mod:2545; AU_PIBAR law unchanged across regimes (consumption_joint.mod:2594); 1e-10 wall:
+% auspac/model/pf_solve_auspac.m:90. MCE: AU_HH_TARGET reads AU_PI_GAP(+1) (consumption_joint_mce.mod:2535).
+
+\paragraph{The first-order recursion and the order-$m$ form.}
+For an equation with no lagged changes, the filter in equation~\eqref{eq:dd_expectations_mce} is the exact first-order PAC filter
+for a given input. Our equations have between one and three lags. For these, the PAC form that Dynare writes under
+model-consistent expectations is of order $m$ and applies to the components for which the expectation weights are computed, with
+each component differenced. The first-order recursion differs from that form in three ways. It forecasts the full target, where
+the order-$m$ form forecasts only the components of Table~\ref{tab:dd_expectations_hosts}; this difference includes the household
+balance-sheet terms of the consumption target and the capital-stock terms of the two investment targets, and it would remain
+without lagged changes. Its root ignores the lagged changes. And its growth-neutrality coefficient is the closed
+form~\eqref{eq:dd_expectations_mce_gn}, where the order-$m$ form uses the correction computed with the expectation weights.
+
+The two forms coincide exactly at $m=1$. We have compared the expectation terms only along one solved path, a 100 basis point
+cash-rate shock, and on an earlier version of the model that did not include the forward growth-neutrality terms. The response of
+the expectation term to the shock then differed between the two forms by at most about $10^{-4}$ per quarter, in consumption,
+which is more than a quarter of the size of that term. We have not repeated that comparison on the current model. Such a comparison
+measures a discrepancy in one equation at a time. It does not bound the change in the model's responses when the model is solved
+again under the order-$m$ form. Appendix~\ref{app:detail_prop_mce} reports that change.
+% $10^{-4}$ and the quarter: auspac/probes/mce_wedge_report.txt ("IRF WEDGE LARGEST", consumption 9.1e-05, ratio 0.28; model
+% 9bb1eb6492e2, 2026-11-15, before the forward growth-neutrality terms). DISCLOSURES.txt item 9: not measured on the current model.
+
+\subsection{Baselines of the Forward-looking Regimes}
+\label{app:detail_var_base}
+
+Each forward-looking regime has its own baseline. The recursion~\eqref{eq:dd_expectations_mce} and its growth-neutrality
+coefficient differ from the backward-looking expectation terms, so the expectation terms differ in level on the baseline. The
+terminal condition is a fixed point of the regime's own growth path. The model-consistent and hybrid baselines also use different
+calibrations of the steady-state constants. The model-consistent regime measures the stationary component of the hours target against
+its own baseline, so its constants are computed on a version of the model in which that component's terms are switched off. The
+backward-looking and hybrid regimes share the same constants and the same starting point. The hybrid regime differs from the
+backward-looking one only in its forward-looking financial equations and in its solution by perfect foresight, which begins from a
+warm start.
+% DISCLOSURES.txt item 9 (deviations only; calibration pairs; credibility options). Ramp warm start: auspac/model/pf_solve_ramp.m.
+
+The expected real rate differential is centred differently across regimes. In the forward-looking regimes the recursion
+\eqref{eq:dd_expectations_frb} subtracts the baseline value of the differential, $r^{ref}_t$, each quarter, so the sum is zero on
+the baseline. In the backward-looking regime the exchange-rate equation instead subtracts, from the completed belief-VAR sum, the
+value of that sum on history and on the regime's baseline. The first adjustment removes a flow and the second a level.
+% R0 offset X_AU_FRBREF in AU_S_GAP (consumption_joint.mod:2741); forward: consumption_joint_hyb.mod:2655.
+In every regime the real exchange-rate gap adjusts partially towards minus the sum, $s_t = 0.775\,s_{t-1} - 0.225\,\widetilde{\PV}^{r}_t + \ldots$,
+together with a commodity-cycle term and a premium (Section~\ref{sec:rw_other_fin}). The interest rate in the business user cost is
+three-quarters the ten-year yield and one-quarter the cash rate, so it becomes forward-looking through the yield.
+% au_fr_rho 0.775, au_frb_on = au_frs_on = au_stc_on = 1 (model_facts); au_rkb_wcash 0.25 (AU_RKB_GAP :2753).
+
+A partially credible path is one for which agents expect a fixed fraction of the announced path for the quarters still to come
+(Section~\ref{sec:rw_prop_scen}).

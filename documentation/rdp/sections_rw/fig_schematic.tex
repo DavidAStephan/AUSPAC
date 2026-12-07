@@ -1,0 +1,106 @@
+%% fig_schematic.tex -- Figure 1 of the paper: the model's main linkages, with the five industries at its centre.
+%% Hand-drawn in TikZ (programme RW readability pass, 2026-12-07; the principal: "start with a schematic type image showing the main
+%% linkages and emphasise the structure of the industry early on").  Industry shares: tables/gen_supply_partition.tex (rounded).
+\begin{figure}[tbp]
+\centering
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{schInk}{HTML}{1F2328}
+\definecolor{schMute}{HTML}{57606A}
+\definecolor{schLine}{HTML}{8C959F}
+\definecolor{schGrp}{HTML}{F3F5F7}
+\definecolor{schMin}{HTML}{FCE3D3}
+\definecolor{schPac}{HTML}{1F6FB4}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  grp/.style={draw=schLine!70, fill=schGrp, rounded corners=3pt, line width=0.4pt},
+  ttl/.style={font=\footnotesize\bfseries, text=schInk, anchor=north west, inner sep=2pt},
+  itm/.style={draw=schLine, fill=white, rounded corners=2pt, font=\scriptsize, text=schInk, align=center, minimum height=0.95cm,
+              inner sep=2pt, line width=0.4pt},
+  pac/.style={itm, draw=schPac, line width=1.1pt},
+  txt/.style={font=\scriptsize, text=schInk, align=left, inner sep=2pt},
+  lab/.style={font=\scriptsize\itshape, text=schMute, inner sep=1.5pt, fill=white, fill opacity=0.92, text opacity=1},
+  flow/.style={-{Stealth[length=2.2mm,width=1.6mm]}, draw=schMute, line width=0.6pt}]
+
+%% ---- Row A: the world and financial markets ----
+\draw[grp] (0,9.75) rectangle (4.5,11.55);
+\node[ttl] at (0.08,11.5) {World economy};
+\node[txt, anchor=north west] at (0.12,11.0) {World demand\\ Commodity prices\\ Foreign interest rates};
+
+\draw[grp] (6.7,9.75) rectangle (16.0,11.55);
+\node[ttl] at (6.78,11.5) {Monetary policy and financial markets};
+\node[itm, text width=2.05cm] (rer)  at (8.00,10.40) {\mbox{Real exchange}\\ rate};
+\node[itm, text width=1.85cm] (cash) at (10.30,10.40) {Cash rate\\ (policy rule)};
+\node[itm, text width=1.85cm] (long) at (12.52,10.40) {10-year yield};
+\node[itm, text width=1.85cm] (uc)   at (14.70,10.40) {User cost of\\ capital};
+\draw[flow] (cash) -- (long);
+\draw[flow] (long) -- (uc);
+\draw[flow] (cash) -- (rer);
+\draw[flow] (4.5,10.40) -- node[lab, above] {commodity prices} (rer.west);
+
+%% ---- Row B: expenditure ----
+\draw[grp] (0,6.35) rectangle (16.0,8.25);
+\node[ttl] at (0.08,8.2) {Expenditure};
+\node[itm, text width=1.80cm] (x)   at (1.14,7.05) {Exports};
+\node[pac, text width=1.80cm, fill=schMin] (ibm) at (3.42,7.05) {Mining\\ investment};
+\node[itm, text width=1.80cm] (m)   at (5.70,7.05) {Imports};
+\node[pac, text width=1.80cm] (ib)  at (7.98,7.05) {Non-mining\\ business inv.};
+\node[pac, text width=1.80cm] (c)   at (10.26,7.05) {Household\\ consumption};
+\node[pac, text width=1.80cm] (ih)  at (12.54,7.05) {Dwelling\\ investment};
+\node[itm, text width=1.80cm] (g)   at (14.82,7.05) {Government\\ spending};
+
+\draw[flow] (1.14,9.75) -- node[lab, pos=0.42] {world demand} (1.14,8.25);
+\draw[flow] (3.42,9.75) -- node[lab, pos=0.42] {commodity prices} (3.42,8.25);
+%% financial conditions reach the whole expenditure group: one arrow down to a bar, then a drop to each private spending component
+\draw[flow] (10.26,9.75) -- node[lab, pos=0.45] {interest rates, exchange rate, asset prices} (10.26,8.80);
+\draw[draw=schMute, line width=0.6pt] (5.70,8.80) -- (12.54,8.80);
+\foreach \xx in {5.70,7.98,10.26,12.54} {\draw[flow] (\xx,8.80) -- (\xx,8.25);}
+
+%% ---- Row C: production, the five industries ----
+\draw[grp] (0,2.75) rectangle (16.0,5.25);
+\node[ttl] at (0.08,5.2) {Production: five industries, with shares of value added};
+\node[itm, text width=4.05cm, fill=schMin, minimum height=1.45cm] (qm)  at (2.28,3.62) {\textbf{Mining}\\ 12 per cent\\ capacity set by the mining capital stock};
+\node[itm, text width=1.95cm, minimum height=1.45cm] (qag) at (5.70,3.62) {\textbf{Agriculture}\\ 2 per cent\\ \mbox{weather-driven}};
+\node[itm, text width=4.05cm, minimum height=1.45cm] (qnm) at (9.12,3.62) {\textbf{Non-mining market}\\ 58 per cent\\ determined by demand};
+\node[itm, text width=2.02cm, minimum height=1.45cm] (qdw) at (12.54,3.62) {\textbf{Dwellings}\\ 9 per cent\\ \mbox{housing services}};
+\node[itm, text width=1.95cm, minimum height=1.45cm] (qnk) at (14.82,3.62) {\mbox{\textbf{Non-market}}\\ 18 per cent\\ \mbox{public services}};
+
+\draw[flow] (ibm.south) -- node[lab, pos=0.42] {capacity} (3.42,4.345);
+\draw[flow] (1.14,4.345) -- node[lab, pos=0.58] {resource exports} (x.south);
+\draw[flow] (9.12,6.35) -- node[lab, pos=0.42] {demand} (qnm.north);
+\draw[flow] (ih.south) -- node[lab, pos=0.42] {housing stock} (qdw.north);
+\draw[flow] (g.south) -- node[lab, pos=0.42] {public demand} (qnk.north);
+
+%% ---- Row D: incomes, labour market, wages and prices ----
+\draw[grp] (0,-0.2) rectangle (4.9,1.85);
+\node[ttl] at (0.08,1.8) {Incomes and balance sheets};
+\node[txt, anchor=north west] at (0.12,1.32) {Household income and wealth\\ Public finances\\ Mining income paid abroad};
+
+\draw[grp] (5.75,-0.2) rectangle (10.35,1.85);
+\node[ttl] at (5.83,1.8) {Labour market};
+\node[pac, text width=1.70cm, minimum height=0.85cm] (l) at (6.92,0.55) {Market hours};
+\node[itm, text width=1.90cm, minimum height=0.85cm] (u) at (9.17,0.55) {Employment,\\ unemployment};
+\draw[flow] (l) -- (u);
+
+\draw[grp] (11.2,-0.2) rectangle (16.0,1.85);
+\node[ttl] at (11.28,1.8) {Wages and prices};
+\node[itm, text width=0.95cm, minimum height=0.85cm] (w) at (11.92,0.55) {Wages};
+\node[pac, text width=1.60cm, minimum height=0.85cm] (pq) at (13.72,0.55) {\mbox{Value-added}\\ price};
+\node[itm, text width=0.70cm, minimum height=0.85cm] (cpi) at (15.38,0.55) {CPI};
+\draw[flow] (w) -- (pq);
+\draw[flow] (pq) -- (cpi);
+
+\draw[flow] (8.0,2.75) -- node[lab, pos=0.45] {output} (8.0,1.85);
+\draw[flow] (10.35,0.55) -- node[lab, above, pos=0.5] {slack} (11.2,0.55);
+\draw[flow] (2.35,2.75) -- node[lab, pos=0.45] {factor incomes} (2.35,1.85);
+
+%% ---- Feedback loops along the margins ----
+\draw[flow] (16.0,0.95) -- (16.55,0.95) -- node[lab, rotate=90, pos=0.5, above] {inflation and unemployment feed the policy rule} (16.55,10.65) -- (16.0,10.65);
+\draw[flow] (0,0.95) -- (-0.55,0.95) -- node[lab, rotate=90, pos=0.5, above] {income and wealth feed spending} (-0.55,7.45) -- (0,7.45);
+\end{tikzpicture}}
+\caption{The Main Linkages in AUSPAC}
+\label{fig:rw_schematic}
+\par\smallskip{\footnotesize\emph{Notes:} Boxes with a heavy blue outline are the six equations with polynomial adjustment costs, in which
+spending, hiring and price setting respond to expectations of future conditions as well as to current ones.  Shaded boxes are the mining
+sector.  Industry shares are the model's fixed weights in real gross value added, rounded, so they do not sum exactly to 100.  Only the
+main linkages are drawn; the exchange rate also affects exports, imports and mining investment.}
+\end{figure}

@@ -1,0 +1,81 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+REF M2 variant NONE done, 180 s
+REF M2 variant AU_L_MKT done, 176 s
+REF M2: DONE
+
+--------------------------------------------------------------------------------
+          Segmentation violation detected at 2026-12-07 19:44:39 +1100
+--------------------------------------------------------------------------------
+
+Configuration:
+  Crash Decoding           : Disabled - No sandbox or build area path
+  Crash Mode               : continue (default)
+  Default Encoding         : UTF-8
+  Deployed                 : false
+  Graphics Driver          : Uninitialized hardware 
+  Java Version             : Java 11.0.31+11-LTS with Amazon.com Inc. OpenJDK 64-Bit Server VM mixed mode
+  MATLAB Architecture      : maca64
+  MATLAB Entitlement ID    : 13890454
+  MATLAB Root              : /Applications/MATLAB_R2026a.app
+  MATLAB Version           : 26.1.0.3251617 (R2026a) Update 2
+  OpenGL                   : hardware
+  Operating System         : Mac OS Version 26.6.2 (Build 25G83)
+  Process ID               : 71266
+  Processor ID             : ABI64 ARM ARM64E
+  Session Key              : 96b7emnhnuhnks66utw0u05qw
+  Window System            : Quartz
+
+Fault Count: 1
+
+
+Abnormal termination:
+Segmentation violation
+
+Current Thread: 'MCR 0 interpreter thread' id 0x171417000
+
+Register State (from fault):
+   X0 = 0000000bd6aa0c80   X1 = ffffffffb0000000
+   X2 = 0000000000000060   X3 = fffff0007fc00000
+   X4 = 0000000bd11f4f00   X5 = 0000000171416b5f
+   X6 = 00000001385e3e80   X7 = 0000000000004b00
+   X8 = 000000016696fe40   X9 = fffffffe996901bf
+  X10 = 0000000000000000  X11 = 0000000000000000
+  X12 = 0718b0c51003b297  X13 = 0718a0c49003ab84
+  X14 = 000000000003b000  X15 = 000000000000000f
+  X16 = 952d000bc2e56970  X17 = 000000018a0c4b84
+  X18 = 0000000000000000  X19 = 0000000171417000
+  X20 = 0000000000000000  X21 = 00000001714178e0
+  X22 = 00000001fc46c030  X23 = 00000001714174c8
+  X24 = 0000000171417130  X25 = 00000001fc464000
+  X26 = 000000000000005f  X27 = 0000000000000000
+  X28 = 0000000000000000
+
+   FP = 0000000171416f90   LR = 000000018fa1567c
+   SP = 0000000171416f40   PC = 000000016696fe40
+
+ CPSR = 80000800
+
+
+Stack Trace (from fault):
+[  0] 0x0000000100afa5f8 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00009720 _ZN10foundation4core4diag15stacktrace_base7captureERKNS1_14thread_contextEm+00000064
+[  1] 0x0000000100afd850 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00022608 _ZN10foundation4core4test17terminate_handledERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE+00002216
+[  2] 0x0000000100afcc8c /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00019596 _ZN10foundation4core4diag13terminate_logEPKcPK17__darwin_ucontext+00000140
+[  3] 0x0000000112366208 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00565768 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00012072
+[  4] 0x0000000112364044 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00557124 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00003428
+[  5] 0x00000001123615bc /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00546236 mnFatalSignalHandler+00000136
+[  6] 0x000000018fa21744           /usr/lib/system/libsystem_platform.dylib+00014148 _sigtramp+00000056
+[  7] 0x000000018fa1567c            /usr/lib/system/libsystem_pthread.dylib+00018044 _pthread_tsd_cleanup+00000488
+[  8] 0x000000018fa18334            /usr/lib/system/libsystem_pthread.dylib+00029492 _pthread_exit+00000084
+[  9] 0x000000018fa17c64            /usr/lib/system/libsystem_pthread.dylib+00027748 _pthread_start+00000148
+[ 10] 0x000000018fa12c1c            /usr/lib/system/libsystem_pthread.dylib+00007196 thread_start+00000008
+
+** This crash report has been saved to disk as /Users/davidstephan/matlab_crash_dump.71266-1 **
+
+
+
+MATLAB is exiting because of fatal error
