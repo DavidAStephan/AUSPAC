@@ -1,5 +1,5 @@
 AUSPAC STRUCTURAL supply side — CES potential output, PIM capital (the Okun relation is retired; label RV1.7)
-run stamp: 2026-12-04 23:17:47
+run stamp: 2026-12-08 15:09:53
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 === ROW IS4 (programme IS, register §1.-1139): the non-market gap law, ESTIMATED -- OLS, NW(4), 126 obs; beta_c rejected production's 0.12 at t -2.89 ===
@@ -83,9 +83,9 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_xres_leff             = +0.4900000000   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2's au_x_qm_leff on the export TARGET)
                               potential loading on lagged dwelling-capital growth.
                               M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)
-  au_phi_lfp               = +0.5000000000
+  au_phi_lfp               = +1.0000000000
   au_rho_lfp               = +0.8500000000
-  au_alpha_lfp_u           = -0.1500000000
+  au_alpha_lfp_u           = -0.0750000000
   au_lambda_h              = +0.1000000000
   au_rhoh_star             = +0.9000000000
   au_lfpstar_rho           = +0.9700000000
@@ -95,10 +95,10 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_rho_h                 = +0.8228272249   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient +0.7228, t 11.93, plus the ported lambda 0.10)
   worst |auspac - production| over the seven = 0.000e+00  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)
 
-CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
+CONTROL C1 — the history repoint is load-bearing; at phi = 1 (row UGID, R508) arm B is the employment-source difference only:
   (ROW SP.M9, R308) arm A  shipped history = the OBSERVED gap : sd 0.000e+00  max 0.000e+00 pp
-  (ROW SP.M9, R308) arm B  the identity's residual res_AU_U_GAP on history: sd 0.3488  max 0.8691 pp
-  ratio sd(B)/sd(A) = 1.568e+307  — arm B fired : true
+  (ROW SP.M9, R308) arm B  the identity's residual res_AU_U_GAP on history: sd 0.0124  max 0.0761 pp
+  ratio sd(B)/sd(A) = 5.556e+305  — arm B small (< 0.05 pp) : true; au_phi_lfp 1, au_alpha_lfp_u -0.075
   ⭑ Since ROW SP.M9 (R308) the history IS the observed gap and res_AU_U_GAP carries the wedge on history (zero in simulation:
   the identity still determines the gap in every projection). [superseded 2026-10-22] the history was the identity's value.
 

@@ -109,12 +109,13 @@ elasticity table cannot attribute to parameters (Section~\ref{sec:rw_prop_elasti
 We have not measured the size of several approximations: chain-volume non-additivity, the use of the non-mining sector's production
 parameters for total capital, the mining-capital linearisation, the nominal GDP benchmark, the public-investment trend and the public
 deflator in net lending, and the linearised external accounts.
-Nor have we decomposed the fall in mining capacity relative to trend on the baseline, or traced the gap in the unemployment identity
-that causes the fall in unemployment at the start of the baseline (Section~\ref{sec:rw_prop_lr}).
+Nor have we decomposed the fall in mining capacity relative to trend on the baseline.  The baseline still starts with a fall in
+unemployment of 0.22 percentage points, which comes from setting to zero the residuals of the equations for hours per worker and
+participation, and we have not tested carrying those residuals into the projection (Section~\ref{sec:rw_prop_lr}).
 % Review findings 6 and 22 (2026-12-08): the CES restriction and the mining-capacity decomposition moved here from W04 (their 'not established' and
 % 'not decomposed' clauses); the explanation of the fall in unemployment is given once, in W07 sec:rw_prop_lr.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt section 3 (three dropped residuals -0.4795 of the
-% -0.3830 fall) and RESULTS.md 'NOT established' (source of the u-gap wedge not traced); wedge 2024Q3-2026Q2 +0.21..+0.50 (ffa_u_launch_paths.csv, D07).
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt section 3, model 3bc8ce800997 (three dropped residuals -0.3248 of the
+% -0.2154 fall; hours-per-worker -0.2062, participation -0.0859, identity -0.0327). The identity wedge was traced and removed by row UGID (R508, register 1.-1245).
 
 \paragraph{Expectations and the three regimes.}
 The perceived policy rule in the belief VAR differs from the model's own rule, so comparisons between regimes mix two differences.
@@ -137,8 +138,9 @@ The long-run elasticity of the exchange rate to commodity prices, 0.40, is calib
 levels and is below the Reserve Bank's error-correction estimates on the terms of trade (Section~\ref{sec:dd_trade_fx}).  The model has
 not been tuned to match published ranges.
 In each regime 20 open-economy responses can be compared with a published range, and 6, 5 and 6 of them lie inside it (17 of 60),
-against 13, 12 and 13 of the 18 responses to the cash rate and government consumption (Section~\ref{sec:rw_prop_peer}).
+against 13, 12 and 13 of the 18 responses to the cash rate and government consumption (Table~\ref{tab:s11:auspac_three_regime}).
 % Recount from tables/tab_s11_auspac_three_regime.tex (rows without a dagger): eps_s 4+3+4 = 11, eps_tot_perm 2+2+2 = 6, eps_wdr 0; 9+6+5 = 20 rows a regime.
+% Review finding 16 (2026-12-08): the two per-regime counts are now the last two rows of the table (tables/gen_regime_three.tex, make_regime_table_rw.py).
 % KNOWN_LIMITATIONS.md section 2 (open-economy row, record OBOEL1: 17 of 60); the generated class table is auspac/probes/class_table_report.txt
 After the commodity-price rise the long-run appreciation is about 4 per cent, against 1.0 to 1.5 per cent in the Reserve Bank's
 multi-sector DSGE model, which reports a temporary shock, so that comparison is not like for like (Section~\ref{sec:rw_prop_irf}).
@@ -200,8 +202,8 @@ The third is to estimate the calibrated coefficients on the transmission path, i
 equation, the household balance-sheet propensities and the capital term in business investment.
 Each is calibrated because the Australian estimate has the wrong sign, is imprecise or fails the checks on the forward-looking solution.
 The fourth is the forecast evaluation, which needs every block to be estimable on samples that end inside the pandemic and should then
-be repeated on the present specification, together with a baseline that carries the starting gap in the unemployment identity into the
-projection (Appendix~\ref{app:detail_prop_baseline}).
+be repeated on the present specification, together with a baseline that carries the starting residuals of the hours-per-worker and participation
+equations into the projection (Appendix~\ref{app:detail_prop_baseline}).
 The fifth is to adopt the order-$m$ PAC expectation in the model-consistent regime in place of the one-lead recursion
 (Appendix~\ref{app:detail_nextsteps}).
 

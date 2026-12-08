@@ -353,7 +353,7 @@ large that second-order effect is.
 % 2026-12-08 (five fixes, item 4): the five-launch momentum attribution is the October 2026 version's (appendix/G_oos.tex, 'The initial fall in unemployment',
 % research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/launch_trace.md). Present version:
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt (market hours Q1 +0.2866 % against trend heads +0.379 %;
-% R184 add-factor off: AU_U Q1 4.1968 against 4.0645, so the offset prevents +0.1323). The 'second-order effect' clause moved here from W05a_pac.tex.
+% R184 add-factor off: AU_U Q1 4.3642 against 4.2321 on model 3bc8ce800997, so the offset prevents +0.1321). The 'second-order effect' clause moved here from W05a_pac.tex.
 
 %===========================================================================
 \paragraph{Dynamic Contributions.}
@@ -454,7 +454,7 @@ c^{O}_t &= \kappa^{c}_{0} + a^{c}_{y}\,\ln Y^{P}_{t-1} + a_{tg}\,\mathit{tg}^{re
 \end{align}
 % .mod:2515-2516 (AU_HH_OCOR_L, au_trx_on = 1 so the anchor reads X_AU_TGXREF), .mod:2518-2519 (AU_TGAIN)
 % Referee fix 2026-12-07: the model's import counterpart of the trading gain, -au_tgm_on*au_c_tgm*log(1+...), has au_c_tgm = 0
-% (model_facts) and is not displayed here; its full form is written out in D05a_pac.tex (app:detail_c).
+% (model_facts) and is not displayed here; since 2026-12-08 it is described in words only, below (zero-coefficient terms out of the displays).
 where $Y^{P}_t$ is household potential income, potential output net of the foreign-owned share of mining capacity above its trend
 (equation~\eqref{eq:dd_households_c_ypot} below), $P^{C}_t$ the consumption price level, $VN^{\secm}$ and
 $Q^{\secm}$ nominal and real mining value added, and $\bar{q}^{\secm}_{0}$ the relative price of mining output at the start of the
@@ -492,15 +492,14 @@ includes the actual term at a weight of one, and does not test the transfer chan
 households. In simulation the budget collects the public share as company tax and royalties and returns it through its debt
 stabiliser, which household transfers read in full. The residents' private share of a windfall, mining owners' profit, reaches households as property income. Dividends
 flow into liquid assets net of debt and reach the target through that stock, not through the income ratio, which reads non-property
-income only. The model's anchor also contains the import counterpart of the trading gain, which
-equation~\eqref{eq:dd_households_c_anchor} does not display,
-\[
-  - d_{M}\,a_{tgm}\,\ln\!\Bigl(1 + s_{M}\,\frac{M_{t-1}\bigl(e^{(p^{M}_{t-1}-p^{C}_{t-1})/100} - e^{r^{ref}_t}\bigr)}{Y^{P}_{t-1}}\Bigr),
-\]
-% .mod:2515-2516 (AU_HH_OCOR_L), the term moved here from the body's display of the anchor (referee fix 2026-12-07).
-where $M$ is real imports and $p^{M}$ and $p^{C}$ are the import and consumption price indices. The term is written as a deviation
-from the baseline relative price $r^{ref}_t$. Its coefficient $a_{tgm}$ is zero and the indicator $d_M$ is one. % model_facts au_c_tgm = 0, au_tgm_on = 1
-The import-content weight $s_M$ is listed in Table~\ref{tab:rw_est_consumption} but acts only through that zero coefficient.
+income only. The model's anchor also contains an import counterpart of the trading gain, which
+equation~\eqref{eq:dd_households_c_anchor} does not display: the log of one plus the import content of real imports, valued at the
+deviation of the import price relative to the consumption price from its baseline, as a ratio to household potential income. Its
+coefficient is zero.
+% .mod:2515-2516 (AU_HH_OCOR_L): -au_tgm_on*au_c_tgm*log(1+au_tgm_res*AU_M(-1)*(exp((AU_P_M_L(-1)-AU_P_C_L(-1))/100)-exp(X_AU_RPREF))/AU_HH_YPOT(-1)).
+% Zero-coefficient term removed from the display (2026-12-08, the principal): the whole display -d_M*a_tgm*ln(1 + s_M*M_{t-1}(...)/Y^P_{t-1});
+% au_c_tgm = 0, au_tgm_on = 1, au_tgm_res = 0.5146 (model_facts). s_M no longer appears in tab:rw_est_consumption (the generator prunes zero terms),
+% so the sentence 'The import-content weight s_M is listed in Table ... but acts only through that zero coefficient' is deleted.
 % .mod:2429 (au_trx_on comment: transfers read the whole stabiliser, trading-gain add-on on its reference path).
 
 \paragraph{The income ratio and the income-tax gap.}
@@ -559,8 +558,10 @@ The income-tax gap $\tau^{P}_t$ is the household income-tax rate on compensation
 1995. Its persistence $\rho_\tau = 0.776$ is estimated with each data update ($t = 13.3$). % model_facts rho_tau_PAYG = 0.77615; consumption_block_report.txt:29-30 (rho t 13.30, alpha t 0.04)
 Its output-gap coefficient $\alpha_\tau = 0.05$ is carried over from the earlier version of the model, because the estimate is
 insignificant. % model_facts alpha_tau = 0.05
-The same group of equations includes the GST-rate gap read by the price equation, an AR(1) with persistence $0.9$ and no output-gap
-term. % model_facts au_tau_gst_rho = 0.9, au_tau_gst_y = 0
+The same group of equations includes the GST-rate gap read by the consumption deflator, product taxes and the budget, an AR(1) with persistence $0.9$;
+a term in the output gap has a zero coefficient. % model_facts au_tau_gst_rho = 0.9, au_tau_gst_y = 0
+% 2026-12-08: 'read by the price equation' changed: the value-added price reads the GST gap only with a zero coefficient (au_pq_hat_gst = 0);
+% its active readers are AU_PI_C (au_gstpt_sr, au_gstpt_lr), AU_TLS_N and AU_B_G (au_w_c), consumption_joint.mod:3146, :3863, :3302.
 
 \paragraph{The external position.}
 In the target, $\mathit{nfd}_t$ is last quarter's shortfall of the net foreign asset stock from its anchor, measured against the

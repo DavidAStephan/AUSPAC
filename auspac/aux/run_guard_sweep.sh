@@ -195,6 +195,7 @@ run_guard "check_martin_overlay" "python3 documentation/rdp/tools/make_martin_ov
 run_guard "check_structure_figs" "python3 documentation/rdp/tools/make_structure_figs.py --check 2>&1 | grep -E '^CHECK STRUCTURE-FIGS'"
 run_guard "check_data_tab" "python3 documentation/rdp/tools/make_data_table.py --check 2>&1 | grep -E '^CHECK DATA-TAB'"   # programme RW (register 1.-1244): Appendix E's series table, from tools/data_sources.tsv
 run_guard "check_comparators" "python3 documentation/rdp/tools/make_comparator_table.py --check 2>&1 | grep -E '^CHECK COMPARATORS'"   # referee pass 2026-12-08: the comparator-range sources appendix, from auspac/parity/class_bands.txt
+run_guard "check_regime_rw" "python3 documentation/rdp/tools/make_regime_table_rw.py --check 2>&1 | tail -1"   # 2026-12-08: the rewrite's regime table (two count rows, domestic and open-economy), from the class table report
 
 echo "----------------------------------------------------------------------------------------------------"
 for l in "${nonlist[@]}"; do echo "  ! $l"; done

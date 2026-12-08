@@ -737,7 +737,8 @@ model;
   // ROW IG5 (register 1.-553): the EXACT u-gap -- AU_N is the sum of the industries' employment, so its gap needs no composite (the composite counted the
   // host's gap at 0.644 on top of target legs already scaled by 0.644, §1.-550 F1). Law = history: build_dbase builds this exact form.
   // ROW NL3-B1 (2026-09-26): the EXACT gap. u/100 = 1 - (1-u*/100)*N/(LF_trend) gives u - u* = 100(1-u*/100)(1 - exp(N_LEVEL - LFP_GAP));
-  // phi_lfp stays inside the exponent (production's half-weight on participation, a disclosed hybrid). First order = (1-u*/100) x the
+  // phi_lfp stays inside the exponent. ROW UGID (R508, 2026-12-08): supply.m sets it to 1, the whole participation gap, so the identity is the
+  // labour-force accounting 1 - N/LF [superseded] (production's half-weight on participation, a disclosed hybrid). First order = (1-u*/100) x the
   // retired form [superseded: AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )]. Ported per-pp u-gap coefficients are not rescaled.
   AU_U_GAP = 100*(1 - AU_UBAR_EFF/100)*(1 - exp(AU_N_LEVEL - au_phi_lfp*AU_LFP_GAP)) + res_AU_U_GAP;
 

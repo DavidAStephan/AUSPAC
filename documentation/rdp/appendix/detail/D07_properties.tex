@@ -39,6 +39,22 @@ do in AUSPAC.  In ECB-(RE)BASE the fully model-consistent response is the shallo
 % D lines 'auspac (class table eps_i/gdp_pct): R0 -0.3400 | MCE -0.3533 | HY -0.3612'; FR-BDF 2026 -0.211/-0.276/-0.341 and ECB-(RE)BASE orderings from the same D block ("class:" lines).
 
 %---------------------------------------------------------------------------
+\paragraph{Household interest payments and the split of business investment.}
+Two parts of the response to the cash rate are measured in diagnostic simulations of the backward-looking and model-consistent regimes.
+First, interest flows do not enter the income that the consumption target reads, which is non-property income, and the coefficients on
+debt service and deposit income in the consumption equation are zero (Section~\ref{sec:rw_pac_c}).  The rates that households pay and
+receive act only through net lending and the stock of net liquid assets, which enters the consumption target with a calibrated weight.
+Holding the rate paid on debt at its starting value removes 2.6 per cent of the trough in consumption in the backward-looking regime and
+2.5 to 4.2 per cent in the model-consistent regime.  Net of interest received the figure is 1.7 per cent.  The share grows as the stock
+accumulates: 8 to 10 per cent after five years and about a quarter after ten.  Second, mining investment accounts for 20 per cent of
+the fall in business investment after one year in the backward-looking regime and 15 per cent in the model-consistent regime, and for
+6.3 and 9.5 per cent of the trough; non-mining investment accounts for the rest, and farm investment does not respond.  Neither
+measurement was made in the hybrid regime.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/followups/runs/RESULTS.md Part 1 (FU P1: DONE; DEV FU_AMCE: DONE; null control 0 moves / 208 cells).
+% (a) au_hh_kl = 0 counterfactual; consumption trough -0.2985 @Q13 R0, -0.3226 @Q10 MCE; shares 2.6% / 2.5-4.2%; net of interest received 1.7% / 1.6%;
+%     Q20 8% / 10%; Q40 25% / 24%. consumption_joint.mod:3401 (income), :3422-3431 (rates, net lending, net liquid assets), :2528 (target).
+% (b) mining share Q4 20% / 15%; trough 6.3% (Q14, -0.087 of -1.371) / 9.5% (Q12, -0.118 of -1.235).
+
 \subsection{Peak Responses to the Policy Rate, Government Consumption and Term Premium Shocks}
 \label{app:detail_prop_peaks}
 
@@ -320,17 +336,18 @@ the dilution of the ratio by nominal growth in the first year and about 40 per c
 % geometric rate Q0-4 -1.124, Q40-80 -0.484, later -0.474..-0.478, Q0-200 -0.506 %/q; flows/dilution Q1-4 0.043, Q1-20 0.421, Q41-80 0.589, Q81-200 0.595-0.599.
 
 \paragraph{The fall in unemployment in the first quarter.}  In the baseline the unemployment rate falls from 4.45 per cent in the June
-quarter 2026, the last quarter of data, to 4.06 per cent in the September quarter, by 0.38 percentage points.  Three relations of the
+quarter 2026, the last quarter of data, to 4.23 per cent in the September quarter, by 0.22 percentage points.  Three relations of the
 labour block carry residuals over history.  The first is the unemployment identity (equation~\eqref{eq:dd_supply_ugap}), whose residual
 is the part of the published unemployment rate that the model's measures of employment, trend employment and participation do not
 explain.  The others are the equations for the gap in hours per worker and the participation gap (Appendix~\ref{app:detail_wages}).  The
 baseline carries add-factors into the projection on the targets of the spending equations, some price equations, the exchange rate and the
 hours target, but it sets the residuals of these three relations to zero from the first projected quarter.  Table~\ref{tab:detail_prop_u_start}
 splits the change in the first quarter exactly into its sources.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt (FFA PROBE: DONE, model f6c35d675e6f asserted
-% byte-identical; R0 baseline as auspac/probes/run_baseline_paths_dump.m): AU_U 2026Q2 4.4475, 2026Q3 4.0645 (section 0). Relations:
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt (FFA PROBE: DONE, re-run 2026-12-08 22:40 on model
+% 3bc8ce800997, asserted byte-identical; R0 baseline as auspac/probes/run_baseline_paths_dump.m): AU_U 2026Q2 4.4475, 2026Q3 4.2321 (section 0). Relations:
 % consumption_joint.mod:3491 (AU_U_GAP identity), :3581 (AU_H_GAP law), :3578 (AU_LFP_GAP law). Residuals zero from Q1: auspac/parity/auspac_baseline.m:157;
 % add-factors carried on the demand targets, some price laws, the exchange rate and the employment target: auspac_baseline.m:352-558 (RESULTS.md, RUN A).
+% The report of the previous model (f6c35d675e6f, dU -0.3830) is kept as evidence/followups/landing/pre_landing_ffa_u_launch_report.txt.
 
 \begin{table}[htbp]
 \centering
@@ -341,61 +358,65 @@ splits the change in the first quarter exactly into its sources.
 \toprule
 \textbf{Source} & \textbf{Percentage points} \\
 \midrule
-Unemployment identity: residual set to zero & $-0.230$ \\
-Gap in hours per worker: residual set to zero & $-0.207$ \\
+Unemployment identity: residual set to zero & $-0.033$ \\
+Gap in hours per worker: residual set to zero & $-0.206$ \\
 Gap in hours per worker: its own dynamics & $+0.067$ \\
-Participation gap: residual set to zero & $-0.043$ \\
-Participation gap: its own dynamics & $-0.005$ \\
-Market hours and other industries' employment, less trend labour force & $+0.035$ \\
+Participation gap: residual set to zero & $-0.086$ \\
+Participation gap: its own dynamics & $+0.008$ \\
+Market hours and other industries' employment, less trend labour force & $+0.034$ \\
 \midrule
-Change in the unemployment rate & $-0.383$ \\
+Change in the unemployment rate & $-0.215$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize
 \emph{Notes:} Change from the June quarter 2026, the last quarter of data, to the September quarter 2026 in the baseline of the
 backward-looking regime.  The NAIRU does not change between the two quarters.  The effect of the gap in hours per worker on market
-employment is in its own rows; the last row is the rest of the change in employment.
-% 2026-12-08 verification: row label clarified (the row excludes the hours-per-worker effect, -0.1395 pp, shown above); split convention-dependent
-% at the third decimal (a share-weighted split of the same paths gives -0.206/+0.067/+0.034); the rows still sum to -0.383.
-% ffa_u_launch_report.txt section 3 (sums to the simulated -0.3830 with difference 0): UGAP residual -0.2297; AU_H_GAP launch residual -0.2066 and its
-% law +0.0672 (rho_h, alpha_h_y*Y_GAP, reversion); AU_LFP_GAP launch residual -0.0433 and its law -0.0051; employment against trend heads +0.0345
-% (RESULTS.md: +0.057 market hours, -0.023 other industries, net +0.035). Rounded to three decimals; the rounded parts sum to -0.383.
+employment is in its own rows; the last row is the rest of the change in employment.  The rows sum to $-0.216$ because of rounding.
+% ffa_u_launch_report.txt section 3 (sums to the simulated -0.2154 with difference 0): UGAP residual -0.0327; AU_H_GAP -0.1392 in all, of which the
+% launch residual 0.003335 x 61.83 pp per log point = -0.2062 and its law (+0.000779 + 0.003335 - 0.003030 = +0.001084) +0.0670; AU_LFP_GAP -0.0779 in all
+% (dLFP -0.000814, 95.7 pp per unit), of which the launch residual 0.000897 -> -0.0859 and its law (+0.000083) +0.0080; employment against trend heads
+% -0.1048 less the hours-per-worker part -0.1392 = +0.0344 (market hours against trend +0.057, other industries -0.023). [computed from section 3]
 \end{table}
 
-Setting the three residuals to zero lowers the rate by 0.48 points, and the model's own dynamics raise it by 0.10 points.  The
-identity residual is the largest part.  In the June quarter 2026 the published unemployment rate was 0.23 points above the rate that the
-identity gives, and the gap has been between 0.21 and 0.50 points since the September quarter 2024.  Setting the residual to zero closes
-that gap in one quarter.  We have not traced which of the measures in the identity accounts for it.  The residual of the hours-per-worker
-equation says that hours per worker were 0.33 per cent above what the equation explains.  Once it is set to zero hours per worker fall, so
-the same market hours need more workers, and the rate falls by a further 0.21 points.
-% ffa_u_launch_report.txt: identity residuals at the launch, UGAP +0.229694, HGAP +0.00333494, LFP +0.000903331; -0.4795 = -0.2297-0.2066-0.0433;
-% +0.0965 = +0.0672-0.0051+0.0345. Identity-residual history recomputed from runs/ffa_u_launch_paths.csv (default run; AU_U_GAP less
-% 100*(1-AU_UBAR_EFF/100)*(1-exp(AU_N_LEVEL-0.5*AU_LFP_GAP)), consumption_joint.mod:3491, au_phi_lfp 0.5): 2024Q3 +0.5004, 2024Q4 +0.4790,
-% 2025Q1 +0.3954, 2025Q2 +0.3967, 2025Q3 +0.3257, 2025Q4 +0.2323, 2026Q1 +0.2146, 2026Q2 +0.2297. Source of the gap: not traced (RESULTS.md 'NOT established').
+Setting the three residuals to zero lowers the rate by 0.33 points, and the model's own dynamics raise it by 0.11 points.  The largest
+part is the residual of the hours-per-worker equation, which says that hours per worker were 0.33 per cent above what the equation
+explains.  Once it is set to zero hours per worker fall, so the same market hours need more workers, and the rate falls by 0.21 points.
+The residual of the participation equation is worth a further 0.09 points.  The identity residual is now small.  In the previous
+version of the model the identity counted half of the participation gap, and its residual, 0.23 points in the June quarter 2026 and between
+0.21 and 0.50 points from the September quarter 2024, was the largest part of a first-quarter fall of 0.38 points.  That residual was the
+other half of the participation gap, which the labour force in the data contains.  The identity now counts the whole gap
+(Appendix~\ref{app:detail_supply_nairu}), its residual in the June quarter 2026 is 0.03 points, and the fall is 0.17 points smaller.  The
+participation gap now has twice the weight in the identity, so the residual of its equation matters twice as much as it did.
+% ffa_u_launch_report.txt: residuals at the launch, UGAP +0.0327383, HGAP +0.00333494, LFP +0.000897124; -0.3248 = -0.0327-0.2062-0.0859;
+% +0.1094 = +0.0670+0.0080+0.0344. Previous model: evidence/followups/landing/pre_landing_ffa_u_launch_report.txt (dU -0.3830, UGAP residual +0.2297,
+% history 2024Q3..2026Q2 +0.5004..+0.2146) and evidence/followups/runs/RESULTS.md (half the participation gap = 101 % of the residual's variance,
+% correlation 0.9993). 0.3830 - 0.2154 = 0.1676. Row UGID, ruling R508, register 1.-1245.
 
 The hours equation does not cause the fall.  Market hours grow by 0.29 per cent in the first quarter, a little less than the trend labour
 force, at 0.38 per cent, which on its own raises unemployment by 0.06 points.  Employment in the other industries grows faster than trend
 and lowers the rate by 0.02 points.  The error-correction term of the hours equation is zero in that quarter, because the baseline starts
 the hours target at the latest level of hours (Appendix~\ref{app:detail_l}).  Without that adjustment the term would lower hours growth by
-about 0.2 percentage points and unemployment would be 4.20 per cent in the first quarter, so the adjustment prevents a rise of 0.13 points
+about 0.2 percentage points and unemployment would be 4.36 per cent in the first quarter, so the adjustment prevents a rise of 0.13 points
 instead of causing the fall.  If all four residuals of the last quarter of data, the three above and that of the hours equation, are held
-at their values, the rate is 4.44 per cent in the first quarter, within 0.01 points of its starting value.
+at their values, the rate is 4.46 per cent in the first quarter, within 0.01 points of its starting value.
 % ffa_u_launch_report.txt section 1: dlog AU_L_MKT Q1 +0.2866 (error correction 0.0000 at Q1; momentum +0.1668, trend-hours expectation +0.2099,
-% belief expectation -0.1210); section 2: AU_NSUP_L 2.73253988 -> 2.73632669 (+0.379 %). Section 3 / RESULTS.md: market hours against trend +0.057 pp,
-% other industries -0.023 pp. R184 add-factor off (NTGT_DECAY=0): EC term -0.21 pp of hours growth (RESULTS.md), AU_U 2026Q3 4.1968 (section 4);
-% 4.1968 - 4.0645 = 0.1323. All four launch residuals held: 4.4436 (section 4), 4.4475 - 4.4436 = 0.0039. Holding the hours residual is a Q1 reading only.
+% belief expectation -0.1210); section 2: AU_NSUP_L 2.73253988 -> 2.73632669 (+0.379 %). Section 3: market hours -0.1772 + 0.6465 x 0.3622 = +0.057 pp,
+% other industries -0.0046-0.1321-0.0138 + 0.3535 x 0.3622 = -0.023 pp. R184 add-factor off (NTGT_DECAY=0): AU_U 2026Q3 4.3642 (section 4);
+% 4.3642 - 4.2321 = 0.1321. All four launch residuals held: 4.4567 (section 4), 4.4567 - 4.4475 = 0.0092. Holding the hours residual is a Q1 reading only.
 
-The fall is not peculiar to the latest data.  Starting the baseline at eight quarters between the June quarter 2023 and the June quarter
-2026, with the baseline's starting constants kept at their June quarter 2026 calibration, the rate falls in the first quarter every time,
-by 0.42 points on average.  The identity residual is positive at every starting point, with a mean of 0.31 points, so setting it to zero
-accounts for about three-quarters of the average fall.  Holding that residual at its value would leave the rate at 4.29 per cent in the
-first quarter of the present baseline.  We have not changed the baseline in this way or measured the effect on the forecast errors of
-Appendix~\ref{app:oos}.  The decomposition covers the first quarter of the backward-looking regime only.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_multi_report.txt (FFA MULTI: DONE): dU at Q1 -0.7066, -0.1800,
-% -0.6012, -0.3816, -0.4318, -0.2314, -0.4742, -0.3830 (launches 2023Q2, 2024Q2, 2024Q4, 2025Q2, 2025Q3, 2025Q4, 2026Q1, 2026Q2), mean -0.4237;
-% resUGAP +0.3047, +0.2944, +0.4790, +0.3967, +0.3257, +0.2323, +0.2146, +0.2297, mean +0.3096; 0.3096/0.4237 = 0.73. Launch route AUSPAC_LAUNCH
-% with the 2026Q2 rebase scalars (RESULTS.md). u-gap residual held: AU_U 2026Q3 4.2942 (ffa_u_launch_report.txt section 4). Not done: a baseline
-% that carries the residual (a change to auspac/parity/auspac_baseline.m), the forecast evaluation re-run, the MCE and HY baselines.
+The remaining fall is not peculiar to the latest data.  Starting the baseline at eight quarters between the June quarter 2023 and the
+June quarter 2026, with the baseline's starting constants kept at their June quarter 2026 calibration, the rate falls in the first
+quarter at seven of the eight, by 0.17 points on average over all eight; in the previous version it fell at every one, by 0.42 points on
+average.  The identity residual at the eight starting points is now between $-0.03$ and $0.05$ points, where it was between 0.21 and
+0.48.  We have not tested a baseline that carries the residuals of the hours-per-worker and participation equations into the projection,
+and we have not repeated the forecast evaluation of Appendix~\ref{app:oos} on the present version.  The decomposition covers the first
+quarter of the backward-looking regime only.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_multi_report.txt (FFA MULTI: DONE, re-run 2026-12-08 22:41 on
+% model 3bc8ce800997): dU at Q1 -0.4288, +0.0943, -0.2141, -0.0214, -0.1495, -0.0741, -0.3191, -0.2154 (launches 2023Q2, 2024Q2, 2024Q4, 2025Q2, 2025Q3,
+% 2025Q4, 2026Q1, 2026Q2), mean -0.1660; resUGAP -0.0207, -0.0287, +0.0244, -0.0270, -0.0059, +0.0472, +0.0326, +0.0327, mean +0.0068. Previous model
+% (evidence/followups/landing/pre_landing_ffa_u_launch_multi_report.txt): mean dU -0.4237, resUGAP +0.2146..+0.4790. Launch route AUSPAC_LAUNCH
+% with the 2026Q2 rebase scalars (RESULTS.md). Not done: a baseline that carries the residuals (a change to auspac/parity/auspac_baseline.m), the
+% forecast evaluation re-run, the MCE and HY baselines.
 
 \subsection{Long-run Neutrality Tests}
 \label{app:detail_prop_lr}

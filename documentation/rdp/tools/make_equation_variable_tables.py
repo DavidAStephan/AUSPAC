@@ -2,8 +2,8 @@
 """make_equation_variable_tables.py -- the "Variables" tables that open each equation of sections 5 and 6 (FR-BDF's Table 4.6.1 device;
 programme RW generator G4, register §1.-1244).
 
-The variable SET is computed: every model variable active (switch-pruned, as in make_equation_estimate_tables.py) in the equation's target and
-short-run equations. The DESCRIPTIONS are curated, one file per section in documentation/rdp/tools/glossary/*.tsv
+The variable SET is computed: every model variable active (pruned of switched-off and zero-coefficient terms, as in
+make_equation_estimate_tables.py) in the equation's target and short-run equations. The DESCRIPTIONS are curated, one file per section in documentation/rdp/tools/glossary/*.tsv
 (name<TAB>symbol<TAB>description<TAB>unit), each written by that section's drafter with the unit read from the variable's own equation
 (CLAUDE.md, the two unit classes). Every glossary name must exist in the compiled model; a name may be described once only.
 Writes documentation/rdp/tables/gen_vars_<key>.tex.
@@ -60,7 +60,7 @@ def build():
         rows = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
     for r in rows[1:]:
         d = dict(zip(rows[0], r)); PV[d['name']] = d
-    SW = {n: P[n] for n, d in PV.items() if d['class'] == 'TYPED/SWITCH' and n in P}
+    SW = EST.prune_values(P, PV)   # 2026-12-08: switches AND zero-valued coefficients, as in the estimates tables (a variable that enters only with a zero coefficient is not listed)
     E = EST.equations()
     G = glossary(VARS)
     files, todo = {}, {}

@@ -70,19 +70,22 @@ Here $p^{cyc}_t$ is the cumulated excess of VA-price inflation over the inflatio
 net of its drift. The long-run price $p^{O}_t$ is the log of compensation per employee $W_t$ less trend labour productivity
 $\mathit{prod}_t$ and last quarter's capital deepening $\kappa_{t-1}$, plus a constant $c_0$ in log units. The target adds a stationary
 component $h^{Q}_t$, measured in per cent. The gap $p^{O}_t - p_t$, the negative of the markup gap, is the real-wage measure
-$\mathit{rw}_t$ of the hours target (Section~\ref{sec:rw_pac_l}).
+$\mathit{rw}_t$ (Sections~\ref{sec:rw_pac_l} and~\ref{sec:rw_other_wages}).
+% 2026-12-08 (zero-coefficient terms out of the displays): rw now appears in no displayed equation of the body; its readers carry zero
+% coefficients (AU_L_HAT au_n_rw = 0; AU_W au_w_rw_gap = 0, au_ecm_pac_w = 0; model_facts). D06a, eq:dd_labour_rw, defines it.
 % .mod:3166-3167 AU_RW_L = AU_PQ_O - log(AU_PQ_NM); .mod:2959-2960 AU_KDEEP = AU_YSTAR_L - AU_ELS_L - X_AU_KDREF; kinds: auspac/blocks/prices.mod:899 (kind dd), :911 (kind dl).
 
 The stationary component is desired VA-price inflation, which follows
 \begin{equation}
   h^{Q}_t = \phi_h\,h^{Q}_{t-1} + a_{y}\,\gap{y}^{\secnm}_{t-1} + a_{i}\,\gap{\imath}_{t-1} + a_{\pi}\,\gap{\pi}_{t-1}
-        + a_{u}\,\gap{u}_{t-1}/100 + a_{w}\,\gap{\pi}^{w}_{t-1} + a_{\tau}\,\gap{\tau}^{gst}_{t-1} + \varepsilon^{h}_t,
+        + a_{u}\,\gap{u}_{t-1}/100 + a_{w}\,\gap{\pi}^{w}_{t-1} + \varepsilon^{h}_t,
   \label{eq:dd_prices_hat}
 \end{equation}
 % .mod:2968-2969 (AU_PQ_HAT)
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + a_tau*gap tau^gst_{t-1}; au_pq_hat_gst = 0 (model_facts, .mod:1787).
 where $\gap{y}^{\secnm}$ is the demand-growth filter of Section~\ref{sec:rw_supply_potential}
 (equation~\eqref{eq:rw_supply_filter}), $\gap{\imath}$ the cash-rate gap,
-$\gap{\pi}$ the headline inflation gap, $\gap{u}$ the unemployment gap and $\gap{\tau}^{gst}$ the GST-rate gap. The last driver,
+$\gap{\pi}$ the headline inflation gap and $\gap{u}$ the unemployment gap. The last driver,
 $\gap{\pi}^{w}$, is the wage-inflation gap at trend productivity,
 \begin{equation}
   \gap{\pi}^{w}_t = 100\left(\Delta\ln W_t - \Delta\,\mathit{prod}_t\right) - \left(\pi^{ss} + \pi^{tar}_t\right) + \varepsilon^{pw}_t,
@@ -91,7 +94,8 @@ $\gap{\pi}^{w}$, is the wage-inflation gap at trend productivity,
 % .mod:2965-2966 (AU_PIW_GAP); history: auspac/data/build_dbase.m:879
 in per cent a quarter.
 
-We set the GST coefficient $a_{\tau}$ to zero, because a value-added price at basic prices carries no GST.
+The model's equation also has a term in the GST-rate gap, whose coefficient we set to zero because a value-added price at basic
+prices carries no GST.
 % model_facts: au_pq_hat_gst = 0; reference values a_pQ_y 0.043, a_pQ_i -0.021, a_pQ_pi 0.007, a_pQ_u -0.021, a_pQ_w 0.4367 (model_facts --prod) equal the live au_pq_hat_* values; the reference's GST loading a_pQ_GST was 0.05.
 Desired prices respond to costs far more than to slack: a 1 percentage point wage-inflation gap raises $h^{Q}_t$ by $0.44$
 percentage points, and a filter value of 1 per cent or a 1 percentage point unemployment gap by less than $0.001$.
@@ -103,12 +107,13 @@ The VA price follows
 \begin{aligned}
   \Delta p_t = {} & b_0\left(\tgt{p}_{t-1} - p_{t-1}\right) + b_1\,\Delta p_{t-1} + \PV^{O}_{p,t} + \phi^{gn}_{p}\,\Delta p^{O}_{t-1}
      + \frac{1}{100}\,\PV^{h}_{p,t} \\
-   & + \gamma_{ulc}\,\gap{\pi}^{w}_t/100 + a_{tar}\,\pi^{tar}_t/100 + \theta_{rer}\,q^{eq}_{t-1} + \beta_{y}\,\gap{y}^{\secnm,dem}_t
+   & + a_{tar}\,\pi^{tar}_t/100 + \theta_{rer}\,q^{eq}_{t-1} + \beta_{y}\,\gap{y}^{\secnm,dem}_t
      + \gamma_{uck}\,\Delta\gap{r}^{k}_t + \varepsilon^{Q}_t .
 \end{aligned}
 \label{eq:dd_prices_host}
 \end{equation}
 % .mod:2953-2954 (AU_PQ_NM), term by term.
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + gamma_ulc*gap pi^w_t/100; au_pq_ulc_sr = 0 (model_facts).
 The first two terms are the error correction, at speed $b_0$, and momentum. $\PV^{O}_{p,t}$ and $\PV^{h}_{p,t}$ are the expectations
 of the target's trend and stationary components, whose weights (Table~\ref{tab:rw_policy_pq} in Appendix~\ref{app:blocktables}) scale
 with the speed and so are small, and $\phi^{gn}_{p} = 0.031$ is the growth-neutrality correction (Appendix~\ref{app:detail_pq}).
@@ -116,12 +121,12 @@ with the speed and so are small, and $\phi^{gn}_{p} = 0.031$ is the growth-neutr
 % .mod:2947-2951 (pe_pq_o, pe_pq_hat); discount: auspac/blocks/prices.mod:155-156 (au_beta_discount_pq = 0.98).
 % consumption_joint_mce.mod: AU_PQ_NM at :2818-2819, PE_MCE_AU_PQ_NM at :3473-3474; consumption_joint_hyb.mod: pe_pq_o at :2790.
 
-The second line holds FR-BDF's inflation-anchor term \citep[eq.~44]{lemoine2019frbdf} and four short-run regressors. We derive the
+The second line holds FR-BDF's inflation-anchor term \citep[eq.~44]{lemoine2019frbdf} and three short-run regressors. We derive the
 coefficient $a_{tar}$ so that the equation is homogeneous in a permanent change in the inflation target: in the backward-looking
 regime the other terms pass through about $0.62$ of such a change, and $a_{tar}$ supplies the rest.
 % 1 - au_pq_pitar = 1 - 0.37523 = 0.62477 (model_facts); derivation prices_block_report.txt:88
-Unit labour cost enters through the wage-inflation gap of equation~\eqref{eq:dd_prices_piw}. We set its coefficient
-$\gamma_{ulc}$ to zero, because FR-BDF has no such term and the Australian estimate is insignificant.
+The model's equation also has a short-run unit-labour-cost term, in the wage-inflation gap of equation~\eqref{eq:dd_prices_piw}, whose
+coefficient we set to zero, because FR-BDF has no such term and the Australian estimate is insignificant.
 % model_facts au_pq_ulc_sr = 0; native 0.0130 (s.e. 0.0197), prices_block_report.txt:256
 The real exchange rate enters through its gap $q^{eq}_t$ from equilibrium (equation~\eqref{eq:dd_prices_rer} in
 Appendix~\ref{app:detail_pq}), demand through the level demand gap $\gap{y}^{\secnm,dem}_t$ of
@@ -201,18 +206,19 @@ The stationary component is an autoregressive labour-demand state,
 \begin{equation}
 \gap{n}_t = \rho_n\,\gap{n}_{t-1}
   + \frac{\gap{y}^{\secnm,dem}_{t} - \rho_n\,\gap{y}^{\secnm,dem}_{t-1}}{w^{QN}_\secnm}
-  + a_{rw}\,\mathit{rw}_{t-1}
   + a_{pop}\,d^{pop}_{t-1} + \varepsilon^{\gap{n}}_t ,
 \label{eq:dd_labour_hat}
 \end{equation}
 % .mod:2941-2942 (AU_L_HAT), with au_nlive = au_n_mkt_w = 1 (model_facts)
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + a_rw*rw_{t-1}; au_n_rw = 0 (model_facts, .mod:2401).
 so desired hours move one for one with the market sector's output gap, the level demand gap divided by the sector's
 value-added weight $w^{QN}_\secnm$, in the quarter it opens. % model_facts au_w_qn_nm
 The target thus responds to the output of the sector whose hours it governs, and in time: a target that smoothed a lagged gap would
 leave desired hours several quarters behind output after a monetary policy shock.
 
-We set the real-wage coefficient $a_{rw}$ to zero. With the VA price a markup over trend unit labour cost, $\mathit{rw}$ is the price
-target less the price, which a cost push lowers, so a negative coefficient would have firms hiring into a cost shock. A relative
+The model's equation also has a term in the lagged real-wage measure $\mathit{rw}$, whose coefficient we set to zero. With the VA price
+a markup over trend unit labour cost, $\mathit{rw}$ is the price target less the price, which a cost push lowers, so a negative
+coefficient would have firms hiring into a cost shock. A relative
 factor-price term, the wage against marginal cost, makes unemployment fall after a tightening, and we do not include it either.
 % model_facts au_n_rw = 0; its comment at .mod (REVIEW ROW 3.2a)
 The last term is perceived population growth $d^{pop}_t$, an AR(1) with persistence $0.56$ and a coefficient $a_{pop}$ of one
@@ -262,8 +268,8 @@ does not explain the difference.
 
 This equation does not cause the fall in unemployment at the start of the baseline projection (Section~\ref{sec:rw_prop_lr}).
 % auspac/parity/auspac_baseline.m:539-557 (res_AU_L_O, decay 0.9 by default)
-% 2026-12-08 (five fixes, item 4): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt (dU Q1 -0.3830; three
-% dropped residuals -0.4795; market hours at Q1 +0.2866 % against trend heads +0.379 %, raising U by +0.057). The earlier attribution to the momentum
+% 2026-12-08 (five fixes, item 4): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt (model 3bc8ce800997: dU Q1 -0.2154; three
+% dropped residuals -0.3248; market hours at Q1 +0.2866 % against trend heads +0.379 %, raising U by +0.057). The earlier attribution to the momentum
 % term was the October 2026 version's (appendix/G_oos.tex, 'The initial fall in unemployment'); the 'second-order effect' sentence is in D05a.
 % Review finding 6 (2026-12-08): the explanation of the fall is given once, in W07 sec:rw_prop_lr; the sentences on its size, its source and its
 % cancellation in scenarios were deleted here as repetition of W07 and D07 app:detail_prop_baseline.
@@ -366,15 +372,17 @@ Consumption follows
   + \PV^{O}_{c,t} + \phi^{gn}_{c}\,\Delta c^{O}_{t-1}
   + a^{c}_{i}\,\PV^{\imath}_{c,t} + a^{c}_{\pi}\,\PV^{\pi}_{c,t} + \PV^{yh}_{c,t} \notag \\
 &\quad + b^{c}_{3}\,\gap{y}_t + \alpha_{wb}\bigl(\Delta \mathit{wt}_{t-1} + \Delta \mathit{els}_{t-1} - \Delta \mathit{els}^{ref}_{t-1}\bigr)
-  + \alpha_{dsr}\,\Delta \mathit{dsr}_t + \alpha_{dep}\,\Delta \mathit{dep}_t + \alpha_{tr}\,\Delta \mathit{tr}_{t-1} + \varepsilon^{c}_t ,
+  + \varepsilon^{c}_t ,
 \label{eq:dd_households_c_host}
 \end{align}
 % .mod:2512-2513 (AU_HH_COR) with au_cwg_on = 1, au_c_tw_yh = 1 (model_facts)
+% Zero-coefficient terms removed from the display (2026-12-08, the principal): + alpha_dsr*D dsr_t + alpha_dep*D dep_t + alpha_tr*D tr_{t-1};
+% au_c_dsr = 0, au_c_dep = 0, au_c_trwb = 0 (model_facts). The debt-service coefficient is zero by choice; the prose below keeps it.
 where $C_t$ is real household consumption with rent at its trend. $\PV^{O}_{c}$, $\PV^{\imath}_{c}$, $\PV^{\pi}_{c}$ and
 $\PV^{yh}_{c}$ are the expectation terms for the anchor, the cash-rate gap, expected inflation and the income ratio (weights in
 Table~\ref{tab:rw_policy_consumption} in Appendix~\ref{app:blocktables}), and $\phi^{gn}_{c} = 0.125$ is the growth-neutrality correction.
 % model_facts pac_consumption_component1_pac_growth_neutrality_correction = 0.12505
-Two short-run terms are active: the current output gap and the lagged growth of real after-tax labour income $\mathit{wt}_t$,
+There are two short-run terms: the current output gap and the lagged growth of real after-tax labour income $\mathit{wt}_t$,
 relative to trend effective labour $\mathit{els}_t$ (the $\ell_t$ of Section~\ref{sec:rw_supply_labour}), the current-income channel of ECB-BASE's hand-to-mouth households.
 
 \paragraph{Estimates.}
@@ -389,8 +397,9 @@ specification we tried (Appendix~\ref{app:detail_c}).
 % DISCLOSURES.txt:40 (item 37); the block report prints no NLS for this equation (consumption_block_report.txt:22-23)
 The momentum lag is $0.01$, so the dynamics of consumption are set almost entirely by the speed and the expectation terms.
 % model_facts au_hh_cor_pac_L1 = 0.01
-We calibrate the real-rate weight to FR-BDF's, the wealth and external propensities as described above and the output-gap coefficient,
-and we set the coefficients on debt service, deposit income and transfers to zero, because none is significant with the expected sign.
+We calibrate the real-rate weight to FR-BDF's, the wealth and external propensities as described above and the output-gap coefficient.
+The model's equation also has short-run terms in the changes in debt service, deposit income and transfers, and we set their
+coefficients to zero, because none is significant with the expected sign.
 Appendix~\ref{app:detail_prop_sens} reports the model's responses with the real-rate
 weight halved and doubled.
 % model_facts au_c_dsr = au_c_dep = au_c_trwb = 0

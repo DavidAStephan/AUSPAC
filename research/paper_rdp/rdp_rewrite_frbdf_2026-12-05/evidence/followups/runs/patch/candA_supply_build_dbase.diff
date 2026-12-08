@@ -1,0 +1,59 @@
+--- a/auspac/blocks/supply.m	2026-12-08 14:48:42
++++ b/auspac/blocks/supply.m	2026-12-08 14:48:42
+@@ -227,6 +227,16 @@
+ end
+ assert(lworst < 1e-12, 'supply: M6 STAGE 3 labour port failed, worst |diff| %.3e on %s', ...
+        lworst, lworstname);
++% CANDIDATE (A) (follow-ups 2026-12-08, register 1.-1244; NOT LANDED): THE U-GAP IDENTITY COUNTS THE WHOLE PARTICIPATION GAP. build_dbase builds
++% trend heads and the participation gap so that AU_NSUP_L + AU_LFP_GAP = log(labour force) EXACTLY (build_dbase.m:526, :871), so the LFS accounting
++% u = 1 - N/LF is the identity at phi = 1. At the reference's phi 0.5 the identity leaves half the participation gap in res_AU_U_GAP: s.d. 0.35 pp,
++% max 0.87, AR(1) 0.87 on history, +0.20 of the +0.23 pp at the 2026Q2 launch -- a persistent level the projection zeroes at Q1 (R308). phi = 1
++% removes it (residual s.d. 0.012 pp: the employment-source difference only). alpha is set so phi*alpha stays the reference's -0.075: the loop
++% gain phi*alpha/(1-rho) = -0.5 (the 1.5x damper, register line 3835) and every class-panel response are unchanged (fu_p3_probe: max |path
++% difference| 2.2e-3 over 208 R0 cells). On history alpha is -0.021 (t -0.4) / -0.049 (t -1.1) / -0.135 (t -2.9, 2000 on); -0.075 is rejected in
++% none, the reference's -0.15 in two (p2_lfp_law_ols.txt). The reference's own values are still asserted above (port_l), unchanged.
++assignp('au_phi_lfp', 1);
++assignp('au_alpha_lfp_u', pprod('alpha_lfp_u')*pprod('phi_lfp')/1);   % = -0.075; phi*alpha held at the reference's
+ % ⭐ ROW SP.C1 (R212, register §1.-805, PREREG_SP_C1.md §1.2): the hours-per-worker equation ESTIMATED on the dd history by OLS,
+ % H = c + (rho - lambda)*H(-1) + a*Y_GAP, ex-2020Q1-2021Q4 (one dummy per quarter, row LB1's device); lambda stays ported (0.10: H_STAR
+ % is zero on history, so lambda is not identified -- disclosed). R89: a is adopted iff |t| >= 1.96; otherwise STOP (0.50 is rejected).
+@@ -290,10 +300,11 @@
+ fprintf('supply C1 arm L (ROW NL3-B1): the history against the RETIRED linear law, max %.4f pp (must exceed 0.1)\n', max(abs(c1_L)));
+ assert(max(abs(c1_L)) > 0.1, ['supply C1 arm L DID NOT FAIL (max %.3e pp): the history still satisfies the retired first-order ' ...
+     'u-gap, so the exact form did not reach build_dbase (ROW NL3-B1)'], max(abs(c1_L)));
+-assert(std(c1_B) > 100*std(c1_A) && std(c1_B) > 0.05, ...
+-    ['supply C1 arm B DID NOT FAIL (sd %.3e). A control that stops firing is worse than no ' ...
+-     'control (driver §6 trap 8): if the retired history also satisfies the identity, the ' ...
+-     'repoint bought nothing and every number in M6 STAGE 3 is measuring the wrong thing.'], std(c1_B));
++% CANDIDATE (A): at phi = 1 arm B is the employment-source difference only (s.d. 0.012 pp on the 2026Q2 vintage), so it must now be SMALL and
++% non-zero. [superseded by candidate (A)] arm B had to FIRE (s.d. > 0.05): at phi 0.5 it carried half the participation gap.
++assert(std(c1_B) > 100*std(c1_A) && std(c1_B) < 0.05, ...
++    ['supply C1 arm B (candidate A): the identity''s residual on history has sd %.3e pp. At phi = 1 it must be the employment-source ' ...
++     'difference only (< 0.05 pp, and non-zero: the history is the observed rate, R308).'], std(c1_B));
+ % ======================================================================
+ 
+ fid = fopen('supply_block_report.txt', 'w');
+@@ -407,10 +418,10 @@
+ end
+ fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient %+.4f, t %.2f, plus the ported lambda %.2f)\n', 'au_rho_h', pval('au_rho_h'), spc1_r, spc1_tr, pval('au_lambda_h'));
+ fprintf(fid, '  worst |auspac - production| over the seven = %.3e  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)\n', lworst);
+-fprintf(fid, '\nCONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:\n');
++fprintf(fid, '\nCONTROL C1 — the history repoint is load-bearing; at phi = 1 (candidate A) arm B is the employment-source difference only:\n');
+ fprintf(fid, '  (ROW SP.M9, R308) arm A  shipped history = the OBSERVED gap : sd %.3e  max %.3e pp\n', std(c1_A), max(abs(c1_A)));
+ fprintf(fid, '  (ROW SP.M9, R308) arm B  the identity''s residual res_AU_U_GAP on history: sd %.4f  max %.4f pp\n', std(c1_B), max(abs(c1_B)));
+-fprintf(fid, '  ratio sd(B)/sd(A) = %.3e  — arm B fired : %s\n', std(c1_B)/max(std(c1_A),realmin), string(std(c1_B) > 0.05));
++fprintf(fid, '  ratio sd(B)/sd(A) = %.3e  — arm B small (< 0.05 pp) : %s; au_phi_lfp %g, au_alpha_lfp_u %g\n', std(c1_B)/max(std(c1_A),realmin), string(std(c1_B) < 0.05), pval('au_phi_lfp'), pval('au_alpha_lfp_u'));
+ fprintf(fid, '  ⭑ Since ROW SP.M9 (R308) the history IS the observed gap and res_AU_U_GAP carries the wedge on history (zero in simulation:\n');
+ fprintf(fid, '  the identity still determines the gap in every projection). [superseded 2026-10-22] the history was the identity''s value.\n');
+ 
+--- a/auspac/data/build_dbase.m	2026-12-08 14:48:42
++++ b/auspac/data/build_dbase.m	2026-12-08 14:48:42
+@@ -603,6 +603,8 @@
+ % quasi-industries. AUSPAC's single aggregate host stands in for the composite, so
+ % :2194 adjudicates SUBST while :2684 adjudicates PORT.
+ au_phi_lfp   = 0.5;                                            % au_pac.mod:2684, PORTED
++% CANDIDATE (A) (follow-ups 2026-12-08, NOT LANDED): the MODEL's au_phi_lfp is 1 (supply.m). This local 0.5 is KEPT ON PURPOSE: it only builds m9_id,
++% the identity gap the CES base quarter is selected on (R308 Addendum A, :845-852); moving it would move the base and re-normalise potential.
+ AU_N_LEVEL   = log(AU_N) - AU_NSTAR_L;                         % au_pac.mod:2608 rearranged; FRACTION
+ % ROW NL3-B1: the EXACT gap, the same form as supply.mod (AU_UBAR == AU_UBAR_EFF on history). ugap_lin_ctl is the RETIRED first-order
+ % form, kept for controls only and never saved.

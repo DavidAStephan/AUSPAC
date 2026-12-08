@@ -1,38 +1,38 @@
 SCENARIO MARTIN_hpfix_HY: WALLS PASS
-run 2026-12-06 15:03:19 | model sha1 f6c35d675e6fd0d808635965351f474a02b0323e | consumption_joint.mod md5 510a4a246a9126edc43c92e22ca501b6 | consumption_joint_hyb.mod md5 34f2d47df00347cfe12b098b7499debb | calibration md5 510a4a246a9126edc43c92e22ca501b6 (FRESH) | class table 2026-12-04 23:49:01
+run 2026-12-08 21:23:19 | model sha1 3bc8ce800997f9d77f6e197d6f60e41831742bdb | consumption_joint.mod md5 7da454f106e69d5911159b1c9eaf58b6 | consumption_joint_hyb.mod md5 185b8974b30aec2659aae7d0c5a3bef5 | calibration md5 7da454f106e69d5911159b1c9eaf58b6 (FRESH) | class table 2026-12-08 15:46:08
 spec research/comparators/martin_rdp2019_07_2026-12-06/specs/MARTIN_hpfix_HY.json sha256 f483669338afbe41bf8e2ecfc2405f7ba2f07f44a632889ae8d3b996d9ea695e
 REGIME HY -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime's own no-shock solve; no level is published. The path is ANNOUNCED AT 2026Q3 AND FULLY CREDIBLE (perfect foresight).
 baseline (auspac_baseline at 2T, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | calibration pair default | launch 2026Q2 | T 200 | H 24 | beliefs partnered
 leg 1: AU_PH_GAP via res_AU_DLN_PH (delta) window Q1-Q24 path [0 -0.025 -0.05 -0.075 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1 -0.1] | hit 1.22e-12 | partner none
-leg 2: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q24 path [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] | hit 4.24e-12 | partner res_bs_i_gap
-WALLS: S2 1 | S3 1 | S4 1 | RELRES max 3.52e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3612 @Q10 vs class table -0.3612) | solves 53 | Newton passes 4 | cond(J) 24.4
+leg 2: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q24 path [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] | hit 4.25e-12 | partner res_bs_i_gap
+WALLS: S2 1 | S3 1 | S4 1 | RELRES max 3.73e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3614 @Q10 vs class table -0.3614) | solves 53 | Newton passes 4 | cond(J) 24.4
 
 DEVIATIONS from the regime's own no-shock path (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20   | peak (argmax |.|)
-  gdp_pct                           -0.0009  -0.0037  -0.1657  -0.3611  -0.3083  -0.3268   |   -0.3763 @Q7
-  consumption_pct                   -0.0001  -0.0001  -0.0413  -0.3981  -0.6439  -0.8523   |   -0.8997 @Q24
-  business_investment_pct           -0.0031  -0.0067  -0.1188  -0.3231  -0.2532  -0.1832   |   -0.3231 @Q8
-  dwelling_investment_pct           -0.0002  -0.0009  -2.8466  -3.7026  -1.2840  +0.2085   |   -5.1190 @Q6
+  gdp_pct                           -0.0009  -0.0037  -0.1658  -0.3613  -0.3083  -0.3268   |   -0.3764 @Q7
+  consumption_pct                   -0.0001  -0.0001  -0.0413  -0.3982  -0.6439  -0.8523   |   -0.8997 @Q24
+  business_investment_pct           -0.0031  -0.0067  -0.1189  -0.3233  -0.2533  -0.1832   |   -0.3233 @Q8
+  dwelling_investment_pct           -0.0002  -0.0009  -2.8466  -3.7026  -1.2839  +0.2087   |   -5.1191 @Q6
   govt_consumption_pct              +0.0000  -0.0000  -0.0001  -0.0040  -0.0121  -0.0282   |   -0.0340 @Q24
-  govt_investment_pct               -0.0000  -0.0000  -0.0011  -0.0220  -0.0459  -0.0601   |   -0.0601 @Q21
-  exports_pct                       -0.0027  -0.0056  +0.0069  +0.0148  -0.0012  -0.0051   |   +0.0215 @Q6
-  imports_pct                       -0.0012  +0.0044  -0.1515  -0.5315  -0.5738  -0.6077   |   -0.6545 @Q24
-  unemployment_rate_pp              +0.0001  +0.0005  +0.0196  +0.1310  +0.0995  +0.0601   |   +0.1369 @Q9
-  unemployment_gap_pp               +0.0001  +0.0005  +0.0196  +0.1310  +0.0995  +0.0601   |   +0.1369 @Q9
+  govt_investment_pct               +0.0000  -0.0000  -0.0011  -0.0220  -0.0459  -0.0601   |   -0.0602 @Q21
+  exports_pct                       -0.0027  -0.0056  +0.0069  +0.0148  -0.0012  -0.0050   |   +0.0215 @Q6
+  imports_pct                       -0.0012  +0.0044  -0.1515  -0.5317  -0.5739  -0.6077   |   -0.6545 @Q24
+  unemployment_rate_pp              +0.0001  +0.0005  +0.0195  +0.1310  +0.0995  +0.0601   |   +0.1368 @Q9
+  unemployment_gap_pp               +0.0001  +0.0005  +0.0195  +0.1310  +0.0995  +0.0601   |   +0.1368 @Q9
   cpi_inflation_qtr_pp              -0.0015  -0.0020  -0.0103  -0.0326  -0.0248  -0.0180   |   -0.0326 @Q8
-  cpi_inflation_yy_pp               -0.0015  -0.0035  -0.0184  -0.1069  -0.1130  -0.0745   |   -0.1247 @Q10
+  cpi_inflation_yy_pp               -0.0015  -0.0035  -0.0184  -0.1069  -0.1129  -0.0744   |   -0.1247 @Q10
   policy_rate_ann_pp                +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  -0.0000   |   -0.0000 @Q24
   policy_rate_qtr_pp                +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  -0.0000   |   -0.0000 @Q24
-  real_exchange_rate_pct            -0.0453  -0.0839  -0.1445  -0.1936  -0.1730  -0.0849   |   -0.1936 @Q8
+  real_exchange_rate_pct            -0.0453  -0.0839  -0.1445  -0.1936  -0.1729  -0.0848   |   -0.1936 @Q8
   i10y_ann_pp                       -0.0090  -0.0089  -0.0088  -0.0089  -0.0090  -0.0074   |   -0.0090 @Q11
-  nominal_gdp_pct                   -0.0005  -0.0036  -0.1814  -0.4687  -0.5316  -0.7200   |   -0.7988 @Q24
-  nfa_gdp_pp                        -0.0166  -0.0283  +0.0137  +0.4599  +1.1046  +2.3448   |   +2.9842 @Q24
+  nominal_gdp_pct                   -0.0005  -0.0036  -0.1815  -0.4690  -0.5318  -0.7200   |   -0.7988 @Q24
+  nfa_gdp_pp                        -0.0166  -0.0282  +0.0137  +0.4601  +1.1050  +2.3452   |   +2.9846 @Q24
   employment_pct                    -0.0001  -0.0005  -0.0208  -0.1539  -0.1434  -0.0969   |   -0.1674 @Q9
   total_hours_pct                   -0.0002  -0.0009  -0.0398  -0.2354  -0.2287  -0.1828   |   -0.2538 @Q10
-  gdp_per_hour_pct                  -0.0007  -0.0028  -0.1259  -0.1258  -0.0795  -0.1440   |   -0.2127 @Q6
-  output_gap_pp                     -0.0009  -0.0037  -0.1580  -0.3208  -0.2519  -0.2665   |   -0.3430 @Q7
-  wages_pct                         -0.0001  -0.0005  -0.0028  -0.0669  -0.1959  -0.3425   |   -0.4070 @Q24
+  gdp_per_hour_pct                  -0.0007  -0.0028  -0.1259  -0.1259  -0.0796  -0.1441   |   -0.2128 @Q6
+  output_gap_pp                     -0.0009  -0.0037  -0.1580  -0.3209  -0.2519  -0.2665   |   -0.3432 @Q7
+  wages_pct                         -0.0001  -0.0005  -0.0028  -0.0668  -0.1959  -0.3424   |   -0.4068 @Q24
   x_nonresource_pct                 -0.0073  -0.0150  -0.0337  -0.0665  -0.0799  -0.0637   |   -0.0804 @Q13
-  x_resource_pct                    +0.0005  +0.0012  +0.0387  +0.0792  +0.0609  +0.0436   |   +0.0837 @Q7
+  x_resource_pct                    +0.0005  +0.0012  +0.0387  +0.0792  +0.0610  +0.0436   |   +0.0837 @Q7
   house_price_gap_pct               +0.0000  -2.5000  -7.5000 -10.0000 -10.0000 -10.0000   |  -10.0000 @Q5
 Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).
 

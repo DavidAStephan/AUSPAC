@@ -4,8 +4,9 @@ Target / Dynamic equation; programme RW generator G5, register §1.-1244).
 
 For each principal equation: the parameters ACTIVE in its target equations and in its short-run equation, each with its value, standard error
 where an estimate records one, and its provenance class. Sources (compiled or generated, never typed):
-  auspac/model/consumption_joint.mod   the equations, by their [name='...'] tag. Terms switched off (a 0/1 switch evaluating to 0) are pruned,
-                                       so a parameter is listed only if it acts on the record.
+  auspac/model/consumption_joint.mod   the equations, by their [name='...'] tag. Terms switched off (a 0/1 switch evaluating to 0) or carrying a
+                                       coefficient whose compiled value is exactly zero are pruned (2026-12-08, the principal: zero-coefficient
+                                       terms leave the paper's equations), so a parameter is listed only if it acts on the record.
   auspac/aux/auspac_model_object.json  values (freshness asserted against the joint's sha1)
   research/.../evidence/db2/provenance.tsv   class and the block-report tag (DB2.1's table, Check V/PV-TAB)
   auspac/blocks/*_block_report.txt     s.e. (or |value / t|, or a 95% LR set) of each ESTIMATED coefficient, and the estimation notes
@@ -76,7 +77,9 @@ def split_top(s, seps):
             depth += 1
         elif ch == ')':
             depth -= 1
-        if depth == 0 and ch in seps and cur.strip() and not re.search(r'[eE]$', cur) and cur.strip()[-1] not in '*/^(':
+        # (2026-12-08) the exponent guard is for a numeric literal such as 1e-05 only: an identifier ending in e (au_c_tw_i_live) is a term
+        # boundary, which the bare [eE]$ test merged into the next term -- harmless while only switches pruned, wrong once zero coefficients do.
+        if depth == 0 and ch in seps and cur.strip() and not re.search(r'(?:^|[^\w.])[0-9]*\.?[0-9]+[eE]$', cur) and cur.strip()[-1] not in '*/^(':
             out.append(cur); cur = ch if ch == '-' else ''
         else:
             cur += ch
@@ -98,12 +101,37 @@ def factor_value(f, SW):
         return None
 
 
+def inert(expr, SW):
+    """True if every top-level term of expr is zero on the record (see term_inert)."""
+    terms = split_top(expr, '+-')
+    return bool(terms) and all(term_inert(t, SW) for t in terms)
+
+
+def term_inert(term, SW):
+    """True if a factor of the term is zero on the record: a switch or zero-valued coefficient (factor_value == 0), or a parenthesised sum
+    every term of which is itself inert (e.g. AU_X_NR's (au_x_us*...+au_x_fx*...)/(1-au_w_x_res), both coefficients zero)."""
+    for f in split_top(term.lstrip('-'), '*/'):
+        if factor_value(f, SW) == 0:
+            return True
+        m = re.fullmatch(r'\((.*)\)', f.strip().lstrip('-'), re.S)
+        if m and inert(m.group(1), SW):
+            return True
+    return False
+
+
+def prune_values(P, PV):
+    """the values that prune a term: every 0/1 switch, and (2026-12-08) every parameter whose compiled value is exactly zero."""
+    SW = {n: P[n] for n, d in PV.items() if d['class'] == 'TYPED/SWITCH' and n in P}
+    SW.update({n: 0.0 for n, v in P.items() if v == 0})
+    return SW
+
+
 def active_names(expr, SW):
     names = set()
     for term in split_top(expr, '+-'):
         facs = split_top(term.lstrip('-'), '*/')
-        if any(factor_value(f, SW) == 0 for f in facs):
-            continue   # switched off on the record
+        if term_inert(term, SW):
+            continue   # switched off, or zero, on the record
         for f in facs:
             f = f.strip().lstrip('-')
             m = re.fullmatch(r'([A-Za-z_]\w*)?\((.*)\)', f, re.S)
@@ -131,6 +159,18 @@ BLOCKS = os.path.join(REPO, 'auspac', 'blocks')
 BV3 = os.path.join(REPO, 'research', 'model_build', 'programmes', 'open_economy_beliefs_2026-12-03', 'evidence', 'BV3_P2_bv2_%s.txt')
 BV3_NAME = {'pq': 'price', 'l': 'hours', 'consumption': 'consumption', 'binv': 'binv', 'mining': 'mining', 'ih': 'dwelling'}
 MONTH = {'1': 'March', '2': 'June', '3': 'September', '4': 'December'}
+# rho_yh_aux: the original estimator artefact is not on disk (provenance_pin.txt, ROW CT R404); the 2026-12-08 re-estimate of the same
+# autoregression on the current data is (review finding 10). The row read is the specification closest to the original: no constant,
+# every observation whose current or lagged quarter falls in 2020-21 dropped; its Newey-West s.e. is printed, and the note says it is a re-estimate.
+RHO_YH = os.path.join(REPO, 'research', 'paper_rdp', 'rdp_rewrite_frbdf_2026-12-05', 'evidence', 'open_items', 'pyest', 'rho_yh_output.txt')
+
+
+def rho_yh_reestimate():
+    """(n, rho, Newey-West s.e.) of the re-estimate's headline row."""
+    t = open(RHO_YH, encoding='utf-8').read()
+    m = re.search(r'^drop t or t-1 in 2020-21\s+const=0 n=(\d+) rho=([0-9.]+) se=[0-9.]+ t=[0-9.]+\s+NWse\(L=\d+\)=([0-9.]+)', t, re.M)
+    assert m, 'make_equation_estimate_tables: no headline row in %s' % RHO_YH
+    return int(m.group(1)), float(m.group(2)), float(m.group(3))
 
 
 def qdate(s):
@@ -170,6 +210,8 @@ def report_stat(p, value, tags, R, key):
         if prof:
             v = min(prof.values(), key=lambda x: x[3])
             return ('set', '%s, %s' % (v[1], v[2]))
+    if p == 'rho_yh_aux':
+        return ('se', rho_yh_reestimate()[2])
     files = []
     lines = []
     for f, n in re.findall(r'(\w+_block_report\.txt):(\d+)', tags):
@@ -227,6 +269,9 @@ OVERRIDE = {
     'chi_m_cyc_w': ('PORTED', 'Derived (earlier version)', "imports_block_report.txt:98 the earlier version's chi_m_cyc / w_qn_nm"),
     'au_binv_df': ('CALIBRATED', 'Calibrated (full-sample estimate)', 'business_inv_block_report.txt:21 the full-sample estimate'),
     'au_gn_rho': ('ESTIMATED-AU', 'Estimated (grid)', 'provenance.tsv: ESTIMATED (grid; least squares on the heads history)'),
+    # review finding 10 (2026-12-08): the label agrees with W05b ('calibrated at about the Australian point estimate, which is not significant')
+    'au_ih_k': ('CALIBRATED', 'Calibrated (about the point estimate)',
+                "consumption_joint.mod:2434 comment ('the data's point value about 1.5, not identified'); DISCLOSURES.txt line 86, item 80(b) (t -0.83)"),
 }
 
 
@@ -238,8 +283,17 @@ def basis(p, d):
     return STATUS.get(d['class'], d['class'].lower())
 
 
-# Rows a table drops: reporting constants and de-drifting rates that a reader does not need to read the equation (finding on Table 15).
-EXCLUDE = {'wages': {'au_wage_tar_const', 'au_g_km', 'au_pi_ss'}}
+# Rows a table drops: reporting constants and de-drifting rates that a reader does not need to read the equation (finding on Table 15);
+# review finding 10 (2026-12-08): the 1/100 unit conversion of the price target (displayed as 1/100 in the equation), the hours target's unit
+# weight on the demand gap (no symbol in the display; the text says hours move one for one with the gap), and the wage slack scale, which the
+# table shows as the slope it implies (extras()).
+EXCLUDE = {'wages': {'au_wage_tar_const', 'au_g_km', 'au_pi_ss', 'au_w_kappa'}, 'pq': {'au_pq_hat_tw'}, 'l': {'au_n_mkt_w'}}
+# Value-added weights are the industry shares of Table tab:rw_partition (tables/gen_supply_partition.tex, make_supply_tables.py), listed there once
+# (review finding 10): a table names them in a note. Each maps to the parameter that table prints, and the values are asserted equal.
+VA_WEIGHTS = {'au_w_qn_nm': 'au_w_qn_nm', 'bc_w_qn_m': 'au_w_qn_m', 'bc_w_qn_nm': 'au_w_qn_nm', 'bc_w_qn_ag': 'au_w_qn_ag',
+              'bc_w_qn_nmk': 'au_w_qn_nmk', 'bc_w_qn_dw': 'bc_w_qn_dw'}
+# Normalisation constants (basis 'Normalisation': class LAUNCH/NORMALISATION with no finer label in OVERRIDE) are named in a note, not listed
+# (review finding 10); Appendix D (app:parameters) gives their values.
 # The growth-neutrality correction, in each PAC equation's own symbol (W05a/W05b).
 GN_SYM = {'pq': r'\phi^{gn}_{p}', 'l': r'\phi^{gn}_{n}', 'consumption': r'\phi^{gn}_{c}', 'binv': r'\phi^{gn}_{ib}', 'mining': r'\phi^{gn}_{\secm}',
           'ih': r'\gamma^{h}'}
@@ -260,9 +314,12 @@ def extras(key, E, P, PV):
         assert PV['au_yp_rho']['class'] == 'CALIBRATED'
         X.append(('Target', r'\rho_{P}', 'persistence of the permanent component of the income ratio', P['au_yp_rho'], '', 'Calibrated'))
     if key == 'wages':
+        # Review finding 11 (2026-12-08): the paper writes the slack term as -kappa_w*u_{t-1}/100 with kappa_w the slope; the model code writes
+        # -au_w_kappa*AU_PV_U/100 with AU_PV_U = (1-0.98)*AU_U_GAP(-1)/100, so the slope is au_w_kappa*(1-0.98)/100 exactly. The scale and the
+        # factor are not listed (D06a, 'The slope on the unemployment gap', gives the derivation).
         bw = literal(E, 'AU_PV_U', r'\(1-([0-9.]+)\)\*AU_U_GAP\(-1\)')
-        X.append(('Dynamic equation', r'\beta_w', 'discount factor in the unemployment term', bw, '', 'Calibrated'))
-        X.append(('Dynamic equation', r'\kappa_w(1-\beta_w)/100', 'slope: wage growth per percentage point of the unemployment gap, per cent a quarter',
+        assert re.search(r'-au_w_kappa\*AU_PV_U/100', E['AU_W']), 'make_equation_estimate_tables: AU_W no longer carries -au_w_kappa*AU_PV_U/100'
+        X.append(('Dynamic equation', r'\kappa_w', 'slope on last quarter\'s unemployment gap: wage growth, per cent a quarter, per percentage point',
                   P['au_w_kappa'] * (1 - bw) / 100, '', 'Derived'))
     return X
 
@@ -294,7 +351,10 @@ def notes(key, R, P):
                  r'held at %s. Only the product $\theta_{cf}(1-s_{rent}) = %.4f$ enters the model; the two factors are not separately identified.'
                  % (('%.2f' % P['au_ecm_pac_mining']), P['au_ibm_cf_load'] * (1 - P['au_s_rent_m'])))
     if key == 'consumption':
-        S.append(r'$\rho_{yh}$ is the first-order autoregressive coefficient of the household income ratio; its standard error is not reported.')
+        n, rho, se = rho_yh_reestimate()
+        S.append(r'$\rho_{yh}$ is the first-order autoregressive coefficient of the household income ratio. Its standard error is the Newey--West '
+                 r'standard error of a re-estimate of that autoregression on the current data, from 1997 to 2026 without 2020 and 2021 (%d observations), '
+                 r'which gives %.3f; the value used was estimated on earlier data.' % (n, rho))
     if key == 'l':
         S.append('No coefficient of this equation is estimated.')
     if key == 'wages':
@@ -332,7 +392,9 @@ def build():
     hdr = rows[0]
     for r in rows[1:]:
         d = dict(zip(hdr, r)); PV[d['name']] = d
-    SW = {n: P[n] for n, d in PV.items() if d['class'] == 'TYPED/SWITCH' and n in P}
+    SW = prune_values(P, PV)
+    for w, shown in VA_WEIGHTS.items():
+        assert P[w] == P[shown], 'make_equation_estimate_tables: %s = %r is not the share %s = %r of tab:rw_partition' % (w, P[w], shown, P[shown])
     E = equations()
     G = glossary()
     R = report_lines()
@@ -340,7 +402,7 @@ def build():
     for key, title, tgt, sr in SPECS:
         for n in tgt + sr:
             assert n in E, 'make_equation_estimate_tables: no equation tagged %s in the joint' % n
-        seen = set(); panels = []; gn = []
+        seen = set(); panels = []; gn = []; va = []; norm = []
         for label, names in (('Target', tgt), ('Dynamic equation', sr)):
             ps = []
             for n in names:
@@ -350,7 +412,13 @@ def build():
                     if p in P and p not in seen and not p.startswith('h_pac_') and 'growth_neutrality' not in p and PV.get(p, {}).get('class') not in SKIP_CLASSES \
                             and not (PV.get(p, {}).get('class') == 'RESTRICTION' and P[p] == 0) and p not in EXCLUDE.get(key, ()):   # a zero restriction is a term imposed off
                         assert p in PV, 'make_equation_estimate_tables: %s has no provenance row' % p
-                        seen.add(p); ps.append(p)
+                        seen.add(p)
+                        if p in VA_WEIGHTS:
+                            va.append(p)            # named in the note: the shares of tab:rw_partition
+                        elif basis(p, PV[p]) == 'Normalisation':
+                            norm.append(p)          # named in the note; values in Appendix D
+                        else:
+                            ps.append(p)
             panels.append((label, ps))
         assert len(gn) <= 1, 'make_equation_estimate_tables: %s has %d growth-neutrality terms' % (key, len(gn))
         X = extras(key, E, P, PV)
@@ -362,8 +430,6 @@ def build():
              r'\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.0cm}rr>{\raggedright\arraybackslash}p{2.7cm}@{}}', r'\toprule', r'Coefficient & Description & Value & s.e. & Basis \\']
         has_set = False; has_t = False
         for label, ps in panels:
-            L.append(r'\midrule')
-            L.append(r'\multicolumn{5}{@{}l}{\emph{%s}} \\' % {'Target': 'Long-run target', 'Dynamic equation': 'Short-run equation'}[label])
             rows_out = []
             for p in ps:
                 d = PV[p]
@@ -378,13 +444,32 @@ def build():
             for pan, sym, desc, val, sec, bas in X:
                 if pan == label:
                     rows_out.append(r'$%s$ & %s & %s & %s & %s \\' % (sym, desc, fmt(val), sec, bas))
-            L += rows_out or [r'\multicolumn{5}{l}{\quad none} \\']
+            if not rows_out:
+                continue   # review finding 10 (2026-12-08): an empty panel (the wage equation's target) is not printed
+            L.append(r'\midrule')
+            L.append(r'\multicolumn{5}{@{}l}{\emph{%s}} \\' % {'Target': 'Long-run target', 'Dynamic equation': 'Short-run equation'}[label])
+            L += rows_out
+        assert not any(r.endswith(r'& Normalisation \\') for r in L), 'make_equation_estimate_tables: %s still lists a normalisation constant' % key
         est = notes(key, R, P)
+
+        def syms(ps):
+            s = []
+            for p in ps:
+                assert G.get(p, ('', ''))[0], 'make_equation_estimate_tables: %s is named in a note but has no glossary symbol' % p
+                s.append('$%s$' % G[p][0])
+            return s[0] if len(s) == 1 else '%s and %s' % (', '.join(s[:-1]), s[-1])
+        named = ''
+        if va:
+            named += (r'The value-added weight%s %s %s the industry share%s in Table~\ref{tab:rw_partition}. '
+                      % ('s' if len(va) > 1 else '', syms(va), 'are' if len(va) > 1 else 'is', 's' if len(va) > 1 else ''))
+        if norm:
+            named += (r'The constant%s %s, which align%s the equation with the level of its data, %s not shown. '
+                      % ('s' if len(norm) > 1 else '', syms(norm), '' if len(norm) > 1 else 's', 'are' if len(norm) > 1 else 'is'))
         L += [r'\bottomrule', r'\end{tabular}',
-              r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Coefficients of terms that are switched off or restricted to zero are omitted. '
+              r'\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Coefficients of terms that are switched off or have a zero coefficient '
+              r'are omitted. ' + named +
               r'Basis: estimated on Australian data; calibrated; carried over from the earlier version of the model; imposed by theory (homogeneity '
-              r'or a unit coefficient); derived from other coefficients; computed from the belief VAR; or a normalisation constant that aligns the '
-              r'equation with the data. A standard error is shown where the estimator reports one'
+              r'or a unit coefficient); derived from other coefficients; or computed from the belief VAR. A standard error is shown where the estimator reports one'
               + (r'; where it reports only a $t$-statistic, the standard error is the coefficient divided by it' if has_t else '')
               + (r'. A bracket gives the 95 per cent confidence set from a likelihood profile' if has_set else '')
               + r'. ' + (est + ' ' if est else '') + r'Appendix~\ref{app:parameters} lists every parameter by its name in the model code.}', r'\end{table}']

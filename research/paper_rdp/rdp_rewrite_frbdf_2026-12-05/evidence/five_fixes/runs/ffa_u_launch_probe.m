@@ -204,7 +204,7 @@ try
         end
     end
     fclose(fc);
-    say('\nFFA PROBE: DONE -- model %s, launch %s\n', 'f6c35d675e6f (asserted byte-identical)', char(L));
+    say('\nFFA PROBE: DONE -- model %s, launch %s\n', 'the live joint (asserted byte-identical; its hash is in the run log / register)', char(L));
 catch e
     say('FFA PROBE: ABORTED -- %s\n', e.message);
     for k = 1:numel(e.stack), say('  at %s:%d\n', e.stack(k).name, e.stack(k).line); end

@@ -182,12 +182,13 @@ innovation in the quarter it occurs.  % arithmetic: 0.03 + 0.97*0.190559647 = 0.
 The term premium follows
 \begin{equation}
   \label{eq:dd_fiscal_monetary_tp}
-  tp_t \;=\; \rho_{tp}\,tp_{t-1} \;+\; \beta_{1,tp}\,\gap{y}_{t-1} \;+\; \beta_{2,tp}\,tp^{us}_t \;+\; \varepsilon^{tp}_t ,
+  tp_t \;=\; \rho_{tp}\,tp_{t-1} \;+\; \beta_{2,tp}\,tp^{us}_t \;+\; \varepsilon^{tp}_t ,
 \end{equation}
 % consumption_joint.mod:2821 (AU_TP_GAP).
-with $\rho_{tp}=0.8807$, a coefficient of $\beta_{2,tp}=0.3$ on the US term-premium gap, which is an autoregression with persistence $0.9$
-moved only by its own shock, and a coefficient on the output gap of $\beta_{1,tp}=0$.  All are carried over from an earlier version of
-the model.  % model_facts: au_rho_tp 0.8807, au_beta2_tp 0.3, au_beta1_tp 0, au_rho_ustp 0.9; class PORTED.
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + beta_1,tp*gap y_{t-1}; au_beta1_tp = 0 (model_facts).
+with $\rho_{tp}=0.8807$ and a coefficient of $\beta_{2,tp}=0.3$ on the US term-premium gap, which is an autoregression with persistence
+$0.9$ moved only by its own shock.  The model's equation also has a term in the lagged output gap, with a coefficient of zero.  All are
+carried over from an earlier version of the model.  % model_facts: au_rho_tp 0.8807, au_beta2_tp 0.3, au_beta1_tp 0, au_rho_ustp 0.9; class PORTED.
 The variable mortgage rate follows the level of the cash rate itself, $i^{au}_t$:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_ilh}
@@ -475,13 +476,15 @@ Government net lending, as a ratio to quarterly nominal GDP, is
 \begin{equation}
   \label{eq:dd_fiscal_monetary_bg}
   \begin{aligned}
-  b^G_t =& -s^{n}_{gx}\Bigl(\frac{G_t+I^G_t}{Y_t\,s^{r}_{gx}} - 1\Bigr) + \alpha_{bG,y}\,\gap{y}_t - \tau^G_t
+  b^G_t =& -s^{n}_{gx}\Bigl(\frac{G_t+I^G_t}{Y_t\,s^{r}_{gx}} - 1\Bigr) - \tau^G_t
     + w_c\,\tau^{GST}_t + w_{bG,payg}\,\tau^{PAYG}_t + w_{bG,cit}\,\tau^{CIT}_t + \frac{\mathit{rev}^{res}_t}{100} \\
   &+ \frac{\pi^{tar}_t + i_{ss} + tp_{ss} + i^{G}_t}{100}\,\bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t}
     - w^G_{ss}\,\frac{\pi^{tar}_t + i_{ss} + tp_{ss}}{100}\,e^{-(\pi^{ss}+\pi^{tar}_t+\gamma_y)/100} + \varepsilon^{bG}_t,
   \end{aligned}
 \end{equation}
 % consumption_joint.mod:3301 (AU_B_G).
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + alpha_bG,y*gap y_t; au_alpha_bG_y = 0 (model_facts). The sentence
+% 'We impose a zero coefficient on the separate output-gap term in net lending ...' below keeps the fact.
 and the net-worth gap accumulates it, with the inherited stock diluted by the actual growth of nominal GDP.  In the transfer rule of
 equation~\eqref{eq:dd_fiscal_monetary_taug} the long-run response to the net-worth gap is $\kappa_{wG}$ and the feedback each quarter is
 $\rho_{s1}\kappa_{wG}=0.025$:
@@ -500,7 +503,7 @@ stock of financial wealth without a transaction.
 
 The spending term measures government consumption and investment in volumes against their volume share of GDP at the start of the
 projection, $s^r_{gx}=0.268$, scaled by the nominal share $s^n_{gx}=0.274$.  Both are derived from the data.  The stabilising effect of
-this term is exact for the volume share.  The coefficient $\alpha_{bG,y}$ on the output gap is imposed at zero.  The interest term
+this term is exact for the volume share.  The interest term
 charges the actual stock at the government's asset rate $i^G_t$, a smoothed ten-year yield ($i^G_t = 0.983\,i^G_{t-1} +
 0.017\,i^{10}_t$), around the steady-state rate $i_{ss}+tp_{ss} = 1.0491 + 0.3$ per cent per quarter and steady-state net worth of
 $w^G_{ss}=-0.9$.  The steady-state inflation rate is $\pi^{ss}=0.625$ per cent per quarter.
@@ -510,11 +513,12 @@ The spending term is an automatic stabiliser, because the spending share falls w
 
 \paragraph{Tax rates and the cyclical response of the budget.}
 The household income-tax gap rises with the lagged output gap, in the consumption block.  The company-tax gap is $\tau^{CIT}_t =
-0.94\,\tau^{CIT}_{t-1} + \alpha_{cit}\,\gap{y}_{t-1} + \varepsilon^{cit}_t$ with $\alpha_{cit}=0$ imposed.  Its historical series is
+0.94\,\tau^{CIT}_{t-1} + \varepsilon^{cit}_t$, and the coefficient on the lagged output gap in the model's equation is imposed at zero.  Its historical series is
 company tax over corporate operating surplus, and that of the GST gap is the indirect-tax rate less its mean in each tax regime.  The
 estimated cyclical coefficient of the GST gap, $-0.016$ ($t=-1.2$), rejects the $0.05$ of the earlier version of the model, and that of
 the company-tax gap, $0.004$ ($t=0.04$), is unidentified.
 % fiscal_block_report.txt:89 (company tax +0.004, t 0.04); GST -0.016 (t -1.2) from scenario/DISCLOSURES.txt line 80 (74); au_tau_gst_y = 0, au_cit_ygap = 0 (model_facts).
+% Zero-coefficient term removed from the inline equation (2026-12-08, the principal): + alpha_cit*gap y_{t-1}; au_cit_ygap = 0; 0.94 = au_rho_tau_CIT (model_facts).
 A change in the company-tax gap comes off owners' income dollar for dollar: resident owners pay through household property income and
 the foreign owners of mining pay the rest.  The company-tax gap also enters the user cost of business capital (Section~\ref{sec:rw_pac_ib}).
 The budget's response of about 0.44 per cent of GDP to a 1 per cent output gap is a conditional semi-elasticity.  It is measured once
@@ -538,16 +542,17 @@ transfer-income gap is
   \mathit{tr}^H_t = \rho_{tr}\,\mathit{tr}^H_{t-1}
     + (1-\rho_{tr})\,\alpha_{tr,\tau G}\,\frac{\tau^G_{t-1}-\tau^{G,res}_{t-1}
       + g_{tr}\bigl(\tau^{G,res}_{t-1}-\bar\tau^{G,res}_{t-1}\bigr)}{\tau^G_{ss}}
-    + \alpha_{tr,u}\,\frac{\gap{u}_{t-1}}{100} + \alpha_{tr,payg}\,\tau^{PAYG}_{t-1} + \varepsilon^{tr}_t ,
+    + \alpha_{tr,u}\,\frac{\gap{u}_{t-1}}{100} + \varepsilon^{tr}_t ,
 \end{equation}
 % consumption_joint.mod:3388 (AU_TR_H_REAL_GAP).
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + alpha_tr,payg*tau^PAYG_{t-1}; au_alpha_tr_payg = 0 (model_facts).
 where $\bar\tau^{G,res}_t$ is the reference path of the resource part and $g_{tr}=1$, so the resource part enters as a deviation from
 that path.  A free estimate of the pass-through is $0.08$ ($t=0.6$).  The persistence $\rho_{tr}=0.5$ and the coefficient $\alpha_{tr,u}=0.3$ on the unemployment gap, which is in percentage points
 and converted to a fraction, are carried over from an earlier version of the model, and $\tau^G_{ss}=0.065$.  The pass-through
 $\alpha_{tr,\tau G}=0.743$, derived because the data do not identify it, equates one dollar of transfers in the budget to one dollar of household transfers, at the ratio of
 disposable income to GDP used for the income-tax term.  The equality holds in the long run.  The equation responds to the transfer rate
 a quarter late and smooths it, while net lending records it at once, so for some quarters after a change household transfers and
-transfers in the budget differ.  The income-tax coefficient $\alpha_{tr,payg}$ is zero, because households pay the income-tax gap once,
+transfers in the budget differ.  A term in the income-tax gap has a zero coefficient, because households pay the income-tax gap once,
 through after-tax income.  The separate short-run coefficient on transfers in the consumption equation is imposed at zero.  Transfer income is part of household non-property income, which enters the consumption target (Section~\ref{sec:rw_pac_c}), so a fiscal
 consolidation reaches household spending through income, as the rule recovers the debt.  Payments that respond to the unemployment gap have no counterpart in net lending.
 % The 0.08 (t 0.6) is from the earlier text (S10:279-293) and DISCLOSURES.txt item 74; not found in fiscal_block_report.txt. Values: au_rho_tr 0.5, au_alpha_tr_u 0.3, au_alpha_tr_tauG 0.743037, au_tau_G_ss 0.065, au_alpha_tr_payg 0, au_trx_on 1.

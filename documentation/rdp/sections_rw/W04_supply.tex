@@ -261,15 +261,16 @@ Appendix~\ref{app:detail_supply_market}.
 \paragraph{The unemployment gap.} The unemployment gap is derived from employment by an accounting identity, with no
 estimated Okun coefficient. With $N_t$ total employment and $\widehat{lfp}_t$ the cyclical participation gap,
 \begin{align}
-\gap{u}_t &= 100\,\bigl(1-\trend{u}^{e}_t/100\bigr)\Bigl[1 - \exp\!\bigl(\ln N_t - n^*_t - \phi_{lfp}\,\widehat{lfp}_t\bigr)\Bigr]
+\gap{u}_t &= 100\,\bigl(1-\trend{u}^{e}_t/100\bigr)\Bigl[1 - \exp\!\bigl(\ln N_t - n^*_t - \widehat{lfp}_t\bigr)\Bigr]
   + \varepsilon^{u}_t, \qquad u_t = \trend{u}^{e}_t + \gap{u}_t, \label{eq:dd_supply_ugap}
 \end{align}
 % AU_U_GAP (.mod:3490) with AU_N_LEVEL = log(AU_N)-AU_NSTAR_L (:3574); AU_U (:3493).
-in percentage points. Employment below trend raises unemployment, less the part of the shortfall that leaves the labour force.
+in percentage points. Employment below trend raises unemployment, less the shortfall in the labour force. The participation gap enters in
+full, because the labour force in the data contains all of it.
 Participation responds to lagged slack as a discouraged-worker effect (equation~\eqref{eq:dd_supply_lfp} in
 Appendix~\ref{app:detail_supply_nairu}), with calibrated coefficients because the Australian participation cycle is weak in the
 sample.
-% model_facts au_rho_lfp = 0.85 (:2110), au_alpha_lfp_u = -0.15 (:2037), au_phi_lfp = 0.5 (:2099).
+% model_facts au_rho_lfp = 0.85 (:2110), au_alpha_lfp_u = -0.075 (:2037), au_phi_lfp = 1 (:2099) -- row UGID, ruling R508, register 1.-1245.
 The unemployment gap enters the wage equation, the policy rule, the value-added price, household transfers, participation and the
 belief VAR, so a NAIRU shock is transmitted both through potential output and through the gap.
 % Readers of AU_U_GAP: .mod:2789 (AU_I_SYS), 2969 (AU_PQ_HAT), 3389 (AU_TR_H_REAL_GAP), 3578 (AU_LFP_GAP), pe_* (2501-2951).

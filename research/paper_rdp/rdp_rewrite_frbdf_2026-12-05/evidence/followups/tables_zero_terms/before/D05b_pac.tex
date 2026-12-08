@@ -1,0 +1,656 @@
+%% D05b_pac.tex -- detail moved out of sections_rw/W05b_pac.tex (Sections 5.4 to 5.6) in the readability pass of 2026-12-07 (STYLE_GUIDE_RDP.md section 5).
+%% No \section here: the editor wraps this file in Appendix app:detail.
+%% Labels carried from W05b_pac.tex: eq:dd_investment_pim, eq:dd_investment_cg, eq:dd_investment_pvh, eq:dd_investment_m_pv, tab:dd_investment_prov, tab:dd_households_ih_prov.
+%% Sources as in W05b_pac.tex: joint f6c35d675e6f; equations auspac/model/consumption_joint.mod (line numbers below); values python3 auspac/aux/model_facts.py <name>;
+%% estimates and tests auspac/blocks/{business_inv,mining,dwelling,financial}_block_report.txt (run stamps 2026-12-04 23:17-23:18) and the speed profiles of batch BV3
+%% (research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV3_P2_bv2_{binv,mining,dwelling}.txt; adjudication/BV3_ADJUDICATION.md:37-55).
+\subsection{Non-mining Business Investment}
+\label{app:detail_ib}
+% Review finding 13 (2026-12-08): the term called Tobin's q is desired capital less actual capital, with no asset price; it is called the capital gap here and in W05b.
+
+This section supplements Section~\ref{sec:rw_pac_ib}.
+
+\paragraph{The Target.}
+In equation~\eqref{eq:dd_investment_o}, $\ell_t$ is trend effective labour (labour supply and labour efficiency at the
+NAIRU, equation~\eqref{eq:dd_supply_els}) and $c_o$ is a normalising constant recomputed at each data vintage.  In the capital term, $\sigma$ is the elasticity of
+substitution between capital and labour, $\alpha$ the distribution parameter and $k_0$ the normalisation of the capital--labour ratio.
+The reference path $x^{kn}_t$ equals the term's value in the data and on the baseline.  The unit coefficient on labour makes desired
+investment grow with population, participation, hours and labour efficiency on the balanced growth path.  In equation~\eqref{eq:dd_investment_q} the
+user-cost gap is in percentage points a quarter and $uc_{ss}$ is the steady-state user cost in per cent a quarter, so dividing by it
+expresses the gap as a proportional deviation, and $q_0$ is a constant that sets the gap to zero at the start of the baseline.  In
+equation~\eqref{eq:dd_investment_hat} the ratio $\gap{y}^{\secnm,dem}_t/w^{QN}_{\secnm}$, the level demand gap divided by the sector's
+value-added weight, is the log of non-mining market output less its potential.  The demand-growth filter forgets a shortfall in output
+once demand grows at trend again, and the level demand gap, which the hours equation also uses (Section~\ref{sec:rw_pac_l}), does not.  The stationary component is also a variable of the belief VAR.
+The capital term of equation~\eqref{eq:dd_investment_o} uses aggregate effective labour, whereas sectoral potential uses effective
+labour adjusted for the market sector's share of employment.  The two coincide in the data and on the baseline.  A shock that moves
+employment between sectors changes sectoral potential directly and does not enter the capital term.  The coefficient $\theta_{kq}$ of
+equation~\eqref{eq:dd_investment_q} is the user-cost elasticity of the capital--labour ratio at the normalisation point of the CES
+function, where capital's share equals $\alpha$.  The user-cost term of the stationary component carries the elasticity $\sigma$ of the
+capital--output ratio instead.  Away from the normalisation point, and once the rest of the model responds, the elasticity of the
+capital stock that the equations imply need not equal $\theta_{kq}$.
+% 0.5366/(1-0.35) = 0.82554 (au_theta_kq, .mod:1525).
+
+The weight $\kappa_q$ on the capital gap is calibrated.  The point estimate on Australian data is 0.36 with a standard error of 0.46,
+which has the expected sign but is not identified.  At that value the forward-looking regimes fail two of the stability conditions of
+Appendix~\ref{app:solution:walls}: the reversion of the forward expectations and the growth neutrality of the forward targets.  On an
+earlier version of the model those conditions held for values from about 0.71 to 0.83, where the ends of the range are straight-line
+estimates.  We tried two values inside it, 0.75 and 0.80.  Both are within one standard error of the point estimate, and 0.75 leaves
+the larger margin on the tightest condition.  Because the stability conditions determined the value, the model's stability at 0.75 is
+not independent evidence for it.
+% Point 0.36 (s.e. 0.46), window 0.71-0.83 (straight-line estimates of the edges), walls W2 (price expectation) and W3e (consumption host):
+% DISCLOSURES.txt line 89 (item 83). The window was read on an earlier build; it has not been re-read on f6c35d675e6f.
+
+We also tested a target that includes actual output at a unit elasticity, the scale that FR-BDF and ECB-BASE use, and did not adopt
+it.  The data are indifferent between the two forms, and with actual output in the target the measured long-run neutrality of the
+forward-looking regimes depends on the terminal horizon.  The capital term of equation~\eqref{eq:dd_investment_o} brings the target to
+the same output scale through the capital part of potential.  The target contains no deterministic trend, step or break.  The block
+also carries a trend investment path whose hysteresis term has a coefficient of zero.
+% DISCLOSURES.txt line 45 (item 42) for the actual-output test. au_hyst_lam = 0 (.mod:1520), closed ruling lambda_hyst = 0.
+
+\paragraph{Capital Stocks.}
+The capital stocks accumulate by perpetual inventory at a common depreciation rate of $\delta = 0.0134$ a quarter, in chain-volume
+levels,
+\begin{equation}
+  \label{eq:dd_investment_pim}
+  K^{\secnm}_t = IB^{\secnm}_t + (1-\delta)K^{\secnm}_{t-1} + \varepsilon^{k}_t,
+  \qquad
+  K^{\secag}_t = IB^{\secag}_t\,e^{gsc_t} + (1-\delta)K^{\secag}_{t-1} + \varepsilon^{k,\secag}_t,
+  \qquad
+  K^B_t = K^{\secnm}_t + e^{k^{\secm}_t} + K^{\secag}_t + \varepsilon^{kb}_t,
+\end{equation}
+% .mod:3500 (AU_KB_NM), :3503 (AU_KB_AG), :3467 (AU_KB); delta = au_delta_k = 0.0134 (.mod:2050).
+where $k^{\secm}_t$ is the log mining capital stock, which accumulates in growth form (Section~\ref{sec:rw_pac_m}), and the
+$\varepsilon$ terms are residuals.  The capital gap and the capital term of the target use the non-mining stock $K^{\secnm}$.  The business
+stock $K^B$ and the dwelling stock $K^H$ sum to the total stock, $K_t = K^B_t + K^H_t$, used in aggregate potential output
+(Section~\ref{sec:rw_supply_tech}).  In the data each stock equals its published ABS sector net capital stock at every June benchmark: the non-mining market sector less farm
+capital for $K^{\secnm}$, and the mining, farm and dwelling stocks.  The business stock $K^B$ therefore equals the ABS market-sector
+stock at each benchmark.  Between benchmarks each stock follows the perpetual inventory on the model's own investment flow, at the
+depreciation rate that the ABS stocks imply for that year, and the residual of the accumulation equation carries the difference from
+the model's rate.  After the last benchmark the stocks run forward at the model's rates.
+% AU_K = AU_KB+AU_KH (.mod:3473). History: auspac/data/build_dbase.m:688-717 (ABS 5204 stocks at every June benchmark).
+
+\paragraph{The Coefficients of the User Cost.}
+In equation~\eqref{eq:dd_investment_uc} the term $\trend{\pi}_t - \pi_{ss} - \pi^{tar}_t$ is the deviation of perceived trend inflation from
+the effective target.  The ten-year yield gap is the present value of expected cash-rate gaps plus the term premium, and in the
+backward-looking regime that expectation comes from the belief VAR.  A sustained rise of one percentage point in the cash rate and the
+ten-year yield raises the user cost by one percentage point in the long run.
+The persistence $\rho_r = 0.891$ of equation~\eqref{eq:dd_investment_uc} is calibrated at an earlier estimate of the equation.  In the
+current data, in which the business-investment deflator is the ABS implicit price deflator, the same regression gives a persistence of
+0.929 (standard error 0.029) and a funding-rate coefficient of $-0.024$ (standard error 0.020, $t = -1.16$), which is wrong-signed and
+well below the imposed coefficient.  We impose $a_i = 1-\rho_r = 0.109$, a long-run effect of exactly one of the funding rate on the
+user cost.  The regression estimates its own persistence, so it does not test the unit long-run effect directly.  Halving that
+long-run effect cuts the trough in business investment after a monetary tightening by about a third, and setting the persistence to
+0.929 cuts it by 12 to 17 per cent (Appendix~\ref{app:detail_prop_sens}).
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/R1_tables.md 'R1(c1)', 'R1(c2)' (diagnostic runs, no recalibration).
+% rho_r = au_rkb_ar_L1 = 0.8907 (.mod:1599); a_i = au_rkb_i10y = 0.1093 (.mod:1603).
+% Data-history OLS: auspac/blocks/financial_block_report.txt:264-265 (rate leg -0.0236, s.e. 0.0203, t -1.16; ar 0.9293, s.e. 0.0289).
+
+The other four coefficients are derived from the same persistence, so that each long-run effect equals the coefficient of a static
+Jorgenson user cost.  The coefficient on perceived trend inflation is $a_\pi = 1-\rho_r = 0.109$, a long-run effect of one, so that perceived
+trend inflation one percentage point higher lowers the real user cost one for one.  The others are $a_{rp} = (1-\rho_r)\,uc_{ss} = 0.270$,
+$a_{cg} = (1-\rho_r)(1-\delta) = 0.108$ and $a_{cit} = 0.386$, which is $(1-\rho_r)$ times the tax-wedge effect
+$uc_{ss}/(1-\tau^{cit}_{ss})$.
+% a_pi = au_rkb_fisher = 0.1093 (.mod:1602); a_rp = au_rkb_rpk = 0.2703 (.mod:1604); a_cg = au_rkb_cgk = 0.1078 (.mod:1600);
+% a_cit = au_rkb_cit = 0.3861 (.mod:1601), long-run gain 3.5342 = uc_ss/(1-0.30) (financial_block_report.txt:174).
+The four long-run effects are the coefficients of one formula for the level of the user cost, a linear Jorgenson cost in per cent a
+quarter carried over from an earlier version of the model.  It is the real funding rate plus depreciation, less $(1-\delta)$ times the
+expected capital gain, plus $uc_{ss}/100$ times the relative price of capital goods, plus $uc_{ss}/(1-\tau^{cit}_{ss})$ times the tax
+gap.  The last two terms are first-order approximations at the steady state.  The first scales the cost by the relative price of
+capital goods, as \citet{lemoine2019frbdf} do, and the second grosses it up by $1/(1-\tau^{cit})$, as ECB-MC does.  The funding-rate,
+inflation and capital-gain terms enter unscaled.  The four effects are also the exact steady-state derivatives of a multiplicative
+formula in which the relative price and the tax wedge are both normalised at their steady-state values, so that the long-run effect of
+the funding rate stays at one.  Grossing up without that normalisation, as ECB-MC does, would raise it to $1/(1-\tau^{cit}_{ss})$.  The
+cash rate reaches the user cost directly as well as through the expected policy path in the ten-year yield.  The weight of the cash rate in the funding rate is $w_c = 0.25$, and that of the ten-year yield 0.75, as in an earlier version of the model.
+
+The household real interest rates are measured differently from the real rate in the user cost.  They deflate the cash-rate gap by an
+expected-inflation gap against perceived trend inflation and have no term in its deviation from the effective target.  The two real
+rates therefore differ when perceived trend inflation departs from the effective target.  The credit channel of an earlier version of the model, in
+which leverage moved loan and bond spreads, is not included.
+
+\paragraph{The Relative Price of Capital Goods and the Capital Gain.}
+The relative price of capital goods and the smoothed capital gain in equation~\eqref{eq:dd_investment_uc} are
+\begin{equation}
+  \label{eq:dd_investment_cg}
+  rp^{k}_t \;=\; p^{ib}_t + p^{*}_t - p^{q,\secnm}_t - rp_0 ,
+  \qquad
+  cg^{k}_t \;=\; \rho_{cg}\,cg^{k}_{t-1} + (1-\rho_{cg})\bigl(rp^{k}_t - rp^{k}_{t-1}\bigr),
+  \qquad \rho_{cg} = 0.975 ,
+\end{equation}
+% .mod:2867 (AU_RP_K = AU_P_IB_L+AU_P_STAR_L-AU_P_QNM_L-au_rpk_launch), .mod:2870 (AU_CG_K); rho_cg = au_rho_cg = 0.975 (.mod:1591).
+where $p^{ib}$ is the business-investment deflator, measured net of perceived trend inflation as in the price block, and $p^{q,\secnm}$ is
+the cumulated non-mining value-added price, both in per cent.  The variable $p^{*}$ cumulates the drift of perceived trend inflation away
+from the target, so that $p^{ib} + p^{*}$ is the actual level of the deflator (Section~\ref{sec:rw_other_prices}).  The relative price
+$rp^{k}$ is therefore one hundred times the log relative price of capital goods, less a constant $rp_0$ that sets it to zero at the
+start of the baseline.  The smoothing parameter $\rho_{cg}$ is calibrated, because the Australian data do not identify it.  We use the
+value in ECB-MC's code \citep{angelini2025ecbmc}, which implies a half-life of about 27 quarters.  An earlier version of the model used
+0.85, at which transitory movements in value-added prices produced wide swings in non-mining investment.
+% Half-life ln(0.5)/ln(0.975) = 27.4 q. Earlier 0.85 and the swing (about +/-1.5 per cent on an earlier version): DISCLOSURES.txt line 13 (item 10);
+% financial_block_report.txt:192. The swing magnitude is not quoted (earlier version).
+
+\paragraph{The User Cost in the Belief VAR.}
+The belief VAR has its own equation for the user-cost gap, which the backward-looking and hybrid regimes use to form the investment
+expectation.  It matches equation~\eqref{eq:dd_investment_uc} in two coefficients.  Its persistence is $\rho_r$.  Its coefficient on
+the lagged cash-rate gap is calibrated to the reduced form of the user-cost equation in the backward-looking regime: the funding-rate
+coefficient times the sum of the cash-rate weight and the long-rate weight multiplied by the response of the ten-year yield to the
+cash-rate gap.  The belief VAR therefore propagates an observed user-cost gap, and a move in the cash rate, at the rates of the model's
+own equation.  It does not forecast the full path of the user cost.  It has no term-premium variable, so it cannot foresee the
+continuing effect of a term-premium shock on the yield.  In the hybrid regime, where the ten-year yield is forward-looking, the
+backward-looking reduced form is not that of the model's own equation.
+% business_inv_block_report.txt:15 (au_rkb_i_belief, the companion's reduced-form rate loading, CALIBRATED) and :55 (persistence = live au_rkb_ar_L1).
+
+\paragraph{The User-cost Gap on the Baseline.}
+In the backward-looking regime the user-cost gap does not close on the baseline.  The residual of
+equation~\eqref{eq:dd_investment_uc} is held at its value in the first quarter, while the relative price of capital goods converges on
+the path implied by its own price equation, and the persistence multiplies the resulting small difference about nine times,
+$1/(1-\rho_r)$.  The gap is $+0.097$ at quarter 100 and $+0.065$ after 100 years, when non-mining investment is 0.17 per cent above its target.  The expectation term~\eqref{eq:dd_investment_pvh}
+measures the user-cost gap and the stationary component against their baseline values, so it does not forecast a return to zero that
+does not happen.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (A), joint f6c35d675e6f: AU_RKB_GAP Q100 +0.0967, Q200 +0.0703, Q400 +0.0646;
+% 100*(log AU_IB_NM - AU_IB_NM_TARGET) Q100 -0.0204, Q200 +0.1162, Q400 +0.1688. The earlier published +0.086 and 0.14 (joints cae916264bbe, 547db798bba7) are superseded.
+% Mechanism: DISCLOSURES.txt line 112 (item 106(b)) and line 113 (item 107(b)), traced on joints cae916264bbe and 547db798bba7. 1/(1-0.8907) = 9.15.
+% The equation is unchanged on f6c35d675e6f [stated: .mod:2753]; the magnitudes are not re-measured (baseline_paths.csv carries neither series).
+
+\paragraph{Estimation.}
+The adjustment speed $b_0$ is the optimum of a likelihood profile over a grid of speeds.  At every point of the grid the expectation
+weights and the growth-neutrality correction are recomputed, and the momentum lags and the demand coefficient are held at their
+values in the model.  The sample is 1996Q2--2026Q2 ($T = 121$) with a dummy for each quarter of 2020 and 2021.  The 95 per cent
+confidence set is 0.02 to 0.15.  The likelihood ratio against a speed of 0.002 is 4.77.  Against 0.01, the lowest speed at which the
+constant of the expectation can be derived consistently, it is 3.89.  Both are just above the 5 per cent critical value of 3.84.
+FR-BDF's 0.096 lies inside the set, and the likelihood ratio at 0.10 is 0.17.  Without the dummies the optimum is 0.09 and the set is
+0.02 to 0.16.  The unconstrained non-linear least-squares fit gives 0.052 with a standard error of 0.027, which the data do not
+distinguish from 0.08 ($t = -1.04$).  The confidence set is conditional on the fixed lags.  It is also computed on the target as it
+stands in the data, where the capital-gap term and the capital term are in gap form and equal to zero.
+% Profile: evidence/BV3_P2_bv2_binv.txt:65-66 (DUMMIES: opt 0.080, set 0.020-0.150, LR0 4.77, LR(0.07) 0.13; profile LR at 0.01 = 3.89, at 0.1 = 0.17)
+% and :61-62 (FULL: opt 0.090, set 0.020-0.160); MC14 derivation fails below 0.010 (:13-15). FR-BDF 0.096: business_inv_block_report.txt:24.
+% NLS: business_inv_block_report.txt:35 (native 0.051953, s.e. 0.027029, t vs 0.08 -1.04, T 121, 1996Q2-2026Q2).
+
+The momentum lags are FR-BDF's, taken from an earlier version of the model.  The unconstrained estimate of the first lag is $-0.18$
+against 0.33 ($t = -5.93$).  We keep FR-BDF's value because the quarterly series is interpolated from annual data.  No economic
+restriction or simulation result rules out the estimated value.
+% business_inv_block_report.txt:36 (native -0.176940, s.e. 0.085493, t vs 0.33 -5.93); :9-10 (carried L1, L2).
+
+The demand term is zero on the balanced growth path.  It excludes business investment, which removes the mechanical overlap with
+investment's own spending but not simultaneity through common shocks.  It follows \citet{dubois2026frbdf}, who moved to final demand excluding business investment from value added to limit the
+endogeneity of investment's own output.  It replaces the lagged change in the non-mining demand gap used in FR-BDF's 2019
+specification, which Australian data reject.  The coefficient is calibrated at the full-sample estimate, in which the trend of demand
+is the sample's own ($t = 2.20$).  It is significant only with 2020--21 in the sample, and without those quarters no form of the term
+is significant.  The direct coefficient on the capital gap, $\lambda_k$, is zero.  The estimate of that coefficient, with the expectation
+weights recomputed, is wrong-signed on Australian data ($-0.035$, $t = -2.35$), and a non-zero value would count the capital gap
+twice.  We found no usable instrument for the demand term, so the early response of business investment to government spending is conditional on its coefficient.  Table~\ref{tab:dd_investment_prov} collects the tests.
+% business_inv_block_report.txt:21-23 (b3 0.7762, t 2.20, significant only with 2020-21; kacc -0.035, t -2.35); NLS b3 0.789 (s.e. 0.238), :37.
+% DISCLOSURES.txt line 45 (item 42).
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Non-mining Business Investment and the User Cost: Tests of the Carried Coefficients}
+\label{tab:dd_investment_prov}
+\begin{tabular}{@{}l p{2.9cm} r p{2.8cm} p{4.6cm}@{}}
+\toprule
+ & Coefficient & Value & Status & Evidence: estimate (s.e.); test \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Short-run equation and target, equations~\eqref{eq:dd_investment_o}--\eqref{eq:dd_investment_host}}} \\
+$b_0$ & adjustment speed & 0.08 & estimated (profile) & 95\% set 0.02--0.15; NLS 0.052 (0.027), $t = -1.04$ \\
+$b_1$ & first momentum lag & 0.33 & carried over (FR-BDF) & NLS $-0.177$ (0.085), $t = -5.93$: rejected \\
+$b_3$ & final-demand growth & 0.7762 & calibrated (full-sample estimate) & NLS 0.789 (0.238), $t = +0.05$ \\
+$\kappa_q$ & capital gap in the target & 0.75 & calibrated (stability range) & unrestricted 0.36 (0.46): not identified \\
+$\kappa_k$ & capital term in the target & 1 & imposed & unrestricted 1.7 (3.3): not rejected \\
+$\lambda_k$ & capital gap, direct & 0 & restriction (zero) & estimate $-0.035$, $t = -2.35$: wrong sign \\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\emph{User cost, equations~\eqref{eq:dd_investment_uc}--\eqref{eq:dd_investment_cg}}} \\
+$\rho_r$ & persistence & 0.891 & calibrated (earlier estimate) & current data 0.929 (0.029) \\
+$a_i$ & funding rate & 0.109 & imposed ($1-\rho_r$) & current data $-0.024$ (0.020), $t = -1.16$ \\
+$\rho_{cg}$ & capital-gain smoother & 0.975 & calibrated (ECB-MC) & not identified \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} The $t$-statistics test the estimate against the value in the model.
+NLS is the unconstrained non-linear least-squares fit of the equation, 1996Q2--2026Q2, $T = 121$; the set for $b_0$ is the 95 per cent
+likelihood set of the profile with a dummy for each quarter of 2020 and 2021. The unrestricted values of $\kappa_q$ and $\kappa_k$ are
+the estimated coefficients of those terms in the target. The user-cost entries marked ``current data'' are least-squares estimates of
+equation~\eqref{eq:dd_investment_uc} on its regressors' data, 1995Q1--2026Q2, and are not used in the model. The remaining
+coefficients are in Table~\ref{tab:rw_est_binv}.}
+\end{table}
+% Table rows: business_inv_block_report.txt:35-37 (b0, b1, b3 NLS), :23 (kacc); BV3_P2_bv2_binv.txt:65 (b0 set); DISCLOSURES.txt line 89 (kappa_q, kappa_k);
+% financial_block_report.txt:264-265 (user-cost data history), :192 (rho_cg); values model_facts (.mod:1518, 1521, 1513, 2444, 2442, 1515, 1599, 1603, 1591).
+
+\paragraph{Expectations.}
+The PAC expectation is built on the same decomposition of the target as the error correction.  This follows ECB-BASE, whose
+expectation is the present value of the future changes of the same target \citep{angelini2019ecbbase}.  The expectation of the trend,
+$\PV^{o}_t$, forecasts its growth.  It has a weight on the trend's own lagged growth and a constant.  The constant equals the balanced
+growth rate times one less the equation's own lags, that weight and $\phi^{gn}_{ib}$, so that the term supplies its share of trend growth on
+the balanced growth path.  Together with the growth-neutrality correction it supplies the whole of trend growth there.
+% PV^o constant: h_pac_binv_component1_constant = 0.0026671 = (1-0.33-0.11-0.0027044-0.0755885)*0.0055368 (.mod:1527, 1528; au_g_y .mod:1976).
+
+The expectation of the stationary component forecasts its future changes, not its levels, and its largest weights are on that
+component itself, the output gap, the user-cost gap and the cash-rate gap,
+\begin{equation}
+  \label{eq:dd_investment_pvh}
+  \PV^{b}_t \;=\; h_{0}
+  \;+\; h_{r}\bigl(\gap{r}^{k}_{t-1} - x^{r}_t\bigr)
+  \;+\; h_{b}\bigl(\gap{i}^{b}_{t-1} - x^{b}_t\bigr)
+  \;+\; h_{y}\bigl(\gap{y}^{\secnm,dem}_{t-1}/w^{QN}_{\secnm} - x^{g}_t\bigr)
+  \;+\; \textstyle\sum_{j} h_{j}\,z_{j,t-1},
+\end{equation}
+% .mod:2704 (pe_ibhat), switches au_ibr_on = 1 (.mod:2497) and au_inv_y_on = 1 (.mod:2445): h_y*(AU_YHAT_NM(-1)+(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF))
+% = h_y*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-X_AU_GNMREF); x^r = X_AU_RKBREF, x^b = X_AU_IBHREF.
+where the sum runs over the other variables $z$ of the belief VAR: the sectoral output, cash-rate, inflation, unemployment,
+exchange-rate, fiscal, foreign and commodity gaps.  Table~\ref{tab:rw_policy_binv} in Appendix~\ref{app:blocktables} gives every
+weight.  The output gap enters as it does in the stationary component: the level demand gap, divided by the sector's weight, less $x^{g}$,
+the baseline path of its difference from the demand-growth filter.  In the data and on the baseline the input is therefore the
+filter, and in deviations from the baseline it is the level demand gap.  The user-cost gap and the stationary component enter less their baseline values a quarter earlier, $x^{r}$ and
+$x^{b}$.  Both are zero in the data, so the estimated term and the historical residuals are unaffected.  Without this, the expectation
+would forecast a return of both variables to zero, which does not happen on the baseline.
+% tab:rw_policy_binv (gen_pac_policy_binv.tex): -0.0631, +0.0161, -0.0081, -0.0019 (model_facts h_pac_binv_component2_var_*; business_inv_block_report.txt:129-132).
+% NOTE: the generated table's description of the user-cost gap reads "(fraction)"; AU_RKB_GAP is in percentage points a quarter (.mod:2753).
+
+The error correction closes on the same target that the expectation forecasts, and the expectation of the stationary component
+forecasts changes, so the expectation and the error correction do not pull in the same direction on the same shock.  This target fits
+as well as one that includes the user-cost gap directly, and it keeps the forward-looking regimes stable, which an unsmoothed output
+gap in the target did not.  In the backward-looking and hybrid regimes the capital-gap term has no expectation of its own and acts
+only through the error correction.  The capital term is part of the trend, whose growth the first expectation term forecasts from its
+own lag.  The weights of $\PV^{b}_t$ are computed from the belief VAR's own equation for its non-mining gap, although the stationary
+component and its expectation use the level demand gap.  The responses in the backward-looking and hybrid regimes do not isolate the effect
+of this mismatch, and their differences from the model-consistent regime combine it with the effect of model-consistent expectations.
+% DISCLOSURES.txt line 37 (item 34); S06:665-678.
+
+\paragraph{The Forward-looking Regimes.}
+In the model-consistent regime the expectation is a forward recursion of order one on the whole target $\tgt{ib}_t$, capital-gap term
+included, at the speed $b_0$.  The equation then carries the growth-neutrality coefficient $1 - b_1 - b_2 - b_0/(1-\beta(1-b_0))$ on
+$\Delta o_{t-1}$, with $\beta = 0.98$ the discount factor.  On an early version of the model the difference between this recursion and
+the higher-order form that Dynare generates was $6.3\times10^{-5}$ a quarter along the simulated path.  It has not been measured on the
+current version.
+% consumption_joint_mce.mod:3465 (PE_MCE_AU_IB_NM = (1-au_ecm_pac_binv)*0.98*PE_MCE_AU_IB_NM(+1) + au_ecm_pac_binv*(AU_IB_NM_TARGET - AU_IB_NM_TARGET(-1)))
+% and :2513 (au_gn_mce_ib_nm = 1-(L1+L2)-ec/(1-0.98*(1-ec)); at ec 0.08: 1-0.44-0.8130 = -0.2530, derived not printed).
+% The native-form diff 6.3e-5 a quarter: S06:731 (disclosure 9, an earlier build).
+
+The announced rate rise of Section~\ref{sec:rw_pac_ib} holds the cash rate 100 basis points (annualised) above the policy rule in
+quarter 20.  The rise is announced in the first quarter and is fully credible, and the rule operates freely in every other quarter.
+Business investment is 1.4 per cent lower by quarter 16 under MCE and 0.8 per cent lower under HY, and 1.7 and 1.0 per cent lower in
+quarter 20, when the rise arrives.  The rule eases a little before then as activity weakens: the cash rate is 0.23 percentage points
+below its baseline at quarter 16 under MCE and 0.08 under HY.  The anticipation therefore runs through the ten-year yield, which is
+0.13 (MCE) and 0.18 (HY) percentage points higher in the first quarter.  Investment troughs after the rise, at $-2.0$ per cent in
+quarter 27 (MCE) and quarter 31 (HY).  Under HY the anticipation comes from the yield alone.  The investment expectation there is the
+belief VAR's, which propagates the user-cost gap once the yield has moved it but does not foresee the announced path.  Investment is
+barely changed in the first year under HY ($-0.07$ per cent at quarter 4, against $-0.36$ under MCE).
+% Current model (f6c35d675e6f, 2026-12-05): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/out_RW_announced_q20_{MCE,HY}/
+% (report.txt WALLS PASS; deviations.csv): business_investment_pct Q4 -0.3593/-0.0690, Q16 -1.3765/-0.7939, Q20 -1.6919/-1.0084,
+% trough -2.0169 @Q27 / -2.0418 @Q31; policy_rate_ann_pp Q16 -0.228/-0.083, Q20 +1.000; i10y_ann_pp Q1 +0.128/+0.176 (MCE/HY).
+% Spec: evidence/specs/RW_announced_q20_{MCE,HY}.json (AU_I_GAP delta +0.25 %/q via res_AU_I_GAP, window Q20-Q20).
+
+\paragraph{The Long-run Response of the Capital Stock.}
+After a permanent rise in home population, participation, hours or labour efficiency alone, total business investment rises about in
+proportion.  The non-mining capital stock does not: in the backward-looking regime it stands at about 0.91 of its proportional rise
+after 200 quarters and about 0.90 after 400.  When world demand rises with home supply it reaches its full proportional rise.  These
+are failures of the long-run tests of Section~\ref{sec:rw_prop_lr}.  We have not measured their source.  Our conjecture is that a rise
+in home supply alone leaves the real exchange rate permanently weaker, which makes imported capital goods dearer in the user cost, but
+the terms of the user cost have not been decomposed.  The capital-gap term and the capital term of the target add to the shortfall.  On
+an earlier version of the model, removing them, singly and together, moved the stock's rise after a population increase at 50 years
+between about 0.90 and 0.95 of the proportional rise.  The shortfall is larger in the forward-looking regimes.  At quarter 200 the stock
+stands at 0.83 of its proportional rise after each of the four one per cent increases under MCE, and at 0.88 to 0.89 under HY.  After a
+fall in the NAIRU it stands at 0.86 (MCE) and 0.94 (HY) of the required 1.04.
+% lr_neutrality_report.txt (2026-12-05, joint f6c35d675e6f) AU_KB_NM dev@T: MCE pop .8315, part .8270, hours .8267, eff .8246, ustar_A .8902 (/1.0383 = .857); HY .8878/.8845/.8846/.8805, ustar_A .9745 (/1.0383 = .939).
+% Q400 R0 on f6c35d675e6f: LAND_OBOEL1_q400_R0_report.txt lines 42/88 (AU_KB_NM +0.9138 at T/2, +0.9028 at T).
+% R0 on f6c35d675e6f: research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/LAND_OBOEL1_lr_R0_report.txt:42 (pop +0.9138),
+% :88 (part +0.9128), :134 (hours +0.9128), :226 (eff +0.9123), :180 (ustar_A 0.9636 against 1.0383, ratio 0.928) -- all FAIL;
+% world demand with home supply :272 (+1.0093), :318 (+1.0078) PASS; total AU_IB :43 +1.0430 (PASS HDEP, tol 0.05).
+% The old text's 0.90-0.93 in all three regimes and 0.97-0.99 with world demand were on joint 662c5b76bc38 (auspac/probes/lr_neutrality_report.txt:2);
+% "Deepen": DISCLOSURES.txt line 89 (item 83(d)), measured on an earlier build.
+% Source in the relative price of capital goods: DISCLOSURES item 83, the mechanism marked [inferred] there.
+
+\paragraph{Relation to the Earlier Version of the Model.}
+The non-mining equations keep the economics of an earlier version of the model (Appendix~\ref{app:reference}): a CES capital-demand
+target with the same elasticity, the persistence of the stationary component, the momentum lags taken from FR-BDF, and the capital
+gap with its derived user-cost coefficient.  The form has changed in four ways.  The target is now the sum of a trend and a stationary
+component that uses the level demand gap, with Dynare's PAC expectation in place of a growth-neutral PAC gain.  The capital gap enters the
+target as a stock term where it previously entered the short-run equation.  The demand term is FR-BDF's 2026 final-demand form in
+place of the change in the demand gap.  The user cost keeps the Jorgenson structure and the cash-rate and long-rate weights, but one
+funding-rate term with a long-run effect of one replaces the cost-of-capital chain and its leverage spreads, and the capital-gain
+smoother is 0.975 where it was 0.85.
+% Source: S06:753-770 (non-mining part).
+
+\paragraph{Dynamic Contributions.}
+Figure~\ref{fig:rw_contrib_ib} decomposes the annual growth of non-mining business investment into the contributions of the equation's
+terms, constructed as in Figure~\ref{fig:rw_contrib_pq}.  Annual growth is volatile, and much of the year-to-year movement falls to the
+own lags and the residual, including the fall of about 12 per cent in 2006 and the rise of about 22 per cent in 2007.  The error
+correction captures a slower cycle.  It adds to growth until 2004, subtracts between 2 and 5 percentage points a year from 2005 to
+2012, when investment was above its target, and adds again from 2013 to 2017.  In 2008 and 2009 investment held up better than the
+equation implied: the error correction subtracted about 5 and 4 percentage points and the residual added about 3 and 7.  In 2020 the
+final-demand term subtracted about 4 percentage points, by far its largest contribution in the sample, and the own lags subtracted as
+much again before reversing in 2021.  Since 2023 investment has grown faster than the systematic terms imply, and the residual has
+added between 5 and 11 percentage points a year.
+% Every number: figures/contrib_tables/ib.csv (2006 actual -11.56, residual -12.47; 2007 actual +22.16, residual +18.48; error correction 1998-2004 +0.94..+7.14,
+% 2005-12 -2.20..-5.34, 2013-17 +0.55..+3.37; 2008/2009 error correction -5.34/-3.84, residual +3.24/+6.59; 2020 final-demand term -3.84, own lags -4.15,
+% 2021 own lags +7.07; residual 2023-25 +5.30, +5.64, +11.18).
+% NOTE (editor): the figure's legend calls the final-demand term (au_binv_df) "Financial conditions" (make_contrib_figs.py:49); the note below says so.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_ib}
+\caption{Dynamic Contributions: Non-mining Business Investment}\label{fig:rw_contrib_ib}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each term's quarterly contribution to the change in the log of non-mining business investment, 1998--2025 (percentage points); the line is the actual change over the year to the December quarter. The terms are evaluated on the data, and the residual is the part of the change they do not explain. The group labelled ``Financial conditions'' is the final-demand term of equation~\eqref{eq:dd_investment_host}. Terms with a zero coefficient are not shown.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/ib.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+\FloatBarrier
+
+
+\subsection{Mining Investment}
+\label{app:detail_ibm}
+
+This section supplements Section~\ref{sec:rw_pac_m}.
+
+\paragraph{The Target.}
+The split of the commodity elasticity $\theta_{cf}(1-s_{rent}) = 0.9949$ into a response to quasi-rent, $\theta_{cf}$, and a rent
+share, $s_{rent}$, is an interpretation carried over from an earlier version of the model.  It holds if a gain in commodity prices
+divides between rent and quasi-rent in the average proportion: $s_{rent}$ is the share of mining gross operating surplus that is
+resource rent to the fixed factor, and $\theta_{cf}$ the response of the target to the remaining quasi-rent.  Only the product affects
+the model.  The Australian-dollar price is $p^{com,A}_t = p^{com}_t + (\gap{s}_t + \trend{s}_t)/100 + x^{us}_t$, where $\gap{s}_t$ and
+$\trend{s}_t$ are the real exchange rate gap and its equilibrium, both in per cent, and $x^{us}_t$ is an exogenous US-dollar
+cross-rate term.  A fall in $\gap{s}_t$ is an appreciation.  The unit elasticity on effective labour means that mining capital
+deepens with the labour input on the balanced growth path.
+% AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W (.mod:3677); AU_XUSD_W exogenous.
+The mining capital stock in the stock-adjustment term follows a perpetual inventory in growth form, at a depreciation rate of 0.0154
+a quarter around trend growth, and its growth feeds mining capacity with time-to-build lags (Section~\ref{sec:rw_supply_tech}).  That earlier version estimated a
+domestic interest-rate term in the target, found it insignificant and wrong-signed, and set it to zero.  The quasi-rent target and the zero interest-rate elasticity are carried over from that version; the Australian-dollar price, the stock-adjustment term and the slower adjustment speed are new.
+% Carried and new features: S06:764-768 (mining part).
+% 1.9898*0.5 = 0.9949, asserted bit-exact: mining_block_report.txt:50. Zero rate term: production sigma_ibm = 0 (mining_block_report.txt:71).
+
+\paragraph{The Expectation Term.}
+The expectation term of equation~\eqref{eq:dd_investment_m_host} is
+\begin{equation}
+  \label{eq:dd_investment_m_pv}
+  \begin{aligned}
+  \PV^{\secm}_t \;=\; {} & h_{0} \;+\; h_{o}\,\theta_{cf}(1-s_{rent})\Bigl(p^{com}_{t-1}
+      + \frac{\gap{s}_{t-1} + \trend{s}_{t-1}}{100} + \theta_{feer}\,feer_{t-1} + \theta_{pc}\,pc_{t-1}\Bigr) \\
+    & +\; h_{gap}\,\gap{p}^{com}_{t-1}
+    \;+\; h_{bar}\,\trend{p}^{com}_{t-1}
+    \;+\; h_{d}\,\Delta p^{com,c}_{t-1}
+    \;+\; h_{s}\,\gap{s}_{t-1},
+  \end{aligned}
+\end{equation}
+% .mod:2605 (pac_expectation_pac_mining), with the switched-off legs au_ga_on = au_pd_on = au_wd_on = 0 (.mod:2415, 2491, 2493) dropped and the
+% spread-integral leg -au_em_on*AU_SEI_L(-1)/100 dropped: au_em_on = 1 (.mod:2477) but AU_SEI_L (.mod:2798) has au_em_a = au_em_b = 0 (.mod:2478-2479),
+% so AU_SEI_L is identically zero from a zero start. theta_feer = au_theta_feer = 0.5895 (.mod:1613); theta_pc = au_pcib_theta = 0.1856 (.mod:2419).
+where $\gap{p}^{com}$, $\trend{p}^{com}$ and $\Delta p^{com,c}$ are the commodity-price gap, its trend and its growth impulse
+(Section~\ref{sec:rw_other_trade}).  Table~\ref{tab:rw_policy_mining} in Appendix~\ref{app:blocktables} gives the weights.  The
+expectation forecasts future changes in the level of the target, and in that form the weight on the lagged target is exactly minus
+the speed ($h_o = -0.03$).  The expectation thus cancels the error correction's pull on the commodity part of the target
+and replaces it with a forecast of that part's future changes.  Only the commodity part enters the first bracket.  When the whole
+trending target entered it, the equation had no balanced growth path, so the trend in effective labour reaches the equation through
+the growth-neutrality correction.  The constant $h_0$ is the constant computed from the belief VAR plus the term's share of trend
+growth: the balanced growth rate times one less the own lag and $\phi^{gn}_{\secm}$.
+% h_o = h_pac_mining_var_AU_IB_M_O_lag_1 = -0.0300 (.mod:1508); h_0 = h_pac_mining_constant = -0.0049816 (.mod:1506) =
+% -0.0079393 (computed, mining_block_report.txt:76) + (1-0.19690-0.26892)*0.0055368.
+
+The first bracket contains the equilibrium real exchange rate net of the parts that the belief VAR does not forecast.  The equilibrium
+rate (Section~\ref{sec:rw_other_trade}) is the sum of three parts, each scaled by 100.  The first is an immediate commodity part,
+$-\theta_{rer,com}(\trend{p}^{com} - \bar p^{com}_{norm})$ with $\theta_{rer,com} = 0.214$, centred on the sample mean of the commodity
+trend.  The second is a slower commodity part, $-\theta_{pc}\,pc$, where $pc$ is a smoothed level of the cumulated displacement of the
+commodity trend and $\theta_{pc} = 0.1856$.  The third is the trade term, $-\theta_{feer}\,feer$, where $feer$ moves with world demand
+net of home supply and $\theta_{feer} = 0.5895$.  Adding back the last two leaves the immediate commodity part alone in the
+bracket.\footnote{The model's equation also adds back three further terms of the equilibrium rate (public absorption, private demand
+and a world-demand correction of the trade term) and subtracts a spread integral.  The first three are switched off and the integral
+receives no input, so all four are zero.}  A permanent move in the trade term or in the slower commodity part therefore reaches mining
+investment through the error correction in every regime, as effective labour and the cross rate do.  If the bracket contained the whole
+equilibrium rate, the expectation would cancel that pull in the backward-looking and hybrid regimes, and those moves would reach mining
+investment only through the stock-adjustment term and the short-run commodity-price term.
+% AU_S_BAR (.mod:2777) = 100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-100*au_pcib_theta*AU_PCIB_L+au_em_on*AU_SEI_L (+ switched-off legs);
+% theta_rer_com = au_theta_rer_com = 0.214 (.mod:1615); au_pcom_norm = -1.2430 (.mod:1588); AU_PCIB_L (.mod:2804), AU_PCDV_L (.mod:2807), AU_FEER_L (.mod:2858).
+
+In the model-consistent regime the expectation is replaced by a forward recursion of order one on the whole target $o^{\secm}_t$ at
+the speed $b^{\secm}_0$, and the equation carries the growth-neutrality coefficient
+$1 - b^{\secm}_1 - b^{\secm}_0/(1-\beta(1-b^{\secm}_0))$ on $\Delta\ell_{t-1}$.  The hybrid regime keeps the belief-VAR
+expectation.
+% consumption_joint_mce.mod:3462 (PE_MCE_AU_IB_M on AU_IB_M_O) and :2512 (au_gn_mce_ib_m; at 0.03: 1-0.19690-0.60729 = 0.1958, derived not printed).
+
+\paragraph{The Adjustment Speed.}
+Two diagnostics on the speed point in different directions.  The unconstrained fit, with every coefficient free, drives the speed to
+zero (standard error 0.002) and rejects 0.03 by a Wald test ($t = -17.3$).  The likelihood profile recomputes the expectation at every
+point of a grid of speeds and re-fits the short-run coefficients, keeping the commodity-price and stock-adjustment terms.  Its optimum
+is 0.02 and its 95 per cent set runs from the lowest speed on the grid, 0.002, to 0.05.  It does not reject 0.03, and it does not
+exclude a speed near zero.  The Wald statistic is computed at an estimate on the boundary of the admissible range, where its standard
+error is unreliable, so the profile is the better test of 0.03.  Neither diagnostic shows that the data favour 0.03 over slower speeds.
+We hold the speed at 0.03 because at a speed as slow as the unconstrained estimate the long-run responses are still moving after fifty
+years.  The earlier version of the model used a speed of 0.1269.  With the speed held at 0.03, the momentum lag, the commodity-price
+coefficient and the stock-adjustment coefficient are estimated by non-linear least squares from the June quarter 1996 to the June
+quarter 2026, with $t$-statistics of 0.90, 1.49 and 0.76.  We use these estimates although none of the three is significant, because the alternative, the values of the earlier version of the model, has no stock-adjustment term and fits the Australian data worse.  The commodity elasticity of the target is carried over from that version.
+% "fit worse": S06:543-545 (record comparison of fits, register 1.-1202); not re-run here.
+% NLS: mining_block_report.txt:29 (native 0.000000, s.e. 0.001737, t vs 0.03 -17.27).
+% Profile: adjudication/BV3_ADJUDICATION.md:44 (DUMMIES opt 0.020, set 0.002-0.050 at the grid edge, LR(0.002) 1.40, LR(0.03) 0.22, t-equiv -0.47;
+% FULL the same), evidence/BV3_P2_bv2_mining.txt:59-63. Earlier version's speed 0.1269: mining_block_report.txt:9.
+
+\paragraph{Mining Investment on the Baseline.}
+The target and the mining capital stock do not settle at the distance that the stock-adjustment term assumes.  The constant $c_k$ is
+the sample mean of the target less the log capital stock.  The sample covers the mining boom, so the mean lies above the ratio of
+investment to capital on the balanced growth path, and in the backward-looking regime mining investment stands well below its target
+on the baseline: 14.2 per cent below at quarter 200 and 14.0 per cent below after 100 years.  The constant sets mining's share of
+investment on the balanced growth path, and replacing it with the ratio implied by the capital accumulation equation changed several
+responses, so we keep it.  The linearised accumulation equation determines the growth of capital but not a unique balanced-path ratio
+of capital to investment.  Part of the gap is therefore set by the starting conditions and can differ across data vintages.  Scenario
+results are deviations from the baseline, which removes the gap itself but not the dependence of the responses on the baseline: the
+baseline mining share weights mining's part of the percentage response of total business investment.
+% rw_todo_probe_report.txt (A): 100*(AU_IB_M_O - log AU_IB_M) Q100 +11.79, Q200 +14.17, Q400 +14.04 (joint f6c35d675e6f). The launch share of the gap ('about one point') is not re-measured and is not quoted.
+% c_k = au_km_tgap_c = -3.6721 (.mod:1485), the sample mean of AU_IB_M_O - AU_KM_L (mining_block_report.txt:16).
+% Mechanism and 14 per cent: DISCLOSURES.txt line 111 (item 105(a),(c)), joint 216f8258abee; "one of its fourteen points": S06:694. Not re-measured.
+
+\paragraph{Historical Replications.}
+The historical replications of Appendix~\ref{app:oos} (Table~\ref{tab:oos_episodes}) were run on an earlier specification of the
+mining equation, without the stock adjustment, the Australian-dollar commodity price or the calibrated speed.  With the actual paths
+of its drivers imposed, that specification reproduces the decline of mining investment after 2012 with less than half the error of a
+no-change benchmark (a root-mean-square error of 22.5 against 54.1).  It under-predicts the surge of 2003--13 even with commodity
+prices imposed, and without them it has mining investment falling.  These are in-sample replications.  They do not show how the
+present equation would perform in the same episodes, and they do not locate the shortfall, which could lie in the commodity elasticity
+of the target, in the speed, or in a channel that the equation omits.
+% appendix/G_oos.tex:139-180 (tab:oos_episodes: unwind RMSE 22.5 against 54.1 for no change; boom bias -62, unconditional falls).
+
+\paragraph{Dynamic Contributions.}
+Figure~\ref{fig:rw_contrib_ibm} shows the mining investment boom and its unwinding through the equation.  Mining investment rose in all
+but two of the years from 2001 to 2012.  The stock-adjustment term added to growth in every one of those years, by between 1 and
+9 percentage points, as the target ran ahead of the installed capital stock.  The short-run commodity-price term supplies the swings
+around the global financial crisis: about $+15$ percentage points in 2008, $-17$ in 2009 and $+8$ in 2010.  The equation does not
+explain the peak of the boom, and the residual is about 32 percentage points in 2011 and 38 in 2012.  It accounts for more of the
+unwinding.  As capital caught up with the target, the stock-adjustment term turned negative in 2013 and subtracted about 17 percentage
+points in 2016, and the error correction subtracted a further 6 to 12 percentage points a year from 2012 to 2016.  Mining investment
+fell in every year from 2013 to 2018.  It rose again in 2020 and 2021, when commodity prices added about 8 percentage points.
+% Every number: figures/contrib_tables/ibm.csv (actual 2001-12 positive except 2004 -3.54 and 2009 -21.59; capital-stock gap 2001-12 +1.12..+9.19;
+% commodity prices 2008 +15.13, 2009 -16.54, 2010 +7.71, 2021 +7.79; residual 2011 +31.51, 2012 +37.79; capital-stock gap 2013 -4.75, 2016 -16.71;
+% error correction 2012-16 -9.54, -11.73, -10.33, -9.11, -6.24; actual 2013-18 all negative; 2020 +2.49, 2021 +11.62).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_ibm}
+\caption{Dynamic Contributions: Mining Investment}\label{fig:rw_contrib_ibm}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each term's quarterly contribution to the change in the log of mining investment, 1998--2025 (percentage points); the line is the actual change over the year to the December quarter. The terms are evaluated on the data, and the residual is the part of the change they do not explain. ``Capital-stock gap'' is the stock-adjustment term of equation~\eqref{eq:dd_investment_m_host}.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/ibm.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+\FloatBarrier
+
+
+\subsection{Dwelling Investment}
+\label{app:detail_ih}
+
+This section supplements Section~\ref{sec:rw_pac_ih}.
+
+\paragraph{The Target.}
+In equation~\eqref{eq:dd_households_ih_target}, $\kappa^{h}_0$ is a normalising constant, the dwelling stock accumulates as
+$K^{H}_t = I^{H}_t + (1-\delta_h)K^{H}_{t-1}$ with $\delta_h = 0.00718$ a quarter, and $x^{kh}_t$ is the reference path that puts the
+stock term in gap form.  The stock term measures the dwelling stock against the effective-labour trend.  In
+equation~\eqref{eq:dd_households_ih_hat}, $\rho_{h} + a_{h,y} = 0.699 + 0.301 = 1$, and the cash-rate gap and expected inflation are
+both in per cent a quarter.  The response of dwelling investment itself to the real rate is smaller than the 1.3 per cent of the
+target, because the stock term raises the target as the stock falls.
+The trend and the stationary component of equation~\eqref{eq:dd_households_ih_target} are the two components that the PAC expectation
+forecasts, as in ECB-BASE, so the error correction closes on the same object.  On Australian data this target fits as well as one that
+adds the user cost, the dwellings-per-capita gap, the real house-price gap and the relative price of new dwellings as separate terms.
+None of the four is included: dwellings per capita is significant with the wrong sign and the other three are insignificant.  The user
+cost enters through the stationary component.  The unit elasticity of the stationary component applies to a weighted index of sector gaps whose largest part is the demand-growth filter, which forgets a shortfall in output once demand grows at trend again, so it does not imply a sustained response to a lasting shortfall.
+% DISCLOSURES.txt line 37 (item 34).
+
+Without the stock term the target would be a flow target.  After a period of low building, only depreciation and trend growth would
+close the shortfall of the stock.  The shortfall relative to trend, which the stock term measures, would decay with a half-life of
+about 14 years, and the shortfall in levels with one of about 24 years.  In the backward-looking and hybrid regimes the stock term
+enters the error correction only, and the expectation forecasts the trend and the stationary component.  In the model-consistent
+regime the recursion runs on the whole target, stock term included.
+% Half-lives: ln2/(delta_h + g_y/100) = 0.6931/(0.00718+0.0055368) = 54.5 q = 13.6 years; ln2/delta_h = 96.5 q = 24.1 years (au_delta_h .mod:2049, au_g_y .mod:1976).
+% Point value about 1.5, t -0.83: DISCLOSURES.txt line 86 (item 80(b)).
+
+The real-rate pair of equation~\eqref{eq:dd_households_ih_hat} is calibrated as
+$a_{h,i} = (4/100)\times(-1.2968)\times(1-\rho_h)$.  The factor 4 annualises the quarterly rate gap, the division by 100 converts per
+cent to the fraction in which the target is measured, and $1-\rho_h$ turns the long-run effect into the coefficient of the partial
+adjustment.  The value $-1.30$ is the target's semi-elasticity with the sector gaps and the dwelling stock held fixed.  It is not the
+long-run response of investment, which also depends on how the other drivers adjust.  Both dwelling calibrations, this pair and the
+stock-term coefficient, use Australian point estimates.  The stock term is new to the model, and the user cost takes the form that
+FR-BDF, ECB-BASE and ECB-MC use in the target, whose Australian estimate in ECB-BASE's form is close to ECB-BASE's own.
+% (4/100)*(-1.2968)*(1-0.699) = -0.015613 = au_ih_hat_i (.mod:1628); dwelling_block_report.txt:24. -1.30, NW t -1.37: DISCLOSURES.txt line 86 (item 80(a)).
+
+Expected inflation $\pi^{e}$ deflates the real-rate pair.  In the backward-looking and hybrid regimes it is the belief VAR's inflation
+variable plus a reference term, in gap form.  In the model-consistent regime it is the expectation, formed in the previous quarter, of
+the current quarter's inflation, so that a surprise in inflation is not treated as expected.
+% pi^e_{t-1} = AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L (au_dwei_on = 1, .mod:2409).
+% The MCE inflation read: consumption_joint_mce.mod:2779/2783/2787 read AU_PIE_DW(-1), with AU_PIE_DW = AU_PI_GAP(+1) (:3477), i.e. the quarter-earlier expectation of
+% the current inflation gap (au_dwei_on = 1).
+
+\paragraph{House Prices.}
+In equation~\eqref{eq:dd_households_ph}, $\gap{y}_t$ is the output gap and the dwellings-per-capita gap $hd_t$ is positive when
+population has grown faster than the dwelling stock.  The equilibrium capitalises a smoothed real rate, the housing user cost
+$uc^{tr}_t$.  House-price inflation has momentum ($\rho_{ph} = 0.505$), falls with the real cash rate ($\alpha_{ph,r} = -0.47$), rises
+with a shortage of dwellings per head ($\alpha_{ph,hd} = 0.525$) and closes the gap to its equilibrium at the rate
+$\lambda_{ph} = 0.113$ a quarter, with $\theta_{uc} = 4$, $\rho_{uc} = 0.95$ and $\theta_{stamp} = 2$.
+% rho_ph = au_rho_ph = 0.50496 (.mod:1639); alpha_ph_r = au_alpha_ph_r = -0.47 (.mod:1621); alpha_ph_hd = au_alpha_ph_hd = 0.52455 (.mod:1620);
+% lambda_ph = au_lambda_ph = 0.11293 (.mod:1636); theta_uc = 4 (.mod:1643); rho_uc = au_rho_uc_tr = 0.95 (.mod:1641); theta_stamp = 2 (.mod:1642).
+The house-price series is the ABS residential property price index from 2003Q3.  It is extended past 2021 with the growth of the ABS
+mean dwelling price and back-cast before 2003 with the BIS residential property price index for Australia.  The gap $ph_t$ is the
+level deflated by the consumer price index, less a linear trend over the sample.
+% History of the index: S05:544-546 (not re-verified here; dwelling_block_report.txt:227-233 for the de-trended real gap).
+
+The equilibrium $ph^{eq}$ of equation~\eqref{eq:dd_households_ph} is the target of the error correction and not the level at which the
+gap settles.  With the change in the gap at zero, the equation gives
+$ph = ph^{eq} + (\alpha_{ph,r}/\lambda_{ph})(\gap{\imath} - \pi^{e})/100 + (\alpha_{ph,hd}/\lambda_{ph})\,hd$.  A sustained rise in the
+real cash-rate gap therefore lowers the settled price gap by about twice what the capitalisation alone implies, and a persistent
+shortage of dwellings per capita holds the gap above the equilibrium.
+% "About twice": alpha_r/lambda = -0.47/0.11293 = -4.16 against the capitalisation -theta_uc = -4.
+
+The form of the equation is carried over from an earlier version of the model.  Its persistence and speed are estimated on Australian
+data from 1995, without 2020--21 ($T = 118$).  The regression includes a constant, a linear trend and a trend that stops in 2003Q3,
+none of which is in the simulated equation.  The trend that stops in 2003Q3 controls for the splice of the two price indices, and the
+estimated speed is conditional on that treatment.  The earlier version's speed of 0.184 is rejected ($t = -2.78$).  The real-rate
+coefficient is not identified in the same regression (an unrestricted estimate of $-0.39$, $t = -1.51$).  We calibrate it at $-0.47$,
+between that estimate and the earlier version's $-0.83$ and near the estimate on data to 2019.  It is the largest value that passes
+the acceptance test we apply to the dwelling equations.  The housing-shortage coefficient is calibrated so that, at the estimated speed, it
+keeps the earlier version's long-run effect, which the regression does not reject.  The equation's own roots are a complex pair of
+modulus 0.71.  The capitalisation and stamp-duty coefficients of the equilibrium are carried over.  The earlier equilibrium had three
+further terms whose coefficients were zero, so house prices do not depend on the fiscal accounts.  The real rates in the equation and
+in the housing user cost are deflated by expected inflation, measured as in the stationary component of the dwelling target.  The house-price equation has a large residual by construction, because it closes gaps within years while the de-trended price series swings over decades.
+% dwelling_block_report.txt:206-212 (T 118; persistence 0.5050, t 6.79; speed 0.1129, t 4.41, earlier 0.1840, t -2.78; real rate free -0.3855, t -1.51,
+% earlier -0.8253; housing demand free 0.6335 (t 1.83), shipped the earlier long-run loading; roots modulus 0.7106); :213-219 (three zero terms).
+
+The fiscal block's net-worth gap also uses house prices, but the consumption target uses that gap only along the baseline.  The
+debt-to-income and debt-service gaps, which housing turnover moves, reach consumption only through a debt-service term whose
+coefficient is zero.  In simulation these series are therefore reported but do not feed back.
+% AU_HH_HA reads AU_DLN_PH (.mod:3436).
+
+\paragraph{Other Equations of the Dwelling Block.}
+The stamp-duty gap is an autoregressive policy variable with a persistence of 0.95.  The dwellings-per-capita gap $hd_t$ is built from
+population growth less the growth of the dwelling stock, each measured against its trend rate, with a persistence of
+$\rho_{hd} = 0.714$.  It enters the house-price equation and is a variable of the belief VAR used for the dwelling expectation.  The
+mortgage rate adjusts towards the cash rate plus a spread, with a persistence of 0.7917.  It drives the debt-service gap and the
+effective interest rate on household debt in the household accounts.  The block also contains the dwelling value-added deflator.  Its
+inflation follows that of the market value-added price plus a persistent deviation of its own, with an estimated persistence of 0.591
+(Section~\ref{sec:rw_other_prices}).  The rent component of consumer prices, the consumption deflator and nominal dwelling value added
+depend on it.
+% Stamp duty: au_rho_tau_stamp = 0.95 (.mod:1640; AU_TAU_STAMP_GAP .mod:2896).
+% AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L)-au_g_pop/100-(diff(log(AU_KH))-AU_G_QNM/100)+res (.mod:3497); rho_hd = 0.714 (.mod:2109).
+% AU_I_LH = au_rho_lh*AU_I_LH(-1)+(1-au_rho_lh)*(AU_I_AU*au_omega_lh+au_spread_lh) (.mod:2816); au_rho_lh = 0.7917.
+% AU_PI_Q_DW (.mod:2911): au_rho_pdw = 0.59058 (.mod:1638), estimated (dwelling_block_report.txt:241). Readers of the deflator: S05:591, not re-verified here.
+% AU_HD_GAP in the dwelling expectation: pe_ih_o / pe_ih_hat (.mod:2878, 2881) carry it, at loadings 0 (dwelling_block_report.txt:99, 119).
+
+\paragraph{Estimation.}
+The speed and the momentum lag are estimated by a likelihood profile.  At every pair of values on a grid the coefficients of the
+expectation are recomputed and the equation is re-fitted, excluding 2020--21.  The regression includes a linear trend in the gap
+between the target and dwelling investment, as FR-BDF's 2026 estimation does.  The trend is not part of the model's equation, and the
+baseline projection re-bases the target at its starting point.  Re-basing removes the level that the trend has reached but not its
+slope.  The 95 per cent likelihood set for the speed is 0.08 to 0.21 and for the lag 0.05 to 0.30.  The speed preferred by a fit
+without the trend, 0.07, is rejected in the fit with the trend (a likelihood ratio of 4.2), and so is the earlier version's 0.5397 (a
+likelihood ratio of 236).  A least-squares fit of the equation without the trend gives 0.065 (standard error 0.041), which differs
+from 0.15 at the 5 per cent level.  At the estimated speed and lag the equation's own roots are real, 0.80 and 0.25.
+% Set 0.08-0.21 and LR 4.2 at 0.07 (no-trend optimum 0.070): evidence/BV3_P2_bv2_dwelling.txt:61-62 (full), :68-69 (dummies); superseded no-trend 0.05 / LR 8.1 in the block report.
+% dwelling_block_report.txt:13-14 (speed 0.15, set 0.09-0.22, no-trend 0.05 rejected LR 8.1, earlier 0.5397 rejected LR 236; lag 0.20, set 0.05-0.30);
+% :45 (native 0.064726, s.e. 0.040884, t vs 0.15 -2.09). Re-profile on the BV2 base (2026-12-04): opt 0.140, set 0.080-0.210, LR(0.15) 0.01,
+% target-gap trend t -4.00 (adjudication/BV3_ADJUDICATION.md:43; evidence/BV3_P2_bv2_dwelling.txt:66-67): 0.15 stays inside.
+% Roots of z^2-(1+beta1-beta0)z+beta1 = z^2-1.05z+0.20: 0.80 and 0.25.
+
+The accelerator $b^{h}_{3}$ on the change in the output gap is carried over at 0.218.  Estimated freely it is 2.24, but dwelling
+investment is part of GDP, and the bias predicted from that mechanical link is about 1.5.  On a measure of output that excludes
+dwellings, an instrumental-variables estimate excluding 2020--21 is wrong-signed ($-4.45$, $t = -3.2$), and the full-sample estimate
+is insignificant ($-0.82$).  None of these regressions identifies the structural effect.
+Table~\ref{tab:dd_households_ih_prov} collects the tests for dwelling investment and house prices.
+% dwelling_block_report.txt:16-18 (OLS 2.24, predicted bias +1.52; dwelling-free 2SLS -4.45, t -3.23 ex-2020/21; -0.82, t -1.44 full; ECB-BASE 0.227).
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Dwelling Investment and House Prices: Tests of the Carried Coefficients}
+\label{tab:dd_households_ih_prov}
+\begin{tabular}{@{}l p{2.9cm} r p{2.8cm} p{4.6cm}@{}}
+\toprule
+ & Coefficient & Value & Status & Evidence: estimate (s.e.); test \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Dwelling investment, equations~\eqref{eq:dd_households_ih_target}--\eqref{eq:dd_households_ih_hat}}} \\
+$\beta^{h}_{0}$ & adjustment speed & 0.15 & estimated (profile, target trend) & 95\% set 0.08--0.21; NLS 0.065 (0.041), $t = -2.09$ \\
+$\beta^{h}_{1}$ & momentum lag & 0.20 & estimated jointly & 95\% set 0.05--0.30; NLS 0.221 (0.070), $t = +0.30$ \\
+$b^{h}_{3}$ & accelerator & 0.2179 & carried over (earlier version) & OLS 2.24, mostly simultaneity; dwelling-free IV $-4.45$, $t = -3.2$ \\
+$\kappa_{kh}$ & stock term & 1.5 & calibrated (point estimate) & $t = -0.83$: not identified \\
+$a_{h,i} = -a_{h,\pi}$ & real cash rate & $-0.0156$ & calibrated & user-cost coefficient $-1.30$, Newey--West $t = -1.37$ \\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\emph{House prices, equation~\eqref{eq:dd_households_ph}}} \\
+$\rho_{ph}$ & persistence & 0.505 & estimated & $t = 6.79$ \\
+$\lambda_{ph}$ & speed & 0.113 & estimated & $t = 4.41$; earlier version's 0.184 rejected ($t = -2.78$) \\
+$\alpha_{ph,r}$ & real cash rate & $-0.47$ & calibrated & unrestricted $-0.39$, $t = -1.51$: not identified \\
+$\alpha_{ph,hd}$ & dwellings per capita & 0.525 & calibrated (earlier long-run effect) & unrestricted 0.63, $t = 1.83$ \\
+$\theta_{uc},\ \theta_{stamp},\ \rho_{uc}$ & equilibrium & 4, 2, 0.95 & carried over & --- \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} The $t$-statistics of the dwelling-investment rows test the estimate
+against the value in the model; NLS is the unconstrained non-linear least-squares fit of the equation without the target trend,
+1996Q2--2026Q2, $T = 121$; the sets are the 95 per cent likelihood sets of the profile with a linear target trend in the regression,
+excluding 2020--21. The house-price rows are least-squares estimates of the equation as it is simulated, from 1995 without 2020--21,
+$T = 118$, with a constant, a linear trend and a trend that stops in 2003Q3 in the regression only. The remaining coefficients are in
+Table~\ref{tab:rw_est_ih}.}
+\end{table}
+% Rows: dwelling_block_report.txt:13-14, 45-46 (beta0, beta1), :16-18 (b3), :206-211 (house prices), :193-196 (carried chain values);
+% DISCLOSURES.txt line 86 (item 80: kappa_k t -0.83; user cost -1.2968, NW t -1.37); values model_facts (.mod:1625, 1633, 1635, 2434, 1628, 1639, 1636, 1621, 1620, 1643, 1642, 1641).
+
+\paragraph{Expectations.}
+The population term of equation~\eqref{eq:dd_households_ih_host} measures population growth against its trend rate of
+$g_{pop} = 0.35$ per cent a quarter.  In the model-consistent regime expected inflation $\pi^{e}_t$ is the model's own forecast, and in
+the backward-looking and hybrid regimes it comes from the belief VAR.
+The expectation of the trend, $\PV^{o,h}_t$, has a weight on the trend's own lagged growth and a constant.  The constant is derived as
+in the business-investment equation, so that the term supplies its share of trend growth on the balanced growth path.  The
+expectation of the stationary component, $\PV^{h}_t$, enters at the unit weight $w_h$ and forecasts that component's future changes.
+Its largest weights are on the lagged stationary component and the belief VAR's non-mining gap (Table~\ref{tab:rw_policy_ih} in
+Appendix~\ref{app:blocktables}), and it uses the same measure of expected inflation as the stationary component.  In the
+model-consistent regime the expectation is replaced by the recursion~\eqref{eq:dd_households_mce} on the whole target $\tgt{ih}_t$ at
+the dwelling speed, with the growth-neutrality coefficient $1 - \beta^{h}_{1} - \beta^{h}_{0}/(1-\beta(1-\beta^{h}_{0}))$ on
+$\Delta o^{h}_{t-1}$.
+% PV^{o,h} constant 0.0040754 = (1-0.2-0.0070684-0.0568801)*0.0055368 (h_pac_ih_component1_constant .mod:1649; own-growth loading .mod:1650).
+% tab:rw_policy_ih: -0.1044 on the stationary component, 0.0303 on the non-mining gap (model_facts h_pac_ih_component2_var_AU_IH_HAT_lag_1 .mod:1673,
+% _AU_YHAT_NM_lag_1 .mod:1685). pe_ih_hat inflation read: (AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)*au_dwei_on (.mod:2881).
+% MCE: consumption_joint_mce.mod:3468 (PE_MCE_AU_IH on AU_IH_TARGET, which includes the stock term) and :2514 (au_gn_mce_ih; at 0.15 and 0.20: -0.0982, derived not printed).
+
+\paragraph{Dynamic Contributions.}
+Figure~\ref{fig:rw_contrib_ih} shows that the error correction and the residual dominate the decomposition and largely offset each
+other.  In most years to 2008 dwelling investment was above its target, and the error correction subtracted between 5 and
+14 percentage points a year.  Since 2019 the pattern has reversed.  The error correction has added between 4 and 14 percentage points a
+year and the residual has subtracted between 9 and 14: the target calls for more building than has occurred.  This is the trend in the
+gap between the target and investment that the estimation controls for, and in the simulated equation it falls to the residual.  The
+capital-gains term is the largest of the short-run terms.  It added about 6 percentage points in each of 2002 and 2003 and about 7 in
+2021, and it subtracted 4 to 5 in several years, among them 2008, 2011 and 2019.  Population growth contributed at most about
+1.5 percentage points, in 2023.  The fall of 26 per cent in 2000 and the rebound of 22 per cent in 2001, either side of the introduction of the goods and
+services tax, are left largely to the residual.
+% Every number: figures/contrib_tables/ih.csv (error correction 1998-2008 -4.66..-13.55 except 2001 +6.88; 2019-25 +4.24..+13.88; residual 2019-25 -8.56..-13.87;
+% other short-run terms (the house-price term, au_ih_ceg) 2002 +5.76, 2003 +6.05, 2021 +7.16, 2008 -4.08, 2011 -5.33, 2018 -4.06, 2019 -4.95, 2022 -4.89;
+% population max +1.49 in 2023; actual 2000 -25.90 (residual -13.49), 2001 +22.25 (residual +10.71)).
+% The goods and services tax (2000) is background, not from the model's files.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_ih}
+\caption{Dynamic Contributions: Dwelling Investment}\label{fig:rw_contrib_ih}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each term's quarterly contribution to the change in the log of dwelling investment, 1998--2025 (percentage points); the line is the actual change over the year to the December quarter. The terms are evaluated on the data, and the residual is the part of the change they do not explain. ``Activity'' is the accelerator, and ``Other short-run terms'' is the capital-gains term of equation~\eqref{eq:dd_households_ih_host}.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/ih.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+\FloatBarrier

@@ -1,4 +1,4 @@
-# provenance table | model f6c35d675e6f | generated from auspac_model_object.json (2026-12-04T23:24:26), the joint .mod inline comments, block reports, auspac/aux/provenance_pin.txt (read), auspac/ported/model_object.json, archive/au_pac.mod comments (read-only) | data_dependent = value CHANGED SINCE the L166A object (Oct 2026): a vintage flag that also moves on rulings, never a class
+# provenance table | model 3bc8ce800997 | generated from auspac_model_object.json (2026-12-08T15:16:29), the joint .mod inline comments, block reports, auspac/aux/provenance_pin.txt (read), auspac/ported/model_object.json, archive/au_pac.mod comments (read-only) | data_dependent = value CHANGED SINCE the L166A object (Oct 2026): a vintage flag that also moves on rulings, never a class
 name	value	class	rule	data_dependent	ref_name	ref_value	ref_provenance	block_report_tags
 au_ibr_on	1.0	TYPED/SWITCH	exact 0/+-1	new				joint: ROW IBR: pe_ibhat reads the user-cost gap and the companion less their no-shock-path references (0: the raw le
 au_gsc_on	1.0	TYPED/SWITCH	exact 0/+-1	new				joint: ROW XN (A3): the exogenous demand levels scale with efficiency and labour supply (0: they stay on the baseline
@@ -114,7 +114,7 @@ au_alpha_fw_y	0.1	PORTED	reference value match (alpha_fw_y)	no	alpha_fw_y	0.1	RE
 au_alpha_h_y	0.09126630135298068	CALIBRATED	B: block report CALIBRATED (supply_block_report.txt:94)	yes	alpha_h_y	0.5		supply_block_report.txt:94: <- CALIBRATED (R353, §1.-1046: the data's own OLS point estimate on the dd history ex-2020Q1-2021Q4, t 1.93 < 
 au_alpha_i_us	1.5	CALIBRATED	B: block report IMPOSED (financial_block_report.txt:87)	yes	alpha_i_us	0.5		financial_block_report.txt:87: <- IMPOSED 1.5 (ROW MC2: the Taylor principle, 1 + the ported 0.50; row USR's regression gives -0.0853, NW t -
 au_alpha_lev_y	0.4971	PORTED	reference value match (alpha_lev_y)	no	alpha_lev_y	0.4971	REF-UNSTATED	financial_block_report.txt:347: <- production alpha_lev_y
-au_alpha_lfp_u	-0.15	PORTED	reference value match (alpha_lfp_u)	no	alpha_lfp_u	-0.15	REF-UNSTATED	
+au_alpha_lfp_u	-0.075	CALIBRATED	N: documented calibrated leg (CALIB_NAMES)	yes	alpha_lfp_u	-0.15		
 au_alpha_pg	0.83116053125	CALIBRATED	B: block report CALIBRATED (prices_block_report.txt:10)	yes	alpha_pg	0.54		prices_block_report.txt:10: <- CALIBRATED (ROW DF, R427: the non-market VA wage share, ABS 5204 O+P+Q, mean FY1994..FY2025, sd 0.0106; FR- | prices_block_report.txt:689: <- production alpha_pg
 au_alpha_ph_hd	0.5245542774770174	CALIBRATED	N: documented calibrated leg (CALIB_NAMES)	yes	alpha_ph_hd	0.8547		
 au_alpha_ph_r	-0.47	CALIBRATED	N: documented calibrated leg (CALIB_NAMES)	yes	alpha_ph_r	-0.8253		
@@ -191,7 +191,7 @@ au_dep2y_ss	3.1939	PORTED	reference value match (dep2y_ss)	no	dep2y_ss	3.1939	RE
 au_dis_tax	-0.3967851099830795	LAUNCH/NORMALISATION	B: block report DERIVED (fiscal_block_report.txt:216)	new				fiscal_block_report.txt:216: <- DERIVED, ROW TX1: sf_k (-0.70, consumption.m) - labour share of w_sav x au_alpha_wth_payg; the payable leg 
 au_dwl_scale	1.0	TYPED/SWITCH	exact 0/+-1	no				dwelling_block_report.txt:59: (unit LR elasticity; production imposes a_ih_y == 1-rho_ih_aux)
 au_dwl_tar_const	-5.267346620360728	LAUNCH/NORMALISATION	name family	yes				
-au_ecm_pac_binv	0.08	ESTIMATED-AU	N: documented estimate (EST_NAMES; the source is cited at the set)	yes				business_inv_block_report.txt:24: (ROW SP.K6b, R250: top of the AU PAC-consistent interval 0.002..0.070 with L1 0.33; FR-BDF's 0.096 rejected, L
+au_ecm_pac_binv	0.08	ESTIMATED-AU	N: documented estimate (EST_NAMES; the source is cited at the set)	yes				business_inv_block_report.txt:24: (ESTIMATED since ROW BV3, programme OB, register 1.-1240: the form K profile optimum on belief core set A, LR 
 au_ecm_pac_consumption	0.12	CALIBRATED	N: documented calibrated leg (CALIB_NAMES)	yes				
 au_ecm_pac_g	0.05	PORTED	B: block report names reference b0_g, value equal (fiscal_block_report.txt:12)	no	b0_g	0.05	REF-UNSTATED	fiscal_block_report.txt:12: <- b0_g   on the log gap
 au_ecm_pac_ih	0.15	ESTIMATED-AU	N: documented estimate (EST_NAMES; the source is cited at the set)	yes				dwelling_block_report.txt:13: (ROW IHT, R466: the profile with a linear target trend in the fit, 95% LR set 0.09..0.22; the no-trend speed 0
@@ -372,7 +372,7 @@ au_pg_eff_on	1.0	TYPED/SWITCH	V: provenance_pin.txt IMPOSED: ROW PG (2026-11-21,
 au_phi_db	0.3	PORTED	reference value match (phi_db)	no	phi_db	0.3	REF-IMPOSED	fiscal_block_report.txt:91: <- production phi_db
 au_phi_df	0.15	PORTED	reference value match (phi_df)	no	phi_df	0.15	REF-IMPOSED	fiscal_block_report.txt:92: <- production phi_df
 au_phi_fo	0.7	PORTED	reference value match (phi_fo)	no	phi_fo	0.7	REF-UNSTATED	financial_block_report.txt:350: <- production phi_fo
-au_phi_lfp	0.5	PORTED	reference value match (phi_lfp)	no	phi_lfp	0.5	REF-ESTIMATED	
+au_phi_lfp	1.0	CALIBRATED	N: documented calibrated leg (CALIB_NAMES)	yes	phi_lfp	0.5		
 au_phi_mcapex_dom	0.625309159306	PORTED	V: provenance_pin.txt PORTED: = production phi_mcapex_dom (au_pac.mod), READ via pprod, asserted 1e-12	no	phi_mcapex_dom	0.625309159306	REF-UNSTATED	
 au_phi_mcapex_nmk	0.01583734902666733	LAUNCH/NORMALISATION	B: block report DERIVED (supply_block_report.txt:224)	yes	phi_mcapex_nmk	0.021478928388		supply_block_report.txt:224: <- DERIVED: = au_n_ib, the business-investment content (nmk_io_contents.m, ROW IS2; dln_ib_m cancels)
 au_phi_msub	1.0	PORTED	V: provenance_pin.txt PORTED: = production phi_msub (au_pac.mod), READ via pprod, asserted 1e-12	no	phi_msub	1.0	REF-CALIBRATED	

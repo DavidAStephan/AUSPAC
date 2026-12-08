@@ -293,15 +293,16 @@ consumption has no direct cyclical response.  The automatic stabilisers are in t
 consumption $G_t$ adjusts to its target around the balanced-growth rate $\gamma_g$:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_g}
-  \Delta\ln G_t = \frac{\gamma_g}{100} + b_{0,g}\,\bigl(\tgt{g}_{t-1} - \ln G_{t-1}\bigr)
-    + b_{1,g}\,\Bigl(\Delta\ln G_{t-1} - \frac{\gamma_g}{100}\Bigr) + \varepsilon^{g}_t .
+  \Delta\ln G_t = \frac{\gamma_g}{100} + b_{0,g}\,\bigl(\tgt{g}_{t-1} - \ln G_{t-1}\bigr) + \varepsilon^{g}_t .
 \end{equation}
 % consumption_joint.mod:3247 (AU_G).
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + b_1,g*(D ln G_{t-1} - gamma_g/100); au_g_pac_L1 = 0 (model_facts).
 The growth rate $\gamma_g$ equals that of potential output, $\gamma_y=0.5537$ per cent a quarter, so the government share of GDP is
 constant on the balanced growth path.  % au_g_g = au_g_y = 0.5536810776 (model_facts)
 
-We keep the adjustment speed $b_{0,g}=0.05$ although a free estimate, $-0.001$ (standard error $0.014$), rejects it.  We impose $b_{1,g}=0$, because the earlier calibrated value gave
-the equation complex roots and the free estimate is not significant (Appendix~\ref{app:detail_fiscal}).
+We keep the adjustment speed $b_{0,g}=0.05$ although a free estimate, $-0.001$ (standard error $0.014$), rejects it.  The model's equation
+also has a term in lagged growth, whose coefficient we impose at zero, because the earlier calibrated value gave the equation complex roots
+and the free estimate is not significant (Appendix~\ref{app:detail_fiscal}).
 % fiscal_block_report.txt:27-30 (-0.0013, s.e. 0.0135, t -3.81, T = 125; lag -0.126, s.e. 0.091, t -1.39).
 An innovation to government consumption therefore decays at 5 per cent a quarter, apart from movements in the target, so the speed sets the persistence of the fiscal shock.
 
@@ -313,8 +314,8 @@ cent in the first quarter, since government consumption is about 23 per cent of 
 \subsubsection{Public Investment and Public Capital}
 \label{sec:dd_fiscal_monetary_ig}
 
-Public investment follows an equation of the same form as equation~\eqref{eq:dd_fiscal_monetary_g}, with a target that cumulates the
-growth of aggregate potential output (equation~\eqref{eq:dd_fiscal_monetary_ig} in Appendix~\ref{app:detail_fiscal}).  Both coefficients are estimated on Australian data: the adjustment speed is $0.435$ ($t=5.0$) and the coefficient on lagged growth is
+Public investment follows an equation of the same form as equation~\eqref{eq:dd_fiscal_monetary_g}, with a term in lagged growth and a
+target that cumulates the growth of aggregate potential output (equation~\eqref{eq:dd_fiscal_monetary_ig} in Appendix~\ref{app:detail_fiscal}).  Both coefficients are estimated on Australian data: the adjustment speed is $0.435$ ($t=5.0$) and the coefficient on lagged growth is
 $-0.137$ ($t=-1.6$).
 % consumption_joint.mod:3256 (AU_IG), :3253 (AU_QN_G_TARGET).
 % fiscal_block_report.txt:20-23 (t 4.97, -1.55).

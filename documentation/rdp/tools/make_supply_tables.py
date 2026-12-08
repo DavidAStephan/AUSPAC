@@ -33,7 +33,7 @@ PARAMS = [  # description, parameter
     (r'Farm weather gap persistence $\rho_{ag}$', 'au_rho_ag'), (r'Non-market gap persistence $\rho_{nmk}$', 'au_rho_nmk'),
     (r'Non-market gap on the market gap $\beta_{nmk,c}$', 'au_beta_nmk_c'), (r'Smoothing of non-market employment $\rho_{gn}$', 'au_gn_rho'),
     (r'In-transit farm stock run-down $\delta_{ags}$', 'au_ags_d'), (r'NAIRU gap persistence $\rho_{u^*}$', 'au_rho_ustar'),
-    (r'Participation: response to the cycle $\phi_{lfp}$', 'au_phi_lfp'), (r'Participation: persistence $\rho_{lfp}$', 'au_rho_lfp'),
+    (r'Participation gap: weight in the unemployment identity', 'au_phi_lfp'), (r'Participation: persistence $\rho_{lfp}$', 'au_rho_lfp'),
     (r'Participation: response to unemployment $\alpha_{lfp,u}$', 'au_alpha_lfp_u'),
     (r'Inventory adjustment $\lambda_{iv}$', 'au_lambda_iv'), (r'Inventory response to demand $\psi_{iv}$', 'au_psi_iv'),
 ]

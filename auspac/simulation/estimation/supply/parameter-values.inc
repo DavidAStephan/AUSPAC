@@ -1,6 +1,6 @@
 au_a3_nem = 0.1762;
 au_alpha_h_y = 0.09126630135298068;
-au_alpha_lfp_u = -0.15;
+au_alpha_lfp_u = -0.075;
 au_b_xres = 0;
 au_beta_dw_c = 0.053;
 au_beta_nmk_c = -0.2555198152076967;
@@ -73,7 +73,7 @@ au_o_svc_g = 0.258517474708;
 au_o_svc_ib = 0.324709913852;
 au_o_svc_x = 0.298295524453;
 au_od_rent = 0.8115301169375598;
-au_phi_lfp = 0.5;
+au_phi_lfp = 1;
 au_phi_mcapex_dom = 0.625309159306;
 au_phi_mcapex_nmk = 0.01583734902666733;
 au_phi_msub = 1;

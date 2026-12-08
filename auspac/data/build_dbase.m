@@ -603,6 +603,8 @@ AU_H_STAR_GAP(~isfinite(AU_UBAR)) = NaN;
 % quasi-industries. AUSPAC's single aggregate host stands in for the composite, so
 % :2194 adjudicates SUBST while :2684 adjudicates PORT.
 au_phi_lfp   = 0.5;                                            % au_pac.mod:2684, PORTED
+% ROW UGID (R508, 2026-12-08, register 1.-1245): the MODEL's au_phi_lfp is 1 (supply.m). This local 0.5 is KEPT ON PURPOSE: it only builds m9_id,
+% the identity gap the CES base quarter is selected on (R308 Addendum A, :845-852); moving it would move the base and re-normalise potential.
 AU_N_LEVEL   = log(AU_N) - AU_NSTAR_L;                         % au_pac.mod:2608 rearranged; FRACTION
 % ROW NL3-B1: the EXACT gap, the same form as supply.mod (AU_UBAR == AU_UBAR_EFF on history). ugap_lin_ctl is the RETIRED first-order
 % form, kept for controls only and never saved.

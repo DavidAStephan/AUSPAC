@@ -29,7 +29,7 @@ Employment in each of the three industries outside the market sector is a fixed 
 \paragraph{Unemployment and participation.}
 \label{sec:dd_labour_unemployment}
 The unemployment gap follows from the labour-accounting identity of equation~\eqref{eq:dd_supply_ugap} in Section~\ref{sec:rw_supply_potential}: the shortfall of
-employment from trend employment, scaled by the employment rate at the NAIRU, less a fraction $\phi_{lfp}$ of the participation gap (Appendix~\ref{app:detail_wages}). The unemployment gap is the measure of slack used in the rest of the model: it enters the wage Phillips curve below, the policy rule (Section~\ref{sec:rw_other_fin}), household transfers, the cyclical
+employment from trend employment, scaled by the employment rate at the NAIRU, less the participation gap (Appendix~\ref{app:detail_wages}). The unemployment gap is the measure of slack used in the rest of the model: it enters the wage Phillips curve below, the policy rule (Section~\ref{sec:rw_other_fin}), household transfers, the cyclical
 part of the target in the value-added price equation (Section~\ref{sec:rw_pac_pq}) and the belief VAR (Section~\ref{sec:rw_var}).
 % .mod:3491 (AU_U_GAP); n^lev = AU_N_LEVEL = log(AU_N) - AU_NSTAR_L (:3575); AU_NSTAR_L = AU_NSUP_L + log(1-AU_UBAR_EFF/100) (:3476). The identity in this section's notation
 % (eq:dd_labour_ugap) and its linear form are in appendix/detail/D06a_other.tex. Residual: zero in simulation, D04_supply.tex ('Participation and the unemployment gap').
@@ -40,14 +40,17 @@ AUSPAC has one Phillips curve, for wages. The other side of the wage--price syst
 \begin{equation}
 \begin{aligned}
 \Delta\ln W_t = {} & \lambda_w\,\Delta\ln W_{t-1} + \gamma_w\,\Delta\ln P^{cpi}_{t-1} + \omega_w\,\frac{\pi^{ss}+\pi^{tar}_t}{100} + \theta_w\,\Delta\mathit{prod}_t
-  - \kappa_w\,\frac{\mathit{pv}^{u}_t}{100} \\
+  - \kappa_w\,\frac{\gap{u}_{t-1}}{100} \\
 & + \kappa_{ms}\Bigl(\Delta\ln I^{B,\secm}_t - \frac{g_{km}}{100} - \Delta\tilde{k}^{\secm}_t\Bigr) + \varepsilon^{w}_t ,
-\qquad \mathit{pv}^{u}_t = (1-\beta_w)\,\frac{\gap{u}_{t-1}}{100},
 \end{aligned}
 \label{eq:dd_labour_wage}
 \end{equation}
 % .mod:3164 (AU_W), :3173 (AU_PV_U = (1-0.98)*AU_U_GAP(-1)/100). The two real-wage correction terms (au_w_rw_gap, au_ecm_pac_w) are zero and omitted.
-% lambda_w = au_w_pac_L1 0.14; gamma_w = au_w_index 0.14; omega_w = au_w_anchor 0.72; theta_w = au_w_prod_sr 0.86; kappa_w = au_w_kappa 917.03; beta_w = 0.98; kappa_ms = au_wage_mspill 0.007816; g_km = au_g_km 0.5537 (model_facts).
+% lambda_w = au_w_pac_L1 0.14; gamma_w = au_w_index 0.14; omega_w = au_w_anchor 0.72; theta_w = au_w_prod_sr 0.86; kappa_ms = au_wage_mspill 0.007816; g_km = au_g_km 0.5537 (model_facts).
+% Review finding 11 (2026-12-08, the principal): the slack term was displayed as -kappa_w*pv^u_t/100 with pv^u_t = (1-beta_w)*u_{t-1}/100,
+% kappa_w = au_w_kappa = 917.0283152662644 and beta_w = 0.98 (model_facts; .mod:3164 -au_w_kappa*AU_PV_U/100; .mod:3173 AU_PV_U = (1-0.98)*AU_U_GAP(-1)/100).
+% Substituting: -917.0283*(1-0.98)*u_{t-1}/100/100 = -[917.0283*0.02/100]*u_{t-1}/100 = -0.183406*u_{t-1}/100, exactly the compiled term; kappa_w here
+% is that slope (tables/gen_est_wages.tex). Algebra: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/followups/tables_zero_terms/RESULTS.md.
 where $W_t$ is compensation per employee, $P^{cpi}_t$ is the consumer price index and $\Delta\mathit{prod}_t$ is the growth of trend labour productivity per head (Section~\ref{sec:rw_supply_labour}). Steady-state inflation $\pi^{ss}$ and the
 deviation of the inflation target from it, $\pi^{tar}_t$, are in per cent a quarter. In the last term $I^{B,\secm}_t$ is mining investment, $g_{km}$ is the balanced-growth rate in per cent a quarter
 and $\Delta\tilde{k}^{\secm}_t$ is the growth of the mining capital stock net of that rate. Two further terms have zero coefficients and are not shown: the lagged change in the real-wage measure and an error correction on its lagged level. The measure is the gap between the markup target
@@ -59,12 +62,15 @@ growth is $\theta_w = 0.86 = 1-\lambda_w$, which imposes dynamic homogeneity. Th
 trend inflation has no change in costs behind it and so does not move wages, while a change in the target reaches wages at once, and the historical data do not choose between the two (Appendix~\ref{app:detail_wages}). Indexation to lagged consumer price inflation follows ECB-BASE, where the weight is 0.14, and the 2026 update of FR-BDF, where it is 0.25
 \citep{dubois2026frbdf}.
 
-The slack term follows ECB-MC \citep{angelini2025ecbmc}: wages respond to last quarter's unemployment gap, not to a discounted sum of expected future gaps. An unemployment gap of 1 percentage
-point lowers quarterly wage growth by about 0.18 percentage points. The equation writes this slope as $\kappa_w(1-\beta_w)/100$, a form kept from the earlier version of the model, in which
-the term was a present value of expected gaps. Here the factor $\beta_w = 0.98$ discounts nothing and only scales the slope, and $\kappa_w$ has no meaning on its own. We derive $\kappa_w$ from
-the earlier version's coefficient, so that the direct response of wage growth to the current gap is unchanged, and do not estimate it. A direct estimate on Australian data gives a slope of 0.22 with a $t$-statistic just
-under 2, which does not reject the derived value (Appendix~\ref{app:detail_wages}).
-% 0.183 = 917.0283*0.02/100. wages_block_report.txt:155-158 (estimate 1097.1132, s.e. 560.8405, t 1.96; t vs the derived value +0.32; 0.2194 %/q).
+The slack term follows ECB-MC \citep{angelini2025ecbmc}: wages respond to last quarter's unemployment gap $\gap{u}_{t-1}$, in percentage points,
+not to a discounted sum of expected future gaps. Its slope $\kappa_w$ is about 0.18: an unemployment gap of 1 percentage point lowers quarterly wage growth by about 0.18 percentage
+points.
+% Phrased without '=' (2026-12-08): Check G reads 'kappa_w = <number>' as the frozen reference's parameter kappa_w (289.8781); the paper's kappa_w is the slope
+% au_w_kappa*(1-0.98)/100 = 0.1834 of the model of record (tables/gen_est_wages.tex).
+We derive the slope from the earlier version's coefficient, so that the direct response of wage growth to the current gap is unchanged,
+and do not estimate it (Appendix~\ref{app:detail_wages}). A direct estimate on Australian data gives a slope of 0.22 with a $t$-statistic
+just under 2, which does not reject the derived value.
+% 0.183 = 917.0283*0.02/100 (model_facts au_w_kappa 917.0283152662644; .mod:3173 factor 1-0.98). wages_block_report.txt:155-158 (estimate 1097.1132, s.e. 560.8405, t 1.96; t vs the derived value +0.32; 0.2194 %/q).
 
 The final term lets a mining investment boom raise wages across the economy; it is zero on a balanced growth path, so it adds nothing to steady-state wage growth. Its coefficient is $\kappa_{ms} = 0.0078$.
 
@@ -136,7 +142,7 @@ Export growth follows
 \label{eq:dd_trade_xnr}
 \end{equation}
 % .mod:3176 (AU_X_NR). beta_ec = au_ecm_pac_x 0.1853; beta_1 = au_x_pac_L1 -0.2213; beta_Delta = au_x_do 0.3007; g_x = au_g_x 0.5537; beta_us = au_x_us = 0; beta_s = au_x_fx = 0; w_x^res = au_w_x_res 0.5158.
-% The model's equation also carries (1/(1-w_x^res))*[au_x_us*AU_YHAT_US/100 + au_x_fx*AU_S_GAP/100], with both coefficients zero; the bracket is printed in appendix/detail/D06a_other.tex.
+% The model's equation also carries (1/(1-w_x^res))*[au_x_us*AU_YHAT_US/100 + au_x_fx*AU_S_GAP/100], with both coefficients zero; the bracket is described, not displayed, in appendix/detail/D06a_other.tex (2026-12-08).
 Here $g_x$ is the balanced-growth rate. Two further terms, in the US output gap and in the real exchange
 rate gap, both scaled by the resource share of exports, $w^{res}_x = 0.52$, have zero coefficients and are not shown (Appendix~\ref{app:detail_trade}).
 

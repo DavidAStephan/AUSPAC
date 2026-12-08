@@ -1,36 +1,36 @@
 SCENARIO EXAMPLE_policy_rate: WALLS PASS
-run 2026-12-06 16:13:20 | model sha1 f6c35d675e6fd0d808635965351f474a02b0323e | consumption_joint.mod md5 510a4a246a9126edc43c92e22ca501b6 | calibration md5 510a4a246a9126edc43c92e22ca501b6 (FRESH) | class table 2026-12-04 23:49:01
+run 2026-12-08 16:40:38 | model sha1 3bc8ce800997f9d77f6e197d6f60e41831742bdb | consumption_joint.mod md5 7da454f106e69d5911159b1c9eaf58b6 | calibration md5 7da454f106e69d5911159b1c9eaf58b6 (FRESH) | class table 2026-12-08 15:46:08
 spec auspac/scenario/specs/EXAMPLE_policy_rate.json sha256 0533e933a3472bba871ed710e8733639c21385d73551110173aa833a8bf72181
 baseline (auspac_baseline, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | launch 2026Q2 | H 40 | beliefs partnered
 leg 1: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q4 path [0.25 0.25 0.25 0.25] | hit 0.00e+00 | partner res_bs_i_gap
 WALLS: S2 1 | S3 1 | S4 1 | C-EQ 1 (0.00e+00) | solves 10
 
 DEVIATIONS from the baseline (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
-  gdp_pct                           -0.0068  -0.0474  -0.1967  -0.4066  -0.4028  -0.2598  -0.1380   |   -0.4213 @Q10
-  consumption_pct                   -0.0005  -0.0240  -0.1080  -0.2807  -0.3661  -0.3309  -0.2249   |   -0.3727 @Q14
-  business_investment_pct           -0.0240  -0.1045  -0.3944  -1.1610  -1.6475  -1.4568  -0.1542   |   -1.7214 @Q14
-  dwelling_investment_pct           -0.0015  -0.1264  -0.5950  -1.1490  -0.8425  -0.0623  +0.0843   |   -1.1490 @Q8
+  gdp_pct                           -0.0068  -0.0474  -0.1967  -0.4066  -0.4030  -0.2600  -0.1381   |   -0.4214 @Q10
+  consumption_pct                   -0.0005  -0.0240  -0.1080  -0.2807  -0.3661  -0.3311  -0.2251   |   -0.3727 @Q14
+  business_investment_pct           -0.0240  -0.1045  -0.3944  -1.1611  -1.6478  -1.4573  -0.1540   |   -1.7218 @Q14
+  dwelling_investment_pct           -0.0015  -0.1264  -0.5950  -1.1490  -0.8425  -0.0623  +0.0844   |   -1.1490 @Q8
   govt_consumption_pct              +0.0000  -0.0000  -0.0002  -0.0025  -0.0092  -0.0339  -0.0901   |   -0.0901 @Q40
-  govt_investment_pct               +0.0000  -0.0001  -0.0013  -0.0135  -0.0383  -0.0923  -0.1201   |   -0.1252 @Q33
+  govt_investment_pct               +0.0000  -0.0001  -0.0013  -0.0135  -0.0384  -0.0923  -0.1201   |   -0.1253 @Q33
   exports_pct                       -0.0210  -0.0388  -0.0732  -0.1088  -0.1076  -0.0679  -0.0541   |   -0.1117 @Q10
-  imports_pct                       -0.0095  +0.0086  +0.0568  -0.1203  -0.4167  -0.5444  -0.1400   |   -0.5617 @Q18
-  unemployment_rate_pp              +0.0008  +0.0059  +0.0394  +0.1452  +0.1396  +0.0072  -0.0078   |   +0.1590 @Q10
-  unemployment_gap_pp               +0.0008  +0.0059  +0.0394  +0.1452  +0.1396  +0.0072  -0.0078   |   +0.1590 @Q10
+  imports_pct                       -0.0095  +0.0086  +0.0568  -0.1203  -0.4168  -0.5446  -0.1401   |   -0.5619 @Q18
+  unemployment_rate_pp              +0.0008  +0.0059  +0.0393  +0.1451  +0.1396  +0.0073  -0.0078   |   +0.1590 @Q10
+  unemployment_gap_pp               +0.0008  +0.0059  +0.0393  +0.1451  +0.1396  +0.0073  -0.0078   |   +0.1590 @Q10
   cpi_inflation_qtr_pp              -0.0103  -0.0133  -0.0227  -0.0411  -0.0363  -0.0014  +0.0078   |   -0.0421 @Q9
-  cpi_inflation_yy_pp               -0.0103  -0.0236  -0.0635  -0.1417  -0.1594  -0.0299  +0.0351   |   -0.1642 @Q11
-  policy_rate_ann_pp                +1.0000  +1.0000  +1.0000  +0.6472  +0.3567  +0.1007  +0.0655   |   +1.0000 @Q1
+  cpi_inflation_yy_pp               -0.0103  -0.0236  -0.0635  -0.1418  -0.1594  -0.0299  +0.0351   |   -0.1642 @Q11
+  policy_rate_ann_pp                +1.0000  +1.0000  +1.0000  +0.6472  +0.3568  +0.1006  +0.0655   |   +1.0000 @Q1
   policy_rate_qtr_pp                +0.2500  +0.2500  +0.2500  +0.1618  +0.0892  +0.0252  +0.0164   |   +0.2500 @Q1
   real_exchange_rate_pct            -0.3510  -0.6168  -0.9632  -0.9854  -0.6354  -0.0615  -0.0400   |   -1.0576 @Q6
-  nominal_gdp_pct                   -0.0035  -0.0461  -0.2252  -0.5845  -0.7603  -0.7750  -0.4694   |   -0.8057 @Q16
-  nfa_gdp_pp                        -0.1289  -0.2015  -0.2503  -0.0077  +0.5357  +1.6653  +2.3824   |   +2.3994 @Q36
-  govt_net_debt_pp_gdp              +0.0023  +0.0174  +0.0858  +0.2720  +0.3893  +0.3074  -0.0265   |   +0.4041 @Q14
+  nominal_gdp_pct                   -0.0035  -0.0461  -0.2253  -0.5847  -0.7606  -0.7753  -0.4694   |   -0.8060 @Q16
+  nfa_gdp_pp                        -0.1289  -0.2015  -0.2502  -0.0077  +0.5357  +1.6656  +2.3833   |   +2.4003 @Q36
+  govt_net_debt_pp_gdp              +0.0023  +0.0174  +0.0858  +0.2721  +0.3896  +0.3077  -0.0266   |   +0.4044 @Q14
   trade_balance_gap_pp_gdp          +0.0556  +0.0851  +0.0741  -0.0081  -0.0318  -0.0188  +0.0035   |   +0.0874 @Q3
-  hours_per_worker_gap_pct          -0.0006  -0.0047  -0.0275  -0.0901  -0.1116  -0.0686  -0.0090   |   -0.1116 @Q12
-  participation_gap_pct             +0.0000  -0.0001  -0.0036  -0.0439  -0.0965  -0.0703  +0.0073   |   -0.1058 @Q14
-  total_hours_pct                   -0.0015  -0.0109  -0.0703  -0.2640  -0.3062  -0.1113  +0.0028   |   -0.3140 @Q11
-  gdp_per_hour_pct                  -0.0053  -0.0365  -0.1264  -0.1426  -0.0966  -0.1485  -0.1408   |   -0.1660 @Q27
-  employment_pct                    -0.0009  -0.0062  -0.0428  -0.1739  -0.1945  -0.0427  +0.0118   |   -0.2035 @Q10
-  output_gap_pp                     -0.0067  -0.0465  -0.1914  -0.3795  -0.3457  -0.1537  -0.0216   |   -0.3852 @Q9
+  hours_per_worker_gap_pct          -0.0006  -0.0047  -0.0275  -0.0901  -0.1117  -0.0687  -0.0090   |   -0.1117 @Q12
+  participation_gap_pct             +0.0000  -0.0001  -0.0018  -0.0219  -0.0482  -0.0352  +0.0037   |   -0.0529 @Q14
+  total_hours_pct                   -0.0015  -0.0109  -0.0703  -0.2639  -0.3062  -0.1114  +0.0028   |   -0.3140 @Q11
+  gdp_per_hour_pct                  -0.0053  -0.0365  -0.1265  -0.1427  -0.0968  -0.1486  -0.1409   |   -0.1661 @Q27
+  employment_pct                    -0.0009  -0.0062  -0.0428  -0.1738  -0.1945  -0.0428  +0.0118   |   -0.2035 @Q10
+  output_gap_pp                     -0.0067  -0.0465  -0.1914  -0.3795  -0.3459  -0.1539  -0.0216   |   -0.3853 @Q9
 C-RANGE (R0 validity ranges, DB4.6, a warning): AU_I_GAP = +100 units of policy rate (range -300 .. +300): INSIDE;
 Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).
 

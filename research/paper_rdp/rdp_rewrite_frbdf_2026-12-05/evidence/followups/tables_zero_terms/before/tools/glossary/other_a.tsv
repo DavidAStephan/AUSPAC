@@ -1,0 +1,29 @@
+# Section 6.1-6.3 (W06a_other.tex): wages, exports, imports and the price chain. name<TAB>symbol<TAB>description<TAB>unit; units read from each variable's own equation in auspac/model/consumption_joint.mod (joint f6c35d675e6f).
+AU_W_O	\tgt{w}_t	target log wage level: residual, normalisation constant, non-mining value-added price and trend labour productivity at unit loadings; reporting only (.mod:3170)	log level
+AU_DLN_KM	\Delta\tilde{k}^{\secm}_t	de-drifted growth of the mining capital stock (.mod:2642)	fraction per quarter
+AU_PQ	P^{cpi}_t	consumer price index (ABS 6401 on history); its log change is headline inflation over 100 plus an index residual (.mod:3077)	index (log change in fraction)
+AU_PV_U	\mathit{pv}^{u}_t	present-value slack term of the wage equation, the discounted weight (1 minus 0.98) on last quarter's unemployment gap, bridged from percentage points (.mod:3173)	fraction
+AU_RER_PQ_GAP	rer^{pq}_t	price-deflated real exchange rate: Australian-dollar competitors' price less the non-mining value-added price on the target path, divided by 100 (.mod:3158)	fraction
+AU_WDR_L	wdr_t	world demand for Australian non-resource exports, exogenous	log level
+AU_XNR_TR	tr^{x}_t	share trend of non-resource exports, exogenous and frozen on the projection	index (per 100 quarters)
+AU_X_NR_O	x^{nr*}_t	target of non-resource exports: constant, world demand, competitiveness and share trend (.mod:3179)	log level
+AU_Q_AG	Q^{\secag}_t	agricultural output (.mod:3707)	real level (chain volume)
+AU_X_AG_O	x^{ag*}_t	target of farm exports: log farm output plus a constant (.mod:3191)	log level
+AU_MN_DOM	D^{\secm}_t	mining value added embodied in domestic final demand and in non-resource and farm exports (.mod:3203)	real level (mining value-added units)
+AU_Q_M	Q^{\secm}_t	mining output (.mod:3692)	real level (chain volume)
+AU_XR_M	\xi^{\secm}_t	exogenous scaling ratio between mining value-added units and export units, set so that target and actual coincide at launch	ratio
+AU_X_RES_O	x^{r*}_t	target of resource exports: mining output net of embodied domestic content, scaled by the mining content of exports (.mod:3200)	log level
+AU_S_GAP	\gap{s}_t	real exchange-rate gap around its equilibrium; negative is an appreciation of the Australian dollar (.mod:2741)	per cent
+AU_X_NR	X^{nr}_t	non-resource export volume	real level (chain volume)
+AU_X_NR_GAP	x^{nr*}_t - x^{nr}_t	gap between the target and the log of non-resource exports (.mod:3182)	fraction (log gap)
+AU_YHAT_US	\gap{y}^{us}_t	United States output gap, a stand-in for the foreign cycle; divided by 100 wherever it enters a fraction-class equation (.mod:2624)	per cent
+AU_X_AG	X^{ag}_t	farm export volume	real level (chain volume)
+AU_X_AG_GAP	x^{ag*}_t - x^{ag}_t	gap between the target and the log of farm exports (.mod:3188)	fraction (log gap)
+AU_X_RES	X^{r}_t	resource export volume	real level (chain volume)
+AU_X_RES_GAP	x^{r*}_t - x^{r}_t	gap between the target and the log of resource exports (.mod:3197)	fraction (log gap)
+AU_IAD_L	iad_t	import-content-weighted index of final demand: weighted log components plus a residual (.mod:3233)	log level
+AU_M_O	\tgt{m}_t	target of imports: constant, level step, demand index, relative import prices and the lagged demand gap (.mod:3230)	log level
+AU_M_SHIFT	d^{m}_t	level-step dummy of the import target: zero before 2022Q1, one from 2022Q1 and held at one on the projection	0/1 dummy
+AU_RPM_E_GAP	rpm^{e}_t	relative price of energy imports to the non-mining value-added price, divided by 100 (.mod:3242)	fraction
+AU_RPM_NE_GAP	rpm^{ne}_t	relative price of non-energy imports to the non-mining value-added price, divided by 100 (.mod:3239)	fraction
+AU_G_IAD	g^{iad}_t	benchmark growth of the import demand index: a constant on history, the balanced-growth rate on the projection, exogenous	fraction per quarter
