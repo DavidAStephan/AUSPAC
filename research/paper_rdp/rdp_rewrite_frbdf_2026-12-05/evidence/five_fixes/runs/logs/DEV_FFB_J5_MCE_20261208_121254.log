@@ -1,0 +1,250 @@
+DEV FFB_J5_MCE START 12-08 12:12:54 | record f6c35d675e6f | sync 1s
+record dev panel CACHED: record_f6c35d675e6f_R200_M100_R0MCE_all.csv
+---- variant 1: au_ecm_pac_consumption=0.07,au_s_rho=0.87,au_rkb_ar_L1=0.929,au_rkb_i10y=0.071,au_rkb_fisher=0.071,au_rkb_rpk=0.175647468,au_rkb_cgk=0.0700486,au_rkb_cit=0.250924954
+DEV_SET au_ecm_pac_consumption: 0.12 -> 0.07
+DEV_SET au_s_rho: 0.775 -> 0.87
+DEV_SET au_rkb_ar_L1: 0.8907411805671234 -> 0.929
+DEV_SET au_rkb_i10y: 0.1092588194328766 -> 0.071
+DEV_SET au_rkb_fisher: 0.1092588194328766 -> 0.071
+DEV_SET au_rkb_rpk: 0.2702962674655489 -> 0.175647468
+DEV_SET au_rkb_cgk: 0.1077947512524761 -> 0.0700486
+DEV_SET au_rkb_cit: 0.3861375249507842 -> 0.250924954
+DEV_PATCH remint au_ecm_pac_pq: 0.05 -> 0.024
+DEV_PATCH remint au_pq_pac_L1: 0.5943619033842935 -> 0.5807663206571254
+DEV_PATCH remint au_pq_pitar: 0.3752315826228719 -> 0.3307543853067755
+DEV_PATCH remint au_pq_rer: 0.001299961195188203 -> 0.0006239813736903377
+DEV_PATCH remint h_pac_pq_component1_constant: 0.002344293248889872 -> 0.002067064496255912
+DEV_PATCH remint h_pac_pq_component1_var_AUX_DIFF_10_lag_1: -0.0008458053886175161 -> -0.0004058152308727264
+DEV_PATCH remint h_pac_pq_component2_constant: 0.0001054199773156973 -> 4.642022554844968e-05
+DEV_PATCH remint h_pac_pq_component2_var_AU_DPCOM_lag_1: 0.001781292570701639 -> 0.0005273806230926183
+DEV_PATCH remint h_pac_pq_component2_var_AU_G_GAP_lag_1: 0.001044679281862628 -> 0.0002776031526902293
+DEV_PATCH remint h_pac_pq_component2_var_AU_I_GAP_lag_1: -0.001303848677473875 -> -0.0004750884335017228
+DEV_PATCH remint h_pac_pq_component2_var_AU_PIBAR_lag_1: -0.0002174806208368506 -> -8.827251956348951e-05
+DEV_PATCH remint h_pac_pq_component2_var_AU_PIW_GAP_lag_1: 0.00304467606865154 -> 0.000831578419246173
+DEV_PATCH remint h_pac_pq_component2_var_AU_PI_GAP_lag_1: 0.001923176996813081 -> 0.0005273211073800874
+DEV_PATCH remint h_pac_pq_component2_var_AU_PI_M_lag_1: 4.88086571317349e-05 -> 1.400015868597002e-05
+DEV_PATCH remint h_pac_pq_component2_var_AU_PQ_HAT_lag_1: -0.04828414463495841 -> -0.02353387384436235
+DEV_PATCH remint h_pac_pq_component2_var_AU_QM_GAP_lag_1: 0.002813164626307988 -> 0.0008527833205065863
+DEV_PATCH remint h_pac_pq_component2_var_AU_S_GAP_LAG_lag_1: -2.551209470066321e-05 -> -7.653682633037364e-06
+DEV_PATCH remint h_pac_pq_component2_var_AU_S_GAP_lag_1: 1.537539523146016e-05 -> 3.162221343812434e-06
+DEV_PATCH remint h_pac_pq_component2_var_AU_U_GAP_lag_1: 0.0001398015888232041 -> 8.397968790481685e-05
+DEV_PATCH remint h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1: 0.004688129799167605 -> 0.001768478567520671
+DEV_PATCH remint h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1: 0.002371054807889093 -> 0.0006630729355694963
+DEV_PATCH remint h_pac_pq_component2_var_AU_YHAT_NM_lag_1: 0.01529436613646568 -> 0.003837884130810654
+DEV_PATCH remint h_pac_pq_component2_var_AU_YHAT_US_lag_1: 1.8393986185174e-05 -> 8.174257398997695e-06
+DEV_PATCH remint pac_pq_component1_pac_growth_neutrality_correction: 0.03146980000228894 -> 0.08897338178653535
+DEV_PATCH: 24 re-minted price-block assignments overlaid from ../../open_items/runs/joint_pq024.mod
+edited joint aa19304f94b6 (32 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_c            cpi_inflation_qtr_pp         record   +0.0828 @Q4   variant   +0.0945 @Q4   MOVE
+  MCE  eps_c            cpi_inflation_yy_pp          record   +0.3037 @Q5   variant   +0.3560 @Q6   MOVE
+  MCE  eps_c            dwelling_investment_pct      record   -0.3093 @Q14  variant   -0.3520 @Q16  MOVE
+  MCE  eps_c            exports_pct                  record   -0.0764 @Q2   variant   -0.0849 @Q28  MOVE, Q
+  MCE  eps_c            govt_consumption_pct         record   -0.0062 @Q51  variant   -0.0249 @Q59  MOVE, Q
+  MCE  eps_c            govt_investment_pct          record   +0.0140 @Q10  variant   -0.0345 @Q44  SIGN, MOVE, Q
+  MCE  eps_c            i10y_ann_pp                  record   +0.0584 @Q1   variant   +0.1386 @Q2   MOVE
+  MCE  eps_c            imports_pct                  record   +1.3224 @Q4   variant   +1.5267 @Q5   MOVE
+  MCE  eps_c            policy_rate_ann_pp           record   +0.2360 @Q7   variant   +0.3135 @Q8   MOVE
+  MCE  eps_c            policy_rate_qtr_pp           record   +0.0590 @Q7   variant   +0.0784 @Q8   MOVE
+  MCE  eps_c            real_exchange_rate_pct       record   -0.2957 @Q10  variant   -0.3599 @Q17  MOVE, Q
+  MCE  eps_c            unemployment_gap_pp          record   -0.3992 @Q2   variant   -0.4793 @Q3   MOVE
+  MCE  eps_c            unemployment_rate_pp         record   -0.3992 @Q2   variant   -0.4793 @Q3   MOVE
+  MCE  eps_eff_bar      business_investment_pct      record   +1.3462 @Q31  variant   +1.4259 @Q22  Q
+  MCE  eps_eff_bar      cpi_inflation_qtr_pp         record   +0.0243 @Q10  variant   -0.0269 @Q3   SIGN, MOVE, Q
+  MCE  eps_eff_bar      cpi_inflation_yy_pp          record   +0.0942 @Q12  variant   -0.0930 @Q5   SIGN, MOVE, Q
+  MCE  eps_eff_bar      i10y_ann_pp                  record   +0.0310 @Q11  variant   +0.0206 @Q21  MOVE, Q
+  MCE  eps_eff_bar      imports_pct                  record   +0.6884 @Q63  variant   +0.6844 @Q71  Q
+  MCE  eps_eff_bar      policy_rate_ann_pp           record   -0.0642 @Q5   variant   -0.0859 @Q6   MOVE
+  MCE  eps_eff_bar      policy_rate_qtr_pp           record   -0.0160 @Q5   variant   -0.0215 @Q6   MOVE
+  MCE  eps_eff_bar      real_exchange_rate_pct       record   +0.5610 @Q80  variant   +0.5599 @Q23  Q
+  MCE  eps_eff_bar      unemployment_gap_pp          record   +0.1787 @Q2   variant   +0.1976 @Q2   MOVE
+  MCE  eps_eff_bar      unemployment_rate_pp         record   +0.1787 @Q2   variant   +0.1976 @Q2   MOVE
+  MCE  eps_g            consumption_pct              record   -0.3044 @Q25  variant   -0.3187 @Q45  Q
+  MCE  eps_g            exports_pct                  record   -0.0890 @Q47  variant   -0.1087 @Q42  MOVE, Q
+  MCE  eps_g            i10y_ann_pp                  record   +0.1544 @Q3   variant   +0.1977 @Q3   MOVE
+  MCE  eps_g            imports_pct                  record   +0.8801 @Q5   variant   +0.9982 @Q6   MOVE
+  MCE  eps_g            policy_rate_ann_pp           record   +0.2840 @Q7   variant   +0.3208 @Q9   MOVE
+  MCE  eps_g            policy_rate_qtr_pp           record   +0.0710 @Q7   variant   +0.0802 @Q9   MOVE
+  MCE  eps_g            real_exchange_rate_pct       record   -0.3879 @Q13  variant   -0.4111 @Q20  Q
+  MCE  eps_i            business_investment_pct      record   -1.2427 @Q12  variant   -1.0745 @Q13  MOVE
+  MCE  eps_i            consumption_pct              record   -0.3226 @Q10  variant   -0.2530 @Q14  MOVE
+  MCE  eps_i            cpi_inflation_qtr_pp         record   -0.0530 @Q7   variant   -0.0399 @Q9   MOVE
+  MCE  eps_i            cpi_inflation_yy_pp          record   -0.2049 @Q9   variant   -0.1563 @Q10  MOVE
+  MCE  eps_i            exports_pct                  record   -0.0925 @Q11  variant   -0.0947 @Q17  Q
+  MCE  eps_i            gdp_pct                      record   -0.3533 @Q8   variant   -0.2847 @Q9   MOVE
+  MCE  eps_i            imports_pct                  record   -0.3625 @Q15  variant   -0.2688 @Q18  MOVE
+  MCE  eps_i            real_exchange_rate_pct       record   -0.8678 @Q5   variant   -0.6959 @Q7   MOVE
+  MCE  eps_i            unemployment_gap_pp          record   +0.2261 @Q5   variant   +0.1750 @Q6   MOVE
+  MCE  eps_i            unemployment_rate_pp         record   +0.2261 @Q5   variant   +0.1750 @Q6   MOVE
+  MCE  eps_pQ_nm        business_investment_pct      record   +0.4175 @Q24  variant   +0.6277 @Q32  MOVE, Q
+  MCE  eps_pQ_nm        consumption_pct              record   -0.3441 @Q7   variant   -0.4353 @Q11  MOVE
+  MCE  eps_pQ_nm        exports_pct                  record   -0.0609 @Q11  variant   -0.0523 @Q17  MOVE, Q
+  MCE  eps_pQ_nm        govt_consumption_pct         record   +0.0276 @Q80  variant   +0.0571 @Q80  MOVE
+  MCE  eps_pQ_nm        govt_investment_pct          record   +0.0319 @Q60  variant   +0.0659 @Q69  MOVE, Q
+  MCE  eps_pQ_nm        i10y_ann_pp                  record   -0.0754 @Q12  variant   -0.1216 @Q16  MOVE
+  MCE  eps_pQ_nm        imports_pct                  record   -0.1192 @Q7   variant   -0.2300 @Q11  MOVE
+  MCE  eps_pQ_nm        real_exchange_rate_pct       record   -0.5184 @Q7   variant   -0.3701 @Q10  MOVE
+  MCE  eps_pibar_au     business_investment_pct      record   +2.9871 @Q16  variant   +2.6050 @Q18  MOVE
+  MCE  eps_pibar_au     consumption_pct              record   +0.2084 @Q55  variant   +0.2209 @Q69  Q
+  MCE  eps_pibar_au     exports_pct                  record   -0.0683 @Q19  variant   -0.0631 @Q24  Q
+  MCE  eps_pibar_au     govt_consumption_pct         record   +0.1961 @Q69  variant   +0.1931 @Q74  Q
+  MCE  eps_pibar_au     govt_investment_pct          record   +0.2241 @Q49  variant   +0.2166 @Q54  Q
+  MCE  eps_pibar_au     i10y_ann_pp                  record   -0.0762 @Q39  variant   -0.0754 @Q44  Q
+  MCE  eps_pibar_au     real_exchange_rate_pct       record   +0.1801 @Q57  variant   +0.1580 @Q68  MOVE, Q
+  MCE  eps_pibar_au     unemployment_gap_pp          record   -0.0797 @Q6   variant   -0.0716 @Q7   MOVE
+  MCE  eps_pibar_au     unemployment_rate_pp         record   -0.0797 @Q6   variant   -0.0716 @Q7   MOVE
+  MCE  eps_pop_bar/B    cpi_inflation_qtr_pp         record   -0.0290 @Q3   variant   -0.0378 @Q3   MOVE
+  MCE  eps_pop_bar/B    cpi_inflation_yy_pp          record   +0.0940 @Q11  variant   -0.1249 @Q5   SIGN, MOVE, Q
+  MCE  eps_pop_bar/B    i10y_ann_pp                  record   +0.0142 @Q11  variant   -0.0336 @Q1   SIGN, MOVE, Q
+  MCE  eps_pop_bar/B    imports_pct                  record   +0.6857 @Q62  variant   +0.6840 @Q68  Q
+  MCE  eps_pop_bar/B    real_exchange_rate_pct       record   +0.5711 @Q80  variant   +0.5852 @Q22  Q
+  MCE  eps_s            business_investment_pct      record   -1.2631 @Q4   variant   -1.5682 @Q5   MOVE
+  MCE  eps_s            consumption_pct              record   -0.4834 @Q6   variant   -0.6889 @Q7   MOVE
+  MCE  eps_s            cpi_inflation_yy_pp          record   -0.9197 @Q4   variant   -1.0234 @Q4   MOVE
+  MCE  eps_s            dwelling_investment_pct      record   +1.0469 @Q14  variant   +1.2607 @Q16  MOVE
+  MCE  eps_s            exports_pct                  record   -0.9353 @Q4   variant   -1.2244 @Q6   MOVE
+  MCE  eps_s            gdp_pct                      record   -1.5776 @Q5   variant   -1.9393 @Q5   MOVE
+  MCE  eps_s            govt_consumption_pct         record   +0.0230 @Q80  variant   +0.0465 @Q80  MOVE
+  MCE  eps_s            govt_investment_pct          record   -0.0412 @Q12  variant   -0.0620 @Q14  MOVE
+  MCE  eps_s            i10y_ann_pp                  record   -0.1884 @Q2   variant   -0.3892 @Q1   MOVE
+  MCE  eps_s            imports_pct                  record   +3.1121 @Q4   variant   +3.5252 @Q5   MOVE
+  MCE  eps_s            policy_rate_ann_pp           record   -0.7837 @Q8   variant   -1.0950 @Q9   MOVE
+  MCE  eps_s            policy_rate_qtr_pp           record   -0.1959 @Q8   variant   -0.2737 @Q9   MOVE
+  MCE  eps_s            unemployment_gap_pp          record   +1.0763 @Q4   variant   +1.3730 @Q4   MOVE
+  MCE  eps_s            unemployment_rate_pp         record   +1.0763 @Q4   variant   +1.3730 @Q4   MOVE
+  MCE  eps_tot_perm     cpi_inflation_yy_pp          record   -0.1628 @Q8   variant   -0.1862 @Q9   MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.1457 @Q7   variant   -0.1603 @Q7   MOVE
+  MCE  eps_tot_perm     i10y_ann_pp                  record   -0.0480 @Q5   variant   -0.0839 @Q5   MOVE
+  MCE  eps_tot_perm     imports_pct                  record   +2.5838 @Q59  variant   +2.5697 @Q65  Q
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   -0.1037 @Q12  variant   -0.1480 @Q14  MOVE
+  MCE  eps_tot_perm     policy_rate_qtr_pp           record   -0.0259 @Q12  variant   -0.0370 @Q14  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   +0.1240 @Q5   variant   +0.1586 @Q5   MOVE
+  MCE  eps_tot_perm     unemployment_rate_pp         record   +0.1240 @Q5   variant   +0.1586 @Q5   MOVE
+  MCE  eps_tp           business_investment_pct      record   -1.5648 @Q13  variant   -1.3663 @Q15  MOVE
+  MCE  eps_tp           consumption_pct              record   -0.1783 @Q10  variant   -0.1446 @Q16  MOVE, Q
+  MCE  eps_tp           cpi_inflation_yy_pp          record   -0.0503 @Q9   variant   -0.0389 @Q11  MOVE
+  MCE  eps_tp           dwelling_investment_pct      record   +0.0898 @Q20  variant   +0.0665 @Q22  MOVE
+  MCE  eps_tp           exports_pct                  record   +0.0482 @Q16  variant   +0.0403 @Q20  MOVE
+  MCE  eps_tp           gdp_pct                      record   -0.1644 @Q10  variant   -0.1463 @Q14  MOVE
+  MCE  eps_tp           govt_consumption_pct         record   -0.0897 @Q63  variant   -0.0903 @Q68  Q
+  MCE  eps_tp           imports_pct                  record   -0.4916 @Q12  variant   -0.4078 @Q14  MOVE
+  MCE  eps_tp           policy_rate_ann_pp           record   -0.0688 @Q12  variant   -0.0589 @Q14  MOVE
+  MCE  eps_tp           real_exchange_rate_pct       record   +0.1096 @Q15  variant   -0.0843 @Q62  SIGN, MOVE, Q
+  MCE  eps_tp           unemployment_gap_pp          record   +0.0845 @Q5   variant   +0.0646 @Q5   MOVE
+  MCE  eps_tp           unemployment_rate_pp         record   +0.0845 @Q5   variant   +0.0646 @Q5   MOVE
+  MCE  eps_ustar/A      cpi_inflation_qtr_pp         record   -0.0382 @Q3   variant   -0.0464 @Q3   MOVE
+  MCE  eps_ustar/A      cpi_inflation_yy_pp          record   -0.1205 @Q5   variant   -0.1600 @Q5   MOVE
+  MCE  eps_ustar/A      i10y_ann_pp                  record   +0.0177 @Q13  variant   -0.0379 @Q1   SIGN, MOVE, Q
+  MCE  eps_ustar/A      imports_pct                  record   +0.7002 @Q62  variant   +0.7021 @Q69  Q
+  MCE  eps_ustar/A      real_exchange_rate_pct       record   +0.5973 @Q80  variant   +0.6139 @Q18  Q
+  MCE  eps_ustar/B      consumption_pct              record   +0.4178 @Q12  variant   +0.3114 @Q23  MOVE, Q
+  MCE  eps_ustar/B      cpi_inflation_qtr_pp         record   -0.0455 @Q3   variant   -0.0508 @Q3   MOVE
+  MCE  eps_ustar/B      cpi_inflation_yy_pp          record   -0.1500 @Q5   variant   -0.1773 @Q5   MOVE
+  MCE  eps_ustar/B      gdp_pct                      record   +0.5536 @Q9   variant   +0.4924 @Q10  MOVE
+  MCE  eps_ustar/B      i10y_ann_pp                  record   -0.0352 @Q2   variant   -0.0546 @Q2   MOVE
+  MCE  eps_ustar/B      imports_pct                  record   +0.3603 @Q15  variant   +0.2593 @Q20  MOVE, Q
+  MCE  eps_wdr          business_investment_pct      record   -0.0810 @Q30  variant   -0.0934 @Q32  MOVE
+  MCE  eps_wdr          consumption_pct              record   +0.0342 @Q80  variant   +0.0404 @Q51  MOVE, Q
+  MCE  eps_wdr          govt_consumption_pct         record   -0.0077 @Q66  variant   -0.0095 @Q71  Q
+  R0   eps_c            cpi_inflation_qtr_pp         record   +0.0681 @Q3   variant   +0.0804 @Q4   MOVE
+  R0   eps_c            cpi_inflation_yy_pp          record   +0.2505 @Q5   variant   +0.3081 @Q6   MOVE
+  R0   eps_c            dwelling_investment_pct      record   -0.3352 @Q12  variant   -0.4111 @Q14  MOVE
+  R0   eps_c            govt_consumption_pct         record   -0.0153 @Q59  variant   -0.0280 @Q68  MOVE, Q
+  R0   eps_c            govt_investment_pct          record   -0.0212 @Q40  variant   -0.0360 @Q50  MOVE, Q
+  R0   eps_c            imports_pct                  record   +1.2884 @Q4   variant   +1.5052 @Q5   MOVE
+  R0   eps_c            policy_rate_ann_pp           record   +0.2240 @Q9   variant   +0.2934 @Q10  MOVE
+  R0   eps_c            policy_rate_qtr_pp           record   +0.0560 @Q9   variant   +0.0733 @Q10  MOVE
+  R0   eps_c            real_exchange_rate_pct       record   -0.2786 @Q12  variant   -0.3302 @Q16  MOVE
+  R0   eps_eff_bar      consumption_pct              record   +0.9463 @Q160 variant   +1.0108 @Q71  Q
+  R0   eps_eff_bar      gdp_pct                      record   +1.0269 @Q94  variant   +1.0446 @Q77  Q
+  R0   eps_eff_bar      govt_investment_pct          record   +1.0095 @Q129 variant   +1.0084 @Q160 Q
+  R0   eps_eff_bar      imports_pct                  record   +0.7409 @Q42  variant   +0.7707 @Q61  Q
+  R0   eps_eff_bar      policy_rate_ann_pp           record   -0.1038 @Q7   variant   -0.1166 @Q8   MOVE
+  R0   eps_eff_bar      real_exchange_rate_pct       record   +0.5907 @Q86  variant   +0.5859 @Q20  Q
+  R0   eps_g            consumption_pct              record   -0.5534 @Q46  variant   -0.6898 @Q66  MOVE, Q
+  R0   eps_g            cpi_inflation_qtr_pp         record   +0.0818 @Q5   variant   +0.0908 @Q5   MOVE
+  R0   eps_g            cpi_inflation_yy_pp          record   +0.3121 @Q6   variant   +0.3525 @Q7   MOVE
+  R0   eps_g            exports_pct                  record   -0.0853 @Q17  variant   -0.1037 @Q27  MOVE, Q
+  R0   eps_g            govt_investment_pct          record   -0.0527 @Q45  variant   -0.0649 @Q52  MOVE, Q
+  R0   eps_g            real_exchange_rate_pct       record   -0.4590 @Q14  variant   -0.4581 @Q19  Q
+  R0   eps_i            business_investment_pct      record   -1.3806 @Q14  variant   -1.1637 @Q15  MOVE
+  R0   eps_i            consumption_pct              record   -0.2985 @Q13  variant   -0.2410 @Q18  MOVE, Q
+  R0   eps_i            cpi_inflation_yy_pp          record   -0.1331 @Q10  variant   -0.1193 @Q12  MOVE
+  R0   eps_i            exports_pct                  record   -0.0894 @Q9   variant   -0.0778 @Q13  MOVE
+  R0   eps_i            gdp_pct                      record   -0.3400 @Q9   variant   -0.2726 @Q11  MOVE
+  R0   eps_i            imports_pct                  record   -0.4505 @Q17  variant   -0.3421 @Q20  MOVE
+  R0   eps_i            real_exchange_rate_pct       record   -0.8552 @Q5   variant   -0.6588 @Q7   MOVE
+  R0   eps_i            unemployment_gap_pp          record   +0.1300 @Q9   variant   +0.0997 @Q10  MOVE
+  R0   eps_i            unemployment_rate_pp         record   +0.1300 @Q9   variant   +0.0997 @Q10  MOVE
+  R0   eps_pQ_nm        consumption_pct              record   -0.2738 @Q33  variant   -0.4894 @Q51  MOVE, Q
+  R0   eps_pQ_nm        dwelling_investment_pct      record   -0.3000 @Q9   variant   -0.3359 @Q10  MOVE
+  R0   eps_pQ_nm        exports_pct                  record   +0.0347 @Q65  variant   +0.0700 @Q81  MOVE, Q
+  R0   eps_pQ_nm        gdp_pct                      record   -0.1600 @Q9   variant   -0.1380 @Q12  MOVE
+  R0   eps_pQ_nm        govt_consumption_pct         record   +0.0143 @Q95  variant   +0.0268 @Q115 MOVE, Q
+  R0   eps_pQ_nm        govt_investment_pct          record   +0.0172 @Q76  variant   +0.0308 @Q97  MOVE, Q
+  R0   eps_pQ_nm        imports_pct                  record   -0.2440 @Q19  variant   -0.3734 @Q51  MOVE, Q
+  R0   eps_pQ_nm        real_exchange_rate_pct       record   -0.3258 @Q7   variant   -0.2873 @Q10  MOVE
+  R0   eps_pQ_nm        unemployment_gap_pp          record   +0.0604 @Q9   variant   +0.0485 @Q9   MOVE
+  R0   eps_pQ_nm        unemployment_rate_pp         record   +0.0604 @Q9   variant   +0.0485 @Q9   MOVE
+  R0   eps_pibar_au     business_investment_pct      record   +3.2239 @Q19  variant   +2.7000 @Q21  MOVE
+  R0   eps_pibar_au     exports_pct                  record   -0.0922 @Q25  variant   -0.0810 @Q30  MOVE, Q
+  R0   eps_pibar_au     gdp_pct                      record   +0.3472 @Q20  variant   +0.3032 @Q24  MOVE
+  R0   eps_pibar_au     govt_consumption_pct         record   +0.1997 @Q61  variant   +0.1887 @Q66  Q
+  R0   eps_pibar_au     govt_investment_pct          record   +0.2435 @Q43  variant   +0.2248 @Q48  Q
+  R0   eps_pibar_au     imports_pct                  record   +0.8586 @Q20  variant   +0.7214 @Q23  MOVE
+  R0   eps_pibar_au     real_exchange_rate_pct       record   -0.1667 @Q24  variant   -0.1463 @Q29  MOVE, Q
+  R0   eps_pibar_au     unemployment_gap_pp          record   -0.0706 @Q14  variant   -0.0540 @Q15  MOVE
+  R0   eps_pibar_au     unemployment_rate_pp         record   -0.0706 @Q14  variant   -0.0540 @Q15  MOVE
+  R0   eps_pop_bar/B    cpi_inflation_qtr_pp         record   -0.0357 @Q3   variant   -0.0429 @Q4   MOVE
+  R0   eps_pop_bar/B    cpi_inflation_yy_pp          record   -0.1338 @Q5   variant   -0.1544 @Q5   MOVE
+  R0   eps_pop_bar/B    govt_consumption_pct         record   +1.0125 @Q141 variant   +1.0153 @Q134 Q
+  R0   eps_s            business_investment_pct      record   -1.1920 @Q5   variant   -1.6141 @Q7   MOVE
+  R0   eps_s            consumption_pct              record   -0.4247 @Q7   variant   -0.6924 @Q9   MOVE
+  R0   eps_s            cpi_inflation_yy_pp          record   -0.7866 @Q4   variant   -0.9040 @Q4   MOVE
+  R0   eps_s            dwelling_investment_pct      record   +1.0214 @Q13  variant   +1.3646 @Q15  MOVE
+  R0   eps_s            exports_pct                  record   -0.9623 @Q4   variant   -1.2545 @Q7   MOVE
+  R0   eps_s            gdp_pct                      record   -1.5528 @Q5   variant   -1.8837 @Q5   MOVE
+  R0   eps_s            govt_consumption_pct         record   +0.0265 @Q93  variant   +0.0494 @Q88  MOVE, Q
+  R0   eps_s            govt_investment_pct          record   -0.0461 @Q13  variant   -0.0710 @Q16  MOVE
+  R0   eps_s            imports_pct                  record   +3.2606 @Q4   variant   +3.6940 @Q5   MOVE
+  R0   eps_s            policy_rate_ann_pp           record   -0.6230 @Q10  variant   -0.9127 @Q12  MOVE
+  R0   eps_s            policy_rate_qtr_pp           record   -0.1558 @Q10  variant   -0.2282 @Q12  MOVE
+  R0   eps_s            unemployment_gap_pp          record   +0.6709 @Q7   variant   +0.8444 @Q7   MOVE
+  R0   eps_s            unemployment_rate_pp         record   +0.6709 @Q7   variant   +0.8444 @Q7   MOVE
+  R0   eps_tot_perm     consumption_pct              record   +0.9692 @Q128 variant   +1.0878 @Q127 MOVE
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   -0.1663 @Q10  variant   -0.1957 @Q12  MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.2111 @Q21  variant   +0.2537 @Q23  MOVE
+  R0   eps_tot_perm     gdp_pct                      record   +0.4785 @Q96  variant   +0.5061 @Q105 Q
+  R0   eps_tot_perm     imports_pct                  record   +2.5063 @Q136 variant   +2.5949 @Q129 Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.1598 @Q17  variant   -0.2019 @Q21  MOVE
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   -0.0399 @Q17  variant   -0.0505 @Q21  MOVE
+  R0   eps_tot_perm     real_exchange_rate_pct       record   -3.9759 @Q147 variant   -4.0144 @Q138 Q
+  R0   eps_tp           business_investment_pct      record   -1.7928 @Q16  variant   -1.4746 @Q18  MOVE
+  R0   eps_tp           consumption_pct              record   -0.2032 @Q13  variant   -0.1771 @Q19  MOVE, Q
+  R0   eps_tp           dwelling_investment_pct      record   +0.0998 @Q22  variant   +0.0858 @Q24  MOVE
+  R0   eps_tp           exports_pct                  record   +0.0509 @Q20  variant   +0.0424 @Q24  MOVE
+  R0   eps_tp           gdp_pct                      record   -0.2133 @Q14  variant   -0.1807 @Q17  MOVE
+  R0   eps_tp           govt_consumption_pct         record   -0.0923 @Q55  variant   -0.0868 @Q60  Q
+  R0   eps_tp           govt_investment_pct          record   -0.1168 @Q37  variant   -0.1067 @Q42  Q
+  R0   eps_tp           imports_pct                  record   -0.5457 @Q16  variant   -0.4499 @Q18  MOVE
+  R0   eps_tp           real_exchange_rate_pct       record   +0.0993 @Q21  variant   +0.0807 @Q26  MOVE, Q
+  R0   eps_tp           unemployment_gap_pp          record   +0.0577 @Q11  variant   +0.0436 @Q12  MOVE
+  R0   eps_tp           unemployment_rate_pp         record   +0.0577 @Q11  variant   +0.0436 @Q12  MOVE
+  R0   eps_ustar/A      consumption_pct              record   +0.9849 @Q160 variant   +1.0004 @Q149 Q
+  R0   eps_ustar/A      cpi_inflation_qtr_pp         record   -0.0437 @Q4   variant   -0.0523 @Q4   MOVE
+  R0   eps_ustar/A      cpi_inflation_yy_pp          record   -0.1651 @Q5   variant   -0.1911 @Q6   MOVE
+  R0   eps_ustar/A      govt_consumption_pct         record   +1.0470 @Q139 variant   +1.0504 @Q132 Q
+  R0   eps_ustar/B      consumption_pct              record   +0.5190 @Q14  variant   +0.4036 @Q35  MOVE, Q
+  R0   eps_ustar/B      cpi_inflation_qtr_pp         record   -0.0417 @Q3   variant   -0.0493 @Q4   MOVE
+  R0   eps_ustar/B      cpi_inflation_yy_pp          record   -0.1560 @Q5   variant   -0.1784 @Q5   MOVE
+  R0   eps_ustar/B      imports_pct                  record   +0.5556 @Q16  variant   +0.4233 @Q16  MOVE
+  R0   eps_wdr          consumption_pct              record   +0.0237 @Q55  variant   +0.0288 @Q160 MOVE, Q
+  R0   eps_wdr          dwelling_investment_pct      record   -0.0130 @Q12  variant   +0.0150 @Q38  SIGN, MOVE, Q
+  R0   eps_wdr          gdp_pct                      record   -0.0359 @Q91  variant   -0.0355 @Q83  Q
+  R0   eps_wdr          imports_pct                  record   +0.2848 @Q35  variant   +0.2926 @Q160 Q
+  R0   eps_wdr          policy_rate_ann_pp           record   -0.0142 @Q160 variant   -0.0130 @Q70  Q
+  R0   eps_wdr          policy_rate_qtr_pp           record   -0.0036 @Q160 variant   -0.0033 @Q70  Q
+  R0   eps_wdr          real_exchange_rate_pct       record   -0.5719 @Q67  variant   -0.5698 @Q160 Q
+DEV PANEL DIFF: 8 sign, 170 move, 78 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 360s
+DEV FFB_J5_MCE: DONE (360s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_FFB_J5_MCE_20261208_121254.log

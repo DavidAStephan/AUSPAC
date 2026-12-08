@@ -135,6 +135,7 @@ multiplied by the ratio of the calibrated speed to the earlier speed of $0.2577$
 % prices_block_report.txt:91; model_facts --prod theta_rer = 0.0067, b0_pQ = 0.2577
 The user-cost coefficient $\gamma_{uck}$ is the earlier long-run user-cost pass-through, $0.1878$, divided by 100, which converts a
 rate in per cent to a log-fraction price change. % prices_block_report.txt:90; reference gamma_uck_nm = 0.1878 (au_pac.mod:1114)
+% prices_block_report.txt:90-91; model_facts --prod theta_rer = 0.0067, b0_pQ = 0.2577; reference gamma_uck_nm = 0.1878 (au_pac.mod:1114)
 In the earlier version the pass-through was a long-run effect. Here it is a short-run one, because the coefficient multiplies the
 change in the user-cost gap and the target has no user-cost term, so a permanent rise in the user cost moves the price level on
 impact and the error correction then pulls it back. The regressor is the composite user cost of
@@ -193,6 +194,29 @@ markets are forward-looking, the price equation keeps its belief-VAR expectation
 % consumption_joint_hyb.mod: pe_pq_o at :2790.
 
 %===========================================================================
+\paragraph{Dynamic Contributions.}
+Figure~\ref{fig:rw_contrib_pq} shows what the equation attributes each year's change in the VA price to. Each term of
+equation~\eqref{eq:dd_prices_host} is evaluated on the historical data and the terms are grouped, and the groups sum to the actual
+change. The charts for the other equations of this section and of Section~\ref{sec:rw_other} are built in the same way. The
+expectation of target growth contributes a steady $0.8$ to $1.1$ percentage points a year. Momentum accounts for most of the
+year-to-year variation: more than 2 percentage points in four of the five years to 2008, during the mining boom, less than 1
+percentage point a year from 2013 to 2016, and about $3\tfrac{1}{2}$ percentage points in each of 2022 and 2023, when the VA price
+rose by $7.0$ and $5.7$ per cent. Error correction never contributes more than 1 percentage point in a year, as the calibrated speed
+implies. The level demand gap subtracts most in 2020 ($0.9$ percentage points) and 2009 ($0.5$) and adds $0.3$ percentage points in 2022.
+The residual has long swings. It is positive in every year from 1999 to 2011, negative in every year from 2012 to 2021, and positive
+again from 2022. The equation does not explain these slow movements.
+% every number: figures/contrib_tables/pq.csv (PAC expectation 0.82..1.06; own lags 2004-08 2.31, 1.53, 2.61, 2.30, 2.48, 2013-16 0.33, 0.69, 0.12, 0.23, 2022-23 3.44, 3.75; actual 2022 7.02, 2023 5.71; error correction -0.78..+0.96; demand gap 2020 -0.86, 2009 -0.49, 2022 +0.32; residual sign by year).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_pq}
+\caption{Dynamic Contributions: The Non-mining Value-added Price}\label{fig:rw_contrib_pq}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of the variable, 1998--2025, in percentage points. The line is the actual change over the year to the December quarter. Groups whose coefficients are zero are not drawn.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/pq.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+
+\FloatBarrier
+
 \subsection{Market Hours: Labour Demand}
 \label{app:detail_l}
 
@@ -227,6 +251,7 @@ equation is for market hours, about two-thirds of the total.
 The unrestricted estimate of the error-correction speed on market hours is $0.163$ with a standard error of $0.103$, on 121
 quarters from the June quarter 1996 to the June quarter 2026. The $t$-statistic against the earlier version's $0.5034$ is $-3.30$.
 % employment_block_report.txt:51 (native 0.162838, s.e. 0.103316, t vs 0.5034 -3.30, T 121)
+The earlier version's $0.50$ was estimated for non-mining employment.
 The model also converges at the earlier speed. At $0.30$, with the expectation weights recomputed, no unemployment response changes
 sign. The weights are a function of the speed and must be recomputed whenever the speed is changed.
 % [the sign statement is carried from the old S07:222-226 (disclosures 30 and 68) and not re-run on f6c35d675e6f.]
@@ -235,10 +260,30 @@ coefficient on the change in the level demand gap of $0.33$ ($t = 2.0$). The cal
 cent interval of its estimate, and the estimate does not reject the value of $0.23$ at which we hold $b_q$.
 % employment_block_report.txt:54-55 (conditional NLS, ex-2020Q1-2021Q4: 0.432, t 3.60; 0.332, t 1.99)
 % (0.332 - 0.231)/(0.332/1.99) = 0.61: not rejected.
+% model_facts au_l_pac_L1 = 0.4
+% model_facts au_l_dy = 0.23136
+% (the two comments above restored 2026-12-08 from sections_rw/W05a_pac.tex at HEAD, lines 289 and 293, which the shortening dropped)
 Two alternative settings were tested and not adopted. A momentum lag of zero shrank every unemployment response two- to threefold.
 The set of coefficients estimated freely on the hours data, with its very slow speed, let the equation accumulate its level terms,
 so that unemployment fell after a monetary tightening.
 % The two alternatives: old S07:228-230 (disclosure 35), not re-run.
+
+\paragraph{The stationary component.}
+The persistence $\rho_n$ applies to the real-wage and population terms. The gap enters quasi-differenced, so the state equals the
+scaled gap plus those terms.
+
+\paragraph{The level demand gap in the short-run equation.}
+The coefficient $b_y$ on the gap itself is carried over from the earlier version of
+the model, divided by the market sector's value-added weight. It is negative, so a gap that stays open subtracts a little from
+hours growth. The error correction, whose target moves one for one with the same gap, is far larger, so the net effect of an open
+gap on hours is positive. We have not re-estimated this coefficient.
+% model_facts au_l_ygap_sr = -0.0396 against b0/w_qn_nm = 0.30/0.583 = 0.51 per unit of the level demand gap (au_ecm_pac_l, au_w_qn_nm).
+% provenance_pin.txt (au_l_ygap_sr = b5_n/w_qn_nm = -0.0231/0.583); employment_block_report.txt:27
+
+\paragraph{Roots.}
+With a lag near $0.8$ the equation has a complex root pair of modulus about $0.9$. At
+the calibrated lag and speed the pair has modulus $0.66$ and a period of about 13 quarters, so a response can overshoot once.
+% computed: roots of z^4 - (1-b0+b1) z^3 - (b2-b1) z^2 - (b3-b2) z + b3 at (0.3, 0.4, -0.0048, 0.0201): modulus 0.6603, period 12.87 q (= host_roots_pin.txt employment row); at lag 0.798: modulus 0.896 (speed 0.30) or 0.889 (speed 0.5034, the old text's 0.89). Referee fix 2026-12-07: the oscillation statement of the old text (disclosures 31, 35; not re-run) was removed, the roots are computed.
 
 \paragraph{Hours per worker.}
 Hours per worker follow $h_t = \rho_h h_{t-1} + a_h\,\gap{y}_t - \lambda_h(h_{t-1} - h^{*}_{t-1})$, where $\gap{y}$ is the aggregate
@@ -295,19 +340,49 @@ In a forecast the baseline adjusts the trend component at the start of the proje
 first quarter is offset on the target's residual, and the offset decays at $0.9$ a quarter. The equation therefore starts at its
 target, and the path of unemployment in the first year is driven by the forecast instead of by the closing of that distance.
 % auspac/parity/auspac_baseline.m:539-557 (res_AU_L_O, decay 0.9 by default)
-The baseline still carries a swing in the unemployment gap in its first quarters. A term-by-term decomposition at five historical
-starting points attributes it to the momentum term, which carries the last observed growth in hours forward at the lag coefficient.
-The offset on the target is an order of magnitude smaller, and forecasting the changes of the stationary component, in place of its
-level, halves the swing. The unemployment identity converts a given proportional change in employment into percentage points at the
-baseline's employment rate, which is how the swing can reach a scenario response.
+The baseline still carries a swing in the unemployment gap in its first quarters. On the October 2026 version of the model, a
+term-by-term decomposition at five historical starting points attributed it to the momentum term, which carries the last observed
+growth forward at the lag coefficient (Appendix~\ref{app:oos}). The offset on the target was an order of magnitude smaller, and
+forecasting the changes of the stationary component, in place of its level, halves the swing. In the present version the fall in the
+first quarter does not come from this equation. Market hours grow a little more slowly than the trend labour force in that quarter, and
+the fall comes from residuals of the labour-market relations that the baseline sets to zero. The offset on the target prevents a rise of
+0.13 points (Appendix~\ref{app:detail_prop_baseline}). The unemployment identity converts a given proportional change in employment into
+percentage points at the baseline's employment rate, which is how the swing can reach a scenario response, and we have not measured how
+large that second-order effect is.
 % auspac/scenario/DISCLOSURES.txt:9 (item 6, five launches, momentum) and :39 (item 36, the dl kind halved the swing).
+% 2026-12-08 (five fixes, item 4): the five-launch momentum attribution is the October 2026 version's (appendix/G_oos.tex, 'The initial fall in unemployment',
+% research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/launch_trace.md). Present version:
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt (market hours Q1 +0.2866 % against trend heads +0.379 %;
+% R184 add-factor off: AU_U Q1 4.1968 against 4.0645, so the offset prevents +0.1323). The 'second-order effect' clause moved here from W05a_pac.tex.
 
 %===========================================================================
+\paragraph{Dynamic Contributions.}
+Figure~\ref{fig:rw_contrib_l} shows the decomposition for market hours. The expectation term contributes between $\tfrac{1}{2}$ and
+$1\tfrac{1}{4}$ percentage points in most years. It falls to about $0.1$ percentage points in 2009 and in 2020 and rises to $2.2$ in
+2022. The error correction and the residual are large and tend to offset each other. From 2001 to 2004 and again from 2013 to 2016,
+error correction adds between 1 and 3 percentage points a year and the residual subtracts between 1 and $3\tfrac{1}{2}$. In 2007 and
+2008 the signs are reversed. In those years hours did not move towards the target at the calibrated speed, and the residual absorbs
+the difference. In 2009 hours fell by $1.6$ per cent, with momentum and the residual each subtracting about $1\tfrac{1}{2}$ percentage
+points. In 2020 hours fell by $4.7$ per cent: the residual subtracts $6.6$ percentage points and momentum $2.9$, against an
+error-correction pull of $4.8$. In 2022 hours rose by $8.6$ per cent, of which the residual accounts for $5.7$ percentage points and
+momentum for $3.6$. The two short-run terms in the level demand gap together contribute less than 1 percentage point in every year.
+% every number: figures/contrib_tables/l.csv (PAC expectation 0.09..2.19; error correction 2001-04 2.80, 3.01, 1.81, 2.44, 2013-16 1.13, 2.46, 1.85, 1.68, 2007-08 -2.08, -2.55; residual 2001-04 -3.54, -1.47, -2.90, -1.29, 2013-16 -1.33, -2.79, -1.32, -2.53, 2007-08 +3.15, +1.17; 2009 actual -1.57, own lags -1.42, residual -1.48; 2020 actual -4.65, residual -6.63, own lags -2.85, error correction +4.78; 2022 actual +8.58, residual +5.65, own lags +3.60; demand gap -0.56..+0.71).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_l}
+\caption{Dynamic Contributions: Market Hours}\label{fig:rw_contrib_l}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of the variable, 1998--2025, in percentage points. The line is the actual change over the year to the December quarter. Groups whose coefficients are zero are not drawn.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/l.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+
+\FloatBarrier
+
 \subsection{Household Consumption}
 \label{app:detail_c}
 
 \paragraph{The household account.}
-The three stocks of the consumption target are built from a household account, after Muellbauer's consumption functions. With
+The three stocks of the consumption target are built from a household account, after the consumption functions of \citet{muellbauer2012housing}. With
 $\bar{g}$ trend nominal income growth a quarter and $g_y$ trend real growth in per cent a quarter,
 % model_facts au_hh_g = 0.013 (fraction), au_g_y = 0.5537 (per cent)
 \begin{align}
@@ -371,6 +446,28 @@ is not independent support for the value used, and we do not report the sensitiv
 % not re-verified and is dropped.
 
 \paragraph{Household potential income and the trading gain.}
+The income anchor is the target's trend component,
+\begin{align}
+c^{O}_t &= \kappa^{c}_{0} + a^{c}_{y}\,\ln Y^{P}_{t-1} + a_{tg}\,\mathit{tg}^{ref}_t + \varepsilon^{O}_t , \notag \\
+\mathit{tg}_t &= \ln\!\Bigl(1 + s_{res}\,\frac{VN^{\secm}_{t-1}/P^{C}_{t-1} - \bar{q}^{\secm}_{0}\,Q^{\secm}_{t-1}}{Y^{P}_{t-1}}\Bigr),
+\label{eq:dd_households_c_anchor}
+\end{align}
+% .mod:2515-2516 (AU_HH_OCOR_L, au_trx_on = 1 so the anchor reads X_AU_TGXREF), .mod:2518-2519 (AU_TGAIN)
+% Referee fix 2026-12-07: the model's import counterpart of the trading gain, -au_tgm_on*au_c_tgm*log(1+...), has au_c_tgm = 0
+% (model_facts) and is not displayed here; its full form is written out in D05a_pac.tex (app:detail_c).
+where $Y^{P}_t$ is household potential income, potential output net of the foreign-owned share of mining capacity above its trend
+(equation~\eqref{eq:dd_households_c_ypot} below), $P^{C}_t$ the consumption price level, $VN^{\secm}$ and
+$Q^{\secm}$ nominal and real mining value added, and $\bar{q}^{\secm}_{0}$ the relative price of mining output at the start of the
+projection.
+The income elasticity $a^{c}_y$ is imposed at one, % model_facts au_hh_ypot = 1
+and the constant $\kappa^{c}_{0}$ is a normalisation re-estimated with each data update.
+
+The term $\mathit{tg}_t$ is the public share of the real trading gain, the company-tax and royalty share $s_{res}$ of $0.22$ of
+mining's real income gain when its price rises. % model_facts au_tg_res = 0.21962 (.mod:2403, company tax + royalties)
+The anchor reads it through its reference path, with a coefficient $a_{tg}$ of one, so in simulation a commodity windfall reaches
+households once, through the budget and measured income, as in EMMA and AUS-M. % .mod:2429 (au_trx_on comment: transfers read the whole stabiliser, trading-gain add-on on its reference path).
+% model_facts au_c_tgm = 0, au_tgm_on = 1
+
 The base of the income anchor is household potential income,
 \begin{equation}
 Y^{P}_t = e^{y^{*}_t}\Bigl(1 - \phi_{fo}w_{\secm}\bigl(e^{\,q^{\secm}_{cyc,t} - \kappa_{qk}(\mathit{els}_t - \trend{q}^{\secm}_t - c_{els})} - 1\bigr)\Bigr) ,
@@ -439,6 +536,11 @@ along the baseline, moves only after a shock and cannot identify a persistence. 
 which the weight $\omega_{yh} = \rho_{yh}(1-\rho_{P})/(1-\rho_{P}\rho_{yh})$ and the belief VAR's income equation are formed, has
 persistence $\rho_{yh} = 0.9636$. The weight is the present value, at the discount factor $\rho_P = 0.95$, of an income ratio known
 with a lag of one quarter.
+Without $P_t$ the backward-looking present value would treat every change in income as transitory. As in FR-BDF, ECB-BASE and
+ECB-MC, the income ratio divides income by the same potential income that the anchor adds back, and personal income tax enters once,
+through after-tax income.
+% -0.358667 + (0.896/1.05) x (-0.4) = -0.70 (.mod:2440 comment); model_facts au_c_pvtax = 0
+% model_facts rho_yh_aux = 0.9636; auspac/aux/provenance_pin.txt (ROW CT, R404: AR(1) of actual real after-tax income relative to potential, ex 2020-21; t 39 quoted in research/model_build/programmes/consumption_target_test_2026-11-02/FINDINGS.md:20, estimator artefact not found [unverified]). The reference's own rho_yh_aux is 0.7837 (model_facts --prod), so 0.9636 is not the reference's.
 % 0.9636*0.05/(1-0.95*0.9636) = 0.569638 = the literal at .mod:2543 (checked numerically 2026-12-07). It is the
 autoregression of measured real after-tax household income relative to potential, excluding 2020--21.
 % model_facts rho_yh_aux = 0.9636; auspac/aux/provenance_pin.txt (ROW CT, R404: AR(1) of actual real after-tax income relative to
@@ -464,6 +566,9 @@ term. % model_facts au_tau_gst_rho = 0.9, au_tau_gst_y = 0
 In the target, $\mathit{nfd}_t$ is last quarter's shortfall of the net foreign asset stock from its anchor, measured against the
 baseline and in per cent of quarterly GDP, so the division by 400 expresses it as a fraction of annual GDP.
 % .mod:2800-2801 (AU_NFD_L), .mod:2845-2846 (AU_NFA_GDP); .mod:3851 (AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M)), :2845 (AU_NFA_GDP accumulates AU_TB_EFF)
+The external term applies its
+propensity to the whole position, without separating the part that households hold or already count in their financial assets. The
+overlap is not measured, so reading the whole external position as household wealth is a modelling choice.
 The net foreign asset stock is Australia's published net foreign asset position in per cent of quarterly GDP, measured from its
 sample mean. Over the projection it accumulates the effective trade-balance gap less the income-outflow gap, plus a revaluation on
 the exchange rate, and decays at $0.0118$ a quarter (Section~\ref{sec:rw_other_acc}).
@@ -502,7 +607,8 @@ is therefore given up one for one by non-mining market value added, the residual
 level demand gap.
 
 \paragraph{The calibrated speed.}
-We move the error-correction speed alone to $0.12$, and the momentum lag stays at the value of the earlier version of the model.
+We move the error-correction speed alone to $0.12$, in place of the $0.20$ of the earlier version of the model, and the momentum lag stays at the
+value of the earlier version. Australian estimates reject $0.20$ in all but one specification.
 Estimated on Australian data, with the expectation weights recomputed at each candidate speed and 2020--21 excluded, the speed lies
 between $0.04$ and $0.14$ in every specification we tried. We do not adopt a single Australian estimate, because the specifications
 span that range; $0.12$ is a benchmark value inside most of their confidence intervals.
@@ -587,3 +693,25 @@ expected inflation, and the public share of a commodity windfall reaches househo
 debt-service, deposit-income and transfer terms have zero coefficients here, and its hand-to-mouth terms, which were zero in the
 earlier version itself, are not included.
 % The old S05:659-678 paragraph's dwelling sentences belong to Section 5.6 (W05b) and are not carried here.
+
+\paragraph{Dynamic Contributions.}
+Figure~\ref{fig:rw_contrib_c} shows the decomposition for consumption. The expectation terms contribute between $1.7$ and $2.1$
+percentage points in all but four years, and the growth-neutrality correction about $0.3$ on average. The error correction has a
+long swing. It adds 2 to 3 percentage points a year from 1998 to 2003, when consumption was below the target, and subtracts 2 to 3
+percentage points a year from 2015 to 2019, when consumption was above it. From 2012 to 2018 the residual is positive by
+$1\tfrac{1}{2}$ to $3\tfrac{1}{2}$ percentage points a year, so the equation does not explain why consumption stayed above the target
+for most of that decade. The residual also carries the sharp movements. It subtracts $2.4$ percentage points in 2008 and adds $2.2$
+in 2009. It subtracts $5.7$ percentage points in 2020, when consumption fell by $3.1$ per cent, and adds $3.8$ in 2022, when
+consumption rose by $6.3$ per cent. The short-run terms are small: their largest contributions are $1.1$ percentage points from
+labour income in 2020 and $0.7$ from the output gap in 2022.
+% every number: figures/contrib_tables/c.csv (PAC expectation 1.09..2.10, below 1.7 in 2000, 2008, 2022, 2023; growth-neutrality mean 0.33; error correction 1998-2003 2.58, 2.24, 2.96, 2.65, 2.94, 2.63, 2015-19 -2.17, -2.87, -2.63, -2.97, -2.54; residual 2012-18 1.99, 1.50, 2.12, 2.87, 3.37, 3.25, 2.35, 2008 -2.43, 2009 +2.21, 2020 -5.72, 2022 +3.83; actual 2020 -3.12, 2022 +6.34; real wage income 2020 +1.08; output gap 2022 +0.69).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{dd_contrib_c}
+\caption{Dynamic Contributions: Household Consumption}\label{fig:rw_contrib_c}
+\par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of the variable, 1998--2025, in percentage points. The line is the actual change over the year to the December quarter. Groups whose coefficients are zero are not drawn.}
+\end{figure}
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/c.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+
+\FloatBarrier

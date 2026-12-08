@@ -20,35 +20,20 @@
 \label{app:oos}
 
 The baseline of Section~\ref{sec:properties} is a reference path from which scenarios are measured, and it is not offered as a forecast.
-This appendix asks how projections built in the same way at past dates compare with the outturns. It reports two exercises. The first is a
-pseudo-out-of-sample evaluation over forecast origins from 2010 to 2024. The second replays four historical episodes with the episode's
-drivers imposed. Neither is a real-time record. The data are the final vintage, from the June quarter 2026, throughout, so the results are
-free of the revision errors that a genuine forecast record contains.
+This appendix asks how projections built in the same way at past dates compare with the outturns.  The answer is unfavourable for
+unemployment.  Restarted from the data at each of 43 quarterly origins from 2010 to 2024, with every parameter at its full-sample
+estimate, the model's unemployment forecasts have errors 3.5 to 4.8 times those of an autoregressive benchmark at every horizon.  Its
+forecasts of GDP growth and CPI inflation are not significantly different from the benchmark's, and only its cash rate forecasts are
+significantly better (Table~\ref{tab:oos_relaunch}).  Because the estimates use data from after each origin, this is an upper bound on
+the accuracy of a real-time forecast, and the data are the final vintage, from the June quarter 2026, throughout.
 
-Both exercises were first run on the model as it stood in October 2026, which we call the October 2026 version. Since then we have revised
-the accounting of the industry sectors, the deflators, the external accounts, the house-price equation and the expectations of the
-backward-looking regime. Table~\ref{tab:oos_runs} lists the three runs of the evaluation. Only the first is on the specification described
-in this paper, and it keeps the model's full-sample estimates. The two recursive runs, which re-estimate the model at each origin, are on
-the October 2026 version, and the episodes have not been re-run.
-
-\begin{table}[htbp]\centering\small
-\caption{The Three Runs of the Out-of-sample Evaluation}
-\label{tab:oos_runs}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{3.2cm}p{3.9cm}p{4.3cm}p{2.6cm}@{}}
-\hline
-Run & Model & Estimates & Origins run \\
-\hline
-Present specification & The model of this paper & Full sample, at every origin; the baseline's calibration re-fitted at each origin & 43 of 43 headline; 53 of 58 \\[2pt]
-First recursive run & October 2026 version & Re-estimated on data to each origin & 25 of 43 headline \\[2pt]
-Recursive re-run & October 2026 version, with the momentum lags of the price and wage equations estimated with pandemic dummies & Re-estimated on data to each origin & 42 of 43 headline; 47 of 58 \\
-\hline
-\end{tabular}
-\par\smallskip\footnotesize Notes: The headline origins are the 43 whose eight-quarter outcome window avoids 2020 and 2021
-(2010:Q1--2017:Q4 and 2021:Q4--2024:Q2); the full set has 58 quarterly origins from 2010:Q1 to 2024:Q2.
-\end{table}
-% Counts: results/rw_oos/RESULTS.md ('Origins scored: 53 of 58 (headline 43 of 43)'); first run 25 of 43 and re-run 47 of 58 / 42 of 43 from the
-% previous text of this appendix (REPORT.md:42-58).
+A fully recursive evaluation, which re-estimates the model at each origin, cannot be run on the present specification, for a reason we
+give below.  Recursive runs, and replays of four historical episodes with their drivers imposed, were made on an earlier version of the
+model, which we call the October 2026 version, and we report them in the second half of the appendix.\footnote{Since October 2026 we have revised the accounting
+of the industry sectors, the deflators, the external accounts, the house-price equation and the expectations of the backward-looking
+regime.  Table~\ref{tab:oos_runs} lists the three runs of the evaluation.}
+% Review finding 15 (2026-12-08): the appendix now opens with the result on the present specification (G_oos 'The present specification',
+% results/rw_oos/RESULTS.md T1, N 43); the history of the runs moved to a footnote, and Table tab:oos_runs to 'The recursive runs on the October 2026 version'.
 
 \subsection{The Pseudo-out-of-sample Evaluation}
 \label{app:oos:evaluation}
@@ -152,6 +137,26 @@ core equations and other fixed coefficients of the belief VAR, the 2021--22 inpu
 investment, the seasonal adjustment of world demand and the house-price splice (Appendix~\ref{app:data}). The evaluation therefore
 measures accuracy with the estimation sample cut at each origin, not the accuracy that could have been achieved in real time.
 
+\begin{table}[htbp]\centering\small
+\caption{The Three Runs of the Out-of-sample Evaluation}
+\label{tab:oos_runs}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.2cm}p{3.9cm}p{4.3cm}p{2.6cm}@{}}
+\hline
+Run & Model & Estimates & Origins run \\
+\hline
+Present specification & The model of this paper & Full sample, at every origin; the baseline's calibration re-fitted at each origin & 43 of 43 headline; 53 of 58 \\[2pt]
+First recursive run & October 2026 version & Re-estimated on data to each origin & 25 of 43 headline \\[2pt]
+Recursive re-run & October 2026 version, with the momentum lags of the price and wage equations estimated with pandemic dummies & Re-estimated on data to each origin & 42 of 43 headline; 47 of 58 \\
+\hline
+\end{tabular}
+\par\smallskip\footnotesize Notes: The headline origins are the 43 whose eight-quarter outcome window avoids 2020 and 2021
+(2010:Q1--2017:Q4 and 2021:Q4--2024:Q2); the full set has 58 quarterly origins from 2010:Q1 to 2024:Q2.
+\end{table}
+% Counts: results/rw_oos/RESULTS.md ('Origins scored: 53 of 58 (headline 43 of 43)'); first run 25 of 43 and re-run 47 of 58 / 42 of 43 from the
+% previous text of this appendix (REPORT.md:42-58).
+
+
 The first recursive run was incomplete and not favourable. Only 25 of the 43 headline origins ran, all of them before the pandemic. At
 seven earlier origins the solver stalled, and at every post-pandemic origin the re-estimated model failed to reproduce its own history.
 By the criteria set in advance the exercise is incomplete, and the model may not be described as forecasting any of the four variables
@@ -187,9 +192,17 @@ quarters comes from the momentum term of that version's employment equation, who
 growth of market employment, reinforced by the output-growth term and the belief-VAR expectation. The error correction towards the
 employment target pulls the other way at four of the five starting points, and the add-factor at the start is an order of magnitude
 smaller. That version's equation determined market employment. The equation in Section~\ref{sec:dd_labour_employment} determines total
-market hours with a smaller momentum coefficient (equation~\eqref{eq:dd_labour_host}), and we have not decomposed its initial movement in
-the same way, so this analysis does not tell us the size of the present one. The employment target starts at its latest level, and
-scenarios, which are reported as deviations from the baseline, remove the initial movement to first order.
+market hours with a smaller momentum coefficient (equation~\eqref{eq:dd_labour_host}), and in the present specification the fall has a
+different source. Starting the baseline at eight quarters between 2023:Q2 and 2026:Q2, with its starting constants calibrated
+as for 2026:Q2, the unemployment rate falls in the first projected quarter every time, by 0.42 percentage points on average. The baseline sets to zero the
+residual of the unemployment identity, the amount by which the published unemployment rate exceeds the rate implied by the model's
+measures of employment and participation. That residual is positive at all eight starting points, with a mean of 0.31 points, so
+setting it to zero accounts for about three-quarters of the average fall. We have not re-run the evaluation with the residual carried into
+the projection, so we cannot say how much of the unemployment errors in Table~\ref{tab:oos_relaunch} it explains. The employment target
+starts at its latest level, and scenarios, which are reported as deviations from the baseline, remove the initial movement to first order.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_multi_report.txt (FFA MULTI: DONE; launches 2023Q2, 2024Q2,
+% 2024Q4, 2025Q2, 2025Q3, 2025Q4, 2026Q1, 2026Q2; dU Q1 mean -0.4237; resUGAP all positive, mean +0.3096; ratio 0.73). Launch route AUSPAC_LAUNCH with the
+% 2026Q2 rebase scalars, not the evaluation's re-fitted calibration (RESULTS.md). The evaluation was not re-run (RESULTS.md 'NOT established').
 
 \subsection{Four Historical Episodes}
 \label{app:oos:episodes}

@@ -48,8 +48,11 @@ The baseline closes the gaps that the data leave at the start of the projection,
 first quarters of the projection absorb them. The target of each real demand component (household
 consumption, mining, non-mining business and dwelling investment, non-resource and farm exports, imports,
 and public consumption and investment) carries a constant add-factor. It equals the component's average
-distance from its target over the last 12 quarters of history, less the output gap in the latest quarter,
-which is removed from all of them uniformly. The price equations whose histories are published deflators
+distance from its target over the last 12 quarters of history, less the average output gap over the same quarters,
+which is removed from all of them uniformly.
+% Review finding 2 (2026-12-08): 'the output gap in the latest quarter' corrected to the 12-quarter mean (auspac/parity/auspac_baseline.m:372,
+% ybar = mean of AU_Y_GAP over the rebase window; Section 6.7 and D06b eq:rw_other_addfactor say the same).
+The price equations whose histories are published deflators
 (business and dwelling investment, the three export prices, CPI food and non-fuel imports) are re-based so
 that each starts at its own target. The fuel price is not re-based, because its latest quarter contains a
 genuine spike that the equation should reverse. The real exchange-rate gap is held at its latest value,

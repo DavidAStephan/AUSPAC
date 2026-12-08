@@ -72,6 +72,41 @@ enters the measured market gap and the volume denominator of the market-sector d
 The output gap also appears, with a zero coefficient, in the house-price, term-premium and household income-ratio equations.
 % zero loadings: au_alpha_ph_y = 0 (.mod:2906), au_beta1_tp = 0 (.mod:2822), model_facts.
 
+\paragraph{The industries.}
+Three of the other four industries are
+separated from the market sector for the same reason as mining: their output does not move with the business cycle in the way
+market output does.
+
+Mining output is determined by supply. Its capacity follows the mining capital stock with time-to-build
+lags of one to four years, and mining investment follows the commodity price in Australian dollars (Section~\ref{sec:rw_pac_m}),
+so a rise in commodity prices raises investment spending first and mining output only later. Mining capacity sets the volume of
+resource exports (Section~\ref{sec:rw_other_trade}), and the industry's surplus, net of company tax and royalties, is the base of
+the income paid to its foreign owners (Section~\ref{sec:rw_other_acc}).
+
+Non-mining market value added is the residual: expenditure GDP less the output of
+the other four industries, net taxes on products and the statistical discrepancy. Its cycle is therefore the cycle in demand,
+net of what the other four industries supply. The distance between its output and its own CES potential is the level
+demand gap, the measure of slack that drives market hours, and through them unemployment, and that enters the value-added price,
+imports and business investment (Section~\ref{sec:rw_pac}).
+
+Non-market output is determined by demand, chiefly government consumption, so a fiscal
+expansion raises it directly, and workers drawn into the non-market sector lower market potential. Dwelling services, actual and
+imputed rent, follow last quarter's dwelling stock, which accumulates dwelling investment (Section~\ref{sec:rw_pac_ih}). Farm output
+grows with effective labour and carries a stationary gap that stands for the weather, and a harvest that is not exported in its
+quarter is held in inventories, so a good season raises GDP when it occurs.
+
+\paragraph{The gaps since 1997.} Potential output grows by between $2\tfrac12$ and $3\tfrac14$ per cent a year from 2003 to 2014. Outside 2020--22 the output gap stays within 2 per cent of zero. It reaches about 1.9 per cent in the September quarter 2007 and closes by the
+end of 2008, while the unemployment gap rises from $-1.4$ percentage points in early 2008 to 0.3 percentage points in mid
+2009. The largest gap is in the June quarter 2020, at about $-3.7$ per cent, with unemployment about 2 percentage points
+above the NAIRU, and the gap peaks again at about 2.3 per cent in mid 2022.
+% auspac/probes/contrib_history.csv (mod_sha1 f6c35d675e6f, last history quarter 2026Q2).
+% Potential growth = 100*(AU_YSTAR_L(t) - AU_YSTAR_L(t-4)), as plotted by documentation/rdp/tools/make_structure_figs.py:
+% 1998Q2-2002Q2 3.84..4.23; 2003Q2-2014Q4 2.52..3.35; 2015Q1-2019Q4 2.12..2.46; 2020Q2 -2.18, 2020Q3 -2.48; 2021Q2 +5.88,
+% 2021Q3 +6.02; 2026Q2 +2.63. Pandemic level shifts in the trend basis: auspac/data/build_dbase.m:503-504, 1896-1898.
+% AU_Y_GAP x100 / AU_U_GAP: 2007Q3 +1.94 / -1.28; 2008Q1 +1.77 / -1.40; 2008Q4 -0.11; 2009Q2 -0.03 / +0.33;
+% 2020Q2 -3.73 / +1.98; 2021Q3 -2.03; 2022Q2 +2.29 / -0.90; 2026Q2 -1.32 / +0.26. Extremes outside 2020-22: +1.94 (2007Q3),
+% -1.68 (2003Q2).
+
 \subsection{Normalisation of the Production Function}
 \label{app:detail_supply_ces}
 
@@ -131,6 +166,46 @@ of capital per unit of effective labour and includes a capital gap whose desired
 \subsection{Capital Stocks and Mining Capacity}
 \label{app:detail_supply_mining}
 
+\paragraph{Mining output.} Mining value added is capacity plus a utilisation gap:
+\begin{align}
+\ln Q^\secm_t &= \gap{q}^\secm_t + c^\secm_t + (1-\chi_\secm)\,\trend{q}^\secm_t + \chi_\secm\,\ell_t + a^\secm_t, \qquad
+c^\secm_t = c^\secm_{t-1} + \kappa^{qk}_\secm \sum_{j=4}^{16} w_j\,\Delta\tilde k^\secm_{t-j}, \label{eq:dd_supply_mining}\\
+\gap{q}^\secm_t &= \rho_{qm}\,\gap{q}^\secm_{t-1} + \psi_{qm}\,\bigl(p^{com}_t - \trend{p}^{com}_t\bigr)
+  + \psi_{qm,wd}\,\gap{y}^{us}_{t-1}/100 + \varepsilon^{qm}_t . \label{eq:dd_supply_qmgap}
+\end{align}
+% AU_Q_M (.mod:3691): exp(AU_QM_GAP+AU_QNM_CYC+AU_QM_TREND+(AU_ELS_L-AU_QM_TREND)*au_x_qm_leff+AU_QADJ_M);
+% AU_QNM_CYC (.mod:2689): lags AU_DLN_KM_L3(-1)..AU_DLN_KM_L15(-1) = t-4..t-16, weights au_w_ttb4..au_w_ttb16;
+% AU_QM_GAP (.mod:3220). AU_YHAT_US is percent, hence the visible /100.
+The capacity term $c^\secm_t$ cumulates lagged mining capital growth through a time-to-build distribution with a mean lag of about
+two years. Capacity responds to capital with an elasticity of $\kappa^{qk}_\secm = 0.51$ and to effective labour with
+$\chi_\secm = 0.49$, so the two enter with constant returns. The term $\trend{q}^\secm_t$ is an exogenous trend of mining output,
+and $a^\secm_t$ is an add-factor that makes the equation reproduce the data over history, as each industry's output equation has.
+% Weights: model_facts --like w_ttb (0.155344 ... 0.02027); sum 1.0000, mean lag sum(j*w_j) = 7.82 (computed 2026-12-05).
+% model_facts au_kappa_qk_m = 0.51 (consumption_joint.mod:1484); au_x_qm_leff = 0.49 (:2137).
+
+Utilisation responds to world activity, measured by the lagged US output gap, but not to the commodity price ($\psi_{qm} = 0$),
+because mining is supply-constrained in the short run. A China-specific slowdown therefore does not move utilisation directly,
+which limits what the model can say about the near-term response of mining volumes to such a shock.
+% model_facts au_psi_qm = 0 (:1900), au_psi_qm_wd = 0.1987 (:1901), au_rho_qm = 0.6352 (:1902).
+% Commodity price: AU_PCOM_L (.mod:2626), AU_PCOM_BAR (:2629), AU_DPCOM (:2632); AU_PCOM_AUD_L (.mod:3676).
+
+\paragraph{Ownership of dwellings and agriculture.} Dwelling services and farm output each have a capacity and a stationary
+gap:
+\begin{align}
+\ln Q^\secdw_t &= \gap{y}^\secdw_t + \kappa_{qh}\ln K^H_{t-1} + (1-\kappa_{qh})\,\ell_t + a^\secdw_t, &
+\gap{y}^\secdw_t &= \rho_{dw}\,\gap{y}^\secdw_{t-1} + \beta_{dw,c}\,\gap{y}^{\secnm,dem}_{t-1} + \varepsilon^{dw}_t, \nonumber\\
+\ln Q^\secag_t &= \ell_t + \gap{y}^\secag_t + a^\secag_t, &
+\gap{y}^\secag_t &= \rho_{ag}\,\gap{y}^\secag_{t-1} + \varepsilon^{ag}_t .
+\label{eq:dd_supply_dwag}
+\end{align}
+% AU_Q_DW (.mod:3703; AU_KDW_L = log(AU_KH), :3607), AU_YHAT_DW_GAP (:3544), AU_Q_AG (:3706), AU_YHAT_AG_GAP (:3523).
+We impose $\kappa_{qh} = 1$, so dwelling services are produced by the dwelling stock alone. The earlier version of the model
+used 0.95.
+% model_facts au_kappa_qh = 1 (consumption_joint.mod:2054); supply_block_report.txt:73 ("IMPOSED ... production 0.95").
+The dwelling gap is persistent and responds little to the level demand gap $\gap{y}^{\secnm,dem}_t$ defined below
+($\rho_{dw} = 0.945$, $\beta_{dw,c} = 0.053$). The farm gap is a first-order autoregression with $\rho_{ag} = 0.68$.
+% model_facts au_rho_dw = 0.945 (:2107), au_beta_dw_c = 0.053 (:2039), au_rho_ag = 0.6766 (:2106).
+
 The farm investment flow in equation~\eqref{eq:dd_supply_capital} is scaled by the factor $e^{g^{sc}_t}$ of
 equation~\eqref{eq:dd_supply_gsc}, so that it grows with efficiency and trend labour supply after a supply shock. Over history the
 business, dwelling and non-mining stocks equal the published ABS capital stocks at every June benchmark. The total stock $K_t$ enters
@@ -152,6 +227,25 @@ from mining capacity to resource export volumes.
 
 \subsection{The Non-mining Market Sector's Potential}
 \label{app:detail_supply_market}
+
+\paragraph{The non-mining market sector.} Non-mining market value added is the residual of
+equation~\eqref{eq:dd_overview_qnm}. Its potential is the same CES function, evaluated on the non-mining business stock and
+on the market sector's share of effective labour, plus a term in world demand:
+\begin{align}
+q^{N,\secnm}_t &= \gamma_\ell + \ell^{mkt}_t + \frac{\sigma}{\sigma-1}\ln\!\Bigl[1-\alpha+\alpha\exp\!\Bigl(\frac{\sigma-1}{\sigma}
+  \bigl(\ln K^{B,\secnm}_t - \ell^{mkt}_t - k_0\bigr)\Bigr)\Bigr] \nonumber\\
+  &\quad + \kappa_{xq}\,w^{cap}_t, \label{eq:dd_supply_qnnm}\\
+\ell^{mkt}_t &= \ell_t + \bigl(n^{*,mkt}_{t-1} - n^*_{t-1} - \bar{s}^{mkt}_t\bigr), \nonumber\\
+\gap{y}^{\secnm,dem}_t &= w^{QN}_\secnm\,\bigl(\ln Q^\secnm_t - q^{N,\secnm}_t - a^\secnm_t\bigr). \label{eq:dd_supply_ynmdem}
+\end{align}
+% AU_QN_NM_L (.mod:3511) term by term, with its switch au_gm_on = 1 (model_facts, consumption_joint.mod:2412) written out as 1;
+% X_AU_NMSREF is s-bar^mkt. AU_YHAT_NM_DEM (.mod:3697). AU_WDR_DD (:3505), AU_WDR_CAP (:3508).
+% The model's world-demand term is au_kappa_xq*((1-au_chi_wdrcap)*AU_WDR_DD + au_chi_wdrcap*AU_WDR_CAP); with au_chi_wdrcap = 1
+% (model_facts) it is au_kappa_xq*AU_WDR_CAP, which is what the display shows. The full form is in D04_supply.tex.
+The market sector's effective labour $\ell^{mkt}_t$ and the world-demand term are described below. The level demand gap
+$\gap{y}^{\secnm,dem}_t$ is scaled by the sector's fixed share of gross value added, $w^{QN}_\secnm = 0.583$.
+% model_facts au_w_qn_nm = 0.583 (consumption_joint.mod:2126).
+
 
 \paragraph{The labour-share adjustment.} In equation~\eqref{eq:dd_supply_qnnm} the market sector's effective labour adds to
 trend effective labour the lagged log share of trend employment left to the market sector once mining, non-market and farm
@@ -196,8 +290,52 @@ and each industry's own output drivers, but structural change that the industry 
 projection as add-factors.
 % model_facts au_w_qn_nm = 0.583 (consumption_joint.mod:2126).
 
+\paragraph{The demand-growth filter.} The filter $\gap{y}^{\secnm}_t$ of Section~\ref{sec:rw_supply_potential} follows
+\begin{equation}
+\begin{aligned}
+\gap{y}^{\secnm}_t = {} & \rho_{y}\,\gap{y}^{\secnm}_{t-1} + d_t
+  - s_{ibm}\bigl(\Delta\ln I^{B,\secm}_t - g^{d}_t/100\bigr) + \varepsilon^{q}_t , \\
+d_t = {} & s_{c}\bigl(\Delta\ln C^{tot}_t - g^{d}_t/100\bigr) + s_{ib}\bigl(\Delta\ln I^{B}_t - g^{d}_t/100\bigr)
+  + s_{ih}\bigl(\Delta\ln I^{H}_t - g^{d}_t/100\bigr) \\
+  & + s_{g}\,(1-w_{g})\bigl(\Delta\ln G_t - g^{d}_t/100\bigr) + s_{ig}\bigl(\Delta\ln I^{G}_t - g^{d}_t/100\bigr)
+  + s_{x}\bigl(\Delta\ln X^{nr}_t - g^{d}_t/100\bigr) \\
+  & - s_{m}\bigl(\Delta\ln M_t - g^{d}_t/100\bigr) + \bigl(\Delta\iota_t - \Delta\iota_{t-1}\bigr) .
+\end{aligned}
+\label{eq:rw_supply_filter}
+\end{equation}
+% AU_YHAT_NM (.mod:3569): au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-au_ldsh_ibm*(diff(log(AU_IB_M))-AU_G_QNM/100);
+% AU_YHAT_DOM (.mod:3566): AU_IV_GAP-AU_IV_GAP(-1)+(AU_DLN_C-AU_G_QNM/100)*au_ldsh_c+(diff(log(AU_IB))-AU_G_QNM/100)*au_ldsh_ibt
+%   +(diff(log(AU_IH))-AU_G_QNM/100)*au_ldsh_ih+(diff(log(AU_G))-AU_G_QNM/100)*(1-au_w_nm_g)*au_ldsh_gc
+%   +(diff(log(AU_IG))-AU_G_QNM/100)*au_ldsh_gi+au_ldsh_x*(diff(log(AU_X_NR))-AU_G_QNM/100)-(diff(log(AU_M))-AU_G_QNM/100)*au_ldsh_m;
+% AU_IV_GAP (.mod:3551) = AU_IV_STOCK-AU_IV_STOCK(-1), the change in iota; AU_DLN_C (.mod:2540) is consumption growth including rent
+% (eq:dd_households_c_total). Values (consumption_joint.mod:2058-2065, 2029, 2112): au_rho_ynm 0.3, au_ldsh_c 0.5132, au_ldsh_ibt
+% 0.1515, au_ldsh_ih 0.0545, au_ldsh_gc 0.2283, au_w_nm_g 0.5771, au_ldsh_gi 0.0399, au_ldsh_x 0.1019, au_ldsh_m 0.2419, au_ldsh_ibm
+% 0.0282. AU_G_QNM is exogenous, per cent a quarter: 0.75 over history (build_dbase.m:1296) and the balanced-growth rate in a
+% projection (auspac/parity/auspac_baseline.m:805-814, default 'bgp'). w_g read as the non-market content of public consumption
+% [inferred from the name au_w_nm_g and its use at .mod:3272].
+Here $\rho_{y} = 0.3$ and the $s$ terms are fixed weights on the expenditure components: consumption including rent $C^{tot}_t$,
+total business investment $I^{B}_t$, dwelling investment, public consumption $G_t$ net of its non-market content $w_{g}$, public
+investment $I^{G}_t$, non-resource exports $X^{nr}_t$ and, with a negative sign, imports $M_t$. Mining investment is taken out
+again at its own weight $s_{ibm}$. The last term of $d_t$ is the change in inventory investment, with $\iota_t$ the inventory
+stock relative to potential output (Appendix~\ref{app:detail_supply_inv}). The rate $g^{d}_t$ is an exogenous trend growth rate
+in per cent a quarter, constant over history and equal to the balanced-growth rate $g$ in a projection, and
+$\varepsilon^{q}_t$ is a demand shock.
+% Readers of AU_YHAT_NM_DEM: .mod:2924 (hours), 2954 (VA price), 3230 (AU_M_O), 3542/3545 (nmk, dw gaps), 2722 (AU_IB_NM_HAT, in
+% deviations from the baseline); of AU_YHAT_NM: pe_* (2501-2951), AU_IB_NM_HAT (2723, on the baseline), AU_IH_HAT (2894),
+% AU_PQ_HAT (2969).
+
 \subsection{The NAIRU and the Labour Trends}
 \label{app:detail_supply_nairu}
+
+The NAIRU is the sum of a trend and a stationary gap:
+\begin{equation}
+\trend{u}^{e}_t = \trend{u}_t + \tilde u^*_t, \qquad
+\tilde u^*_t = \rho_{u^*}\,\tilde u^*_{t-1} + \varepsilon^{u^*}_t ,
+\label{eq:dd_supply_nairu}
+\end{equation}
+% AU_UBAR_EFF (.mod:3595), AU_USTAR_GAP (:3592); model_facts au_rho_ustar = 0.97 (consumption_joint.mod:2111).
+where $\trend{u}_t$ is the two-sided Hodrick--Prescott trend of the unemployment rate and $\tilde u^*_t$ is an autoregressive process with
+$\rho_{u^*} = 0.97$ that is zero over history. The NAIRU in AUSPAC is therefore a statistical trend of the unemployment rate.
 
 The trend component of the NAIRU in equation~\eqref{eq:dd_supply_nairu} is the full-history two-sided Hodrick--Prescott
 trend of the unemployment rate ($\lambda = 10^5$). We built and measured two structural constructions before making this
@@ -220,7 +358,7 @@ is revised by $+0.03$, $-0.06$ and $-0.28$ percentage points when the full sampl
 the revision after four more quarters has a standard deviation of 0.30 percentage points, after eight quarters 0.52 and after twelve
 quarters 0.67. The latest NAIRU, 4.19 per cent, and the latest unemployment gap, $+0.26$ points, are end points and should be read as
 uncertain by several tenths of a point. If unemployment stayed at its latest rate for four more quarters, the latest NAIRU would rise by
-0.08 points.
+0.08 points. We have not measured how much the industry gaps are revised with the NAIRU.
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/pyest/RESULTS.md section (2): HP(1e5) on unemployment_rate_sa
 % (data/labour_macro_series.csv, 1978Q1-2026Q2) reproduces AU_UBAR to 6.4e-11; nairu_revision_output.txt (revisions +0.0252, -0.0610, -0.2758;
 % latest NAIRU 4.1863, gap +0.2612); nairu_extra_output.txt (rolling sd 0.300/0.521/0.669, n 143/139/135; flat-u extension +0.0842 at 4 q).
@@ -248,7 +386,17 @@ discouraged-worker contribution to simulated unemployment rests on the calibrati
 % model_facts au_rho_lfp = 0.85 (:2110), au_alpha_lfp_u = -0.15 (:2037), au_phi_lfp = 0.5 (:2099).
 % supply_block_report.txt:100 ("res_AU_U_GAP on history: sd 0.3488 max 0.8691 pp"); old text "disclosure 28" in a comment only.
 
-\paragraph{Employment by industry.} In equation~\eqref{eq:dd_supply_emp} the intensity term for mining is
+\paragraph{Employment by industry.} Employment in mining, the non-market sector and agriculture is a fixed share of trend
+employment, averaged over four quarters and adjusted for the industry's output per unit of effective labour:
+\begin{equation}
+\begin{gathered}
+N^j_t = s^j_n \exp\!\Bigl(\nu^j_t + \tfrac14\textstyle\sum_{i=0}^{3} n^*_{t-i}\Bigr),\quad j\in\{\secm,\secnmk,\secag\}, \\
+N_t = N^{mkt}_t + \sum_j N^j_t, \qquad n^{*,mkt}_t = \ln\!\Bigl(e^{n^*_t} - \sum_j N^j_t\Bigr).
+\end{gathered}
+\label{eq:dd_supply_emp}
+\end{equation}
+% AU_N_M, AU_N_NMK, AU_N_AG (.mod:3820-3826), AU_N (:3844), AU_NSTAR_MKT_L (:3847).
+Total employment $N_t$ is the exact sum of the four industries. In equation~\eqref{eq:dd_supply_emp} the intensity term for mining is
 $\nu^\secm_t = n_{q,\secm}(\ln Q^\secm_t - \ell_t) + a_{3}(\ln I^{B,\secm}_t - k^\secm_t)$ plus an add-factor, and agriculture has
 the analogous single-term form. Non-market employment responds to non-market output per unit of effective labour with a short-run
 elasticity carried over from the earlier version of the model, and to a smoothed value of the same ratio with the remainder to
@@ -326,6 +474,16 @@ farm exports later ship the farm content of an earlier harvest in full, the run-
 reference path and lower inventories in the shipment quarter by more than the shipment alone. Whether this occurs depends on
 how farm exports respond to a harvest, which the supply side does not determine.
 
+\paragraph{The wedge.} The partition closes through the wedge between expenditure GDP and the sum of the industries' value added,
+\begin{equation}
+Q^{wedge}_t \equiv Y_t - \sum_{j} Q^j_t = TLS_t + SD_t, \qquad
+TLS_t = \xi_t \sum_{k} \tau_k D^k_t,
+\label{eq:dd_supply_wedge}
+\end{equation}
+% AU_Q_WEDGE (.mod:3709); AU_TLS (.mod:3856), compact form; xi_t = AU_XR_TLS (exogenous).
+where net taxes on products are shares $\tau_k$, taken from the input--output tables, of the expenditure components $D^k_t$,
+inventories included, scaled by an exogenous ratio $\xi_t$.
+
 \subsection{Nominal Value Added and the Income Account}
 \label{app:detail_supply_nominal}
 
@@ -341,7 +499,7 @@ totals, while its quarterly profile within the year is constructed.
 The input--output tables convert each expenditure component's non-market content from basic to purchasers' prices, component
 by component. Nominal GDP is real GDP times the deflator of the included expenditure components, so inventories, the residual
 demand item and the rent correction are valued at that basket's deflator. Nominal GDP is not benchmarked to the ABS
-current-price aggregate, and we have not measured the historical difference between the two.
+current-price aggregate, and we have not measured the historical difference between the two. Nominal paths beyond about ten years are outside the model's intended use.
 
 Non-mining market value added is the residual of nominal GDP,
 $V^{\secnm}_t = Y^N_t(1-s^N_t) - \sum_{j\neq \secnm} V^j_t - TLS^N_t$. Nominal net taxes $TLS^N_t$ include the
@@ -428,7 +586,13 @@ expectations use is an autoregression that also responds to the level demand gap
 % AU_YHAT_NMK_GAP (.mod:3541): AU_YHAT_US*au_beta_nmk_xed/100+AU_YHAT_NMK_GAP(-1)*au_rho_nmk+AU_YHAT_NM_DEM(-1)*au_beta_nmk_c+res.
 Its persistence and its coefficient on the level demand gap are estimated on Australian data ($\rho_{nmk} = 0.136$,
 $\beta_{nmk,c} = -0.256$), and its coefficient on the contemporaneous US output gap is carried over from the earlier version
-of the model ($\beta_{nmk,us} = 0.08$).
+of the model ($\beta_{nmk,us} = 0.08$). The belief VAR's perceived equation for the non-market gap keeps the earlier version's positive
+response of $0.12$ (Table~\ref{tab:rw_core_est}), a value that the estimate for the model's own equation rejects.
+% model_facts au_beta_nmk_c = -0.2555; supply_block_report.txt:5-7 (beta_c t -2.89 against the earlier 0.12); the belief VAR's
+% beta_nmk,nm = 0.12 is in the belief-VAR coefficient table of Section 3.
+% Q_NMK cancellation: AU_Q_NMK_L (:3460) = AU_QN_NMK_L + AU_YHAT_NMK_DEM/au_w_qn_nmk, AU_YHAT_NMK_DEM (:3457) = const +
+% AU_Q_NMK_DEM_L - au_w_qn_nmk*AU_QN_NMK_L; AU_QN_NMK_L (:3454) reads AU_K_G_L(-1) and AU_YSTAR_L(-1).
+% The gap equation eq:rw_supply_nmkgap (AU_YHAT_NMK_GAP, .mod:3541) is displayed in appendix/detail/D04_supply.tex.
 % model_facts au_rho_nmk = 0.1363537336840409 (:2003), au_beta_nmk_c = -0.2555198152076967 (:1957), au_beta_nmk_xed = 0.08 (:1958).
 
 We estimate equation~\eqref{eq:rw_supply_nmkgap} by ordinary least squares with Newey--West standard errors on 126 quarters, from the March quarter
@@ -450,6 +614,20 @@ not identify. The split of the cyclical labour requirement between heads and hou
 Appendix~\ref{app:parameters} does for the whole model, following the coefficient policy of
 Section~\ref{sec:rw_glance_est}.
 % au_gn_rho = 0.95 ESTIMATED-AU, au_ags_d CALIBRATED (AUSPAC_MODEL_DESCRIPTION.md:1149, :1092).
+
+\subsection{The Supply Coefficients}
+\label{app:detail_supply_params}
+
+The Basis column of Table~\ref{tab:rw_supply_params} says whether a coefficient is estimated, calibrated, imposed, carried over from the
+earlier version of the model or a normalisation; a coefficient carried over was not re-estimated on the present data and should be read as
+calibrated (Section~\ref{sec:dd_overview_reference}).
+
+\input{tables/gen_supply_params}
+\rwaliaslabel{\thetable}{tab:dd_supply_params}
+% tab:dd_supply_params was the hand-typed coefficient table of the current paper (S04:440-479); the generated
+% tables/gen_supply_params.tex (label tab:rw_supply_params) replaces it, and the alias keeps the old label defined.
+
+\FloatBarrier
 
 \subsection{Relation to the Earlier Version of the Model}
 \label{app:detail_supply_earlier}

@@ -1,0 +1,254 @@
+%% W03_expectations.tex -- Section 3: Expectations: the Belief VAR and the PAC Framework (FR-BDF WP 736 section 3 order).
+%% Drafted in programme RW stage 4 on the compiled model f6c35d675e6f (light record OBOEL1). model_facts.py --check: FRESH.
+%% Readability pass 2026-12-07 (STYLE_GUIDE_RDP.md): detail moved to appendix/detail/D03_expectations.tex (labels app:detail_var_*),
+%% with tab:rw_core_phi, tab:dd_expectations_rules and tab:dd_expectations_hvec.
+%% Tightening pass 2026-12-07: further detail moved to D03 (unit conventions, the estimation detail in app:detail_var_est, the
+%% expectation weights, growth neutrality, the present values, and eq:dd_expectations_mce_gn into app:detail_var_mce).
+%% Sources: auspac/model/consumption_joint.mod (R0), consumption_joint_mce.mod and consumption_joint_hyb.mod (generated forward
+%% regimes); auspac/blocks/belief_core_vals.inc; auspac/blocks/*_block_report.txt; documentation/AUSPAC_MODEL_DESCRIPTION.md (section 4,
+%% the minted loadings); the generated fragments tables/gen_belief_core_{system,matrix,estimates}.tex and tables/gen_pac_policy_*.tex;
+%% the belief-core impulse responses computed by documentation/rdp/tools/make_belief_core_tables.py (irfs(), read without writing);
+%% batch BV's estimation evidence research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/BV_est.txt and the two
+%% adjudications in ../adjudication/. Crosswalk units: sections/S03_expectations.tex:22-722 and sections/S02_overview.tex:246-292,
+%% 455-518. The old core equations (eq:dd_expectations_core_*) are replaced by the generated system (eq:rw_core_*); the old
+%% overview equations eq:dd_overview_{pac,pe,mce} duplicated eq:dd_expectations_{host,pe,mce} and are dropped; tab:dd_overview_regimes
+%% is defined once, in W02_glance.tex.
+%% Restructure pass 2026-12-08 (five-fixes editor G2): order is now the PAC form (3.1), the belief VAR (3.2), the regimes (3.3);
+%% the core system, the 22-row estimates table, the composite-target table, the present-value derivations and the order-m remarks
+%% moved to appendix/detail/D03_expectations.tex with their labels and comments. Caveats point to Section sec:conclusion_dd_fitness.
+\section{Expectations: the Belief VAR and the PAC Framework}
+\label{sec:rw_var}
+\label{sec:dd_expectations}
+
+Households and firms in AUSPAC look ahead. Consumption depends on the income and interest rates that households expect, investment
+on expected demand and the cost of capital, and the long-term interest rate and the exchange rate on the expected path of the cash
+rate. A semi-structural model does not derive these expectations from a single optimising framework, so it has to state how they
+are formed. AUSPAC does so with two devices, following FR-BDF \citep{lemoine2019frbdf,dubois2026frbdf}.
+
+The first device is a small vector autoregression, the \emph{belief VAR}. It describes how agents think the economy evolves: how
+persistent they take output gaps, inflation, the cash rate and unemployment to be, and how they expect each to respond to the others.
+Its coefficients are fixed, so the belief VAR is a forecasting rule that agents hold, and it need not agree with the way the rest of
+the model behaves. It plays the role of the auxiliary expectations model of \citet{lemoine2019frbdf}. The second device is the
+polynomial adjustment cost (PAC) equation of \citet{tinsley1993pac}, as used in FR-BDF and ECB-MC \citep{angelini2025ecbmc}, which
+turns the VAR's forecasts into the expectation term of an error-correction equation.
+
+Because expectations are a separate part of the model, the assumption made about them can be changed. We solve the same model
+under three expectation regimes: a backward-looking regime (R0), which we use for projections and scenarios, a model-consistent
+regime (MCE) and a hybrid regime (HY) in which only financial markets are forward-looking. Section~\ref{sec:rw_var_pac} sets out
+the form of a PAC equation, which is the behavioural equation that the rest of the section builds on. Section~\ref{sec:rw_var_spec}
+describes the belief VAR, its estimation and its impulse responses, and Section~\ref{sec:rw_var_regimes} defines the three regimes.
+The PAC algebra is in Appendix~\ref{app:pac}, the solution methods are in Appendix~\ref{app:solution} and the detail of this
+section is in Appendix~\ref{app:detail}.
+
+\subsection{The PAC Form of an Equation}
+\label{sec:rw_var_pac}
+\label{sec:dd_expectations_pac}
+
+A PAC equation describes an agent who wants to keep a decision variable close to a target but finds it costly to change the
+variable, its growth rate and possibly higher-order changes. Such an agent adjusts gradually. Because adjustment is costly, the
+agent also anticipates: when the target is expected to rise, it pays to start moving now. The belief VAR supplies the forecast of
+the target that this anticipation requires.
+
+\paragraph{The PAC equation.}
+Formally, the agent minimises the discounted quadratic cost of deviating from the target and of adjusting the decision variable up
+to order $m$ (Appendix~\ref{app:pac}, equation~\eqref{eq:pac_cost}). The solution is an error-correction rule in which the change in
+the decision variable $y_t$ (in logs) depends on the lagged gap to its target $\tgt{y}_t$, on $m-1$ of its own lagged changes and
+on a discounted sum of expected changes in the target (equation~\eqref{eq:pac_foc}). The coefficient on that sum is one by
+construction, and we impose it, as FR-BDF and the ECB models do. Six variables in AUSPAC follow PAC equations: household
+consumption, non-mining business investment, dwelling investment, mining investment, market total hours and the non-mining
+value-added price (Table~\ref{tab:dd_overview_hosts}). Each equation has the form
+\begin{equation}
+  \label{eq:dd_expectations_host}
+  \Delta y_t \;=\; \mathrm{ec}\,\bigl(\tgt{y}_{t-1} - y_{t-1}\bigr)
+    + \sum_{j=1}^{m-1} a_j\,\Delta y_{t-j}
+    + pe^{1}_t + \mathrm{GN}\,\Delta x^{1}_{t-1}
+    + \sum_{k\ge2} \omega_k\, pe^{k}_t
+    + \text{short-run terms} + \varepsilon_t ,
+\end{equation}
+where $\mathrm{ec}$ is the error-correction speed, the $a_j$ are the coefficients on lagged changes, $x^{1}$ is the trend component
+of the target and $\mathrm{GN}$ is the growth-neutrality correction. The $pe^{k}$ are the expectation terms and the $\omega_k$ are
+the weights of the components in the target. The short-run terms are demand gaps, income and cash-flow terms and the change in the
+user cost, which Section~\ref{sec:rw_pac} gives equation by equation. This is the form produced by Dynare's PAC routines
+\citep{adjemian2024dynare}.
+% Host equations: consumption_joint.mod:2513 (AU_HH_COR), :2609 (AU_IB_M), :2708 (AU_IB_NM), :2885 (AU_IH), :2924 (AU_L_MKT),
+% :2954 (AU_PQ_NM). Belief weights au_c_tw_*, au_binv_hat_w 1, au_ih_hat_w 1, au_l_hat_w 1, au_pq_hat_tw 0.01 (model_facts).
+
+\paragraph{Targets and expectations.}
+The target of each equation is a composite of a trend component and one or more stationary components
+(Table~\ref{tab:dd_expectations_hosts} in Appendix~\ref{app:detail_var_weights}). The agent forecasts future growth of the trend
+component and future changes in the level of each stationary component, because the error-correction term already responds to the
+level of the whole target. The expectation term for component $k$ is a weighted sum of the states of the equation's belief VAR,
+\begin{equation}
+  \label{eq:dd_expectations_pe}
+  pe^{k}_t \;=\; h_{k,0} + h_k' \, z_{t-1},
+\end{equation}
+where $h_{k,0}$ is a constant, $h_k$ is a vector of weights and $z_{t-1}$ stacks last quarter's values of the variables in the VAR.
+The weights are computed once, from the VAR's coefficients, and are held fixed when the model is simulated
+\citep{adjemian2024dynare,zimic2023semistructbasics}. The growth-neutrality correction makes the decision variable grow with the
+trend of its target on a balanced growth path (Appendix~\ref{app:pac}), but a sustained change in trend growth is then met partly
+by a standing gap between the variable and its target (Section~\ref{sec:conclusion_dd_fitness}; Appendix~\ref{app:detail_var_gn}).
+
+In the backward-looking regime the belief VAR also prices the ten-year yield and the exchange rate, through present values of
+expected cash rates, and it supplies expected inflation to the consumption and dwelling equations (Appendix~\ref{app:detail_var_pv}).
+The discount factor of the ten-year present value is calibrated, and the forward-looking regimes weight the yield differently, as a
+40-quarter average instead of a discounted sum with a mean lag of about 32 quarters, so part of the difference in yields between the
+backward-looking and hybrid regimes does not come from expectations (Section~\ref{sec:conclusion_dd_fitness}).
+
+Two of the six speeds are estimated on Australian data, from each equation's likelihood profile: those of dwelling investment (95
+per cent set $0.08$--$0.21$) and business investment ($0.02$--$0.15$). The other four are calibrated. The speeds of consumption and
+the price equation are FR-BDF's values, and the lags of business investment are FR-BDF's values, carried over from the earlier
+version of the model.
+% Dwelling set 0.08-0.21: evidence/BV3_P2_bv2_dwelling.txt:61, :68 (const+trend: opt 0.140, set 0.080 0.210, LR at 0.15 0.01), the
+% profile Section 5 and Appendix J quote; dwelling_block_report.txt:13 still prints the older 0.09..0.22.
+
+A second estimator gives slower speeds. Joint nonlinear least-squares estimates of the speed and the lags
+(Table~\ref{tab:rw_var_speeds} in Appendix~\ref{app:detail_var_weights}) are slower than the values we use by a factor of about
+$1.5$ to $2.3$, including for the two profiled speeds, and the estimate for mining investment is zero. We have recomputed the
+responses with the price and hours speeds at these estimates, together with three other Australian estimates
+(Section~\ref{sec:rw_prop_regimes}), but not with the slower investment speeds. At the least-squares estimate for the price equation the forward-looking version of the model fails its
+growth-neutrality test.
+% Native/carried ratios: business_inv_block_report.txt:32 (1.54x), employment_block_report.txt:48 (1.84x),
+% prices_block_report.txt:250 (2.102x), dwelling_block_report.txt:41 (2.32x); mining_block_report.txt:26 (native 1e-10).
+% Native price speed fails wall W3e: BV3_ADJUDICATION.md:129 (W2 0.023786, R425's standing test W3e FAIL).
+% 2026-12-08 (five fixes, item 5): the joint run J4 (price 0.024, hours 0.162838, consumption 0.07, au_s_rho 0.87, au_rkb_ar_L1 0.929; weights recomputed):
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/RESULTS.md 'RUN B'. The investment speeds (1.54x, 2.32x, mining 1e-10) were not run.
+
+\subsection{The Belief VAR}
+\label{sec:rw_var_spec}
+\label{sec:dd_expectations_belief}
+\label{sec:rw_var_est}
+\label{sec:rw_var_irf}
+
+Each of the six PAC equations has its own belief VAR, an auxiliary system whose equations are the laws of motion that agents
+perceive. Five of the six share the same core equations, which cover activity in four sectors, inflation, the cash rate,
+unemployment, the exchange rate, fiscal demand, and the foreign and commodity-price environment, fifteen states in all. The core has
+a demand equation, a perceived policy rule, a Phillips curve, an Okun relation and first-order autoregressions for the rest
+(Appendix~\ref{app:detail_var_form}). Each of the five adds to the core the perceived laws of the components of its own target.
+Mining investment has a smaller VAR of its own.
+
+Agents observe the economy as it is, but forecast it with perceived laws that differ for several variables from the model's own
+equations (Appendix~\ref{app:detail_var_laws}). A second set of belief states follows the same laws, is driven only by its own
+innovations and three observed series, and enters the two financial present values and expected inflation
+(Appendix~\ref{app:detail_var_sep}). We keep beliefs separate from the model because an earlier version was unstable when they were
+not; we have not repeated that test on the present model (Section~\ref{sec:conclusion_dd_fitness}). The cost is that agents do not
+recognise most shocks as such. The exceptions are a cash-rate shock and an exchange-rate shock, which we apply to the model's own
+equation and to the corresponding belief equation together, as in Section~\ref{sec:rw_prop_irf} and by default in scenarios.
+% Partnered convention: DISCLOSURES.txt item 8.
+
+We estimate the core equation by equation, by ordinary least squares, on Australian and US data from 1993 to 2026 (Table~\ref{tab:rw_core_est}
+in Appendix~\ref{app:detail_var_est}). A coefficient enters the model at its estimate when it is significant at the 5 per cent
+level. An equation is set aside as a whole when one of its coefficients is significant with the wrong sign, or when none is
+significant. Ten of the 22 coefficients are estimated. Coefficients marked as carried over in the Basis column of
+Table~\ref{tab:rw_core_est} keep the value they had in the earlier version of the model (Section~\ref{sec:dd_overview_reference});
+they are not estimated on the present data, and for three of them the data reject the value. Seven of them lie inside adopted
+equations and the other five belong to the two equations that are kept in full, the imported-inflation equation and the demand
+equation, whose real-rate slope is estimated with the wrong sign. The demand channel of the belief VAR is therefore calibrated, and
+every perceived response of activity scales with it.
+
+The perceived policy rule is not the model's own policy rule (Section~\ref{sec:rw_other_fin}). The two respond to unemployment with
+almost the same long-run strength, $-0.39$ in the perceived rule and $-0.34$ in the model's. The perceived long-run response to
+inflation is $0.72$, about 70 per cent of the model's $1.02$. Forecasts made with the belief VAR use the perceived rule, so the
+regime comparisons of Section~\ref{sec:rw_prop_regimes} do not separate the effect of this difference from the effect of
+model-consistent forecasts (Appendix~\ref{app:detail_var_rules}).
+% Gains: 0.0504089/(1-0.93) = 0.720; 0.0271045/0.07 = 0.387; 0.0815412/(1-0.92) = 1.019; 0.0273056/0.08 = 0.341.
+
+Figure~\ref{fig:rw_core_irf_rate} shows the perceived effects of a rise in the cash rate of 100 basis points, computed from the core
+equations alone in the manner of \citet[Section~3.1.3]{lemoine2019frbdf}. The responses of the full model are in
+Section~\ref{sec:rw_prop_irf}. Agents expect half of the rise to have been reversed after about two years. The non-mining output gap
+falls by up to $0.23$ per cent after six quarters and the unemployment gap rises by up to $0.18$ percentage points after four years.
+The size of every activity response depends on the calibrated real-rate slope of the demand equation. The perceived responses to a
+US output gap shock are in Appendix~\ref{app:detail_var_laws}.
+% make_belief_core_tables.py irfs() on the current Phi (read only, 2026-12-05): cash rate q1 +1.000, q4 +0.795, q8 +0.550, half by q9,
+% first negative q24, minimum -0.0845 pp annualised at q35; non-mining gap trough -0.2328 % at q6; unemployment peak +0.1799 pp at
+% q16; inflation trough -0.0415 pp annualised at q8.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{dd_belief_irf_rate}
+\caption{The Belief VAR: Response to a Cash-rate Shock}\label{fig:rw_core_irf_rate}
+\par\smallskip{\footnotesize\emph{Notes:} Responses of the core equations of the belief VAR alone, without the rest of the model, to a 100 basis point annualised cash-rate innovation; deviations from zero.}
+\end{figure}
+
+\subsection{Three Expectation Regimes}
+\label{sec:rw_var_regimes}
+\label{sec:dd_expectations_regimes}
+
+The three regimes are versions of one model and differ only in the expectation terms listed in
+Table~\ref{tab:dd_expectations_regimes}. The hybrid regime makes the two financial present values forward-looking, and the
+model-consistent regime also replaces the PAC expectations, the income present value and expected inflation.
+
+\begin{table}[tbp]
+  \centering
+  \caption{What Each Expectation Regime Uses}
+  \label{tab:dd_expectations_regimes}
+  \small
+  \begin{tabular}{@{}L{3.6cm}L{3.5cm}L{3.3cm}L{3.9cm}@{}}
+    \toprule
+    Expectation & R0 (backward-looking) & HY (hybrid) & MCE (model-consistent) \\
+    \midrule
+    PAC expectations (six equations) & belief-VAR weights on lagged states, with GN & as R0
+      & first-order forward recursion on the full target; its own GN term in four equations \\[2pt]
+    Ten-year yield & belief-VAR present value on current-quarter states and the actual cash-rate gap,
+      plus neutral rate and term premium
+      & 40-quarter average of future cash-rate gaps and neutral rates, plus term premium
+      & as HY \\[2pt]
+    Expected real rate differential (exchange rate) & belief-VAR present value on current-quarter states
+      and the actual cash-rate gap & forward recursion, discount 0.92 & as HY \\[2pt]
+    Income present value (consumption target) & lagged income ratio and a permanent-income
+      state & as R0 & forward recursion, discount 0.95 \\[2pt]
+    Expected inflation (consumption and dwelling real rates) & perceived inflation plus a
+      wedge & as R0 & model-consistent inflation \\[2pt]
+    Solution & quarter by quarter, no terminal condition
+      & perfect foresight, $T=200$ & perfect foresight, $T=200$ \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \noindent\footnotesize\textit{Notes:} The wage-slack term (Section~\ref{sec:rw_other_wages}) is not a present value in any regime: it
+  depends on the lagged unemployment gap directly. The belief states keep their laws in every regime; in MCE no other equation uses them.
+\end{table}
+% HY/MCE: consumption_joint_hyb.mod:2651 and consumption_joint_mce.mod:2675 (1/40 sums, AU_TP_GAP); AU_PV_FRB recursion with 0.92
+% (hyb :2655, mce :2679); AU_PV_YH (1-0.95)*AU_YH_RATIO + 0.95*AU_PV_YH(+1) (mce :2545), hyb :2521 as R0. T = 200:
+% AUSPAC_MODEL_DESCRIPTION.md section 0.
+
+\paragraph{The backward-looking regime.}
+In the backward-looking regime (R0) the model has no leads. It is solved quarter by quarter from the baseline projection, which
+starts from the latest data, with each equation's historical residuals carried forward as add-factors. Projections, scenarios and
+optimal-control exercises are run in this regime. Backward-looking expectations are also the default in ECB-BASE
+\citep{angelini2019ecbbase}. We have no eigenvalue test of stability for this regime, and not every simulated response passes the
+long-run tests (Section~\ref{sec:rw_prop_lr}; Section~\ref{sec:conclusion_dd_fitness}).
+
+\paragraph{The model-consistent regime.}
+In the model-consistent regime (MCE) the whole expectation block of each PAC equation, every $pe^{k}$ and the growth-neutrality
+term, is replaced by one forward recursion on the equation's full target,
+\begin{equation}
+  \label{eq:dd_expectations_mce}
+  \mathrm{PE}_t \;=\; (1-\mathrm{ec})\,\beta\,\mathrm{PE}_{t+1}
+    \;+\; \mathrm{ec}\,\bigl(\tgt{y}_t - \tgt{y}_{t-1}\bigr), \qquad \beta = 0.98,
+\end{equation}
+where $\beta$ is the discount factor (Appendix~\ref{app:pac}, Section~\ref{sec:pac_mce}). Because the recursion differences the full
+target, this regime changes what is forecast as well as how it is forecast. The four spending equations carry a growth-neutrality
+coefficient of their own (Appendix~\ref{app:detail_var_mce}). The hours equation does not, and so is not growth-neutral in this
+regime; Section~\ref{sec:rw_prop_regimes} shows how much of this regime's larger rise in unemployment comes from the expectation
+form of the hours equation. The financial present values, expected inflation and the income present value also become
+forward-looking, while the adaptive inflation anchor $\trend{\pi}$ keeps its backward-looking law in all three regimes. The model is
+solved by perfect foresight over $T=200$ quarters (Appendix~\ref{app:solution}). The recursion has one lead, which is exact only for
+an equation with no lagged changes, and it understates the monetary responses of this regime by about 7 to 12 per cent
+(Section~\ref{sec:conclusion_dd_fitness}; Appendix~\ref{app:detail_var_mce}).
+% PE_MCE_*: consumption_joint_mce.mod:3459-3474; au_gn_mce_*: :2511-2514.
+% AU_PV_YH: consumption_joint_mce.mod:2545; AU_PIBAR law unchanged across regimes (consumption_joint.mod:2594); 1e-10 wall:
+% auspac/model/pf_solve_auspac.m:90. MCE: AU_HH_TARGET reads AU_PI_GAP(+1) (consumption_joint_mce.mod:2535).
+% Order-m solve (R3): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3, logs/R3_ORDERM.csv
+% (eps_i GDP -0.378265@Q8, U +0.254152@Q6, CPI y/y -0.222045@Q9) against logs/R3_M1REC.csv (-0.353341, +0.226148, -0.204906); MCE T=100,
+% all solves relres < 1e-10. The 7 to 12 per cent is the range of the three ratios; its detail is in appendix/detail/D03_expectations.tex.
+
+\paragraph{The hybrid regime.}
+In the hybrid regime (HY) only the two financial present values are forward-looking. The ten-year yield becomes the average of the
+model's own cash-rate gap and neutral rate over the next 40 quarters, plus the term premium, and the exchange rate responds to a
+forward recursion of the expected real rate differential (Appendix~\ref{app:detail_var_base}).
+
+\paragraph{Reporting results in the forward-looking regimes.}
+We report every result from the hybrid and model-consistent regimes as a deviation from that regime's own baseline, and without
+uncertainty bands. The regimes are compared as implemented, and we make no claim of determinacy for either of them
+(Appendix~\ref{app:detail_var_base}).
+% DISCLOSURES.txt item 9 (deviations only; calibration pairs; credibility options).
+
+\FloatBarrier

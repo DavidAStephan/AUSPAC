@@ -19,7 +19,7 @@ We estimate each block separately and simulate the assembled model in levels fro
 The model runs under three expectation regimes: a backward-looking regime in which expectations are the forecasts of a small belief VAR,
 a model-consistent regime, and a hybrid regime in which only financial markets look forward.
 
-Four results stand out.
+Three results stand out.
 The first is the size of monetary transmission.
 A 100 basis point surprise rise in the policy rate lowers GDP by about 0.35 per cent after roughly two years and lowers year-ended
 inflation by between 0.13 and 0.20 percentage points, depending on the regime (Table~\ref{tab:properties_dd_monetary}).
@@ -29,82 +29,123 @@ The second is that the three expectation regimes give nearly the same GDP respon
 They differ more in the labour market and in prices: in the model-consistent regime unemployment rises sooner and further and inflation
 falls by more (Section~\ref{sec:rw_prop_regimes}).
 
-The third result concerns commodity prices.
-A permanent 10 per cent rise in commodity prices appreciates the real exchange rate by about 4 per cent in the long run.
-GDP dips at first and then rises by about half a per cent as mining investment and capacity build, while year-ended inflation falls and
-the policy rate eases as the appreciation passes through (Section~\ref{sec:rw_prop_irf}).
-% class_table_report.txt:585 (eps_tot_perm real_exchange_rate_pct -3.9759 / -4.0092 / -3.9651), :533 (gdp_pct +0.4785 Q96 / +0.4937 Q75 / +0.5182 Q90), :558 (cpi), :564 (policy rate)
-The fourth is the role of the industry structure (Figure~\ref{fig:rw_industry}).
-Mining investment follows the Australian-dollar commodity price and resource exports follow mining output, so the exchange rate reaches
-exports only through the non-resource part.
-Exports therefore respond less to monetary policy and to the exchange rate than they do in comparable models.
+The third is the role of the industry structure (Figure~\ref{fig:rw_industry}), which we regard as the model's main contribution.
+It determines which spending and which employment respond to domestic policy.
+After a rise in the cash rate, output falls in the non-mining market sector, whose output is set by demand, while mining output follows
+capacity and mining investment responds to the cash rate only through the exchange rate.
+After a rise in government consumption most of the initial fall in unemployment is hiring in the non-market sector
+(Section~\ref{sec:rw_prop_irf}).
+The same structure makes exports respond less to monetary policy and to the exchange rate than in comparable models, and gives a
+permanent rise in commodity prices its sequence: the exchange rate appreciates first, GDP dips, and GDP then rises as mining investment
+and capacity build.
+These open-economy results are mechanisms whose size is not settled: the response of exports to the exchange rate rises by about 30 per
+cent with the Australian estimates, and the long-run appreciation comes from a calibrated elasticity (Section~\ref{sec:conclusion_dd_fitness}).
+% Review findings 3 and 21 (2026-12-08): the industry contribution is stated in terms of domestic transmission; the export and commodity results are
+% presented as mechanisms with a cross-reference to 8.1 in the same sentence; the commodity experiment is no longer a headline result.
+% Fiscal: W07 'Government Consumption' (M1_fiscal_u.txt, non-market share 1.018 at Q1, 0.727 at the peak). Exports with the Australian estimates:
+% D07 tab:detail_prop_ausest (eps_s exports -0.96 -> -1.26 R0, +31 %). Commodity sequence: class_table_report.txt:585 (eps_tot_perm
+% real_exchange_rate_pct -3.9759 / -4.0092 / -3.9651), :533 (gdp_pct +0.4785 Q96 / +0.4937 Q75 / +0.5182 Q90).
 
 \subsection{Uses and Limitations}
 \label{sec:conclusion_dd_fitness}
 \label{sec:conclusion_dd_limitations}
 
-We judge the model by its long-run properties, by how its responses to standard shocks compare with those of similar models, and by
-whether the mechanisms of this family of models are present and active.
+We judge the model by its long-run properties and by how its responses to standard shocks compare with those of similar models.
 Not every long-run test is passed (Section~\ref{sec:rw_prop_lr}), and we have not tuned the model to match the responses of other models.
 On that evidence AUSPAC is suited to one kind of work: scenarios that vary monetary and fiscal paths over one to three years, run in the
 backward-looking regime by an analyst who knows the model, and read as deviations from the model's baseline.
 Table~\ref{tab:rw_uses} in Section~\ref{sec:intro} sets out the uses we recommend and those we do not, and this subsection gives the
 reasons.
-For monetary and fiscal shocks, GDP is the response in which we have most confidence: after the monetary shock its trough is inside the
-range of comparable models in every regime, and it moves little when the calibrated coefficients on the transmission path are varied
-(Section~\ref{sec:rw_prop_regimes}).
-After a fiscal expansion GDP is at the upper edge of the range reported by comparable models (in the backward-looking regime 0.001 above
-it), and inflation and the policy rate rise with it, so a fiscal path that differs from the standard experiment should be read with that
-policy feedback in mind (Section~\ref{sec:rw_prop_irf}).
-% Sensitivity: auspac/probes/calibrated_leg_sensitivity_report.txt, GDP trough -0.32 to -0.37 across the variants (W07 'How Monetary Policy Works').
-% eps_g R0 1.2414 against the range's 1.24 edge (W07 'Government Consumption').
-% W07 Government spending: eps_g gdp +1.2414/+1.1842/+1.2398 against band upper edge 1.24; CT eps_g lines 476,511,514 (cpi +0.31/+0.36/+0.31, policy +0.35/+0.28/+0.34)
-
-The same experiments can be run in the model-consistent and hybrid regimes, as paths that are announced at the start and fully believed,
-as sequences of unannounced surprises, or as paths with a fixed degree of credibility (Section~\ref{sec:rw_prop_scen}).
-A result should be quoted with its regime, and results from the two forward-looking regimes are deviations from their own baselines,
-never levels.
-The regimes differ in more than the way expectations are formed, so the spread across them does not isolate the effect of expectations
-and is not a statistical uncertainty band.
 
 \paragraph{Calibrated and imposed coefficients.}
-Much of the model's dynamics is calibrated or imposed.
 The adjustment speeds of dwelling investment, non-mining business investment, exports and imports are estimated on Australian data.
 Those of consumption, mining investment, market hours and the value-added price are calibrated, and for several the Australian data
 prefer a slower speed than the one we use (Section~\ref{sec:rw_pac}).
 % model_facts au_ecm_pac_{ih,binv,consumption,mining,l,pq}; status column of tables/gen_est_{ih,binv,consumption,mining,l,pq}.tex
 The value-added price target, a markup over trend unit labour cost, is imposed although the Australian evidence that the two are
 cointegrated is mixed.
-The demand term in the price equation is set to the FR-BDF value because the Australian estimate has the wrong sign, and the response of
-inflation to monetary policy depends on it.
+The demand term in the price equation is set to the FR-BDF value, for which we have no Australian estimate on the present model, and the
+response of inflation to monetary policy depends on it.
 % disclosures 17, 60, 3
+% 2026-12-08 verification: 'because the Australian estimate has the wrong sign' removed, as in W05a_pac.tex's referee fix of 2026-12-07 (the block report
+% prints no estimate of beta_y on the present model; auspac/blocks/prices_block_report.txt:89 'au_pq_ygap_sr ... CALIBRATED'); D07 app:detail_prop_sens agrees.
 In the consumption target the weights on household balance-sheet stocks and on the real interest rate are calibrated, and the policy
 rule's smoothing parameter, 0.92, is calibrated below its full-sample estimate.
 % disclosures 87, 38, 19; model_facts au_taylor_rho 0.92
+In three cases we set aside a significant estimate because the model behaves poorly with it: the adjustment speed of the value-added
+price, the smoothing of the policy rule and a correction towards the level of the real wage.
+In the tests we report the data reject 15 of the calibrated or imposed values we use, and Table~\ref{tab:rw_calib_rejected} in
+Appendix~\ref{app:detail_limits} lists each with its Australian estimate and the reason for the value used.
+The persistence of the exchange-rate gap, 0.775 against a free estimate of 0.87, drives the open-economy responses.
+The production function and most supply coefficients have not been re-estimated on the present data, twelve coefficients of the belief
+VAR keep the values of the earlier version, and we treat values carried over from that version as calibrated
+(Section~\ref{sec:dd_overview_reference}).
+% Review finding 9 (2026-12-08): the 30-line list is replaced by Table tab:rw_calib_rejected (D08). The items it named (price speed, smoothing,
+% real-wage term, wage slope, government speed, user cost, dwelling speed) are rows of that table. 'seven coefficients of the belief VAR have not been re-estimated'
+% corrected: twelve keep the earlier version's values, seven inside adopted equations and five in the two equations kept in full, all with estimates
+% that were not adopted (W03 sec:rw_var_est; tables/gen_belief_core_estimates.tex, Status 'Carried over').
+For the monetary shock, GDP is the response in which we have most confidence: its trough is inside the
+range of comparable models in every regime, and it moves little when the calibrated coefficients on the transmission path are varied
+(Section~\ref{sec:rw_prop_regimes}).
+% Sensitivity: auspac/probes/calibrated_leg_sensitivity_report.txt, GDP trough -0.32 to -0.37 across the variants (W07 'How Monetary Policy Works').
+In a diagnostic run with five calibrated coefficients set at their Australian estimates together, the trough is about a fifth smaller,
+at 0.28 per cent, and still inside that range, while the rise in unemployment is roughly halved in the backward-looking regime; using
+the estimated smoothing of the policy rule as well more than offsets the smaller fall in GDP.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/B_tables.md (J4): eps_i GDP -0.2785 (R0, -18.1 %) / -0.2843 (MCE, -19.5 %),
+% range [-0.68, -0.147]; U +0.0596 against +0.1300 (-54.1 %). Diagnostic run (no recalibration, no forward-solution checks): W07 sec:rw_prop_regimes, D07 app:detail_prop_sens.
+
+\paragraph{What we have not measured.}
+The point responses in this paper carry no uncertainty bands, which exist only for backward-looking scenarios, and the spread across the
+three regimes is not a band, because the regimes differ in more than the way expectations are formed.
+Several differences reported in Section~\ref{sec:properties} are stated without a decomposition: the larger response of the real exchange
+rate in the hybrid regime, the split of the cash rate's response to a fiscal expansion between the inflation and unemployment gaps, the
+appreciation after a cost-push shock, and the differences from MARTIN in imports and in the responses to the exchange rate, which the
+elasticity table cannot attribute to parameters (Section~\ref{sec:rw_prop_elasticities}).
+% 2026-12-08: the MCE unemployment response (M2, appendix app:detail_prop_mce_hours) and the non-market share of the fiscal fall in
+% unemployment (M1, W06a sec:rw_other_wages) are now measured: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/referee_runs/M2_switch.txt, M1_fiscal_u.txt.
+% Collected from W07_properties.tex (referee finding 143): 'How Monetary Policy Works' (MCE unemployment; HY real exchange rate), 'The Exchange
+% Rate' (MCE unemployment), 'Government Consumption' (non-market hiring; cash-rate excess), 'A Cost-push Shock', 'MARTIN's Standard Shocks',
+% 'Convergence of the Baseline'.  No new claim.
+We have not measured the size of several approximations: chain-volume non-additivity, the use of the non-mining sector's production
+parameters for total capital, the mining-capital linearisation, the nominal GDP benchmark, the public-investment trend and the public
+deflator in net lending, and the linearised external accounts.
+Nor have we decomposed the fall in mining capacity relative to trend on the baseline, or traced the gap in the unemployment identity
+that causes the fall in unemployment at the start of the baseline (Section~\ref{sec:rw_prop_lr}).
+% Review findings 6 and 22 (2026-12-08): the CES restriction and the mining-capacity decomposition moved here from W04 (their 'not established' and
+% 'not decomposed' clauses); the explanation of the fall in unemployment is given once, in W07 sec:rw_prop_lr.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt section 3 (three dropped residuals -0.4795 of the
+% -0.3830 fall) and RESULTS.md 'NOT established' (source of the u-gap wedge not traced); wedge 2024Q3-2026Q2 +0.21..+0.50 (ffa_u_launch_paths.csv, D07).
+
+\paragraph{Expectations and the three regimes.}
+The perceived policy rule in the belief VAR differs from the model's own rule, so comparisons between regimes mix two differences.
+The demand channel of the belief VAR is calibrated, and we have not repeated on the present model the test that led us to keep beliefs
+separate from the model.
+Results from the forward-looking regimes are quoted with their regime and as deviations from their own baselines.
+We have no eigenvalue test of stability for the backward-looking regime and make no claim of determinacy for the forward-looking ones.
+The ten-year yield is weighted differently in the backward-looking and hybrid regimes.
+In the model-consistent regime each PAC expectation is solved by a one-lead recursion on the equation's target, a simplification of the
+full PAC form (Appendices~\ref{app:solution} and~\ref{app:detail_prop_mce}).
+A diagnostic solve with an order-$m$ recursion on the same targets deepens the responses to a monetary policy shock in that regime by
+about 7 to 12 per cent, so on these targets the one-lead recursion understates them by that much.
+That solve has not been through the full set of checks (Appendix~\ref{app:detail_limits}).
+% R3: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3 (GDP -0.353 -> -0.378, CPI y/y -0.205 -> -0.222,
+% U +0.226 -> +0.254; MCE T=100; not run: PF wall set, 2T check, HY, native GN form). Supersedes the M3 sentence (fixed-point experiment, now in app:detail_prop_mce).
 
 \paragraph{Responses outside the range of comparable models.}
-The open-economy responses differ most from those of comparable models.
-We compare a 10 per cent appreciation, a permanent 10 per cent rise in commodity prices and a permanent 1 per cent rise in world demand
-with published responses, in each regime.  Of the 60 responses compared (20 responses in each of the three regimes, in
-Table~\ref{tab:s11:auspac_three_regime}), 17 lie inside the published range: 11 after the appreciation, six after the rise in commodity
-prices and none after the rise in world demand.
+The open-economy responses are the part of the model that is still work in progress, and they differ most from those of comparable models.
+The long-run elasticity of the exchange rate to commodity prices, 0.40, is calibrated: it equals our own estimate from a regression in
+levels and is below the Reserve Bank's error-correction estimates on the terms of trade (Section~\ref{sec:dd_trade_fx}).  The model has
+not been tuned to match published ranges.
+In each regime 20 open-economy responses can be compared with a published range, and 6, 5 and 6 of them lie inside it (17 of 60),
+against 13, 12 and 13 of the 18 responses to the cash rate and government consumption (Section~\ref{sec:rw_prop_peer}).
 % Recount from tables/tab_s11_auspac_three_regime.tex (rows without a dagger): eps_s 4+3+4 = 11, eps_tot_perm 2+2+2 = 6, eps_wdr 0; 9+6+5 = 20 rows a regime.
 % KNOWN_LIMITATIONS.md section 2 (open-economy row, record OBOEL1: 17 of 60); the generated class table is auspac/probes/class_table_report.txt
-After the commodity-price rise the long-run appreciation of about 4 per cent compares with 1.0 to 1.5 per cent in comparable models,
-and inflation and the policy rate fall where theirs rise.
+After the commodity-price rise the long-run appreciation is about 4 per cent, against 1.0 to 1.5 per cent in the Reserve Bank's
+multi-sector DSGE model, which reports a temporary shock, so that comparison is not like for like (Section~\ref{sec:rw_prop_irf}).
 % class_table_report.txt:736 (eps_tot_perm real_exchange_rate_pct -3.976); band from KNOWN_LIMITATIONS.md section 2
-A rise in world demand barely moves GDP, and an appreciation raises imports by more than twice the top of the published range.
-% KNOWN_LIMITATIONS.md section 2; class_table_report.txt:729 (eps_s imports +3.26)
-For these reasons we do not recommend the model for scenarios about the exchange rate, the terms of trade, world demand or import prices.
-
-\paragraph{Forecast accuracy.}
-The model has not been shown to forecast better than simple benchmarks (Appendix~\ref{app:oos}).
-The one evaluation that can be run on the present specification keeps the full-sample estimates, which favours the model.
-Even so, its unemployment forecast errors are 3.5 to 4.8 times those of an autoregressive benchmark; its errors for GDP growth and CPI
-inflation are not significantly different from the benchmark's, and only its cash rate forecasts are better.
-% G_oos.tex, paragraph "The specification described here: the relaunch tier only" (results/rw_oos/RESULTS.md, T1, N 43, joint f6c35d675e6f, 2026-12-06; register 1.-1244)
-The model's baseline is therefore a reference path from which scenarios are measured, not a forecast, and scenario results should not be
-published as level paths.
+Mining utilisation does not respond to the commodity price, so the model does not represent a China-specific slowdown.
+Because the key elasticity is calibrated and most open-economy responses lie outside the published ranges, we do not recommend the
+model for scenarios about the exchange rate, the terms of trade, world demand or import prices (Appendix~\ref{app:detail_limits}).
 
 \paragraph{Long-run properties that hold only approximately.}
 After a permanent supply shock that occurs in Australia alone, non-mining business capital rises by about 0.90 of the proportional
@@ -113,86 +154,60 @@ depends on the relative price of capital goods.
 % LAND_OBOEL1_q400_R0_report.txt:42,88,134,226 (0.9028, 0.9027, 0.9027, 0.9030 at Q400)
 Net foreign assets return so slowly after transitory shocks that they are still outside our tolerance after 400 quarters.
 % LAND_OBOEL1_q400_R0_report.txt:382,427,472,517,562,652,697 (seven NFA rows converging, outside 0.05 at Q400)
-A permanent shift in public or private demand leaves a small standing gap in unemployment and a small departure of inflation from target,
-and the level of the nominal wage has no anchor.
+A permanent shift in public or private demand leaves a small standing gap in unemployment and in inflation, and the nominal wage level
+has no anchor.
 The policy rule's long-run response to inflation, $0.0815/(1-0.92)\approx 1.02$, is only just above one, and the neutral rate in the
 rule is exogenous and does not adjust.
 % au_taylor_pi_r=0.0815412, au_taylor_rho=0.92 (model_facts; consumption_joint.mod:2588); disclosure 33, ruled limit
-The model is therefore not suited to scenarios about the policy rule, the neutral rate or the inflation target, nor to nominal, fiscal
-sustainability, net foreign asset or deflator paths beyond about ten years.
+The model is therefore not suited to scenarios about the policy rule, the neutral rate or the inflation target, or to nominal, fiscal,
+net foreign asset or deflator paths beyond about ten years.
+Section~\ref{sec:rw_prop_lr} counts the long-run tests that fail (Appendix~\ref{app:detail_limits}).
 
-\paragraph{Responses we have not decomposed.}
-Several differences reported in Section~\ref{sec:properties} are stated without a decomposition into the channels that produce them: the
-larger response of the real exchange rate in the hybrid regime, the split of the cash rate's response to a fiscal expansion between the
-inflation and unemployment gaps, the sources of the appreciation after a cost-push shock, and the differences from MARTIN in the
-responses of imports and of output and inflation to the exchange rate.
-% 2026-12-08: the MCE unemployment response (M2, appendix app:detail_prop_mce_hours) and the non-market share of the fiscal fall in
-% unemployment (M1, W06a sec:rw_other_wages) are now measured: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/referee_runs/M2_switch.txt, M1_fiscal_u.txt.
-The fall in unemployment at the start of the baseline projection has not been decomposed for the present hours equation either
-(Section~\ref{sec:rw_prop_lr}).
-% Collected from W07_properties.tex (referee finding 143): 'How Monetary Policy Works' (MCE unemployment; HY real exchange rate), 'The Exchange
-% Rate' (MCE unemployment), 'Government Consumption' (non-market hiring; cash-rate excess), 'A Cost-push Shock', 'MARTIN's Standard Shocks',
-% 'Convergence of the Baseline'.  No new claim.
+\paragraph{Forecast accuracy and the baseline.}
+The model has not been shown to forecast better than simple benchmarks (Appendix~\ref{app:oos}).
+The one evaluation that can be run on the present specification keeps the full-sample estimates, which favours the model.
+Even so, its unemployment forecast errors are 3.5 to 4.8 times those of an autoregressive benchmark; its errors for GDP growth and CPI
+inflation are not significantly different from the benchmark's, and only its cash rate forecasts are better.
+% G_oos.tex, paragraph "The specification described here: the relaunch tier only" (results/rw_oos/RESULTS.md, T1, N 43, joint f6c35d675e6f, 2026-12-06; register 1.-1244)
+The model's baseline is therefore a reference path from which scenarios are measured, not a forecast, and scenario results should not be
+published as level paths (Appendix~\ref{app:detail_limits}).
 
-\paragraph{Solution method and reproducibility.}
-In the model-consistent regime each PAC expectation is solved by a one-lead recursion on the equation's target, a simplification of the
-full PAC form (Appendices~\ref{app:solution} and~\ref{app:detail_prop_mce}).
-A diagnostic solve with an order-$m$ recursion on the same targets deepens the responses to a monetary policy shock in that regime by
-about 7 to 12 per cent, so on these targets the one-lead recursion understates them by that much.
-That solve has not been put through the full set of checks on the forward-looking solution, and the hybrid regime has not been solved
-in that form.
-% R3: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3 (GDP -0.353 -> -0.378, CPI y/y -0.205 -> -0.222,
-% U +0.226 -> +0.254; MCE T=100; not run: PF wall set, 2T check, HY, native GN form). Supersedes the M3 sentence (fixed-point experiment, now in app:detail_prop_mce).
-Every estimate and scenario in this paper was produced on one machine.  A fresh copy rebuilds the model exactly on that machine, but
-until it has been rebuilt on a second the model is not ready to hand to analysts who did not build it.
-% R2: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R2 (same-machine clean clone at 19f333774 plus
-% 63 non-git inputs; joint hash f6c35d675e6f byte-identical; R0 class-table cells to print precision); KNOWN_LIMITATIONS.md section 3.
-Appendix~\ref{app:detail_limits} lists the limitations in full, block by block.
-
-\paragraph{Code and data availability.}
-The model is written in MATLAB and solved with Dynare~7.0 (Appendix~\ref{app:solution}).
-Its Australian data are published ABS and Reserve Bank series, and its foreign data come from FRED and the OECD (Appendix~\ref{app:data}).
-On the machine on which it was built, a fresh copy of the repository at the version described here, together with 63 input files held
-outside version control (the Reserve Bank and FRED downloads, the stored results of the block estimations and four estimation data
-files), rebuilds the model byte for byte and reproduces every backward-looking response in
-Section~\ref{sec:properties} to the precision printed.
-That check used the same MATLAB, Dynare and operating system, and it did not re-run the recalibration of the baseline or the hybrid
-regime.
-No second machine has built, estimated and run the model, and the block estimators use a seeded stochastic search whose repeatability on
-another installation has not been tested, so the results in this paper have not been reproduced independently.
-% R2: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R2, r2_copied_inputs.txt (63 inputs: 59 under data/,
-% four archive estimation .mat files), logs/R2_pilot.log ('PILOT GATE: ALL PASS'), logs/OIR2_CLONE.out (record f6c35d675e6f, 0 lines changed;
-% 0/208 cells moved), r2_compare.py (max diff 5.0e-05 against class_table_report's R0 column).
-% D08_limitations.tex 'Reproducibility' (KNOWN_LIMITATIONS.md section 3); F_solution.tex:33-34 (Dynare 7.0, MATLAB R2026a); E_data_rw.tex 'Sourcing Policy'.
-% Referee finding 141: no release of code or data is promised here; the second-machine run is a measurement, listed as the fifth next step.
+\paragraph{Data, fit and code.}
+Three behavioural equations have low explanatory power and serially correlated residuals (Table~\ref{tab:rw_fit} in
+Appendix~\ref{app:detail}).
+Annual series are extended with quarterly indicators and the pandemic quarters are dropped or given dummy variables, so potential output
+and the gaps for 2020 to 2022 are uninformative.
+The scenario and optimal-control tools do not accept a change to the policy rule or the inflation anchor, and the optimal plan is for a
+quadratic approximation of the model under commitment only to first order.
+The model is written in MATLAB and solved with Dynare~7.0, and its data are published series of the ABS, the Reserve Bank, FRED and the
+OECD (Appendix~\ref{app:data}).
+A fresh copy of the code and data rebuilds the model and reproduces the backward-looking responses reported here, but the results have
+not yet been reproduced on another installation (Appendix~\ref{app:detail_limits}).
+% Review finding 15 (2026-12-08): the one-machine sentences replaced by a code-and-data statement. No release of code or data is promised (referee
+% finding 141). AUTHOR TO SUPPLY, if wanted: where and on what terms the code and data will be made available.
+% R2: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R2; the rest of the reproducibility text is in D08 'Reproducibility and Code and Data Availability'.
 
 \subsection{Next Steps}
 \label{sec:conclusion_dd_directions}
 
-Six directions follow from these limitations.
-The first is the long run of the capital stocks: the long-run requirement for non-mining capital should allow for the relative price of
-capital goods, and the constants in the business user cost and in the mining capital gap should be tied to the balanced growth path, not
-to the starting point or the sample mean.
-The second is the long-run exchange rate.
-TRYM and AUS-M solve a steady-state model for the terminal real exchange rate and rely on a forward solution to deliver internal balance.
-A first trial of that approach, on an earlier version of the model, left net foreign assets unsettled and is not part of the model
-described here (Appendix~\ref{app:detail_limits}).
+Five directions follow from these limitations.
+The first is the long run of the capital stocks, where the long-run requirement for non-mining capital should allow for the relative
+price of capital goods.
+The second is the long-run exchange rate, where a steady-state solution of the kind used by the Treasury's TRYM model and AUS-M
+\citep{taplin1993trym,tarditi1996exchange,downes2014mining} may settle net foreign assets (Appendix~\ref{app:detail_nextsteps}).
 % research/model_build/programmes (programme XT); register 1.-1217; earlier joint 1545608db3a9
-
-The third direction is to estimate the calibrated coefficients on the transmission path, in particular the demand term in the price
+The third is to estimate the calibrated coefficients on the transmission path, in particular the demand term in the price
 equation, the household balance-sheet propensities and the capital term in business investment.
 Each is calibrated because the Australian estimate has the wrong sign, is imprecise or fails the checks on the forward-looking solution.
 The fourth is the forecast evaluation, which needs every block to be estimable on samples that end inside the pandemic and should then
-be repeated on the present specification, together with a decomposition of the initial movement of unemployment in the baseline
-projection.
-The fifth is to repeat on a second machine the rebuild from a clean copy that has so far been run only on the original one.
-The sixth is to adopt the order-$m$ PAC expectation in the model-consistent regime in place of the one-lead recursion.  It has been
-solved as a diagnostic for the six PAC equations; adopting it needs the full set of checks on the forward-looking solution, the same
-form in the hybrid regime and the corresponding growth-neutrality correction.
-% R3: evidence/open_items/runs/RESULTS.md section R3 (order-m switch in build_joint_mce.m/pf_termpe.m in a scratch clone; not run: PF walls, 2T, HY, native GN form).
+be repeated on the present specification, together with a baseline that carries the starting gap in the unemployment identity into the
+projection (Appendix~\ref{app:detail_prop_baseline}).
+The fifth is to adopt the order-$m$ PAC expectation in the model-consistent regime in place of the one-lead recursion
+(Appendix~\ref{app:detail_nextsteps}).
 
 AUSPAC brings the architecture of a mature family of policy models to Australian data, and keeps the features of that family where the
 Australian estimates alone would not have produced them.
 It offers a documented framework for conditional policy analysis under three expectation regimes.
 
 \FloatBarrier
+

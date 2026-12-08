@@ -1,0 +1,207 @@
+AUSPAC employment — the PAC host is MARKET TOTAL HOURS (ROW SP.C1, R212); heads are the residual. Target kind=dd (production's n_nm, carried)
+run stamp: 2026-12-08 12:19:31
+estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
+
+declared kind =    (§1.-46: never left to inference, even where inference agrees)
+
+PER-BLOCK PRECONDITION (§1.-72), read off the compiled model — and this block is
+the case that gives the ruling a THIRD outcome:
+  a_n_i = 0   a_n_pi = 0   a_n_u = 0                 -> DEAD, as in mining
+  a_n_y = 0.257 (= 1 - rho_n_aux) on yhat_nm_dem     -> LIVE, on a stationary GAP
+  a_n_rw = -0.0159 on ln_rw_level/100 => 1.6e-4      -> live, NOT declared (§1.-99)
+  a_n_pop = 1 on dln_pop_bar                        -> LIVE and the LARGEST loading
+  WHERE EACH LOADING ENDED UP (read the table for what is LEFT OVER, not only for
+  what is wired — the §1.-97 lesson):
+    a_n_y   -> AU_Y_GAP (§1.-75)   a_n_i / a_n_pi / a_n_u -> DEAD in production
+    a_n_pop -> a MEASURED DEBT (§1.-99: ported, KILLED at K7, reverted)
+    a_n_rw  -> NOT DECLARED; its inherited raw-coefficient reason is retired
+  verdict: DESIGN II. ⚠⚠ THE VERDICT PRINTED HERE UNTIL §1.-99 WAS "SIMPLE target
+  ... AUSPAC CANNOT CONSTRUCT [the gap] ... no supply block" [superseded] —
+  correct at §1.-73, void from §1.-75, and the block had ALREADY been Design II for
+  several sessions while this paragraph said otherwise.
+
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P60 under R3) ====
+  au_ecm_pac_l             = +0.1628380000   <- CALIBRATED 0.1628 (REVIEW ROW 3.4, register 1.-1169; ported 0.5034; native 0.1628 t 1.58, s.e. 0.1033)
+  au_l_pac_L1              = +0.4000000000   <- CALIBRATED 0.40 (R379, register 1.-1076; carried 0.7980; native 0.3094 t 2.39; ex-2020-21 native 0.2705 t 2.46)
+  au_l_pac_L2              = -0.0048000000   <- b2_n (second lag, separate regressor)
+  au_l_pac_L3              = +0.0201000000   <- b3_n (third lag; b4_n = 0 asserted)
+  au_l_ygap_sr             = -0.0396226415   <- b5_n / w_qn_nm on AU_YHAT_NM_DEM (both fraction; aggregate->non-mining)
+  au_l_hat_rho             = +0.7430000000   <- rho_n_aux (var_n own lag)
+  au_l_hat_y               = +0.2570000000   <- a_n_y  ⚠ CONVENTION CHANGE, not a correction: the retired a_n_y_w was
+       a_n_y/w_qn_nm = 0.2570/0.5830 = 0.4408, right while AU_Y_GAP stood in for the LIVE yhat_nm_dem (a
+       VA-weighted CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm
+       directly, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1. Both = a double bridge of 1.715x.
+  au_l_hat_okun            = -1.4411254212   <- ESTIMATED (ROW SP.DY1a, R335): OLS of AU_Y_GAP on AU_U_GAP/100, t -6.88, R2 0.290, N 118, 1995Q1..2026Q2 ex 2020Q1-2021Q4;
+       the companion's hat forcing au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100 (was the reference var_n's AU_YHAT_NM; register §1.-1004)
+  au_l_hat_pop             = +1.0000000000   <- a_n_pop, EXACTLY 1, NO /100 (dln_pop_bar is FRACTION)
+  au_l_dpop_rho            = +0.5579000000   <- rho_pop (DEMEANED dln(WAP/ERP); the §1.-99 kill regressed a NON-demeaned
+       series and got 0.9863 -- structurally void now that rho_pop is a ported literal)
+imposed (disclosed):
+  au_l_hat_w               = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION; a NAMED parameter so
+       pilot_gate WALL 6 can read the channel.
+  ⚠ AU_DPOP_BAR is diff(AU_POP_L) = ACTUAL population growth; production's dln_pop_bar is a TREND.
+       Inherited substitution (build_dbase.m:403-405, dwelling.mod:213), restated not silently reused.
+       std(AU_DPOP_BAR) = 1.225e-03 (KILL-3 floor 1e-5)
+  au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.58, L1 2.39, dy 3.05) -- the heads host's set CARRIED)
+  PORT LANDED (live values equal the port struct to 1e-12; L1 and dy per ROW L1) : true
+NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
+  au_ecm_pac_l  native +0.1628380502   ported +0.1628380000   ratio 1.00x
+  au_l_pac_L1   native +0.3094439941   live +0.4000000000
+  au_l_dy       native +1.8301836069   live +0.2313605527
+  ANCHOR TEST au_ecm_pac_l           native +0.162838  s.e. 0.103316  anchor +0.503400  t vs anchor  -3.30  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_l_pac_L1            native +0.309444  s.e. 0.129327  anchor +0.797963  t vs anchor  -3.78  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_l_dy                native +1.830184  s.e. 0.599800  anchor +0.231361  t vs anchor  +2.67  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+CONDITIONAL NLS (ROW L1) -- the EC speed held at 0.1628 (ROW SP.C1: the adopted value): au_l_pac_L1 +0.331534 (t 2.98), au_l_dy +0.409302 (t 2.53)
+  ROW LB1 (R153): the fit above is on the EX-2020Q1-2021Q4 sample (one free dummy per quarter: -0.0082 -0.1159 +0.0607 +0.0150 +0.0110 +0.0069 -0.0508 +0.0241 ); the full-sample comparator is au_l_pac_L1 +0.309444 (t 3.33), au_l_dy +1.830184 (t 3.01)
+NOT PORTED, S-3, sized: rho_n_aux +0.7430 (target AR; LR gap response 1/(1-rho) = 3.89x impact — the pQ
+  S-3(a) class) -- ⭑ rho_n_aux and a_n_pop are NOW PORTED (M3 STAGE A); the §1.-99 KILL is VOID:
+  it regressed a NON-demeaned population series and got rho 0.9863, and b0_n is imposed post-NLS.
+  a_n_rw -0.0159 on AU_RW_L(-1) is STILL NOT PORTED -- M4 (the real wage is entangled with employment).
+  (a marginal kind-ll contribution; recorded, not risked).
+
+estimated:
+  au_hrs_tar_const         = +0.0043661273
+  au_l_o_drift             = +0.0037182605
+  au_l_o_ar_L1             = -0.0486874010
+
+⭐⭐⭐ au_hrs_scale IS NOW IMPOSED AT 1, AND THE FREE ESTIMATE IS KEPT AS A COMPARATOR.
+  free (dyn_ols, rangeOLS)  au_hrs_scale = +0.976908703189   au_hrs_tar_const = +0.1657990031
+  IMPOSED                   au_hrs_scale = +1.000000000000   au_hrs_tar_const = +0.0043661273
+  CONTROL E1 (the imposition reached the model)                     : PASS
+  CONTROL E2 (the free estimate is within 5% of 1, so this CONFIRMS): PASS
+⛔ WHY. Every other O-target in AUSPAC tracks its trend one-for-one (au_binv_scale,
+au_dwl_scale, au_hh_ypot, au_pq_ulc all 1); this was the ONLY one left free. AU_NSTAR_L
+drifts at 4.485e-03/q, so at 0.9969 the target drifted at 4.472e-03 -- short by
+1.3e-05 EVERY QUARTER, FOREVER. Invisible over 133 backward quarters; an UNBOUNDED GAP
+over a 400-quarter deterministic forward solve, which is what this auspac is for.
+⭐ MEASURED CHAIN (pf_gates_auspac W3d2/W3d3/W3d4): AU_N_LEVEL diverges linearly ->
+AU_U_GAP deviation grows 6.356x -> d(dlog AU_W) grows 2.979x -> the price target's
+drift falls 1.453x -> PE_MCE_AU_PQ cannot revert -> WALL W3e FAILS.
+⭑ IT HID BECAUSE A CONSTANT DRIFT ERROR IS INVISIBLE TO A DRIFT-SPREAD TEST: AU_N
+scores 0.00 on pf_phase2's four-window spread. Perfectly constant, at the wrong value.
+⭑ A CORRECTION TOWARD PRODUCTION, NOT A DEVIATION -- this report already said
+production imposes the unit elasticity BY CONSTRUCTION. CLAUDE.md: "impose theory
+targets, estimate speeds and short-run dynamics". The evidence the free estimate gave
+is PRESERVED above rather than destroyed, which was the reason it was left free.
+
+⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.
+Until then the O-target was an accelerator on OBSERVED output and au_hrs_scale was
+the ONE auspac target elasticity that was estimated — 0.6661 — disclosed at §1.-73
+with its reason: "AUSPAC has no productivity trend to impose unit homogeneity
+against; imposing 1 would make employment grow at GDP's rate". THAT REASON IS
+VOID: AUSPAC has a supply block, and production's own decomposition is
+ln_N = ln_N_star + ln_n_level (au_pac.mod:2607) with ln_N_star = population x
+participation x (1 - u*), i.e. TREND EMPLOYMENT, the PAC block error-correcting
+only the GAP on top of it. The driver is now AU_NSTAR_L.
+[SUPERSEDED 2026-08-31 -- the elasticity is now IMPOSED, see the block above]
+THE ELASTICITY WAS LEFT FREE RATHER THAN IMPOSED, and it comes out at
+  au_hrs_scale = +1.0000000000  against the theory value of 1.
+Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is
+an identity, not a regression), and AUSPAC's data does not reject it. That is a
+stronger statement than imposing it would have been, and imposing would have
+destroyed the evidence — 0.6661 on observed GDP and ~1.00 on trend employment is
+the same data saying the second object is the right one.
+
+⚠ THE §1.-73 DEBT IS DISCHARGED (§1.-75). This block was SIMPLE because a_n_y = 0.257
+sat on an output gap AUSPAC could not construct — the third outcome,
+LIVE-BUT-UNAVAILABLE. The supply block constructs it, so the block is now DESIGN II
+and the loading is READ from production. ⚠ Until P60 this said "IMPOSED at
+production's own value with NO unit bridge ... ports verbatim" [superseded]: production
+loads yhat_nm_dem/w_qn_nm, so the aggregate-gap weight is a_n_y/w_qn_nm (above).
+
+imposed (disclosed):
+  au_beta_discount_l       = +0.9800000000
+
+(the old "comparators vs production" table is the NATIVE FIT section above since P60)
+
+⚠⚠ NOT PORTED, and both reasons were RE-ADJUDICATED at §1.-99 rather than inherited.
+THE POPULATION LEG (a_n_pop = 1, the LARGEST coefficient in production's target)
+stood unported because "the bridge carries no population trend" [superseded] —
+false since §1.-96 built AU_POP_L for the ih scarcity port. It WAS ported and the
+port was KILLED AT K7 and reverted: the perceived population-growth law estimates
+at rho = 0.9863, a near unit root in a kind-ll (stationary) slot, which halved this
+host's EC speed (0.0717 -> 0.0305) and slowed the PESTAR fixed-point contraction
+0.9097 -> 0.9501 until the terminal condition stopped solving to its correctness
+wall. It is now a MEASURED debt; the attempt is archived and four options are with
+the principal. ⚠ The kind-ll persistence ceiling is bracketed: 0.9775 works, 0.9863
+does not. THE REAL-WAGE LEG (a_n_rw): its "immaterial at 1.6e-4" is a
+RAW-COEFFICIENT argument of the class §1.-98 withdrew for a_pQ_u, and WALL 6 is a
+CONTRIBUTION test; its SECOND reason survives either way — AUSPAC's real wage is
+ENTANGLED with employment itself (AU_W's host reads diff(log(AU_YER/AU_N))).
+Employment enters NO identity: it is a labour-block host, so it reads the demand
+side and does not feed back into it until wages migrate.
+
+minted PAC expectation parameters:
+  h_pac_l_component1_constant                          = +0.0020973622048980
+  h_pac_l_component1_var_AUX_DIFF_10_lag_1             = -0.0076197182221340
+  h_pac_l_component1_var_AU_L_HAT_lag_1                = +0.0000000000000000
+  h_pac_l_component1_var_AU_DPOP_BAR_lag_1             = +0.0000000000000000
+  h_pac_l_component1_var_AU_YHAT_NM_lag_1              = +0.0000000000000000
+  h_pac_l_component1_var_AU_I_GAP_lag_1                = +0.0000000000000000
+  h_pac_l_component1_var_AU_I_GAP_LAG_lag_1            = +0.0000000000000000
+  h_pac_l_component1_var_AU_PI_GAP_lag_1               = +0.0000000000000000
+  h_pac_l_component1_var_AU_U_GAP_lag_1                = +0.0000000000000000
+  h_pac_l_component1_var_AU_QM_GAP_lag_1               = +0.0000000000000000
+  h_pac_l_component1_var_AU_YHAT_NMK_GAP_lag_1         = +0.0000000000000000
+  h_pac_l_component1_var_AU_YHAT_DW_GAP_lag_1          = +0.0000000000000000
+  h_pac_l_component1_var_AU_S_GAP_lag_1                = +0.0000000000000000
+  h_pac_l_component1_var_AU_S_GAP_LAG_lag_1            = +0.0000000000000000
+  h_pac_l_component1_var_AU_G_GAP_lag_1                = +0.0000000000000000
+  h_pac_l_component1_var_AU_YHAT_US_lag_1              = +0.0000000000000000
+  h_pac_l_component1_var_AU_DPCOM_lag_1                = +0.0000000000000000
+  h_pac_l_component1_var_AU_PIBAR_lag_1                = +0.0000000000000000
+  h_pac_l_component1_var_AU_PI_M_lag_1                 = +0.0000000000000000
+  pac_l_component1_pac_growth_neutrality_correction    = +0.0160857699641634
+  h_pac_l_component2_constant                          = +0.0000008317589520
+  h_pac_l_component2_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
+  h_pac_l_component2_var_AU_L_HAT_lag_1                = -0.0960785744467835
+  h_pac_l_component2_var_AU_DPOP_BAR_lag_1             = +0.1704637492486551
+  h_pac_l_component2_var_AU_YHAT_NM_lag_1              = +0.0125932986084616
+  h_pac_l_component2_var_AU_I_GAP_lag_1                = -0.0001893633798365
+  h_pac_l_component2_var_AU_I_GAP_LAG_lag_1            = +0.0000000000000000
+  h_pac_l_component2_var_AU_PI_GAP_lag_1               = +0.0000864174573320
+  h_pac_l_component2_var_AU_U_GAP_lag_1                = -0.0012091677868743
+  h_pac_l_component2_var_AU_QM_GAP_lag_1               = +0.0001361102846352
+  h_pac_l_component2_var_AU_YHAT_NMK_GAP_lag_1         = +0.0003902625194521
+  h_pac_l_component2_var_AU_YHAT_DW_GAP_lag_1          = +0.0000628583951946
+  h_pac_l_component2_var_AU_S_GAP_lag_1                = +0.0000004149287319
+  h_pac_l_component2_var_AU_S_GAP_LAG_lag_1            = -0.0000004730905691
+  h_pac_l_component2_var_AU_G_GAP_lag_1                = +0.0010008552685566
+  h_pac_l_component2_var_AU_YHAT_US_lag_1              = +0.0000047817275483
+  h_pac_l_component2_var_AU_DPCOM_lag_1                = +0.0000415116908766
+  h_pac_l_component2_var_AU_PIBAR_lag_1                = -0.0000026642546892
+  h_pac_l_component2_var_AU_PI_M_lag_1                 = +0.0000013334403660
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (08-Dec-2026 12:19:31).
+h_pac_l_component1_constant+au_l_hat_w*h_pac_l_component2_constant + (h_pac_l_component1_var_AUX_DIFF_10_lag_1+au_l_hat_w*h_pac_l_component2_var_AUX_DIFF_10_lag_1)*diff(AU_L_O(-1))
+ + (h_pac_l_component1_var_AU_L_HAT_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_L_HAT_lag_1)*AU_L_HAT(-1)
+ + (h_pac_l_component1_var_AU_DPOP_BAR_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_DPOP_BAR_lag_1)*AU_DPOP_BAR(-1)
+ + (h_pac_l_component1_var_AU_YHAT_NM_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_YHAT_NM_lag_1)*AU_YHAT_NM(-1)
+ + (h_pac_l_component1_var_AU_I_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_l_component1_var_AU_I_GAP_LAG_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_l_component1_var_AU_PI_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_l_component1_var_AU_U_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_l_component1_var_AU_QM_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_l_component1_var_AU_YHAT_NMK_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_YHAT_NMK_GAP_lag_1)*AU_YHAT_NMK_GAP(-1)
+ + (h_pac_l_component1_var_AU_YHAT_DW_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_YHAT_DW_GAP_lag_1)*AU_YHAT_DW_GAP(-1)
+ + (h_pac_l_component1_var_AU_S_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_l_component1_var_AU_S_GAP_LAG_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_l_component1_var_AU_G_GAP_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_l_component1_var_AU_YHAT_US_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_l_component1_var_AU_DPCOM_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_l_component1_var_AU_PIBAR_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
+ + (h_pac_l_component1_var_AU_PI_M_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_PI_M_lag_1)*AU_PI_M(-1)
+
+
+=== M6 STAGE 7 STEP I: dln_n_3 (au_pac.mod:2749) ===
+  AU_DLN_L3 = AU_DLN_L2(-1), production verbatim. No parameter, no residual.
+⛔ INERT ON ARRIVAL -- AND INERT IN PRODUCTION TOO. dln_n_3 is read by ZERO
+   production equations and is REPORTING-ONLY in the coverage inventory, so a auspac
+   AU_DLN_L3 that nothing reads REPRODUCES that inertness rather than inventing it.
+   The host still stops at AU_DLN_L2 -- production's own au_l_pac_L2 structure.
+⭑ CONTROL I-C1 asserts the chain IS a chain on history (AU_DLN_L3(t) == AU_DLN_L2(t-1)
+   to 1e-14). An off-by-one lag is invisible to every gate -- right variance, right
+   movement -- so this assertion is the only place it could ever be caught.
+
+EMPLOYMENT BLOCK: PORTED

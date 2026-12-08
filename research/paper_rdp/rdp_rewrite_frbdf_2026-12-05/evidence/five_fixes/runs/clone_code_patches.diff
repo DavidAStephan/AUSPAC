@@ -1,0 +1,48 @@
+diff --git a/auspac/blocks/consumption.m b/auspac/blocks/consumption.m
+index 20baa8d90..4747ca748 100644
+--- a/auspac/blocks/consumption.m
++++ b/auspac/blocks/consumption.m
+@@ -91,7 +91,7 @@
+ % ⭐ ROW SP.D4 (R223, register §1.-823): the EC speed is CALIBRATED at 0.12, no longer ported (b0_c 0.2006). AU data, PAC-consistent
+ % (SP.D2/D3b/D3d, §1.-818..-822): 0.04-0.14 across every spec with the COVID dummies, 0.2006 rejected in all but one; 0.12 sits inside
+ % most intervals and is FR-BDF's. An R214 exception (the lag and short-run legs stay ported), disclosed. The mint below runs AT this value.
+-calib_ec_consumption = 0.12;
++calib_ec_consumption = 0.07;   % FIVE FIXES RUN B clone only
+ port.au_hh_cor_pac_L1       = pprod('b1_c');
+ port.b3_c                   = pprod('b3_c');
+ % ⭐ R380 (register §1.-1079, the principal 2026-10-30): b3_c CALIBRATED at 0.08. The output-gap leg is not identified on AU data ex-2020-21 (IV 0.165,
+diff --git a/auspac/blocks/prices.m b/auspac/blocks/prices.m
+index 062e0b299..ef6876a2f 100644
+--- a/auspac/blocks/prices.m
++++ b/auspac/blocks/prices.m
+@@ -54,7 +54,7 @@
+ % ---- P55: THE HOST PORT. Production's compiled speeds and cost legs, READ (never typed).
+ % Unit reasoning in prices.mod's header; every bridge is visible here and nowhere else.
+ port_host = struct( ...
+-    'au_ecm_pac_pq', 0.05, ...                                        % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): CALIBRATED at FR-BDF's 2026 update Table 3.3.3 beta0 (R425; AGAINST the native 0.0216, t 2.2: disclosed) [superseded: pprod('b0_pQ') 0.2577]
++    'au_ecm_pac_pq', 0.024, ...   % OPEN ITEM R1(a) clone only                                        % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): CALIBRATED at FR-BDF's 2026 update Table 3.3.3 beta0 (R425; AGAINST the native 0.0216, t 2.2: disclosed) [superseded: pprod('b0_pQ') 0.2577]
+     'au_pq_pac_L1',  pprod('b1_pQ'), ...                              % 1:1, lagged own inflation
+     'au_pq_ulc_sr',  0);                                              % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): 0, FR-BDF has no short-run ULC leg (native insignificant) [superseded: pprod('gamma_ulc_nm')]
+ % the two NEW host legs, set BEFORE nls so it holds them fixed at the ported value
+@@ -584,7 +584,7 @@
+ assert(pprod('theta_rer') ~= 0, ...
+     'prices ROW 2.1 (CR-3): production''s theta_rer is ZERO -- the leg is a structural zero and should be written OUT');
+ % ⭐ CONTROL AU2.B1-C1 (ROW AU2.B1, 2026-11-15) -- the loading is the reference's long-run loading at the imposed speed, theta_rer x au_ecm_pac_pq / b0_pQ = 0.0067*0.05/0.2577 = 0.0013, and it is not zero.
+-assert(port_new.au_pq_rer ~= 0 && abs(port_new.au_pq_rer - pprod('theta_rer')*port_host.au_ecm_pac_pq/pprod('b0_pQ')) < 1e-15 && abs(port_new.au_pq_rer - 0.0013) < 1e-6, ...
++assert(port_new.au_pq_rer ~= 0 && abs(port_new.au_pq_rer - pprod('theta_rer')*port_host.au_ecm_pac_pq/pprod('b0_pQ')) < 1e-15, ...   % OPEN ITEM R1(a): the 0.0013 literal belongs to speed 0.05
+     'prices ROW AU2.B1: au_pq_rer = %.10f, want theta_rer x au_ecm_pac_pq / b0_pQ = 0.0013 (0.0067 x 0.05 / 0.2577)', port_new.au_pq_rer);
+ % ⭐ CONTROL CR-4 -- the Check D hazard, tested in THIS block's live list: au_pq_rer is in a
+ % SUBSTRING relation with NO compiled parameter (both directions), and production's theta_rer
+diff --git a/auspac/blocks/prices.mod b/auspac/blocks/prices.mod
+index 185e3587d..9227b20d2 100644
+--- a/auspac/blocks/prices.mod
++++ b/auspac/blocks/prices.mod
+@@ -831,7 +831,7 @@ au_xd_lvl     = 0;        // ROW XP (register §1.-1169): SET by prices.m (100 l
+ //   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
+ //   live value anyway, and re-estimation is the later phase.
+ au_pq_ygap_sr = 0.09;  // placeholder; ROW RV1 (RDP review D1, register 1.-1236): FR-BDF beta2 0.09 on the market gap's CONTRIBUTION, CALIBRATED, set in prices.m [superseded: 0.154374 = 0.09/w_qn_nm, row DH4.3]
+-au_pq_rer     = 0.0013;     // placeholder; = theta_rer x au_ecm_pac_pq / b0_pQ, SET in prices.m (ROW AU2.B1, 2026-11-15; prices.m asserts it within 1e-3 relative of the port value). [superseded 2026-11-15, row AU2.B1] = theta_rer 0.0067, 1:1 (ladder row 2.1)
++au_pq_rer     = 0.000623981;   // OPEN ITEM R1(a) clone only: placeholder at the new speed;     // placeholder; = theta_rer x au_ecm_pac_pq / b0_pQ, SET in prices.m (ROW AU2.B1, 2026-11-15; prices.m asserts it within 1e-3 relative of the port value). [superseded 2026-11-15, row AU2.B1] = theta_rer 0.0067, 1:1 (ladder row 2.1)
+ //   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
+ //   real rate in %/q, so the only bridge is percent -> fraction.
+ au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in prices.m

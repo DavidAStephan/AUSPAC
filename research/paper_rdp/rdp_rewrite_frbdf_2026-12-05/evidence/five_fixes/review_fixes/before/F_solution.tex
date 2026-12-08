@@ -1,0 +1,361 @@
+%% F_solution.tex — Appendix F: Solution and Diagnostics (the dd model of record, auspac/)
+%% Describes the model of record: compiled joint 547db798bba7 (model_facts FRESH), written 2026-12-02. Sources, all artefacts that regenerate:
+%% auspac/gates/pf_gates_auspac_report.txt (run stamp 2026-12-01 20:46, on 547db798bba7: W1-W3, W3E-R, the controls; that version is at
+%% commit 9694741ec -- the file on disk is now the 2026-12-02 run on b7e77fdc54fb, so every response and wall number in this appendix
+%% is on 547db798bba7 or earlier and waits for the phase close; the 12-03 review pass changed descriptions only, no number refreshed);
+%% auspac/gates/pilot_gate_report.txt (run stamp 2026-12-01 19:25; its header says "11 walls" but it asserts WALLs 1-13, plus 5b, all true);
+%% auspac/probes/scale_ladder_report.txt (model 3ccc44b8f675, 2026-10-08: the VALIDITY RANGES (R0) line that C-RANGE reads);
+%% auspac/probes/mce_wedge_report.txt (model 9bb1eb6492e2, 2026-11-15, before the MCE growth-neutrality terms: S1 the main share);
+%% auspac/ledger/IHEL1.done (the light
+%% battery that certified 547db798bba7: convergence in R0/MCE/HY, class table read; the LR probe and pf_phase2 NOT run);
+%% auspac/probes/pf_phase2_report.txt and lr_neutrality_report.txt (the last full battery, UFF1, joint 662c5b76bc38: LEG B/C, the terminal
+%% fixed point; its LR run 1,032 PASS / 87 FAIL [superseded]); lr_neutrality_report.txt re-run 2026-12-05 on f6c35d675e6f (programme RW): 1,064 PASS / 55 FAIL; auspac/probes/system_roots_report.txt and extra_arms_report.txt (reads, 2026-11-13);
+%% auspac/parity/auspac_baseline.m and parity/rebase_calibration.txt (the launch rebase, YUP/NADD/MUP); auspac/model/build_joint_mce.m and the
+%% generated consumption_joint_mce.mod / consumption_joint_hyb.mod (the PE_MCE recursions, the MCE growth-neutrality terms, the forward
+%% objects of each regime); auspac/scenario/scenario_run.m (C-EQ, C-CT, C-RANGE); auspac/BATTERY_TIERS.md. The reference's own diagnostics
+%% (REGIME flags, Blanchard--Kahn gates, eigenvalue bounds) are frozen with it in archive/ and summarised in one subsection below.
+%% Readability pass 2026-12-07: check names (walls W1-W3e, C-EQ, C-CT), script names and battery narrative cut; no number changed.
+%% The 2026-12-05 LR run (f6c35d675e6f) shows only AU_KB_NM failing in the permanent supply arms (5 R0 / 5 MCE + 2 overshoots / 5 HY),
+%% so the earlier text's "two variables" is corrected to one; temporary-arm failures 7 R0 / 16 MCE / 15 HY unchanged.
+
+\section{Solution and Diagnostics}
+\label{app:solution}
+
+This appendix explains how the model is solved in each of its three expectation regimes, what we check
+about each solution, and what those checks do not establish. The model is nonlinear and is never
+linearised around a steady state, so the eigenvalue and Blanchard--Kahn conditions used for linear models
+do not apply to it. The evidence on stability is instead the behaviour of the solved paths.
+
+\subsection{Solution Method by Regime}
+\label{app:solution:method}
+
+\paragraph{The backward-looking regime (R0).}
+This is the regime used to build the baseline and to run scenarios around it. The model is simulated with Dynare's routine for
+backward-looking models (Dynare~7.0 \citep{adjemian2024dynare}, run in MATLAB~R2026a), starting from the
+data. Every equation's residual is recovered on history, so the model reproduces the data exactly to
+2026:Q2, and the projection starts in 2026:Q3. On the projection every residual is set to zero except the
+add-factors, described below, that re-base the projection at its start, as in the operational mode of
+ECB-MC. The exogenous trend drivers (population, labour supply, efficiency and world demand) grow at their
+measured drifts, and each quarter is solved as a system of nonlinear equations given the past.
+Expectations are the forecasts of the belief VAR, combined through each PAC equation's expectation
+weights, so this regime has no forward-looking variables and no terminal condition. Where an expectation
+stands in for an equation of the model, it uses that equation's own variables. For example, the ten-year
+yield and uncovered interest parity present values use the model's own policy-rate gap. The
+backward-looking and model-consistent regimes therefore differ in how expectations are formed, not in what
+they are expectations of.
+
+The baseline closes the gaps that the data leave at the start of the projection, rather than letting the
+first quarters of the projection absorb them. The target of each real demand component (household
+consumption, mining, non-mining business and dwelling investment, non-resource and farm exports, imports,
+and public consumption and investment) carries a constant add-factor. It equals the component's average
+distance from its target over the last 12 quarters of history, less the output gap in the latest quarter,
+which is removed from all of them uniformly. The price equations whose histories are published deflators
+(business and dwelling investment, the three export prices, CPI food and non-fuel imports) are re-based so
+that each starts at its own target. The fuel price is not re-based, because its latest quarter contains a
+genuine spike that the equation should reverse. The real exchange-rate gap is held at its latest value,
+with the hold decaying at a rate of 0.92 a quarter. The employment target carries an add-factor that decays
+at 0.9 a quarter, and the relative price of capital goods in the user cost is measured from its latest
+level. No other behavioural equation carries an add-factor, so the labour market, the other prices, the
+policy rate and the exchange rate (beyond its decaying hold) follow the model's own dynamics. Separately,
+the price add-factors that value nominal expenditure at the ABS deflators, and the sector output
+add-factors that keep the value-added split at its history, are held at their latest values on the
+projection (Sections~\ref{sec:dd_prices_deflators} and~\ref{sec:dd_supply_sectors}). These are valuation
+and measurement terms, not residuals of the deflator equations or of any behavioural equation.
+
+%% Sizes below: auspac/parity/rebase_calibration.txt at commit 9694741ec (calibrated on the joint of 547db798bba7, the version
+%% this appendix describes; model_md5 ddd85a52...): YUP -0.0271, NADD -0.00047, MUP +0.0034. They are re-calibrated at every landing
+%% (on b7e77fdc54fb: YUP -0.0122, NADD -0.00045, MUP -0.0031); refresh at the phase close with the response numbers.
+We then calibrate three steady-state scalars so that the baseline ends with a zero output gap, a zero
+unemployment gap and a zero non-mining demand gap at $T=200$. They are a uniform shift of every real demand
+target, an add-factor on the employment target and a shift in the level of non-mining market potential.
+In the version of the model described here they lower every real demand target by 2.7 per cent, lower the
+employment target by 0.05 per cent and raise market potential by 0.3 per cent. Because the three zero gaps
+at $T=200$ are imposed by this calibration, they are not evidence that the baseline converges. The
+shock-response and long-run checks below score deviations from the baseline, not its end point. Every
+scenario and baseline in this paper uses this regime unless another regime is named.
+
+\paragraph{The model-consistent (MCE) and hybrid (HY) regimes.}
+Both forward-looking regimes are generated from the same model and solved as perfect-foresight problems
+over $T=200$ quarters, using Dynare's stacked Newton solver on the whole path. The hybrid regime uses a
+ramped variant of the solver, and both have an equation-by-equation fallback. In the hybrid regime only the financial market
+variables are forward looking. The ten-year yield gap is the average of the policy-rate and neutral-rate
+paths over the 40 quarters from the current one, and the discounted expected real interest differential in
+the exchange-rate equation is a forward recursion (equation~\eqref{eq:dd_trade_pvfrb}). The PAC equations
+keep their belief-VAR expectations. The model-consistent regime makes these forward looking as well and,
+in addition, each PAC equation's expectation term, the present value of income and the expected inflation
+in the household and dwelling targets.
+
+The terminal condition is computed once, at $2T=400$, as a fixed point of the model's own drift. Two
+iterations are needed, and the second moves it by $4\times10^{-7}$. The condition is then held fixed in
+every run, with and without shocks. It sets the value of each PAC equation's forward expectation in the
+quarter after the horizon. That value comes from the baseline and is not adjusted after a permanent shock,
+with one exception: when the long-run checks raise the inflation target permanently, the terminal
+expectation of the value-added price equation is shifted, in closed form, by the change in the drift of its
+target. The forward present values take their own fixed point on the solved path in that quarter. The
+present value of income equals the solved income ratio, the uncovered interest parity present value equals
+the settled policy-rate differential, and the exchange rate's expected sum of real spreads equals its
+settled flow, discounted. Only the present value of the inflation differential is set to zero there. Every
+other variable that enters with a lead beyond the horizon, including the policy-rate path in the ten-year
+yield's 40-quarter average, is held at its own value in the last solved quarter of each run, so these
+terminal values follow the shocked path.
+
+A flat initial guess diverges under the model's trend growth, so the baseline of each forward regime is
+reached through a 50-quarter ramp. Each forward regime's baseline is solved separately, and its level is
+not a forecast. Every forward result is therefore reported as a deviation from that regime's own baseline.
+A conditioning path can be imposed in two ways: announced at the start and fully believed, or as a
+sequence of one-quarter surprises.
+
+\paragraph{The expectation term under perfect foresight.}
+In the model-consistent regime, each PAC equation's belief-VAR expectation is replaced by a one-lead
+recursion on the equation's own target, $\mathrm{PE}_t=(1-\mathrm{ec})\,\beta\,\mathrm{PE}_{t+1}
++\mathrm{ec}\,\Delta \tgt{y}_t$ with $\beta=0.98$. We use this in place of Dynare's built-in order-$m$ PAC
+form for model-consistent expectations. The two forms are identical when $m=1$. At the lag orders we use
+they differ through the autoregressive roots, and because the recursion forecasts the equation's own target
+rather than the composite from which the VAR-based weights are computed. We measured the difference for
+the monetary policy shock on a previous specification of AUSPAC, before the forward-looking equations
+carried the growth-neutrality term described next. The difference was not small for every equation. For
+every equation except employment its main source was that missing growth-neutrality term; for employment
+it was the autoregressive roots. We have not repeated that measurement on the present model, so the regime
+comparison in Section~\ref{sec:properties} may reflect this difference as well as the difference in what
+is forward looking. A diagnostic solve of the present model with an order-$m$ recursion on the same targets
+deepens the model-consistent responses to a monetary policy shock by about 7 to 12 per cent
+(Appendix~\ref{app:detail_prop_mce}).
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3 (GDP -0.353 -> -0.378, CPI y/y -0.205 -> -0.222,
+% U +0.226 -> +0.254; MCE T=100, no perfect-foresight wall set, no HY).
+
+Each forward-looking PAC equation carries its own growth-neutrality term, so that it grows with its anchor
+on a balanced path. The term is $g = 1 - \sum_j a_j - \mathrm{ec}/\left(1-\beta(1-\mathrm{ec})\right)$ times
+the lagged growth of the trend that the backward-looking equation's own term uses. For consumption, $g$ is
+reduced by the weight on wage-bill growth: in the model-consistent regime that term uses the growth of
+effective labour itself rather than its deviation from the baseline, and so supplies that share of trend
+growth on every path.
+%% MODEL-SYNC (12-03): the MCE labour-leg clause above is the landed form on b7e77fdc54fb (build_joint_mce.m row RV5); the response
+%% numbers nearby, and the mce_wedge measurement, are on 547db798bba7 or earlier.
+Consumption, mining investment, non-mining business investment and dwelling investment carry the term. The
+price equation carries the same coefficient on the deviation of the inflation target, which makes it
+homogeneous in the target. The employment equation carries none, because its trend nets non-market
+employment off trend employment, and the term would pick up a cyclical movement.
+
+\subsection{What Is Tested}
+\label{app:solution:walls}
+
+The checks below are run whenever the model changes. The figures for the forward-regime checks and the
+long-run count are for the model described in this paper. The horizon test was last run a few changes
+earlier, and the eigenvalue analysis, the seven additional backward-looking shocks and the shock-size test
+on earlier versions still.
+
+\paragraph{Checks on the estimated model.}
+Before anything is simulated, thirteen checks are applied to the estimated model, most of them with a
+control showing that they can fail. With its recovered residuals, the model must replicate the data on
+1996:Q4--2026:Q2 to within $10^{-6}$ in log levels; the largest discrepancy, for unemployment, is
+$3\times10^{-10}$. The GDP identity must hold to rounding, and a simulation with zero residuals must depart
+from the data. The computed expectation weights must be finite, the weights carried over from the earlier
+version of the model must equal its values exactly, and no expectation component may have a zero weight.
+The capital stocks must equal the stocks published in ABS 5204 at every June benchmark, and simulated
+potential output must equal the CES production function evaluated at the simulated capital stock and
+effective labour supply. The output gap must be centred and free of drift. The weighted demand index, the
+nominal anchor and the scarcity gap for dwellings per head must agree between the data construction and
+the model, and the eight purchasers' price tax contents must enter the model unchanged.
+
+\paragraph{The backward-looking regime: reversion and long-run neutrality.}
+There is no eigenvalue or Blanchard--Kahn condition to check in this model. We do examine the eigenvalues
+of the one-step backward map at the end of the baseline. Every root above one belongs to a level that
+grows along the baseline (nominal GDP, the price level, the capital stock and a nominal non-market
+account). The unit roots belong to accumulators that feed nothing back (reporting levels and a residual
+debt account), and none loads on a gap or a rate that another equation uses. The map is computed in the
+units in which the model carries its variables, with prices and wages in levels. The price level's own
+root, one plus the baseline's quarterly inflation rate, is the mode under which a proportional shift in
+the price level persists, as it does after a temporary shock. Because we look only at each root's largest
+eigenvector weights, this analysis does not show how the wage level and the other nominal levels load on
+that root, and it is not a test of nominal neutrality.
+
+The stability evidence for this regime is measured reversion and long-run neutrality. We solve eighteen
+shocks in each of the three regimes to $T=200$ and compare each variable's level at $T$ with its required
+value and with its level 40 quarters earlier; a variable inside the tolerance but still moving fails. The
+required value depends on the shock and the variable, and some variables are reported without being
+scored:
+\begin{itemize}
+\item After a permanent 1 per cent rise in population, participation, trend hours per head or labour
+  efficiency, potential and actual GDP, the capital stocks, business, dwelling and public investment,
+  public consumption and non-market output must move one for one. After a permanent one percentage point
+  fall in the NAIRU they must move by the implied rise in employment. Employment in heads must move with
+  them after the population, participation and NAIRU shocks, and must not move after the hours and
+  efficiency shocks. Every gap, inflation rate and interest rate must return to baseline, and unemployment
+  to the new NAIRU.
+\item Two real-wage measures are scored. The real wage relative to trend labour productivity, on which the
+  wage equation error-corrects, must be unchanged after every supply shock. Compensation per employee
+  deflated by the non-mining value-added price must be unchanged after the population, participation and
+  NAIRU shocks and must rise one for one after the efficiency shock. After the hours shock it is reported
+  but not scored, because trend productivity per employee includes hours per head.
+\item Household consumption and imports are reported but not scored when the shock falls on the home
+  economy alone. They are scored, together with exports, when world demand moves with population or
+  efficiency.
+\item A permanent rise in the inflation target must raise inflation and the nominal policy rate by the same
+  amount and leave real levels, gaps and the real policy rate unchanged. The price and wage levels are
+  reported but not scored.
+\item After a temporary shock, the real levels, both real-wage measures, the real exchange rate, exports,
+  the capital--output ratio, the output gap, the non-mining market demand gap, the unemployment rate and its
+  gap, and the ratios of net foreign assets and government net worth to GDP must return to baseline, within
+  a tolerance scaled to the variable's peak response. The price and wage levels, inflation and the policy
+  rate are reported but not scored, because a temporary shock may shift the price level permanently.
+\item The permanent world-demand and commodity-price shocks are reported only.
+\end{itemize}
+
+Of the 1,119 scored comparisons, 1,064 pass. The inflation-target shock passes in all three regimes. After
+the permanent supply shocks, every scored comparison passes except those for the non-mining business
+capital stock. In the population, participation, hours, efficiency and NAIRU shocks it falls short of its
+required move in every regime, by 6 to 17 per cent of that move: it ends at 0.91 to 0.93 of the move in
+the backward-looking regime, 0.83 to 0.86 in the model-consistent regime and 0.88 to 0.94 in the hybrid
+regime, against a tolerance of 0.05 percentage points. When world demand moves with the supply shock it
+settles within tolerance in the backward-looking and hybrid regimes, while in the model-consistent regime
+it overshoots, to 1.06 and 1.05. The remaining failures follow temporary shocks: 7 in the backward-looking
+regime, 16 in the model-consistent regime and 15 in the hybrid regime. Seven further shocks in the
+backward-looking regime are examined but not scored: a transitory commodity-price rise, a farm harvest
+shock, shocks to the mining gap and trend, the bulk-price wedge, the world farm price and a ramp in trend
+growth.
+
+We describe the range over which the model is close to linear by a shock-size test in the backward-looking
+regime. The valid range is the set of shock sizes over which the peak GDP response per unit of shock stays
+within 10 per cent of the response to a unit shock. It covers the policy rate up to $\pm300$ basis points, a
+permanent commodity-price change from $-10$ to $+20$ per cent, a permanent world-demand change up to
+$\pm4$ per cent, and government consumption from 1 to 4 per cent of GDP. Commodity-price falls of 20 and
+40 per cent lie outside it. The scenario tool warns when a shock lies outside these ranges. The test was
+run on an earlier version of the model.
+
+\paragraph{The forward-looking regimes.}
+We do not test uniqueness: a perfect-foresight solver finds a path, not the set of paths. We do test six
+things.
+\begin{enumerate}
+\item[(i)] \emph{Accuracy.} The relative residual of the solved path must be below $10^{-10}$ in every
+  equation; the forward model solved from its own history reaches $9\times10^{-15}$.
+\item[(ii)] \emph{The terminal condition} must be a fixed point.
+\item[(iii)] \emph{Horizon insensitivity.} The model-consistent consumption response to the transitory
+  policy-rate shock at $T=200$ must match the response at $2T=400$ over the first 100 quarters to within
+  $10^{-3}$ in relative terms; the measured difference is $6\times10^{-6}$. This test is not run in the
+  hybrid regime or for a permanent shock.
+\item[(iv)] \emph{Independence from the starting guess.} Two solutions of the baseline from independent
+  starting paths agree to $7\times10^{-13}$, against a tolerance of $10^{-8}$.
+\item[(v)] \emph{Reversion of the forward expectations.} After the transitory policy-rate shock, each of the
+  six PAC equations' forward expectations falls, late in the horizon, to less than a hundredth of its peak;
+  the slowest reaches $3\times10^{-3}$ of it.
+\item[(vi)] \emph{Permanence.} A permanent 10 per cent rise in the commodity-price trend stays in the level,
+  flat and undiminished.
+\end{enumerate}
+Each of these checks is also shown to fail when it should. A permanent commodity-price shift fails the
+reversion test, a transitory one fails the permanence test, and a solution stopped after three Newton
+iterations fails the residual test.
+
+\paragraph{Growth neutrality of the forward-looking targets.}
+A permanent shock to a level must not change a growth rate permanently. We solve the permanent
+commodity-price shock and a control at $T=320$, measure the deviation of each PAC target's growth rate in
+three late windows (around quarters 100, 150 and 200), and estimate the rate at which it decays. For each
+window we take the largest absolute deviation from the start of that window to the end of the last one.
+The ratio of each such envelope to the one 50 quarters earlier is converted to a rate per quarter, and the
+larger of the two rates is scored. A deviation that settles at a non-zero value therefore has a rate of
+one. An equation passes at a rate up to 0.99288, a half-life of 97 quarters. Between that and 0.999 the
+result is reported as a warning. At or above 0.999 it fails, unless the late deviation is below a
+materiality threshold of $10^{-4}$ of the shock a quarter.
+
+In the present model four equations pass, with rates of 0.973 to 0.992: mining investment, non-mining
+business investment, dwelling investment and market hours. The market price equation decays at 0.996 a
+quarter and is a warning. The consumption deviation does not decay between the windows around quarters 100
+and 150, so its measured rate is one, but its late deviation is about 35 times smaller than the materiality
+threshold. The threshold is applied only at rates of 0.999 or more. A rate below that over these windows
+shows that the deviation is shrinking, and for consumption the test shows that the deviation is small; in
+neither case does it show that the limit is zero. The test does detect a deliberately introduced error in
+the terminal condition and a genuine permanent change in the growth of the commodity-price trend.
+
+The same simulation gives a long-run elasticity of mining investment to commodity prices of about 0.59 at
+quarter 190, measured against the shock to the world commodity-price trend. The imposed elasticity, close
+to one, applies instead to the Australian dollar commodity price in the mining target, which rises by less
+than the world price when the exchange rate appreciates. The comparison therefore mixes that appreciation
+with the slow error correction of mining investment towards its target, and does not by itself show how
+far the transition is from complete at that horizon.
+
+\paragraph{Identities.}
+The expenditure and production measures of GDP are tied by construction. The real statistical discrepancy
+is exogenous and zero on the projection. The nominal discrepancy's share of nominal GDP is exogenous and
+stays on its baseline path, so nominal market value added is the residual of nominal GDP and the
+discrepancy absorbs nothing of a shock. Differences between the market value-added price and the
+expenditure deflators show up instead as a market margin that reaches household income through the
+distributable surplus. The nominal identities (the household and government accounts, the current account
+and net foreign assets) are exact and are checked in every simulation. Value added in the five sectors
+(mining, non-mining market, non-market, dwellings and agriculture) plus taxes less subsidies on products
+adds exactly to GDP. On history, each sector's nominal value added matches the ABS current-price
+financial-year totals, with an interpolated quarterly profile within the year and extrapolation beyond the
+last published benchmark (Appendix~\ref{app:data}). Market-sector output is the residual of the expenditure
+measure of GDP. In every simulation and quarter we decompose it into the market sector's input--output
+content of each demand component and the terms with no input--output counterpart (imports away from their
+input--output content, inventories and the farm harvest not yet shipped), so that the residual is an
+account and not a balancing item. The ratio of net foreign assets to GDP accumulates the nominal trade
+balance less income paid abroad, chiefly to the foreign owners of mining out of the sector's surplus net of
+company tax and royalties. It is diluted by nominal growth and revalued when the exchange rate moves.
+
+\paragraph{Consistency of the scenario tool.}
+A conditioned one-quarter $+100$ basis point policy-rate path must reproduce the standard monetary policy
+shock to within $10^{-9}$, and that shock's peak GDP response must equal the value in the regime table of
+Section~\ref{sec:properties} to its printed precision. In a sequence of surprises, a one-quarter surprise
+must equal the announced one-quarter path.
+
+\subsection{Unit Conventions}
+\label{app:solution:units}
+
+Estimation and simulation use two unit classes. \emph{Percent-class} variables are measured in per cent:
+inflation and nominal interest rates in per cent a quarter, the unemployment gap in percentage points, the
+real exchange-rate gap in per cent, and several price indices and the nominal exchange rate as 100 times
+their logarithm. \emph{Fraction-class} variables (most log levels of volumes, the output gaps and the change
+in commodity prices) are measured as fractions, so a 1 per cent deviation is the number $0.01$; they are
+displayed multiplied by 100. The class is a property of each variable, given in Appendix~\ref{app:variables},
+and cannot be read from its name. Where an equation couples the two classes, it carries a visible
+$\times100$ or $\div100$ conversion. The wage equation divides the unemployment present value and the
+inflation anchor by 100, and the non-resource export equation divides the exchange-rate gap by 100. The
+unemployment-gap identity weights a participation-adjusted employment ratio by the employment rate at the
+NAIRU, so that higher employment lowers unemployment, and then multiplies the resulting fractional
+deviation of the unemployment rate by 100 to express it in percentage points (Section~\ref{sec:dd_supply}).
+
+An implicit rescaling inside a coefficient is the usual source of factor-of-100 errors, so our rule is that
+couplings do not use one. Two coefficients do not meet the rule. The real-rate pair in the dwelling target
+includes the factor $4/100$ that turns a rate in per cent a quarter into an annual fraction
+(Section~\ref{sec:dd_households_dwelling}). The coefficient of the non-mining value-added price on the
+change in the business user-cost gap includes the division by 100 (Section~\ref{sec:dd_prices_host}). Both
+factors are stated where the equations are described, and folding them into the coefficient changes no
+response, but neither conversion is visible in the equation itself.
+
+\subsection{Diagnostics of the Earlier Version of the Model}
+\label{app:solution:reference}
+
+The earlier version of the model was linearised around an analytic steady state and checked with
+eigenvalue conditions: a bounded backward transition in its backward-looking regime and the
+Blanchard--Kahn conditions in its forward-looking regimes. Those diagnostics are not re-run and are not
+evidence about the present model.
+
+\subsection{What the Solution Diagnostics Do Not Establish}
+\label{app:solution:notchecked}
+
+The checks above show that each solution is internally consistent and well behaved: residuals are within
+tolerance, identities hold exactly, responses revert, long-run neutrality holds apart from the failures
+listed, one response is insensitive to the horizon, the forward-looking targets are growth neutral, and the
+scenario tool reproduces the published responses. They leave three questions open.
+
+First, we do not test whether the perfect-foresight paths are unique. We claim no determinacy or
+saddle-path count, and we run no stochastic simulations.
+
+Second, the checks say nothing about whether the parameters are identified by the data. The behavioural
+coefficients are estimated block by block (nonlinear least squares for the PAC equations, OLS and SUR for
+the rest), not by a system likelihood, so the rank and order conditions of
+\citet{iskrev2010identification} and \citet{komunjer2011dynamic} are not the conditions under which the
+estimates were obtained. We handle identification equation by equation and state for each parameter
+whether it is estimated, imposed or calibrated (Appendix~\ref{app:parameters}); where a coefficient is
+carried over from the earlier version of the model, we compare it with the Australian estimate and its
+$t$-statistic. For the PAC equations, the standard errors, $t$-statistics and likelihood profiles are
+conditional on the estimated belief VAR that generates the expectation terms. The sampling uncertainty of
+the VAR is not carried into them, so an estimate close to the adoption threshold of $|t|=1.96$ may be less
+precise than its $t$-statistic suggests.
+
+Third, the checks say nothing about forecast accuracy. Appendix~\ref{app:oos} reports it, and it is not
+favourable.
+
+The checks also have limits of their own. The growth-neutrality check scores the targets of the PAC
+equations after one permanent shock, not every equation after every shock. The horizon test covers one
+transitory shock in one forward-looking regime, so we have not tested how sensitive the responses to
+permanent shocks, or the long-run comparisons at quarter 200, are to the terminal condition.

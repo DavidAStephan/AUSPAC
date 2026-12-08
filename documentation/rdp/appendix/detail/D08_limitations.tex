@@ -7,7 +7,7 @@
 \label{app:detail_limits}
 
 This appendix lists the model's known limitations block by block.
-Section~\ref{sec:rw_conclusion} summarises those that bear most on how results should be used.
+Section~\ref{sec:conclusion_dd_fitness} summarises those that bear most on how results should be used.
 
 \paragraph{Forecast accuracy.}
 The model has not been shown to forecast better than an autoregressive benchmark, and its baseline is not offered as a forecast.
@@ -37,6 +37,76 @@ the data do not settle (Section~\ref{sec:rw_pac}).
 At its calibrated speed and lag length the market hours equation has a pair of complex roots, so its responses can overshoot once.
 % disclosure 31 (modulus 0.66, period 12.9 quarters, host_roots_pin.txt)
 
+\paragraph{Calibrated and imposed values against the Australian estimates.}
+Table~\ref{tab:rw_calib_rejected} lists the calibrated or imposed coefficients that we test against an Australian estimate, with the
+result.  In the tests we report, the data reject 15 of the values we use at the 5 per cent level.  In three of these cases we set aside
+a significant estimate because the model behaves poorly with it: the adjustment speed of the value-added price, the smoothing of the
+policy rule and a correction towards the level of the real wage.  Five are coefficients of the belief VAR kept from the earlier version
+of the model.  Two further values were rejected on an
+earlier version of the model or in some specifications.  The table also lists the main calibrated values that the data do not reject.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Calibrated and Imposed Coefficients against the Australian Estimates}
+\label{tab:rw_calib_rejected}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{4.3cm}p{1.5cm}p{3.1cm}p{1.9cm}p{4.0cm}@{}}
+\toprule
+\textbf{Coefficient} & \textbf{Value used} & \textbf{Australian estimate (s.e.)} & \textbf{Data reject the value used} & \textbf{Reason for the value used} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Rejected at the 5 per cent level on the present data}} \\
+Adjustment speed, value-added price (\ref{sec:rw_pac_pq}) & 0.05 & 0.024 (0.009) & Yes & FR-BDF value; at the estimate the forward-looking model fails its growth-neutrality test \\
+Smoothing, policy rule (\ref{sec:dd_fiscal_monetary_rule}) & 0.92 & 0.96 (0.018); 0.94 (0.020) without the lower-bound quarters & Yes, on the full sample & The estimate delays the transmission of policy \\
+Real-wage level correction, wage equation (\ref{sec:rw_other_wages}) & 0 & An error-correction term is supported & Yes & FR-BDF form imposed; the price equation anchors the real wage \\
+Adjustment speed, government consumption (\ref{sec:dd_fiscal_monetary_gc}) & 0.05 & $-0.001$ (0.014) & Yes & Carried over from the earlier version \\
+Adjustment speed, dwelling investment (\ref{sec:rw_pac_ih}) & 0.15 & 0.065 (0.041) without the target trend; 95\% set 0.08--0.21 with it & Without the trend & Estimated with a trend that the simulated equation omits \\
+First momentum lag, business investment (\ref{sec:rw_pac_ib}) & 0.33 & $-0.177$ (0.085) & Yes & FR-BDF value \\
+Direct effect of the capital gap, business investment & 0 & $-0.035$ ($t = -2.35$) & Yes, wrong sign & The capital gap acts through the target \\
+Transfers, consumption short-run equation & 0 & $-0.022$ ($t = -2.88$) & Yes, wrong sign & A short-run term is kept only with the sign theory gives \\
+Inflation coefficient, US policy rule & 1.5 & $-0.085$ ($t = -0.78$ against zero) & Yes & Imposed so that the rule satisfies the Taylor principle \\
+Belief VAR: Okun coefficient & $-0.114$ & $-0.025$ (0.025) & Yes & Carried over from the earlier version \\
+Belief VAR: non-market gap on the US gap & 0.080 & $-0.017$ (0.042) & Yes & Carried over from the earlier version \\
+Belief VAR: non-market gap on the non-mining gap & 0.120 & $-0.093$ (0.095) & Yes & Carried over from the earlier version \\
+Belief VAR: real-rate slope, demand equation & 0.0042 & $-0.0024$ (0.0012) & Yes, wrong sign & The estimate would reverse the perceived response of demand to policy \\
+Belief VAR: persistence, demand equation & 0.68 & 0.09 (0.09) & Yes & Kept with the rest of the demand equation \\
+Accelerator, dwelling investment (\ref{sec:rw_pac_ih}) & 0.218 & IV $-4.45$ ($t = -3.2$) without 2020--21; $-0.82$ ($t = -1.44$) on the full sample & Without 2020--21 & Carried over; close to ECB-BASE's 0.227 \\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\emph{Rejected on an earlier version of the model or in some specifications}} \\
+Interest differential, exchange-rate gap (\ref{sec:dd_trade_fx}) & 1 & Levels regression on an earlier version & Earlier version & Imposed from theory, as in FR-BDF \\
+Adjustment speed, consumption (\ref{sec:rw_pac_c}) & 0.12 & 0.04 to 0.14 across specifications & In some specifications & FR-BDF value, inside most of the confidence intervals \\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\emph{Not rejected, or no test}} \\
+Adjustment speed, mining investment (\ref{sec:rw_pac_m}) & 0.03 & Close to zero; profile set 0.002--0.05 & No, on the profile & Slower speeds leave long-run responses moving after fifty years \\
+Adjustment speed, market hours (\ref{sec:rw_pac_l}) & 0.30 & 0.163 (0.103) & No & Inside the 95 per cent interval \\
+Persistence, exchange-rate gap (\ref{sec:dd_trade_fx}) & 0.775 & 0.87 & Standard error not reported & Keeps the real exchange rate clearly mean-reverting \\
+Persistence, user cost (\ref{sec:rw_pac_ib}) & 0.891 & 0.929 (0.029) & No & Earlier estimate \\
+Funding-rate coefficient, user cost & 0.109 & $-0.024$ (0.020) & Wrong sign, not significant & Long-run effect of one imposed \\
+Weight on the capital gap, business investment & 0.75 & 0.36 (0.46) & No & The forward-looking regimes fail the stability conditions at the estimate \\
+Slope on the unemployment gap, wages & 0.18 & 0.22 ($t = 1.96$) & No & Derived from the earlier version \\
+Indexation to lagged CPI inflation, wages & 0.14 & 0.23 ($t = 1.9$) & No & ECB-BASE value \\
+Unemployment coefficient, policy rule & $-0.0273$ & $-0.022$ (0.014) & No & Earlier version's rule \\
+Output-gap term, price equation & 0.09 & No estimate on the present model & --- & FR-BDF value \\
+Balance-sheet propensities, consumption & 0.0095 & Larger on an Australian panel & --- & The larger values fail the checks on the forward-looking solution \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize\emph{Notes:} Numbers in parentheses after a coefficient's name are the sections
+that discuss it.  A $t$-statistic is against zero unless the entry says otherwise; `Data reject the value used' reports the test against
+the value in the model, as given in the section or appendix cited there.}
+\end{table}
+% Review finding 9 (2026-12-08). Sources, row by row (every number is quoted elsewhere in the paper):
+% price speed: W05a 'Estimates' (prices_block_report.txt:254, t vs anchor -3.00); smoothing: W06b sec:dd_fiscal_monetary_rule, D06b (0.960 s.e. 0.018;
+% 0.9435 s.e. 0.0200; 2.3 to 2.5 s.e. above 0.92); real-wage term: D06a 'The form of the wage equation' ('The Australian data would support an
+% error-correction term'); government speed: W06b, D06b (t -3.81 against 0.05); dwelling speed: W05b 'Estimates' (t vs 0.15 -2.09), D05b
+% tab:dd_households_ih_prov; b1: D05b tab:dd_investment_prov (t -5.93); lambda_k: same table (t -2.35, wrong sign; restriction zero); transfers:
+% D05a 'cash-flow coefficients' (HH_SR_T0.txt:29, t -2.88); US rule: D06b (financial_block_report.txt:82-87, 'rejects both 1.5 and the 0.5');
+% belief VAR: tables/gen_belief_core_estimates.tex (used / estimate / s.e.) and D03 app:detail_var_est (okun t +3.64, beta_nmk_xed -2.29,
+% beta_nmk_c -2.25; sigma_q t -2.04; lambda_q t -6.5 against the value used); accelerator: D05b tab:dd_households_ih_prov (dwelling_block_report.txt:16-18);
+% interest differential: W06b sec:dd_trade_fx (levels regression on an earlier version); consumption speed: D05a 'The calibrated speed' ('a benchmark
+% value inside most of their confidence intervals'); mining: D05b (profile set 0.002 to 0.05; Wald t -17.3 against 0.03); hours: W05a
+% (employment_block_report.txt:51); RER persistence: W06b (financial_block_report.txt:62, point only); user cost: D05b tab:dd_investment_prov;
+% funding rate: same (t -1.16 against zero); kappa_q: same; wage slope and indexation: D06a; policy-rule unemployment: D06b; price output gap: W05a;
+% propensities: this appendix, 'Households'.  The count of 15: the rows of the first panel.
 \paragraph{Supply.}\label{sec:dd_supply_limits}
 The NAIRU is a statistical trend whose end point is revised as data arrive, by several tenths of a percentage point over the following
 three years, so the latest NAIRU and unemployment gap are uncertain (Appendix~\ref{app:detail_supply_nairu}).
@@ -48,6 +118,20 @@ sensitive the supply block is to that choice (Section~\ref{sec:rw_supply}).
 After a permanent home supply shock, non-mining business capital settles at about 0.90 of a proportional rise, because its user cost
 depends on the relative price of capital goods.
 % LAND_OBOEL1_q400_R0_report.txt:42,88,134,226 (0.9028, 0.9027, 0.9027, 0.9030 at Q400; FAIL HDEP); diagnostic run, stamp 2026-12-05 00:49:59, joint f6c35d675e6f
+Over history the market series absorbs the non-additivity of chain-volume aggregates, and we have not measured its size (Appendix~\ref{app:detail_supply_notation}).
+% source: sections_rw/W04_supply.tex line 110 at HEAD
+The linearisation of mining capital fixes the coefficient on investment growth at its balanced-growth value, and we have not measured the resulting error in the response of mining capacity in a projection (Appendix~\ref{app:detail_supply_mining}).
+% source: sections_rw/W04_supply.tex line 198 at HEAD
+Mining utilisation responds to world activity but not to the commodity price, so a China-specific slowdown does not move it directly, which limits what the model can say about the near-term response of mining volumes to such a shock.
+% source: sections_rw/W04_supply.tex line 218 at HEAD
+We have not measured how much the industry gaps are revised with the NAIRU.
+% source: sections_rw/W04_supply.tex line 315 at HEAD
+The trends in labour input and efficiency carry level shifts for the pandemic quarters that we impose, so potential output and the gaps in 2020 to 2022 are not informative.
+% source: sections_rw/W04_supply.tex line 361 at HEAD
+Nominal GDP is not benchmarked to the ABS current-price aggregate, and we have not measured the historical difference between the two (Appendix~\ref{app:detail_supply_nominal}).
+% source: sections_rw/W04_supply.tex line 457 at HEAD
+In the long-run projection mining capacity falls relative to trend over the first 100 quarters, which we attribute to the shortfall of mining investment (Section~\ref{sec:rw_pac_m}) but have not decomposed.
+% source: sections_rw/W04_supply.tex line 492 at HEAD
 
 \paragraph{Investment.}\label{sec:dd_investment_limits}
 The baseline carries standing gaps that a shock does not change.
@@ -55,6 +139,20 @@ The business user-cost gap does not close, non-mining investment sits slightly a
 below its target because the constant in its capital gap is a historical mean taken over the mining boom.
 Scenario results are deviations from the baseline and so are not affected by these gaps (Section~\ref{sec:rw_pac}).
 Transitory shocks leave slowly decaying traces in the capital stocks.
+The user-cost coefficients of non-mining investment are calibrated or imposed, because the funding-rate coefficient is insignificant and wrong-signed on Australian data, so the investment responses rest on the calibrated persistence and the imposed long-run effect.
+% source: sections_rw/W05b_pac.tex line 124 at HEAD
+In diagnostic simulations, halving the long-run effect of the funding rate cuts the trough in business investment after a monetary tightening by about a third, from $-1.4$ to $-0.9$ per cent in the backward-looking regime, and the trough in GDP by 8 to 10 per cent (Appendix~\ref{app:detail_ib}).
+% source: sections_rw/W05b_pac.tex line 124-131 at HEAD
+The momentum lags of business investment are FR-BDF's values although the Australian data reject the first of them, and we have not tested whether the interpolation of the quarterly series from annual data is the reason (Table~\ref{tab:dd_investment_prov}).
+% source: sections_rw/W05b_pac.tex line 185 at HEAD
+The demand coefficient is calibrated at its full-sample estimate, which is significant only when 2020 and 2021 are in the sample, and the weight on the capital gap, $\kappa_q = 0.75$, is calibrated within the range in which the forward-looking regimes meet the stability conditions of Appendix~\ref{app:solution:walls}, which fail at its point estimate.
+% source: sections_rw/W05b_pac.tex line 187 at HEAD
+The demand term is not protected from simultaneity through common shocks and we found no usable instrument, so the responses of business investment, the early response to government spending in particular, are conditional on that coefficient.
+% source: sections_rw/W05b_pac.tex line 218 at HEAD
+The mining adjustment speed is calibrated at 0.03 and the data say little about it, because a likelihood profile rejects neither 0.03 nor a speed near zero; we hold it there because at speeds as slow as the unconstrained estimate the model's long-run responses are still moving after fifty years, a reason about the model's convergence and not the data (Appendix~\ref{app:detail_ibm}).
+% source: sections_rw/W05b_pac.tex line 305 at HEAD
+The dwelling speed is estimated on the assumption that the sample trend in the gap does not continue: without the trend the unconstrained estimate is 0.065 (standard error 0.041), which rejects 0.15 at the 5 per cent level.
+% source: sections_rw/W05b_pac.tex line 455 at HEAD
 
 \paragraph{Households.}\label{sec:dd_households_limits}
 The household block rests on calibrated propensities.
@@ -68,6 +166,12 @@ that theory predicts.
 After a permanent rise in commodity prices the consumption response peaks long after the five-year horizon of the published response
 with which it is compared, and it depends on the budget returning the public share of the windfall to households
 (Section~\ref{sec:rw_pac_c}).
+The stock, permanent-income and external terms of the consumption target are deviations from reference paths that act only in scenarios, so the historical fit says nothing about them and their propensities are calibrated.
+% source: sections_rw/W05a_pac.tex line 507 at HEAD
+The external term applies its propensity to the whole position, without separating the part that households hold or already count in their financial assets, and we have not measured the overlap.
+% source: sections_rw/W05a_pac.tex line 507 at HEAD
+The model has no bank-lending channel beyond the revaluation of household financial wealth when the ten-year yield or the cost of equity changes.
+% source: sections_rw/W06b_other.tex line 155 at HEAD
 
 \paragraph{Labour market.}\label{sec:dd_labour_limits}
 After several shocks the unemployment response changes sign: a smaller second swing in the opposite direction follows the first.
@@ -77,21 +181,34 @@ in the present model.
 The baseline projection carries a swing in the unemployment gap at its start, which does not enter scenario results because they are
 deviations from that baseline.
 % disclosure 6
+Its first quarter is a fall of 0.38 percentage points, which comes from setting to zero the residuals of three labour-market relations.
+The largest is a gap of 0.2 to 0.5 points between the published unemployment rate and the rate implied by the model's measures of
+employment and participation, whose source we have not traced (Appendix~\ref{app:detail_prop_baseline}).
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt section 3 (-0.3830; dropped residuals -0.4795, u-gap
+% identity -0.2297); wedge 2024Q3-2026Q2 +0.21..+0.50 recomputed from runs/ffa_u_launch_paths.csv (D07 app:detail_prop_baseline).
 The wage equation has no correction towards a real wage level, a restriction we impose, and it leaves the nominal wage level without
 an anchor, so the nominal wage should not be expected to return to its pre-shock path (Section~\ref{sec:rw_other_wages}).
 In the fiscal experiments much of the unemployment response is public sector hiring, a channel that the comparable models lack.
 % disclosure 15
+The slope of wages on the unemployment gap, about 0.18, is derived from the earlier version's coefficient and is not estimated; a direct estimate of 0.22 with a $t$-statistic just under 2 does not reject the derived value (Appendix~\ref{app:detail_wages}).
+% source: sections_rw/W06a_other.tex line 91 at HEAD
 
 \paragraph{Prices.}\label{sec:dd_prices_limits}
-The target for the value-added price is a markup over trend unit labour cost, as in FR-BDF and EMMA.
+The target for the value-added price is a markup over trend unit labour cost, as in FR-BDF and EMMA \citep{bullen2021emma}.
 We impose it although the Australian evidence that the two series are cointegrated is mixed.
 Its adjustment speed is calibrated, and the Australian estimate within the imposed form is slower.
 % disclosures 17, 60; au_ecm_pac_pq 0.05 calibrated
-The demand term in the price equation is calibrated to the FR-BDF value because the Australian estimate has the wrong sign, and the
-transmission of monetary policy to inflation depends on it.
+The demand term in the price equation is calibrated to the FR-BDF value, for which we have no Australian estimate on the present model,
+and the transmission of monetary policy to inflation depends on it.
+% 2026-12-08 verification: 'because the Australian estimate has the wrong sign' removed, as in W05a_pac.tex's referee fix of 2026-12-07 (no estimate of
+% beta_y in auspac/blocks/prices_block_report.txt on the present model).
 % disclosure 3
 The projection carries none of the relative-price trends seen in history.
 Section~\ref{sec:rw_pac_pq} describes how the price level is anchored to the path of the inflation target.
+The quarterly value-added price is built from annual current-price data, because the ABS publishes quarterly industry value added in chain volumes only (Appendix~\ref{app:detail_pq}).
+% source: sections_rw/W05a_pac.tex line 52 at HEAD
+The regressions for the business investment and non-energy import deflators include trends that are not in the model's equations, so the simulations apply speeds estimated with trends to gaps that have none, and we have not measured how far the medium-run pass-through of import prices, and with it business investment, depends on that choice (Appendix~\ref{app:detail_prices}).
+% source: sections_rw/W06a_other.tex line 411 at HEAD
 
 \paragraph{Trade and the exchange rate.}\label{sec:dd_trade_limits}
 The open-economy block does not reproduce the responses of comparable models.
@@ -105,6 +222,25 @@ The policy rate eases where theirs tightens, and year-ended inflation falls wher
 A permanent rise in world demand barely moves GDP, and none of its responses lies inside the published range.
 A 10 per cent appreciation raises imports by more than twice the top of the published range.
 % KNOWN_LIMITATIONS.md section 2; class_table_report.txt:729 (eps_s imports +3.26)
+Of the 60 responses (20 in each of the three regimes), 11 lie inside the published range after the appreciation, six after the rise in commodity prices and none after the rise in world demand (Table~\ref{tab:s11:auspac_three_regime}).
+% Recount from tables/tab_s11_auspac_three_regime.tex (rows without a dagger): eps_s 4+3+4 = 11, eps_tot_perm 2+2+2 = 6, eps_wdr 0; 9+6+5 = 20 rows a regime.
+% source: sections_rw/W08_conclusion.tex 'Responses outside the range of comparable models' at HEAD (moved from the body); 20 responses in each of the three regimes.
+Mining utilisation does not respond to the commodity price, so the model does not represent a China-specific slowdown.
+% source: sections_rw/W04_supply.tex line 218 at HEAD
+The resource export coefficients do not separate the response to a change in capacity from shocks common to production and shipments, and the simulated timing of resource exports rests on them.
+% source: sections_rw/W06a_other.tex line 225 at HEAD
+The volume of energy imports is not modelled separately, and import intensities do not vary within an expenditure component.
+% source: sections_rw/W06a_other.tex line 294 at HEAD
+Over history the commodity price trend equals the observed level, so every historical price move is treated as permanent, and we have not tested whether the estimates of the mining equations would hold on a smoother trend (Appendix~\ref{app:detail_trade}).
+% source: sections_rw/W06a_other.tex line 330 at HEAD
+The persistence of the exchange-rate gap is calibrated at 0.775 to keep the real exchange rate clearly mean-reverting, and the Australian data prefer slower adjustment, with a free estimate of 0.87.
+% source: sections_rw/W06b_other.tex line 220-221 at HEAD
+In diagnostic simulations at 0.87 the trough in GDP after an exchange-rate shock is about 21 per cent deeper and the appreciation after a monetary tightening about 23 per cent smaller, in both the backward-looking and the model-consistent regimes, and four further long-run tests fail at that value in the backward-looking regime (Appendix~\ref{app:detail_prop_sens}).
+% source: sections_rw/W06b_other.tex line 222-224 at HEAD
+The unit coefficient on the interest differential is imposed from theory, as in FR-BDF, although a regression in levels over history, run on an earlier version of the model, rejected it at the 5 per cent level.
+% source: sections_rw/W06b_other.tex line 230 at HEAD
+The elasticity table cannot attribute the differences in the trade responses to particular parameters, because we have no like-for-like published values for the slope of the wage Phillips curve, the coefficients of the policy rule, the price elasticities of trade or the propensity to consume out of wealth (Section~\ref{sec:rw_prop_elasticities}).
+% source: sections_rw/W07_properties.tex line 590 at HEAD
 
 The equilibrium real exchange rate has no term in public absorption or private demand, and nor do the comparable models.
 A permanent shift in public or private demand therefore leaves a small standing gap in unemployment and a small departure of inflation
@@ -120,7 +256,8 @@ mining trend, the coefficient on the fundamental equilibrium exchange rate, and 
 exchange rate equation.
 % disclosure 24, 85, 92, 108
 
-TRYM and AUS-M solve a steady-state model for the terminal real exchange rate and rely on a forward solution to deliver internal balance.
+TRYM and AUS-M \citep{taplin1993trym,tarditi1996exchange,downes2014mining} solve a steady-state model for the terminal real exchange rate
+and rely on a forward solution to deliver internal balance.
 We tried that approach in the model-consistent regime on an earlier version of the model, setting the unemployment gap to zero at the end
 of the solution horizon.
 It left net foreign assets unsettled, failed the growth-neutrality check on the forward-looking targets of two PAC equations and has no
@@ -143,6 +280,44 @@ sample-average commodity price; this is one reason why paths beyond about ten ye
 % disclosure 5
 Public investment enters the database one quarter late.
 % disclosure 27
+The unemployment coefficient of the rule is calibrated at the value implied by the rule in an earlier version of the model, which a free estimate of $-0.022$ (standard error $0.014$) does not reject, and the estimates use an unemployment gap measured against a two-sided trend and not a real-time gap (Appendix~\ref{app:detail_policy}).
+% source: sections_rw/W06b_other.tex line 80-84 at HEAD
+The adjustment speed of government consumption, 0.05, is kept against a free estimate of $-0.001$ (standard error $0.014$) that rejects it, and we impose a zero coefficient on lagged growth because the earlier calibrated value gave the equation complex roots and the free estimate is not significant (Appendix~\ref{app:detail_fiscal}).
+% source: sections_rw/W06b_other.tex line 357 at HEAD
+The scaling of the fiscal shock matches the fiscal shocks of comparable models at the peak only, and the persistence of the spending path, which comes from the calibrated speed, has not been compared with theirs.
+% source: sections_rw/W06b_other.tex line 367 at HEAD
+The estimated public investment equation includes a significant linear trend that the simulated equation omits, and we have not measured how much this choice affects fiscal responses that involve public investment.
+% source: sections_rw/W06b_other.tex line 378 at HEAD
+The spending term of net lending omits movements in the public deflator relative to the GDP deflator, and we have not measured the effect of that omission.
+% source: sections_rw/W06b_other.tex line 411 at HEAD
+A sovereign risk premium is computed from government net worth and net lending, but it does not enter the ten-year yield or any other equation.
+% source: sections_rw/W06b_other.tex line 439 at HEAD
+The accounts for net foreign assets are linearised around a mean: the dilution is fixed at the balanced-path growth of nominal GDP and net income accrues at a fixed rate, two omissions that bear on the size of the stock's response to monetary and inflation shocks (Appendix~\ref{app:detail_accounts}).
+% source: sections_rw/W06b_other.tex line 473 at HEAD
+
+\paragraph{The belief VAR and the expectation regimes.}
+We have not repeated on the present model the test that led us to separate the belief VAR from the model, in which an earlier version was explosive when the perceived policy rule reproduced the model's own (Appendix~\ref{app:detail_var_sep}).
+% source: sections_rw/W03_expectations.tex line 117 at HEAD
+Seven coefficients inside adopted equations of the belief VAR keep values from the earlier version, and the data reject three of them at the 5 per cent level: the Okun coefficient and the responses of the non-market gap to the US gap and to the non-mining gap.
+% source: sections_rw/W03_expectations.tex line 147 at HEAD
+The demand channel of the belief VAR is calibrated because the estimated real-rate slope has the wrong sign, which would reverse the response of perceived demand to monetary policy; the data also reject its persistence, and the responses of the belief VAR depend on it (Appendix~\ref{app:detail_var_est}).
+% source: sections_rw/W03_expectations.tex line 147-152 at HEAD
+The perceived policy rule is not the model's own, with a long-run response to inflation of $0.72$ against $1.02$, so the regime comparisons do not separate the effect of this difference from the effect of model-consistent forecasts (Appendix~\ref{app:detail_var_rules}).
+% source: sections_rw/W03_expectations.tex line 155 at HEAD
+Joint nonlinear least-squares estimates of the adjustment speeds and lags are slower than the values we use by a factor of about $1.5$ to $2.3$, and we have not recomputed the responses at those speeds (Appendix~\ref{app:detail_var_weights}).
+% source: sections_rw/W03_expectations.tex line 290 at HEAD
+The expectation weights are not homogeneous in trend growth, so a sustained change in trend growth is met partly by a standing gap between a variable and its target (Appendix~\ref{app:detail_var_gn}).
+% source: sections_rw/W03_expectations.tex line 304 at HEAD
+The discount of $0.97$ in the present values of financial markets is carried over from the earlier version, and the discounted sum has a mean lag of about 32 quarters against 19.5 for the 40-quarter average used in the hybrid regime, so part of the difference between the backward-looking and hybrid responses of the ten-year yield comes from the weighting.
+% source: sections_rw/W03_expectations.tex line 324 at HEAD
+We have no eigenvalue test of stability for the backward-looking regime: we test instead whether simulated responses revert and are neutral in the long run, and not every response passes (Appendix~\ref{app:solution}).
+% source: sections_rw/W03_expectations.tex line 393 at HEAD
+A stability test on an earlier version of the model, in which a temporary consumption shock with the rule switched off still returned inflation to target, has not been repeated on the present one, and we make no claim of determinacy in the forward-looking regimes.
+% source: sections_rw/W06b_other.tex line 90 at HEAD
+Results from the forward-looking regimes are reported as deviations from each regime's own baseline and without uncertainty bands, and perfect foresight finds a solution path without establishing that it is unique.
+% source: sections_rw/W03_expectations.tex line 459 at HEAD
+The market hours equation is not growth-neutral in the model-consistent regime, and we have not measured how much of that regime's larger unemployment response is due to the missing correction, as distinct from the expectation form of the hours equation, which accounts for nearly 90 per cent of the extra rise (Appendix~\ref{app:detail_prop_mce_hours}).
+% source: sections_rw/W03_expectations.tex line 407; W07_properties line 135 at HEAD
 
 \paragraph{The model-consistent regime.}
 In the model-consistent regime each PAC expectation is replaced by a one-lead recursion on the equation's own target, in place of the
@@ -161,14 +336,67 @@ The baselines of the two forward-looking regimes are solved on their own calibra
 regimes are reported as deviations from their baselines and never as levels.
 % disclosures 9, 100
 
-\paragraph{Reproducibility.}
+\paragraph{Estimation, fit and data.}
+Leaving aside two equations for which the measure is not meaningful, the behavioural equations explain between about 7 per cent (wages) and 57 per cent (imports) of the variance of quarterly growth, and the residuals of the value-added price, non-mining business investment and resource export equations are serially correlated (Table~\ref{tab:rw_fit} in Appendix~\ref{app:detail}).
+% source: sections_rw/W02_glance.tex line 294 at HEAD
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/fit/fit_stats.tsv (R2 of diff(log X), 1997Q3-2026Q2: AU_W 0.066, AU_M 0.565;
+% LB4 p 0.000 for AU_PQ_NM, AU_IB_NM, AU_X_RES); range excludes AU_IB_NM (R2 negative) and AU_X_RES (mechanical), as the table does.
+The latest annual national accounts benchmark in the data is that for June 2025, and series that are published only annually are extended over the four quarters that follow with quarterly indicators (Appendix~\ref{app:data}).
+% source: sections_rw/W02_glance.tex line 301 at HEAD
+Depending on the equation, the quarters from the March quarter 2020 to the December quarter 2021 are either left out of the estimation sample or given a dummy variable each, and each equation of the belief VAR has a dummy variable for every quarter of 2020 and 2021, so the estimates for those quarters are uninformative.
+% Vintage and pandemic treatment: appendix/E_data_rw.tex, 'Sample Coverage' (benchmark June 2025; quarters 2020:Q1--2021:Q4 dropped or
+% dummied by equation); W03_expectations.tex, 'Estimation of the Belief VAR' (one dummy per quarter of 2020 and 2021).
+% Sample ends and starts: block targets 1995Q1 and PAC equations 1996Q2, belief-VAR equations 1993Q2 and 1993Q3, all ending 2026Q2.
+
+\paragraph{Approximations whose size is not measured.}
+We have not measured the size of the following approximations, each described under its block above: the non-additivity of chain-volume aggregates (Appendix~\ref{app:detail_supply_notation}), the linearisation of mining capital (Appendix~\ref{app:detail_supply_mining}), the absence of a benchmark for nominal GDP (Appendix~\ref{app:detail_supply_nominal}), the omission of the public-investment trend and of public deflator movements in net lending (Appendix~\ref{app:detail_fiscal}), and the linearised external accounts (Appendix~\ref{app:detail_accounts}).
+% source: sections_rw/W08_conclusion.tex 'What we have not measured' (this paragraph indexes the sentences added under Supply and Policy rule and public finances)
+
+\paragraph{Scenario and optimal-control tools.}
+The point responses of the overview figures carry no uncertainty bands.
+% source: sections_rw/W02_glance.tex line 207 at HEAD
+In the backward-looking regime the scenario tool reports deviations with bands for residual and parameter uncertainty, and we recommend reporting deviations only; in the other two regimes the whole path is solved at once, only deviations from the regime's baseline are reported, and no uncertainty bands are computed (Appendix~\ref{app:detail_prop_tools}).
+% source: sections_rw/W07_properties.tex line 777 at HEAD
+% Bands in R0 scenarios: D07 app:detail_prop_tools 'Scenarios' ("reported with bands for residual and parameter uncertainty"); forward regimes without
+The optimal plan is optimal for a quadratic approximation of the model and under commitment only to first order, and discretion and switches between rules are not available.
+% source: sections_rw/W07_properties.tex line 809 at HEAD
+% optcontrol_run.m lines 24-30 (R0 surprises; MCE/HY announced, commitment; composed path); 'Discretion and rule switching are not built' carried from old S11:642-644.
+
+\paragraph{Reproducibility and code and data availability.}
 Every estimate and scenario in this paper was produced on one machine.
-On that machine a fresh copy of the repository, with the 63 input files held outside version control, rebuilds the model byte for byte
-and reproduces every backward-looking response to the precision printed; the recalibration of the baseline and the hybrid regime were
-not re-run in that check (Section~\ref{sec:rw_conclusion}).
+A fresh copy rebuilds the model exactly on that machine, but until it has been rebuilt on a second the model is not ready to hand to analysts who did not build it.
+% R2: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R2 (same-machine clean clone at 19f333774 plus
+% 63 non-git inputs; joint hash f6c35d675e6f byte-identical; R0 class-table cells to print precision); KNOWN_LIMITATIONS.md section 3.
+The model is written in MATLAB and solved with Dynare~7.0 (Appendix~\ref{app:solution}).
+Its Australian data are published ABS and Reserve Bank series, and its foreign data come from FRED and the OECD (Appendix~\ref{app:data}).
+On the machine on which it was built, a fresh copy of the repository at the version described here, together with 63 input files held
+outside version control (the Reserve Bank and FRED downloads, the stored results of the block estimations and four estimation data
+files), rebuilds the model byte for byte and reproduces every backward-looking response in
+Section~\ref{sec:properties} to the precision printed.
 The 63 files are the boundary of what the check covers.
-No second machine has built, estimated and run the model.
-The block estimators use a seeded stochastic search, and whether it repeats on another installation is part of what such a run would
-test.
+That check used the same MATLAB, Dynare and operating system, and it did not re-run the recalibration of the baseline or the hybrid
+regime.
+No second machine has built, estimated and run the model, and the block estimators use a seeded stochastic search whose repeatability on
+another installation has not been tested, so the results in this paper have not been reproduced independently.
+% R2: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R2, r2_copied_inputs.txt (63 inputs: 59 under data/,
+% four archive estimation .mat files), logs/R2_pilot.log ('PILOT GATE: ALL PASS'), logs/OIR2_CLONE.out (record f6c35d675e6f, 0 lines changed;
+% 0/208 cells moved), r2_compare.py (max diff 5.0e-05 against class_table_report's R0 column).
+% D08_limitations.tex 'Reproducibility' (KNOWN_LIMITATIONS.md section 3); F_solution.tex:33-34 (Dynare 7.0, MATLAB R2026a); E_data_rw.tex 'Sourcing Policy'.
+% Referee finding 141: no release of code or data is promised here; the second-machine run is a measurement, listed as the fifth next step.
 % R2: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R2; r2_copied_inputs.txt; logs/R2_pilot.log; r2_compare.py.
 % KNOWN_LIMITATIONS.md section 3 (handover; second-machine run parked)
+
+\subsection{Next Steps in Detail}
+\label{app:detail_nextsteps}
+
+The first direction is the long run of the capital stocks.
+The long-run requirement for non-mining capital should allow for the relative price of capital goods, and the constants in the business user cost and in the mining capital gap should be tied to the balanced growth path, not to the starting point or the sample mean.
+
+The second direction is the long-run exchange rate.
+TRYM and AUS-M solve a steady-state model for the terminal real exchange rate and rely on a forward solution to deliver internal balance.
+A first trial of that approach, on an earlier version of the model, left net foreign assets unsettled and is not part of the model described here (Appendix~\ref{app:detail_limits}, under Trade and the exchange rate).
+% research/model_build/programmes (programme XT); register 1.-1217; earlier joint 1545608db3a9
+
+The fifth direction is to adopt the order-$m$ PAC expectation in the model-consistent regime in place of the one-lead recursion.
+It has been solved as a diagnostic for the six PAC equations; adopting it needs the full set of checks on the forward-looking solution, the same form in the hybrid regime and the corresponding growth-neutrality correction.
+% R3: evidence/open_items/runs/RESULTS.md section R3 (order-m switch in build_joint_mce.m/pf_termpe.m in a scratch clone; not run: PF walls, 2T, HY, native GN form).
