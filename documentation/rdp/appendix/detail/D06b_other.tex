@@ -39,7 +39,7 @@ $\tgt{g}_t$ & Target for $\ln G_t$ \\  % model name(s): AU_G_O
 $q^{gc}_t$, $q^{g}_t$ & Potential anchors for $G$ and $I^G$ (logs) \\  % model name(s): AU_QN_GC_TARGET, AU_QN_G_TARGET
 $k^g_t$ & Public-capital growth relative to trend \\  % model name(s): AU_K_G_G
 $y^\star_t$, $\gap{y}_t$ & Log potential output; output gap (fraction) \\  % model name(s): AU_YSTAR_L, AU_Y_GAP
-$\gamma_g$, $\gamma_y$ & Balanced-growth rates (per cent per quarter) \\  % model name(s): au_g_g, au_g_y
+$g_g$, $g_y$, $g^{qn}_t$ & Balanced-growth rates; exogenous trend growth rate of public capital (per cent per quarter) \\  % model name(s): au_g_g, au_g_y, AU_G_QNM
 $\tau^G_t$ & Net transfer-rate gap of general government (the debt stabiliser) \\  % model name(s): AU_TAU_G_GAP
 $b^G_t$, $w^G_t$ & Government net lending; net-worth gap (ratios to quarterly GDP) \\  % model name(s): AU_B_G, AU_W_G_GAP
 $\mathit{tr}^H_t$ & Real household transfer-income gap \\  % model name(s): AU_TR_H_REAL_GAP
@@ -395,7 +395,7 @@ potential, and a change in that potential relative to its reference path is nett
 \begin{equation}
   \label{eq:dd_fiscal_monetary_gctarget}
   q^{gc}_t = q^{gc}_{t-1} + \chi_{g}\,\Delta y^{\star,\secnmk}_t + (1-\chi_{g})\,\Delta y^\star_t
-    + \frac{\gamma_g-\gamma_y}{100}
+    + \frac{g_g-g_y}{100}
     - \chi_g\,g_k\bigl(\Delta y^{\star,\secnmk}_t - \Delta y^\star_t - \bar d^{\,k}_t\bigr),
 \end{equation}
 % consumption_joint.mod:3274 (AU_QN_GC_TARGET), :3250 (AU_G_O).
@@ -404,7 +404,7 @@ $\Delta y^\star_t$ the growth of aggregate potential.  The weight $\chi_g=1$ is 
 consumption purchases the government-funded share of non-market output.  The term $\bar d^{\,k}_t$ is the reference path of the gap
 between non-market and aggregate potential growth, and $g_k=1$ switches the netting on.  Over history and along the baseline the anchor
 therefore cumulates non-market potential, public capital included.  In deviations from baseline, a shock to public capital, which moves
-non-market potential, does not move the anchor.  The two growth rates are equal, $\gamma_g=\gamma_y=0.5537$ per cent per quarter, so
+non-market potential, does not move the anchor.  The two growth rates are equal, $g_g=g_y=0.5537$ per cent per quarter, so
 their difference is zero.  % au_g_g = au_g_y = 0.5536810776 (model_facts)
 In deviations from baseline the target therefore follows aggregate potential output.  Government consumption can still respond
 indirectly to the cycle, because in deviations its target follows aggregate potential, which
@@ -422,10 +422,10 @@ the calibrated speed $b_{0,g}=0.05$ carried over from an earlier version of the 
 
 \paragraph{Public investment and public capital.}
 Public investment adjusts to an anchor that cumulates the growth of aggregate potential, $q^g_t = q^g_{t-1} + \Delta y^\star_t +
-(\gamma_g-\gamma_y)/100$:
+(g_g-g_y)/100$:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_ig}
-  \Delta\ln I^G_t = \frac{\gamma_g}{100} + \rho_{ig}\,\Bigl(\Delta\ln I^G_{t-1} - \frac{\gamma_g}{100}\Bigr)
+  \Delta\ln I^G_t = \frac{g_g}{100} + \rho_{ig}\,\Bigl(\Delta\ln I^G_{t-1} - \frac{g_g}{100}\Bigr)
     + b_{ig}\,\bigl(q^g_{t-1} + c_{ig} - \ln I^G_{t-1}\bigr) + \varepsilon^{ig}_t ,
 \end{equation}
 % consumption_joint.mod:3256 (AU_IG), :3253 (AU_QN_G_TARGET).
@@ -437,24 +437,24 @@ investment and its target, public investment returns to its anchor at the speed 
 % fiscal_block_report.txt:20-23 (t 4.97, -1.55, -11.16, trend t 4.53, 2.29 % a year, no-trend fit: momentum -0.3152, EC +0.0722). 0.435/0.0722 = 6.0.
 
 Public capital is accumulated by the perpetual-inventory method in a growth-rate form linearised around the balanced growth path.  The
-equation tracks the growth of the stock relative to the exogenous trend growth rate $\gamma^{qn}_t$, in per cent per quarter:
+equation tracks the growth of the stock relative to the exogenous trend growth rate $g^{qn}_t$, in per cent per quarter:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_kg}
-  k^g_t = \Bigl(1-\delta_{kg}-\frac{\gamma^{qn}_t}{100}\Bigr)\Bigl(k^g_{t-1} + \frac{\gamma^{qn}_{t-1}-\gamma^{qn}_t}{100}\Bigr)
-    + \Bigl(\delta_{kg}+\frac{\gamma^{qn}_t}{100}\Bigr)\Bigl(\Delta\ln I^G_t - \frac{\gamma^{qn}_t}{100}\Bigr),
+  k^g_t = \Bigl(1-\delta_{kg}-\frac{g^{qn}_t}{100}\Bigr)\Bigl(k^g_{t-1} + \frac{g^{qn}_{t-1}-g^{qn}_t}{100}\Bigr)
+    + \Bigl(\delta_{kg}+\frac{g^{qn}_t}{100}\Bigr)\Bigl(\Delta\ln I^G_t - \frac{g^{qn}_t}{100}\Bigr),
 \end{equation}
 % consumption_joint.mod:3259 (AU_K_G_G).
 with depreciation of $\delta_{kg}=0.01229$ per quarter, carried over from an earlier version of the model.  The form is a first-order approximation to the inventory identity.  It is
 accurate while public investment grows close to trend, and after a large change in public investment the stock it cumulates departs from
-the one the exact identity gives.  On the projection $\gamma^{qn}_t$, $\gamma_g$ and $\gamma_y$ are the same balanced-growth rate, so
+the one the exact identity gives.  On the projection $g^{qn}_t$, $g_g$ and $g_y$ are the same balanced-growth rate, so
 public capital grows with potential and opens no growth gap in non-market potential.
 % auspac/parity/auspac_baseline.m:933-947 asserts au_g_y and au_g_g equal the projection's rate.
 Public capital enters non-market potential at the capital cost share $\kappa^g_{qk}=0.1079$.  Non-market output is measured at cost, so
 there is no user-cost condition:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_ystarnmk}
-  \Delta y^{\star,\secnmk}_t = \mathit{nt}_t + \frac{\gamma_y}{100} + \kappa^g_{qk}\,k^g_{t-1}
-    + (1-\kappa^g_{qk})\Bigl(\Delta y^\star_{t-1} - \frac{\gamma_y}{100}\Bigr) + \varepsilon^{y,\secnmk}_t ,
+  \Delta y^{\star,\secnmk}_t = \mathit{nt}_t + \frac{g_y}{100} + \kappa^g_{qk}\,k^g_{t-1}
+    + (1-\kappa^g_{qk})\Bigl(\Delta y^\star_{t-1} - \frac{g_y}{100}\Bigr) + \varepsilon^{y,\secnmk}_t ,
 \end{equation}
 % consumption_joint.mod:3268 (AU_YSTAR_NMK_G); AU_NMK_TREND :3265 with au_rho_nt = 0.95.
 where $\mathit{nt}_t$ is an autoregressive shock to the non-market trend with persistence $0.95$, zero over history.  The level of public
@@ -464,7 +464,7 @@ equation~\eqref{eq:dd_fiscal_monetary_gctarget}, not the anchor for government c
 
 The growth rate in equation~\eqref{eq:dd_fiscal_monetary_ystarnmk}, which anchors government consumption, and the change in the level of
 non-market potential, which sets the reported non-market demand gap, come from separate equations.  Differencing the level equation and
-subtracting equation~\eqref{eq:dd_fiscal_monetary_ystarnmk} leaves $\kappa^g_{qk}(\gamma^{qn}_{t-1}-\gamma_y)/100$ plus the difference
+subtracting equation~\eqref{eq:dd_fiscal_monetary_ystarnmk} leaves $\kappa^g_{qk}(g^{qn}_{t-1}-g_y)/100$ plus the difference
 between their residuals.  On the projection the two measures agree up to their residuals.  Over history they differ also by
 the first term, and because the level cancels out of non-market value added the difference reaches only the reported demand gap.  One
 data limit applies: public investment is one quarter late in the model's database, whose latest quarter holds the ABS figure for the
@@ -477,9 +477,9 @@ Government net lending, as a ratio to quarterly nominal GDP, is
   \label{eq:dd_fiscal_monetary_bg}
   \begin{aligned}
   b^G_t =& -s^{n}_{gx}\Bigl(\frac{G_t+I^G_t}{Y_t\,s^{r}_{gx}} - 1\Bigr) - \tau^G_t
-    + w_c\,\tau^{GST}_t + w_{bG,payg}\,\tau^{PAYG}_t + w_{bG,cit}\,\tau^{CIT}_t + \frac{\mathit{rev}^{res}_t}{100} \\
+    + w_{bG,gst}\,\tau^{GST}_t + w_{bG,payg}\,\tau^{PAYG}_t + w_{bG,cit}\,\tau^{CIT}_t + \frac{\mathit{rev}^{res}_t}{100} \\
   &+ \frac{\pi^{tar}_t + i_{ss} + tp_{ss} + i^{G}_t}{100}\,\bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t}
-    - w^G_{ss}\,\frac{\pi^{tar}_t + i_{ss} + tp_{ss}}{100}\,e^{-(\pi^{ss}+\pi^{tar}_t+\gamma_y)/100} + \varepsilon^{bG}_t,
+    - w^G_{ss}\,\frac{\pi^{tar}_t + i_{ss} + tp_{ss}}{100}\,e^{-(\pi^{ss}+\pi^{tar}_t+g_y)/100} + \varepsilon^{bG}_t,
   \end{aligned}
 \end{equation}
 % consumption_joint.mod:3301 (AU_B_G).
@@ -490,7 +490,7 @@ equation~\eqref{eq:dd_fiscal_monetary_taug} the long-run response to the net-wor
 $\rho_{s1}\kappa_{wG}=0.025$:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_wg}
-  w^G_t = b^G_t + \bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t} - w^G_{ss}\,e^{-(\pi^{ss}+\pi^{tar}_t+\gamma_y)/100} + \varepsilon^{wG}_t.
+  w^G_t = b^G_t + \bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t} - w^G_{ss}\,e^{-(\pi^{ss}+\pi^{tar}_t+g_y)/100} + \varepsilon^{wG}_t.
 \end{equation}
 % consumption_joint.mod:3313 (AU_W_G_GAP).
 The accounts are carried over from an earlier version of the model in deviation form, with three corrections that make every flow in the
@@ -508,7 +508,7 @@ charges the actual stock at the government's asset rate $i^G_t$, a smoothed ten-
 0.017\,i^{10}_t$), around the steady-state rate $i_{ss}+tp_{ss} = 1.0491 + 0.3$ per cent per quarter and steady-state net worth of
 $w^G_{ss}=-0.9$.  The steady-state inflation rate is $\pi^{ss}=0.625$ per cent per quarter.
 % model_facts: au_rs0 0.26817, au_she_gx0 0.27439, au_rho_i_asset 0.983, au_w_G_ss -0.9, au_i_ss 1.0491, au_tp_ss 0.3.
-The three revenue terms carry the base shares $w_c = 0.55$, $w_{bG,payg} = 0.47$ and $w_{bG,cit} = 0.2$, carried over from an earlier version of the model.
+The three revenue terms carry the base shares $w_{bG,gst} = 0.55$, $w_{bG,payg} = 0.47$ and $w_{bG,cit} = 0.2$, carried over from an earlier version of the model.
 The spending term is an automatic stabiliser, because the spending share falls when output rises with spending unchanged.  It omits movements in the public deflator relative to the GDP deflator, and we have not measured the effect of that omission.  We impose a zero coefficient on the separate output-gap term in net lending of the earlier version, which duplicated the spending term and was paid by no private account.
 
 \paragraph{Tax rates and the cyclical response of the budget.}
@@ -704,7 +704,7 @@ and $0.17$ above at quarter 400.
 \paragraph{Log-level trends.}
 Six log levels are extended linearly in logs: trend labour supply in hours, the trend labour force in persons, labour-augmenting
 efficiency, world demand, the trend in mining capacity and population.  Efficiency grows at $0.175$ per cent a quarter and hours supply
-at its historical average rate, about $0.379$ per cent a quarter.  Their sum is the balanced-growth rate $\gamma_y=0.5537$ per cent a quarter.  The labour force in
+at its historical average rate, about $0.379$ per cent a quarter.  Their sum is the balanced-growth rate $g_y=0.5537$ per cent a quarter.  The labour force in
 persons, world demand and the mining trend grow at that rate or at its labour component by construction, and population grows at $0.35$
 per cent a quarter.
 % G_PROD_RBA = 0.175/100 (auspac_baseline.m:685); au_g_y = 0.5536810776 (model_facts); auspac_baseline.m:933-947 (assertion on au_g_y and au_g_g), :915-921 (au_g_pop).

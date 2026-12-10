@@ -116,7 +116,7 @@ try
         fprintf(fc, 'MCE,null,consumption_pct'); fprintf(fc, ',%.8g', cM(1:80)); fprintf(fc, '\n');
     end
     fclose(fc);
-    say('\nFU P1: DONE -- model f6c35d675e6f (asserted byte-identical), launch %s\n', char(last));
+    say('\nFU P1: DONE -- the live joint (asserted byte-identical; its hash is in the run log / register), launch %s\n', char(last));
 catch e
     say('FU P1: ABORTED -- %s\n', e.message);
     for k = 1:numel(e.stack), say('  at %s:%d\n', e.stack(k).name, e.stack(k).line); end

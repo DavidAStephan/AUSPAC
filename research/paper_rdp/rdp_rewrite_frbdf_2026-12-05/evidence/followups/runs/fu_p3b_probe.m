@@ -53,7 +53,7 @@ try
             say('  %-14s V0 %+12.5e  d %+11.3e %+11.3e %+11.3e %+11.3e\n', nm{1}, x0(4,j), d(1,j), d(2,j), d(3,j), d(4,j));
         end
     end
-    say('\nFU P3B: DONE -- model f6c35d675e6f (asserted byte-identical), launch %s\n', char(L));
+    say('\nFU P3B: DONE -- the live joint (asserted byte-identical; its hash is in the run log / register), launch %s\n', char(L));
 catch e
     setenv('AUSPAC_REBASE_UGAP', '');
     say('FU P3B: ABORTED -- %s\n', e.message); for k = 1:numel(e.stack), say('  at %s:%d\n', e.stack(k).name, e.stack(k).line); end

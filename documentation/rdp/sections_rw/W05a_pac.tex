@@ -107,7 +107,7 @@ The VA price follows
 \begin{aligned}
   \Delta p_t = {} & b_0\left(\tgt{p}_{t-1} - p_{t-1}\right) + b_1\,\Delta p_{t-1} + \PV^{O}_{p,t} + \phi^{gn}_{p}\,\Delta p^{O}_{t-1}
      + \frac{1}{100}\,\PV^{h}_{p,t} \\
-   & + a_{tar}\,\pi^{tar}_t/100 + \theta_{rer}\,q^{eq}_{t-1} + \beta_{y}\,\gap{y}^{\secnm,dem}_t
+   & + a_{tar}\,\pi^{tar}_t/100 + \theta_{rer}\,\widehat{rer}^{pq}_{t-1} + \beta_{y}\,\gap{y}^{\secnm,dem}_t
      + \gamma_{uck}\,\Delta\gap{r}^{k}_t + \varepsilon^{Q}_t .
 \end{aligned}
 \label{eq:dd_prices_host}
@@ -128,7 +128,7 @@ regime the other terms pass through about $0.62$ of such a change, and $a_{tar}$
 The model's equation also has a short-run unit-labour-cost term, in the wage-inflation gap of equation~\eqref{eq:dd_prices_piw}, whose
 coefficient we set to zero, because FR-BDF has no such term and the Australian estimate is insignificant.
 % model_facts au_pq_ulc_sr = 0; native 0.0130 (s.e. 0.0197), prices_block_report.txt:256
-The real exchange rate enters through its gap $q^{eq}_t$ from equilibrium (equation~\eqref{eq:dd_prices_rer} in
+The real exchange rate enters through its gap $\widehat{rer}^{pq}_t$ from equilibrium (equation~\eqref{eq:dd_prices_rer} in
 Appendix~\ref{app:detail_pq}), demand through the level demand gap $\gap{y}^{\secnm,dem}_t$ of
 Section~\ref{sec:rw_supply_potential}, and the user cost through the change in the business user-cost gap $\gap{r}^{k}$ of
 equation~\eqref{eq:dd_investment_uc}.
@@ -195,8 +195,7 @@ n^{O}_t = c_n + s_n\,\trend{l}^{mkt}_{t-1} + \varepsilon^{O}_t ,
 \end{equation}
 % .mod:2929-2930 (AU_L_TARGET), .mod:2926-2927 (AU_L_O), .mod:3835-3836 (AU_LSTAR_MKT_L)
 where $n^{O}_t$ is the trend component, $\gap{n}_t$ the stationary component with weight $\omega$ of one, and $\trend{l}^{mkt}_t$ trend
-market hours, the sum in logs of trend market employment $\trend{n}^{mkt}$ (the $n^{*,mkt}$ of
-equation~\eqref{eq:dd_supply_emp}), trend hours per worker $h^{tr}$ and relative hours
+market hours, the sum in logs of trend market employment $\trend{n}^{mkt}$ (equation~\eqref{eq:dd_supply_emp}), trend hours per worker $h^{tr}$ and relative hours
 $h^{rel}$ (Appendix~\ref{app:detail_l}). We impose the elasticity $s_n$ at one, as for every other trend target in the model; the
 unrestricted estimate is $0.98$. % employment_block_report.txt:68-70
 The constant $c_n$ is a normalisation recomputed with each data update.
@@ -371,7 +370,7 @@ Consumption follows
 \Delta\ln C_t &= \beta^{c}_{0}\bigl(\tgt{c}_{t-1} - \ln C_{t-1}\bigr) + \beta^{c}_{1}\,\Delta\ln C_{t-1}
   + \PV^{O}_{c,t} + \phi^{gn}_{c}\,\Delta c^{O}_{t-1}
   + a^{c}_{i}\,\PV^{\imath}_{c,t} + a^{c}_{\pi}\,\PV^{\pi}_{c,t} + \PV^{yh}_{c,t} \notag \\
-&\quad + b^{c}_{3}\,\gap{y}_t + \alpha_{wb}\bigl(\Delta \mathit{wt}_{t-1} + \Delta \mathit{els}_{t-1} - \Delta \mathit{els}^{ref}_{t-1}\bigr)
+&\quad + b^{c}_{3}\,\gap{y}_t + \alpha_{wb}\bigl(\Delta \mathit{wt}_{t-1} + \Delta \ell_{t-1} - \Delta \ell^{ref}_{t-1}\bigr)
   + \varepsilon^{c}_t ,
 \label{eq:dd_households_c_host}
 \end{align}
@@ -383,7 +382,7 @@ $\PV^{yh}_{c}$ are the expectation terms for the anchor, the cash-rate gap, expe
 Table~\ref{tab:rw_policy_consumption} in Appendix~\ref{app:blocktables}), and $\phi^{gn}_{c} = 0.125$ is the growth-neutrality correction.
 % model_facts pac_consumption_component1_pac_growth_neutrality_correction = 0.12505
 There are two short-run terms: the current output gap and the lagged growth of real after-tax labour income $\mathit{wt}_t$,
-relative to trend effective labour $\mathit{els}_t$ (the $\ell_t$ of Section~\ref{sec:rw_supply_labour}), the current-income channel of ECB-BASE's hand-to-mouth households.
+relative to trend effective labour $\ell_t$ (Section~\ref{sec:rw_supply_labour}), the current-income channel of ECB-BASE's hand-to-mouth households.
 
 \paragraph{Estimates.}
 Table~\ref{tab:rw_est_consumption} gives the coefficients.

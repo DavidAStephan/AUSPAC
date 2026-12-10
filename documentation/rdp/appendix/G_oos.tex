@@ -22,7 +22,7 @@
 The baseline of Section~\ref{sec:properties} is a reference path from which scenarios are measured, and it is not offered as a forecast.
 This appendix asks how projections built in the same way at past dates compare with the outturns.  The answer is unfavourable for
 unemployment.  Restarted from the data at each of 43 quarterly origins from 2010 to 2024, with every parameter at its full-sample
-estimate, the model's unemployment forecasts have errors 3.5 to 4.8 times those of an autoregressive benchmark at every horizon.  Its
+estimate, the model's unemployment forecasts have errors 2.5 to 4.3 times those of an autoregressive benchmark at every horizon.  Its
 forecasts of GDP growth and CPI inflation are not significantly different from the benchmark's, and only its cash rate forecasts are
 significantly better (Table~\ref{tab:oos_relaunch}).  Because the estimates use data from after each origin, this is an upper bound on
 the accuracy of a real-time forecast, and the data are the final vintage, from the June quarter 2026, throughout.
@@ -62,22 +62,23 @@ version it held at the starting quarters from 2019:Q2 to 2020:Q1. Table~\ref{tab
 % 2020Q1 and 2020Q2"); October set: episodes/SUMMARY.md 'Pandemic' (launches 2019Q2-2020Q1).
 
 Against the AR benchmark, the model's RMSE is lower in eight of the 16 headline cells. Three of these are significant: the cash rate at
-two, four and eight quarters, with ratios of 0.49 to 0.64. The AR is significantly better in four cells, all of them for unemployment,
-with ratios of 3.5 to 4.8. For GDP growth (ratios of 0.74 to 1.13) and CPI inflation (0.81 to 1.16) the model is not significantly
-different from the AR at any horizon. Against no change the model is better in nine cells, none significantly, and against the Bayesian
+two, four and eight quarters, with ratios of 0.48 to 0.61. The AR is significantly better in four cells, all of them for unemployment,
+with ratios of 2.5 to 4.3. For GDP growth (ratios of 0.74 to 1.13) and CPI inflation (0.81 to 1.14) the model is not significantly
+different from the AR at any horizon. Against no change the model is better in ten cells, none significantly, and against the Bayesian
 VAR in eight, two of them significantly. Every benchmark is significantly better for unemployment at every horizon. In the October 2026
 version the same variant's GDP ratios to the AR were 2.1 to 3.0 at one to four quarters, so the revisions since then have removed most of
 the GDP error but not the unemployment error.
 % research/forecasting/forecast_evaluation_2026-10-01/results/rw_oos/RESULTS.md (score.py --runset rw_oos --tiers T1, UNCHANGED; runs/rw_oos/T1/,
-% joint f6c35d675e6f, 2026-12-06): headline N 43; AR ratios GDP_YE 1.074/1.128/1.061/0.736, CPI_YE 0.857/0.828/0.807/1.160,
-% U 4.068/4.543/4.799/3.549 (p <= 0.012), CASH 0.974/0.555/0.492/0.635 (p 0.888/0.013/0.002/0.024); cell counts: AR 8 better (3 sig) / 4 sig worse,
-% RW 9 (0) / 4, BVAR 8 (2) / 4. October T1 (results/COMPARISON.md, N 40): GDP_YE 2.347/3.013/2.132/1.054.
+% joint 3bc8ce800997 (UGIDL1, row UGID), scored 2026-12-10 22:30): headline N 43; AR ratios GDP_YE 1.074/1.129/1.060/0.737, CPI_YE 0.857/0.828/0.805/1.141,
+% U 2.536/3.640/4.308/3.394 (p <= 0.009), CASH 0.974/0.563/0.477/0.610 (p 0.888/0.014/0.001/0.012); cell counts [computed from RESULTS.md]: AR 8 better
+% (3 sig) / 4 sig worse, RW 10 (0) / 4, BVAR 8 (2) / 4. [superseded: the f6c35d675e6f run of 2026-12-06, U 4.068/4.543/4.799/3.549, CASH
+% 0.974/0.555/0.492/0.635, RW 9 (0) / 4.] Row AMR (register 1.-1246, joint eafc3f5adf60) landed after this run; the evaluation was not re-run on it. October T1 (results/COMPARISON.md, N 40): GDP_YE 2.347/3.013/2.132/1.054.
 
 The projection from the 2026:Q2 origin should reproduce the paper's baseline to within a relative difference of $10^{-9}$, and it fails
-that check: the two differ by a relative $1.1\times10^{-6}$, because the re-fitted calibration matches the baseline's only to the
+that check: the two differ by a relative $3.4\times10^{-6}$, because the re-fitted calibration matches the baseline's only to the
 convergence tolerance of the re-fit.
-% C1 (T1 2026Q2): tools/check_c1.py (|diff| <= 1e-9*max(1,|x|), :5 and :22), max rel diff 1.065e-06 at 2028Q1 AU_U_GAP;
-% re-fit YUP -0.0122993065 vs record -0.0122992540. The T2 C1 also fails (the A2 reference-year rule against row IS1's; register 1.-1244).
+% C1 (T1 2026Q2): tools/check_c1.py (|diff| <= 1e-9*max(1,|x|), :5 and :22), max rel diff 3.384e-06 at 2028Q1 AU_U_GAP (runs/rw_oos/batch.log:133;
+% 1.065e-06 on f6c35d675e6f [superseded]); re-fit YUP -0.0122950476 (runs/rw_oos/T1/2026Q2/rebase_calibration.txt). The T2 C1 also fails (the A2 reference-year rule against row IS1's; register 1.-1244).
 
 % Table values: results/rw_oos/RESULTS.md, HEADLINE (ex-COVID) sample N = 43, columns 'RMSE model', 'AR ratio (p)', 'RW ratio (p)', 'BVAR ratio (p)';
 % * marks p < 0.05 in that file.
@@ -90,21 +91,21 @@ convergence tolerance of the re-fit.
 Variable & Horizon (quarters) & (pp) & AR & No change & Bayesian VAR \\
 \hline
 GDP growth (y/y)    & 1 & 0.455 & 1.074 & 1.111 & 1.056 \\
-                    & 2 & 0.739 & 1.128 & 1.131 & 1.169 \\
-                    & 4 & 1.225 & 1.061 & 0.955 & 1.368 \\
-                    & 8 & 0.874 & 0.736 & 0.593 & 1.335 \\
+                    & 2 & 0.740 & 1.129 & 1.132 & 1.171 \\
+                    & 4 & 1.223 & 1.060 & 0.954 & 1.366 \\
+                    & 8 & 0.876 & 0.737 & 0.594 & 1.337 \\
 CPI inflation (y/y) & 1 & 0.429 & 0.857 & 0.906 & 0.837 \\
-                    & 2 & 0.743 & 0.828 & 0.880 & 0.824 \\
-                    & 4 & 1.164 & 0.807 & 0.787 & 0.785 \\
-                    & 8 & 1.078 & 1.160 & 0.622 & 0.884 \\
-Unemployment rate   & 1 & 0.674 & 4.068* & 4.069* & 4.007* \\
-                    & 2 & 1.092 & 4.543* & 4.457* & 3.936* \\
-                    & 4 & 1.666 & 4.799* & 4.649* & 3.466* \\
-                    & 8 & 1.590 & 3.549* & 3.123* & 2.292* \\
+                    & 2 & 0.743 & 0.828 & 0.881 & 0.824 \\
+                    & 4 & 1.160 & 0.805 & 0.785 & 0.783 \\
+                    & 8 & 1.061 & 1.141 & 0.612 & 0.870 \\
+Unemployment rate   & 1 & 0.420 & 2.536* & 2.536* & 2.497* \\
+                    & 2 & 0.875 & 3.640* & 3.572* & 3.154* \\
+                    & 4 & 1.495 & 4.308* & 4.173* & 3.112* \\
+                    & 8 & 1.520 & 3.394* & 2.986* & 2.191* \\
 Cash rate           & 1 & 0.262 & 0.974 & 0.774 & 0.870 \\
-                    & 2 & 0.356 & 0.555* & 0.571 & 0.542* \\
-                    & 4 & 0.695 & 0.492* & 0.645 & 0.511* \\
-                    & 8 & 1.510 & 0.635* & 1.022 & 0.685 \\
+                    & 2 & 0.361 & 0.563* & 0.580 & 0.550* \\
+                    & 4 & 0.675 & 0.477* & 0.627 & 0.497* \\
+                    & 8 & 1.452 & 0.610* & 0.982 & 0.658 \\
 \hline
 \end{tabular}
 \par\smallskip\footnotesize Notes: Root mean squared errors of the model in percentage points, and ratios of the model's RMSE to the
@@ -196,15 +197,18 @@ market hours with a smaller momentum coefficient (equation~\eqref{eq:dd_labour_h
 different source. In the version this appendix evaluates, the baseline set to zero a residual of the unemployment identity that was
 positive at each of eight starting points between 2023:Q2 and 2026:Q2, with a mean of 0.31 percentage points, and the unemployment rate
 fell in the first projected quarter every time, by 0.42 points on average. The present version removes that residual
-(Appendix~\ref{app:detail_prop_baseline}), and the average fall at the same eight starting points is 0.17 points. We have not re-run the
-evaluation on the present version, so the unemployment errors in Table~\ref{tab:oos_relaunch} include the larger fall, and we cannot say
-how much of them it explains. The employment target
+(Appendix~\ref{app:detail_prop_baseline}), and the average fall at the same eight starting points is 0.17 points. Table~\ref{tab:oos_relaunch}
+is on the present version. Removing the residual cut the model's unemployment RMSE by 38 per cent at one quarter (from 0.67 to 0.42
+points) and by 4 to 20 per cent at longer horizons, but the AR benchmark remains significantly better at every horizon. The employment target
 starts at its latest level, and scenarios, which are reported as deviations from the baseline, remove the initial movement to first order.
 % Previous model (f6c35d675e6f): evidence/followups/landing/pre_landing_ffa_u_launch_multi_report.txt (dU Q1 mean -0.4237; resUGAP all positive, mean +0.3096).
 % Present model (3bc8ce800997, row UGID, R508, register 1.-1245):
+% Before/after RMSE (results/rw_oos/RESULTS.md, U, headline): f6c35d675e6f 0.674/1.092/1.666/1.590 [superseded] -> 3bc8ce800997 0.420/0.875/1.495/1.520
+% = -38/-20/-10/-4 per cent [computed].
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_multi_report.txt (FFA MULTI: DONE; launches 2023Q2, 2024Q2,
 % 2024Q4, 2025Q2, 2025Q3, 2025Q4, 2026Q1, 2026Q2; dU Q1 mean -0.1660; resUGAP -0.03..+0.05, mean +0.0068). Launch route AUSPAC_LAUNCH with the
-% 2026Q2 rebase scalars, not the evaluation's re-fitted calibration (RESULTS.md). The evaluation was not re-run (RESULTS.md 'NOT established').
+% 2026Q2 rebase scalars, not the evaluation's re-fitted calibration (RESULTS.md). [superseded: 'The evaluation was not re-run'; it was re-run on
+% 3bc8ce800997, 2026-12-10, register 1.-1246.]
 
 \subsection{Four Historical Episodes}
 \label{app:oos:episodes}

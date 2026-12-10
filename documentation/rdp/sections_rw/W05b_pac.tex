@@ -59,14 +59,14 @@ only on deviations from the baseline (Section~\ref{sec:rw_glance_lr}).
 The full target adds the stationary component $\gap{i}^{b}_t$ and the capital-gap term,
 \begin{equation}
   \label{eq:dd_investment_target}
-  \tgt{ib}_t \;=\; o_t \;+\; \omega_h\,\gap{i}^{b}_t \;+\; \kappa_q\bigl(q_{t-1} - x^{q}_t\bigr),
+  \tgt{ib}_t \;=\; o_t \;+\; \omega_h\,\gap{i}^{b}_t \;+\; \kappa_q\bigl(\gap{k}_{t-1} - x^{q}_t\bigr),
   \qquad \omega_h = 1,\quad \kappa_q = 0.75 ,
 \end{equation}
 % .mod:2713. omega_h = au_binv_hat_w = 1 (.mod:1514); kappa_q = au_binv_k = 0.75 (.mod:2444; switch au_inv_k_on = 1, .mod:2443); x^q = X_AU_QREF.
-where the capital gap $q_t$ is desired capital net of its user cost less actual capital,
+where the capital gap $\gap{k}_t$ is desired capital net of its user cost less actual capital,
 \begin{equation}
   \label{eq:dd_investment_q}
-  q_t \;=\; \ell_t \;-\; \theta_{kq}\,\frac{\gap{r}^{k}_t}{uc_{ss}} \;-\; k_t \;-\; q_0 ,
+  \gap{k}_t \;=\; \ell_t \;-\; \theta_{kq}\,\frac{\gap{r}^{k}_t}{uc_{ss}} \;-\; k_t \;-\; q_0 ,
   \qquad \theta_{kq} = 0.8255,\quad uc_{ss} = 2.4739 .
 \end{equation}
 % .mod:2719. theta_kq = au_theta_kq = 0.8255 (.mod:1525); uc_ss = au_uc_k_ss = 2.4739 (.mod:1526); q_0 = au_q_gap_launch = 0.8516 (.mod:1524).
@@ -155,7 +155,7 @@ Non-mining investment growth is
 where $ib_t = \ln IB^{\secnm}_t$.  The error correction closes a fraction $b_0 = 0.08$ of the gap each quarter, and the lags
 ($b_1 = 0.33$, $b_2 = 0.11$) give momentum.  The demand term is that of FR-BDF's 2026 specification \citep{dubois2026frbdf}: the
 growth of final demand excluding business investment, $df_t = \ln(C_t + I^{H}_t + G_t + I^{G}_t + X_t)$, less the balanced growth
-rate $g$, with $b_3 = 0.7762$.  The model's equation also has a direct term in the lagged capital gap, whose coefficient $\lambda_k$ is
+rate $g_{ib}$, with $b_3 = 0.7762$.  The model's equation also has a direct term in the lagged capital gap, whose coefficient $\lambda_k$ is
 zero, because the gap already acts through the target.
 % b_0 = au_ecm_pac_binv = 0.08 (.mod:1518); b_1 = au_ib_nm_pac_L1 = 0.33 (.mod:1521); b_2 = au_ib_nm_pac_L2 = 0.11 (.mod:1522);
 % b_3 = au_binv_df = 0.7762 (.mod:1513); lambda_k = au_binv_kacc = 0 (.mod:1515).
@@ -206,14 +206,14 @@ prices produces an investment boom first and higher export volumes later, the se
 The target combines the commodity cash flow that accrues to reproducible capital with effective labour supply,
 \begin{equation}
   \label{eq:dd_investment_m_target}
-  o^{\secm}_t \;=\; c_{m} \;+\; \theta_{cf}\,cf^{\secm}_t \;+\; a^{\secm}_{\ell}\,\ell_t \;+\; \varepsilon^{o,\secm}_t ,
+  o^{\secm}_t \;=\; c^{\secm}_{o} \;+\; \theta_{cf}\,cf^{\secm}_t \;+\; a^{\secm}_{\ell}\,\ell_t \;+\; \varepsilon^{o,\secm}_t ,
   \qquad cf^{\secm}_t \;=\; (1-s_{rent})\,p^{com,A}_t ,
 \end{equation}
 with $\theta_{cf} = 1.9898$, $s_{rent} = 0.5$ and $a^{\secm}_{\ell} = 1$,
 % .mod:2611 (AU_IB_M_O), :2614 (AU_CF_IBM_GAP); theta_cf = au_ibm_cf_load = 1.9898 (.mod:1482); s_rent = au_s_rent_m = 0.5 (.mod:1492);
 % a_ell = au_ibm_leff = 1 (.mod:1483); c_m = au_mining_tar_const = -5.4334 (.mod:1488).
 where $p^{com,A}_t$ is the log of the real commodity price in Australian dollars, which an appreciation lowers as a fall in world
-prices does, and $c_m$ is a normalising constant.  Only the product $\theta_{cf}(1-s_{rent}) = 0.9949$, the elasticity of the target to
+prices does, and $c^{\secm}_{o}$ is a normalising constant.  Only the product $\theta_{cf}(1-s_{rent}) = 0.9949$, the elasticity of the target to
 the Australian-dollar commodity price, enters the model (Appendix~\ref{app:detail_ibm}).  The unit elasticity on effective labour is
 imposed, and the target has no interest-rate term and therefore no stationary component.
 % 1.9898*0.5 = 0.9949, asserted bit-exact: mining_block_report.txt:50.
@@ -230,9 +230,9 @@ Mining investment growth is
     \;+\; \PV^{\secm}_t
     \;+\; \phi^{gn}_{\secm}\,\Delta \ell_{t-1} \\
   & +\; b^{\secm}_3\,\Delta p^{com,A}_t
-    \;+\; b^{\secm}_4\,\tilde{k}^{\secm}_{t-1}
+    \;+\; b^{\secm}_4\,\gap{k}^{\secm}_{t-1}
     \;+\; \varepsilon^{ib,\secm}_t ,
-    \qquad \tilde{k}^{\secm}_t \;=\; o^{\secm}_t - k^{\secm}_t - c_{k},
+    \qquad \gap{k}^{\secm}_t \;=\; o^{\secm}_t - k^{\secm}_t - c_{k},
   \end{aligned}
 \end{equation}
 % .mod:2608: diff(log(AU_IB_M)) = pac_expectation_pac_mining+au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))

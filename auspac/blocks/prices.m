@@ -2422,11 +2422,62 @@ df_rep = [df_rep, {sprintf('  %-24s = %+.16g   <- CALIBRATED (ROW DF, R427: the 
 df_rep = [df_rep, {sprintf(['    (2) ROW PG (the principal, 2026-11-21, re-opening R110): the law reads the EFFICIENT wage (au_pg_eff_on %g; FR-BDF wp736 eq. 92), IMPOSED so that the non-market price grows with the others. ' ...
     'On history (%d quarters) the residual mean is %+.3f %%/q (naive t %.2f); with no productivity offset %+.3f (t %.2f); trend productivity growth %+.3f %%/q: the data carry a drift the law does not project, DISCLOSED'], ...
     pval('au_pg_eff_on'), nnz(pg_k), mean(pg_r1(pg_k)), pg_ts(pg_r1(pg_k)), mean(pg_r0(pg_k)), pg_ts(pg_r0(pg_k)), mean(pg_dl(df_t(pg_k))))}];
+% ---- ⭐ ROW AMR (the AUS-M remainder, register §1.-1246; research/model_build/programmes/ausm_ideas_2026-12-01/row_amr/): AUS-M maps every primary input's
+% content into the demand deflators through the Leontief bridge; ROW DF did so but folded MINING content (consumption, business and dwelling investment) and
+% NON-MARKET content (the two investment targets) into the market weight. Each enters here as its RELATIVE price against the market VA price, so carving a
+% weight w out of the market weight is exactly w*(P_j - P_QNM): mining at P_QM + PTREND (AU_VN_M's convention), non-market at P_QG + P_STAR (AU_VN_NMK's).
+% The constants au_rp_qm0 / au_rp_qg0 are the relative prices in the FIRST history quarter of the investment families (i0n), so each leg is ZERO there
+% and the families' launch-base controls (A-C2, 2.3a-C3, financial.m ROW 2.4b) hold unchanged; the baseline re-bases each law's gap at the forecast launch
+% (auspac_baseline ROW SP.LD3a; the consumption law by au_pc_lvl0), so the constants do not reach the projection. NOT here: the investment IMPORT weights
+% (au_pib_wq is the ported 0.678 financial.m reads; au_pih_wq 0.9626 vs the bridge's 0.806) and farm content (no farm VA price law). Tier D (2026-12-10,
+% DEV_AMR_NULL/CONS/FULL): the null control moved 0 of 403 cells. AUSPAC_AMR=0 keeps every weight at zero (the pre-row targets).
+amr_on = ~strcmp(getenv('AUSPAC_AMR'), '0');
+amr_w = {'au_pc_wmn', 'mn_c'; 'au_pib_wmn', 'mn_ibx'; 'au_pib_wnk', 'n_ibx'; 'au_pih_wmn', 'mn_ih_io'; 'au_pih_wnk', 'n_ih_io'};
+for k = 1:size(amr_w, 1)
+    amr_v = df_io(amr_w{k, 2});
+    assert(isfinite(amr_v) && amr_v > 0 && amr_v < 0.1, 'prices ROW AMR: IO bridge %s = %g is not a small positive content share', amr_w{k, 2}, amr_v);
+    df_set(amr_w{k, 1}, amr_on*amr_v);
+end
+amr_qm = df_g('AU_P_QM_L');   % kept for CONTROL AMR-C3 below ROW CO5, which rebuilds the mining history
+amr_rq = amr_qm + df_ptr - df_qnm; amr_rg = df_g('AU_P_QG_L') + df_psl - df_qnm;
+amr_ib0 = df_g('AU_P_IB_STAR_L'); amr_ih0 = df_g('AU_P_IH_STAR_L');
+amr_i0 = find(isfinite(amr_ib0), 1);
+assert(~isempty(amr_i0) && amr_i0 == find(isfinite(amr_ih0), 1), 'prices ROW AMR: the business- and dwelling-investment targets start in different quarters');
+assert(isfinite(amr_rq(amr_i0)) && isfinite(amr_rg(amr_i0)), 'prices ROW AMR: a relative price is not finite in the first history quarter %s', char(dbase.dates(amr_i0)));
+df_set('au_rp_qm0', amr_rq(amr_i0)); df_set('au_rp_qg0', amr_rg(amr_i0));
+amr_lq = amr_rq - pval('au_rp_qm0'); amr_lg = amr_rg - pval('au_rp_qg0');
+% CONTROL AMR-C1: both legs are evaluable wherever either investment target is (no target loses a quarter)
+assert(all(isfinite(amr_lq(isfinite(amr_ib0) | isfinite(amr_ih0)))) && all(isfinite(amr_lg(isfinite(amr_ib0) | isfinite(amr_ih0)))), ...
+    'prices ROW AMR (C1): a relative-price leg is missing inside the investment targets'' history');
+amr_ib = amr_ib0 + pval('au_pib_wmn')*amr_lq + pval('au_pib_wnk')*amr_lg;
+amr_ih = amr_ih0 + pval('au_pih_wmn')*amr_lq + pval('au_pih_wnk')*amr_lg;
+% CONTROL AMR-C2: the targets are unchanged in their first quarter (the launch-base controls hold) and each history satisfies the written identity
+assert(abs(amr_ib(amr_i0) - amr_ib0(amr_i0)) < 1e-12 && abs(amr_ih(amr_i0) - amr_ih0(amr_i0)) < 1e-12, 'prices ROW AMR (C2): a target moved in its first quarter');
+amr_c2 = [amr_ib - (pval('au_pib_wq')*df_qnm + (1 - pval('au_pib_wq'))*df_pml + pval('au_pib_wmn')*(amr_qm + df_ptr - df_qnm - pval('au_rp_qm0')) ...
+                    + pval('au_pib_wnk')*(df_g('AU_P_QG_L') + df_psl - df_qnm - pval('au_rp_qg0'))); ...
+          amr_ih - (pval('au_pih_wq')*df_qnm + (1 - pval('au_pih_wq'))*df_pml + pval('au_pih_wmn')*(amr_qm + df_ptr - df_qnm - pval('au_rp_qm0')) ...
+                    + pval('au_pih_wnk')*(df_g('AU_P_QG_L') + df_psl - df_qnm - pval('au_rp_qg0')))];
+assert(max(abs(amr_c2(isfinite(amr_c2)))) < 1e-9, 'prices ROW AMR (C2): a rebuilt investment target breaks its identity (%.3e)', max(abs(amr_c2(isfinite(amr_c2)))));
+dbase.AU_P_IB_STAR_L = dseries(amr_ib, dbase.dates(1), 'AU_P_IB_STAR_L');
+dbase.AU_P_IH_STAR_L = dseries(amr_ih, dbase.dates(1), 'AU_P_IH_STAR_L');
+% ⚠ df_g (defined above) is an ANONYMOUS FUNCTION: it captured dbase when it was created, so it would still return the OLD targets here.
+% AMRL1's pilot (2026-12-10) estimated (3b)/(3c) and built res_AU_PI_IB/IH on the old targets that way, and WALL 1 failed (2.9e-3). Rebind it.
+df_g = @(n) dbase.(n).data;
+assert(isequaln(df_g('AU_P_IB_STAR_L'), amr_ib) && isequaln(df_g('AU_P_IH_STAR_L'), amr_ih), 'prices ROW AMR (C2b): df_g does not return the rebuilt targets');
+amr_k =isfinite(amr_lq) & isfinite(amr_lg); amr_tag = ''; if ~amr_on, amr_tag = ' OFF (AUSPAC_AMR=0)'; end
+df_rep = [df_rep, cellfun(@(r) sprintf('  %-24s = %+.16g   <- DERIVED (ROW AMR: IO bridge %s)', r{1}, pval(r{1}), r{2}), num2cell(amr_w, 2)', 'UniformOutput', false), ...
+    {sprintf('  %-24s = %+.16g   <- NORMALISATION (ROW AMR: the mining relative price in %s, the investment families'' first quarter)', 'au_rp_qm0', pval('au_rp_qm0'), char(dbase.dates(amr_i0))), ...
+     sprintf('  %-24s = %+.16g   <- NORMALISATION (ROW AMR: the non-market relative price in %s)', 'au_rp_qg0', pval('au_rp_qg0'), char(dbase.dates(amr_i0))), ...
+     sprintf(['    ROW AMR%s: the legs on history -- mining relative price %+.2f..%+.2f (launch %+.2f), non-market %+.2f..%+.2f (launch %+.2f) log points from the first quarter; ' ...
+              'the targets move by at most %.3f (business) and %.3f (dwellings) log points'], amr_tag, min(amr_lq(amr_k)), max(amr_lq(amr_k)), ...
+              amr_lq(find(amr_k, 1, 'last')), min(amr_lg(amr_k)), max(amr_lg(amr_k)), amr_lg(find(amr_k, 1, 'last')), ...
+              max(abs(amr_ib(amr_k) - amr_ib0(amr_k))), max(abs(amr_ih(amr_k) - amr_ih0(amr_k))))}];
 % ---- (3a) consumption: FR-BDF form, EC on the IO sector-content target
 df_set('au_pc_wn', df_io('n_c')); df_set('au_pc_wdw', df_io('dw_c')); df_set('au_pc_wl', df_io('leak_c'));
 df_wq = 1 - pval('au_pc_wn') - pval('au_pc_wdw') - pval('au_pc_wl');
 df_cg0 = df_wq*df_qnm + pval('au_pc_wn')*(df_g('AU_P_QG_L') + df_psl) + pval('au_pc_wdw')*(df_g('AU_P_QDW_LEVEL') + df_ptr) ...
-       + pval('au_pc_wl')*(df_pml + df_psl) - df_g('AU_P_C_L') - df_psl;
+       + pval('au_pc_wl')*(df_pml + df_psl) - df_g('AU_P_C_L') - df_psl ...
+       + pval('au_pc_wmn')*amr_lq;   % ROW AMR: the mining content (its constant cancels in au_pc_lvl0)
 df_kc = find(isfinite(df_cg0), 1, 'last'); df_set('au_pc_lvl0', df_cg0(df_kc));   % ROW N3.3's doctrine: the gap is zero at launch
 df_gap = df_L(df_cg0 - pval('au_pc_lvl0'));
 df_en = df_g('AU_PI_AU_EN') - df_bq; df_fd = df_g('AU_PI_AU_FOOD') - df_bq; df_gst = df_g('AU_TAU_GST_GAP');   % ROW FC3: a FRACTION; the law reads au_pc_gst*100*df_gst, and so does the imposed offset below and the fitted value
@@ -2658,6 +2709,10 @@ else
     co5_rep = {'  ROW CO5: AUSPAC_PQM=estimated -- the unrestricted FY estimate of the mining VA price pair stays'};
 end
 fprintf('%s\n', co5_rep{:});
+% ⭐ CONTROL AMR-C3 (ROW AMR, register §1.-1246): ROW CO5 rebuilt the mining history AFTER the AMR legs read it; the rebuild overlays the same data, so the level
+% must be unchanged, or the investment and consumption targets above were built on a stale mining price.
+amr_c3 = dbase.AU_P_QM_L.data - amr_qm; amr_c3 = amr_c3(isfinite(amr_c3) | isfinite(amr_qm));
+assert(all(isfinite(amr_c3)) && max(abs(amr_c3)) < 1e-9, 'prices ROW AMR (C3): ROW CO5 moved the mining price level the AMR legs read (max %.3e)', max(abs(amr_c3)));
 % ⭐ CONTROL DF-C1 -- every re-specified law's anchor share is a weight in [0, 1): the laws stay homogeneous with a positive anchor.
 df_aw = [1 - pval('au_pmne_rho') - pval('au_pmne_alpha'), 1 - pval('au_pc_rho') - pval('au_pc_alpha') - pval('au_pc_sm'), ...
          1 - pval('au_rho_pib') - pval('au_alpha_pib') - pval('au_beta_pib_m'), 1 - pval('au_rho_pih') - pval('au_alpha_pih')];   % PROGRAMME XD: (4) retired; the typed laws' anchor shares are asserted in the XD section

@@ -1,0 +1,24 @@
+DEV AMR_CONS START 12-10 18:51:16 | record 3bc8ce800997 | sync 0s
+record dev panel CACHED: record_3bc8ce800997_R200_M100_R0MCE_all.csv
+---- variant 1: <DEV_PATCH only>
+amr_patch: AMR_MODE cons applied to /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod | weights au_pc_wmn 0.010275, au_pib_wmn 0.000000, au_pib_wnk 0.000000, au_pih_wmn 0.000000, au_pih_wnk 0.000000 | launch constants (dbase index 134 of 134) au_rp_qm0 +69.483036, au_rp_qg0 +20.137338
+edited joint c492195f553b (17 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_tot_perm     i10y_ann_pp                  record   -0.0480 @Q5   variant   -0.0565 @Q6   MOVE
+  MCE  eps_wdr          consumption_pct              record   +0.0342 @Q80  variant   +0.0392 @Q80  MOVE
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   -0.1663 @Q10  variant   +0.1565 @Q2   SIGN, MOVE, Q
+  R0   eps_ustar/A      imports_pct                  record   +0.6962 @Q160 variant   +0.6940 @Q22  Q
+  R0   eps_wdr          consumption_pct              record   +0.0236 @Q55  variant   +0.0290 @Q66  MOVE, Q
+  R0   eps_wdr          gdp_pct                      record   -0.0359 @Q91  variant   +0.0348 @Q3   SIGN, MOVE, Q
+  R0   eps_wdr          imports_pct                  record   +0.2848 @Q35  variant   +0.2900 @Q160 Q
+  R0   eps_wdr          real_exchange_rate_pct       record   -0.5719 @Q67  variant   -0.5729 @Q72  Q
+DEV PANEL DIFF: 2 sign, 5 move, 6 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 307s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 88 PASS, 4 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.913895    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915459    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010046    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -4.092573  Q(T-40)   -2.708785  Q(T)   -2.114794    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.114794    FAIL MOVING HDEP
+R0 LR: 356s
+DEV AMR_CONS: DONE (356s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_AMR_CONS_20261210_185116.log

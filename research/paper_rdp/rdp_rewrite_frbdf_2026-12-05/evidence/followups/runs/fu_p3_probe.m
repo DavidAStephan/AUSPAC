@@ -171,7 +171,7 @@ try
         end
         fclose(fc);
     end
-    say('\nFU P3: DONE -- model f6c35d675e6f (asserted byte-identical), launch %s\n', char(L));
+    say('\nFU P3: DONE -- the live joint (asserted byte-identical; its hash is in the run log / register), launch %s\n', char(L));
 catch e
     setenv('AUSPAC_LAUNCH', ''); setenv('AUSPAC_REBASE_UGAP', ''); setenv('AUSPAC_REBASE_UGAP_RHO', '');
     say('FU P3: ABORTED -- %s\n', e.message);

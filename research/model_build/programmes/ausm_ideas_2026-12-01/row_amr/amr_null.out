@@ -1,0 +1,17 @@
+DEV AMR_NULL START 12-10 18:40:49 | record 3bc8ce800997 | sync 0s
+edited joint 3bc8ce800997 (0 line(s) changed) | 0s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 289s
+---- variant 1: <DEV_PATCH only>
+amr_patch: AMR_MODE null applied to /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod | weights au_pc_wmn 0.000000, au_pib_wmn 0.000000, au_pib_wnk 0.000000, au_pih_wmn 0.000000, au_pih_wnk 0.000000 | launch constants (dbase index 134 of 134) au_rp_qm0 +69.483036, au_rp_qg0 +20.137338
+edited joint 66755eb16fe6 (17 line(s) changed) | 290s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  no cell changed sign, moved by more than 10 %, or shifted its peak by more than 4 quarters
+DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 578s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 89 PASS, 3 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.912279    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.913777    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -3.966365  Q(T-40)   -2.612096  Q(T)   -2.039226    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.039226    FAIL MOVING HDEP
+R0 LR: 627s
+DEV AMR_NULL: DONE (627s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_AMR_NULL_20261210_184049.log

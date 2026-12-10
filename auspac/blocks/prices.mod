@@ -492,6 +492,14 @@ au_pc_sm       // ROW DF (ruling R427, register §1.-1158): consumption deflator
 au_pc_wn       // ROW DF (ruling R427, register §1.-1158): consumption target, non-market VA content (IO bridge n_c)
 au_pc_wdw      // ROW DF (ruling R427, register §1.-1158): consumption target, dwellings VA content (IO bridge dw_c)
 au_pc_wl       // ROW DF (ruling R427, register §1.-1158): consumption target, imports + net product taxes (IO bridge leak_c)
+// ROW AMR (the AUS-M remainder, register §1.-1246): the MINING and NON-MARKET VA content the DF targets folded into the market weight (IO bridge)
+au_pc_wmn      // ROW AMR: consumption target, mining VA content (IO bridge mn_c)
+au_pib_wmn     // ROW AMR: business-investment target, mining VA content (IO bridge mn_ibx)
+au_pib_wnk     // ROW AMR: business-investment target, non-market VA content (IO bridge n_ibx)
+au_pih_wmn     // ROW AMR: dwelling-investment target, mining VA content (IO bridge mn_ih_io)
+au_pih_wnk     // ROW AMR: dwelling-investment target, non-market VA content (IO bridge n_ih_io)
+au_rp_qm0      // ROW AMR: the mining VA price relative to the market VA price in the FIRST history quarter (a DECLARED NORMALISATION, prices.m)
+au_rp_qg0      // ROW AMR: the non-market VA price relative to the market VA price in the FIRST history quarter (a DECLARED NORMALISATION, prices.m)
 // [superseded 2026-11-10, PROGRAMME XD (register §1.-1166)] au_px_wqm au_px_wm au_px_sqm au_px_sm (ROW DF's single export law). The typed laws:
 au_pxr_wb      // PROGRAMME XD (row XD1): resource target, weight on the A$ bulk price (DOLS) -- prices.m overwrites (ESTIMATED)
 au_pxr_rho     // PROGRAMME XD (row XD1): resource deflator, own lag -- prices.m overwrites (ESTIMATED)
@@ -689,6 +697,15 @@ au_pc_sm      = 0.021;
 au_pc_wn      = 0.079612;
 au_pc_wdw     = 0.176550;
 au_pc_wl      = 0.229063;
+// ROW AMR (register §1.-1246): placeholders at the IO bridge values; prices.m's DF section reads each from data/io_bridge_coefficients.csv and sets it,
+// and sets the two relative-price constants from its own series (the first history quarter, so each new leg is zero where the investment families launch).
+au_pc_wmn     = 0.010275;
+au_pib_wmn    = 0.024843;
+au_pib_wnk    = 0.016901;
+au_pih_wmn    = 0.019960;
+au_pih_wnk    = 0.013869;
+au_rp_qm0     = 0;
+au_rp_qg0     = 0;
 // PROGRAMME XD (row XD1) placeholders (the Tier 0 estimates, DESIGN.md §1) -- prices.m overwrites every one.
 au_pxr_wb     = 0.894;
 au_pxr_rho    = 0.35;
@@ -1355,7 +1372,10 @@ model;
   // au_pac.mod:2320  p_IH_star_level = omega_pih*pQ_level_nm + (1-omega_pih)*p_M_level. SUBST on the
   // def_p_IB_star_level rule: 96.26 % of it is the ruled-PERMANENT DFD-IPD substitute AU_P_QNM_L.
   [name='AU_P_IH_STAR_L']
-  AU_P_IH_STAR_L = au_pih_wq*AU_P_QNM_L + (1 - au_pih_wq)*AU_P_M_L;
+  // ⭐ ROW AMR (register §1.-1246; AUS-M's Leontief mapping): the mining and non-market VA content (IO bridge mn_ih_io, n_ih_io) leave the market weight,
+  // each as its RELATIVE price against the market VA price net of the first history quarter's (au_rp_qm0, au_rp_qg0); level conventions as the consumption target's.
+  AU_P_IH_STAR_L = au_pih_wq*AU_P_QNM_L + (1 - au_pih_wq)*AU_P_M_L
+                 + au_pih_wmn*(AU_P_QM_L + AU_PTREND_L - AU_P_QNM_L - au_rp_qm0) + au_pih_wnk*(AU_P_QG_L + AU_P_STAR_L - AU_P_QNM_L - au_rp_qg0);
   // au_pac.mod:2297  p_C_level = p_C_level(-1) + (pi_c - pibar_au) + pi_ss_au, the CONSUMPTION-
   // deflator LEVEL on STAGE 3a's AU_PI_C. LAUNCH-ZERO base: it has NO error-correction reader in the
   // AUSPAC (the b_ECM_pc leg stays absent, §1.-268) and its future reader is a DIFFERENCE against
@@ -1529,7 +1549,9 @@ model;
   // IS the substituted VA deflator, so it inherits that verdict on the pQ_level_nm_cyc rule
   // (coverage_map_pin.txt:101). Adjudicated in the pin, not assumed here.
   [name='AU_P_IB_STAR_L']
-  AU_P_IB_STAR_L = au_pib_wq*AU_P_QNM_L + (1 - au_pib_wq)*AU_P_M_L;
+  // ⭐ ROW AMR (register §1.-1246): the mining and non-market VA content (IO bridge mn_ibx, n_ibx) out of the market weight, as relative prices (see [IH-star]).
+  AU_P_IB_STAR_L = au_pib_wq*AU_P_QNM_L + (1 - au_pib_wq)*AU_P_M_L
+                 + au_pib_wmn*(AU_P_QM_L + AU_PTREND_L - AU_P_QNM_L - au_rp_qm0) + au_pib_wnk*(AU_P_QG_L + AU_P_STAR_L - AU_P_QNM_L - au_rp_qg0);
   // ======================================================================
 
   // ======================================================================
@@ -1863,6 +1885,7 @@ model;
           + (1 - au_pc_rho - au_pc_alpha - au_pc_sm)*(au_piss_au + AU_PITAR_DEV)
           + au_gstpt_sr*100*(diff(AU_TAU_GST_GAP) - au_pc_rho*diff(AU_TAU_GST_GAP(-1)))   // ROW GST (programme A3): the impact, quasi-differenced on the own lag; was the LEVEL of the gap at the ported au_pc_gst
           + au_b_ecm_pc*( (1 - au_pc_wn - au_pc_wdw - au_pc_wl)*AU_P_QNM_L(-1) + au_pc_wn*(AU_P_QG_L(-1) + AU_P_STAR_L(-1))
+                          + au_pc_wmn*(AU_P_QM_L(-1) + AU_PTREND_L(-1) - AU_P_QNM_L(-1) - au_rp_qm0)   // ROW AMR (register §1.-1246): mining content (IO bridge mn_c)
                           + au_pc_wdw*(AU_P_QDW_LEVEL(-1) + AU_PTREND_L(-1)) + au_pc_wl*(AU_P_M_L(-1) + AU_P_STAR_L(-1))
                           - AU_P_C_L(-1) - AU_P_STAR_L(-1) - au_pc_lvl0 + au_gstpt_lr*100*AU_TAU_GST_GAP(-1) )   // ROW GST: the tax is in the level the EC closes on
           + au_pc_en*(AU_PI_AU_EN - AU_PIBAR)

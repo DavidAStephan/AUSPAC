@@ -1,0 +1,25 @@
+[frozen-parity] Check W -- the frozen parity record
+
+  manifest: 11 file(s), SEALED (post-cutover: drift is a FAILURE)
+
+  S1 INTEGRITY: 11 frozen file(s) hashed
+
+  S2 CURRENCY: 11 frozen report(s) compared with their live counterparts
+    ⛔ DRIFT (the record is SEALED — this is a FAILURE):
+  pf_phase0_report.txt               5 non-stamp line(s) differ from probes/pf_phase0_report.txt
+  pf_phase2_report.txt               217 non-stamp line(s) differ from probes/pf_phase2_report.txt
+  pf_monetary_irf_report.txt         25 non-stamp line(s) differ from parity/pf_monetary_irf_report.txt
+  pf_e2_e3_report.txt                39 non-stamp line(s) differ from parity/pf_e2_e3_report.txt
+  pf_gates_auspac_report.txt         91 non-stamp line(s) differ from gates/pf_gates_auspac_report.txt
+  pilot_gate_report.txt              55 non-stamp line(s) differ from gates/pilot_gate_report.txt
+  monetary_irf_report.txt            176 non-stamp line(s) differ from parity/monetary_irf_report.txt
+  tot_parking_report.txt             95 non-stamp line(s) differ from parity/tot_parking_report.txt
+  govt_shock_report.txt              13 non-stamp line(s) differ from parity/govt_shock_report.txt
+  cutover_package_report.txt         63 non-stamp line(s) differ from parity/cutover_package_report.txt
+
+  S3 TOKENS: 11 verdict token(s) compared
+    ⚠ TOKEN CHANGED since the freeze — a different event from a numeric drift:
+  tot_parking_report.txt             frozen: PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)
+                                     live  : PARITY 2 (permanent ToT parking): WALL FAILURE
+
+[frozen-parity] Check W FAIL.

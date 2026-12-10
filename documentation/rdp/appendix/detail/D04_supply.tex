@@ -34,9 +34,10 @@ $I^{B,\secnm}_t$, $I^{B,\secm}_t$, $I^{B,\secag}_t$ & Non-mining, mining and far
 $I^H_t$ & Dwelling investment (\$bn) \\
 $n^s_t$, $l^s_t$ & Trend labour force (log, millions) and trend labour supply in hours (log) \\
 $e_t$ & Labour-augmenting efficiency (log) \\
-$\ell_t$, $n^*_t$ & Trend effective labour and trend employment (log) \\
+$\ell_t$, $\trend{n}_t$ & Trend effective labour and trend employment (log) \\
 $e_t + l^s_t - n^s_t$ & Trend labour productivity per head (log) \\
-$y^*_t - n^*_t$ & Trend productivity per worker (log; reported only) \\
+$y^*_t - \trend{n}_t$ & Trend productivity per worker (log; reported only) \\
+$g_y$, $g_{km}$ & Balanced-growth rate, and its value in the mining capital law (per cent a quarter) \\
 $\trend{u}_t$, $\trend{u}^{e}_t$ & Unemployment-rate trend and NAIRU (per cent) \\
 $\tilde u^*_t$ & Stationary NAIRU gap (percentage points) \\
 $u_t$, $\gap{u}_t$ & Unemployment rate (per cent) and gap (percentage points) \\
@@ -212,7 +213,7 @@ business, dwelling and non-mining stocks equal the published ABS capital stocks 
 aggregate potential, and the non-mining business stock enters the market sector's potential and the non-mining investment target.
 
 The linearised mining law~\eqref{eq:dd_supply_km} fixes the coefficient on investment growth at its balanced-growth value,
-$g/100 + \delta_\secm$, whereas in the exact law it is the current ratio of investment to capital. Over history the residual
+$g_{km}/100 + \delta_\secm$, whereas in the exact law it is the current ratio of investment to capital. Over history the residual
 absorbs the difference, so the stock equals the ABS mining stock. In a projection the residual is zero, and we have not measured the
 resulting error in the timing and size of the response of mining capacity, for example to a commodity-price shock. Mining capital
 feeds back on mining investment through a capital-stock gap in that equation (Section~\ref{sec:rw_pac_m}).
@@ -235,7 +236,7 @@ on the market sector's share of effective labour, plus a term in world demand:
 q^{N,\secnm}_t &= \gamma_\ell + \ell^{mkt}_t + \frac{\sigma}{\sigma-1}\ln\!\Bigl[1-\alpha+\alpha\exp\!\Bigl(\frac{\sigma-1}{\sigma}
   \bigl(\ln K^{B,\secnm}_t - \ell^{mkt}_t - k_0\bigr)\Bigr)\Bigr] \nonumber\\
   &\quad + \kappa_{xq}\,w^{cap}_t, \label{eq:dd_supply_qnnm}\\
-\ell^{mkt}_t &= \ell_t + \bigl(n^{*,mkt}_{t-1} - n^*_{t-1} - \bar{s}^{mkt}_t\bigr), \nonumber\\
+\ell^{mkt}_t &= \ell_t + \bigl(\trend{n}^{mkt}_{t-1} - \trend{n}_{t-1} - \bar{s}^{mkt}_t\bigr), \nonumber\\
 \gap{y}^{\secnm,dem}_t &= w^{QN}_\secnm\,\bigl(\ln Q^\secnm_t - q^{N,\secnm}_t - a^\secnm_t\bigr). \label{eq:dd_supply_ynmdem}
 \end{align}
 % AU_QN_NM_L (.mod:3511) term by term, with its switch au_gm_on = 1 (model_facts, consumption_joint.mod:2412) written out as 1;
@@ -318,7 +319,7 @@ total business investment $I^{B}_t$, dwelling investment, public consumption $G_
 investment $I^{G}_t$, non-resource exports $X^{nr}_t$ and, with a negative sign, imports $M_t$. Mining investment is taken out
 again at its own weight $s_{ibm}$. The last term of $d_t$ is the change in inventory investment, with $\iota_t$ the inventory
 stock relative to potential output (Appendix~\ref{app:detail_supply_inv}). The rate $g^{d}_t$ is an exogenous trend growth rate
-in per cent a quarter, constant over history and equal to the balanced-growth rate $g$ in a projection, and
+in per cent a quarter, constant over history and equal to the balanced-growth rate $g_y$ in a projection, and
 $\varepsilon^{q}_t$ is a demand shock.
 % Readers of AU_YHAT_NM_DEM: .mod:2924 (hours), 2954 (VA price), 3230 (AU_M_O), 3542/3545 (nmk, dw gaps), 2722 (AU_IB_NM_HAT, in
 % deviations from the baseline); of AU_YHAT_NM: pe_* (2501-2951), AU_IB_NM_HAT (2723, on the baseline), AU_IH_HAT (2894),
@@ -377,7 +378,7 @@ where the residual is zero, the equation is exact for a labour force $n^s_t + \w
 \end{align}
 % AU_LFP_GAP (.mod:3577).
 Its coefficients are $\rho_{lfp} = 0.85$ and $\alpha_{lfp,u} = -0.075$, both calibrated. To first order the unemployment gap is
-$100(1-\trend{u}^e_t/100)\bigl[\widehat{lfp}_t - (\ln N_t - n^*_t)\bigr]$. The earlier version of the model counted half of the
+$100(1-\trend{u}^e_t/100)\bigl[\widehat{lfp}_t - (\ln N_t - \trend{n}_t)\bigr]$. The earlier version of the model counted half of the
 participation gap in the identity, with $\alpha_{lfp,u} = -0.15$. The labour force in the data contains all of the gap, so that form left
 a residual over history equal to the other half, 0.23 percentage points in the June quarter 2026, which the baseline dropped in its first
 quarter. The identity now counts the whole gap, and $\alpha_{lfp,u}$ is halved so that the effect of unemployment on itself through
@@ -394,8 +395,8 @@ discouraged-worker contribution to simulated unemployment rests on the calibrati
 employment, averaged over four quarters and adjusted for the industry's output per unit of effective labour:
 \begin{equation}
 \begin{gathered}
-N^j_t = s^j_n \exp\!\Bigl(\nu^j_t + \tfrac14\textstyle\sum_{i=0}^{3} n^*_{t-i}\Bigr),\quad j\in\{\secm,\secnmk,\secag\}, \\
-N_t = N^{mkt}_t + \sum_j N^j_t, \qquad n^{*,mkt}_t = \ln\!\Bigl(e^{n^*_t} - \sum_j N^j_t\Bigr).
+N^j_t = s^j_n \exp\!\Bigl(\nu^j_t + \tfrac14\textstyle\sum_{i=0}^{3} \trend{n}_{t-i}\Bigr),\quad j\in\{\secm,\secnmk,\secag\}, \\
+N_t = N^{mkt}_t + \sum_j N^j_t, \qquad \trend{n}^{mkt}_t = \ln\!\Bigl(e^{\trend{n}_t} - \sum_j N^j_t\Bigr).
 \end{gathered}
 \label{eq:dd_supply_emp}
 \end{equation}
@@ -406,7 +407,7 @@ the analogous single-term form. Non-market employment responds to non-market out
 elasticity carried over from the earlier version of the model, and to a smoothed value of the same ratio with the remainder to
 one. The shares $s^j_n$ are from the ABS Labour Account. Market employment is total market hours divided by trend hours per head,
 the hours-per-worker gap and the market sector's relative hours per worker. The target of market hours is built on the market
-sector's trend employment $n^{*,mkt}_{t-1}$. Hours per worker follow the output gap of the same quarter, with an estimated
+sector's trend employment $\trend{n}^{mkt}_{t-1}$. Hours per worker follow the output gap of the same quarter, with an estimated
 persistence and a slope calibrated at the point estimate from the data.
 % AU_NLEAF_M (.mod:3649), AU_NLEAF_AG (:3658), AU_NLEAF_NMK (:3652), AU_NMK_XS (:3655). Shares: supply_block_report.txt:77.
 % AU_H_GAP (.mod:3580); au_rho_h estimated, au_alpha_h_y calibrated: supply_block_report.txt:94-95. AU_N_MKT (.mod:3829).
@@ -540,9 +541,9 @@ item is not positive.
 
 On the balanced-growth path each capital stock is in a constant ratio to its investment flow. The perpetual-inventory law
 $K_t = I_t + (1-\delta)K_{t-1}$, on a path where both grow at the gross rate $1+\gamma$ a quarter with
-$\gamma = e^{g/100}-1$, gives $I_t/K_t = (\gamma+\delta)/(1+\gamma)$, approximately $g/100 + \delta$ for small rates. The
+$\gamma = e^{g_y/100}-1$, gives $I_t/K_t = (\gamma+\delta)/(1+\gamma)$, approximately $g_y/100 + \delta$ for small rates. The
 linearised mining law~\eqref{eq:dd_supply_km} is built around this ratio. The mining capacity term $c^\secm_t$ is constant once
-mining capital growth in excess of trend is zero. Industry by industry, agriculture grows with effective labour at $g$, dwelling
+mining capital growth in excess of trend is zero. Industry by industry, agriculture grows with effective labour at $g_y$, dwelling
 services grow with the lagged dwelling stock, and non-market output follows its demand content. Mining capacity grows at a weighted
 average of the growth of the exogenous mining trend and of effective labour, with weights $1-\chi_\secm$ and $\chi_\secm$.
 

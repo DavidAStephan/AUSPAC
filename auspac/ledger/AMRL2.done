@@ -1,0 +1,22 @@
+LIGHT AMRL2 START 2026-12-10 22:40:49 | joint before 5c25685ec289 | record table copied
+L1 pilot PASS -- joint eafc3f5adf60e67383123dd049d325e43f4783b5 (6 min)
+L2 model_facts: FRESH  mod_sha1=eafc3f5adf60e67383123dd049d325e43f4783b5  generated=2026-12-10T22:47:25  head=d6a800e
+L3 CHECK RC: PASS -- calibration fresh (model md5 2c75573bc759 = mod_sha1 eafc3f5adf60, 2026-12-10 22:52:02): YUP -0.0121043547477, NADD -0.000480941467105; terminal AU_Y_GAP +0.004921 %, AU_U_GAP +0.003 (27 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 1.298e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.410e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  19 /  38 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  17 /  38 banded scored ( 44.7 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  19 /  38 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 21 standing, 3 regained)
+L5   SIGN   eps_tot_perm   cpi_inflation_yy_pp            HY    -0.1649 ->   +0.1538  (+0.3187)
+L5   SIGN   eps_tot_perm   cpi_inflation_yy_pp            R0    -0.1663 ->   +0.1559  (+0.3222)
+L5   SIGN   eps_wdr        dwelling_investment_pct        HY    -0.0121 ->   +0.0121  (+0.0242)
+L5   SIGN   eps_wdr        gdp_pct                        R0    -0.0359 ->   +0.0348  (+0.0707)
+L5 CLASS DIFF3: 4 sign, 0 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint eafc3f5adf60 | 73 min
+BATTERY KEY 05cb0691fc81ae0fa4ad1ca24d5e6ddb2a888b6b (296 files; auspac/aux/battery_key.py; manifest auspac/ledger/AMRL2.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

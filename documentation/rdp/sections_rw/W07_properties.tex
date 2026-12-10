@@ -1,5 +1,5 @@
 %% W07 Model properties and impulse responses (programme RW; readability pass 2026-12-07).
-%% model of record: joint f6c35d675e6f; class-table report auspac/probes/class_table_report.txt (run stamp 2026-12-04 23:49:01), paths class_table_paths.csv.
+%% model of record: joint 3bc8ce800997 (row UGID; was f6c35d675e6f, against which the class-table numbers below were first read: 0 of 624 cells moved, register §1.-1245); class-table report auspac/probes/class_table_report.txt (run stamp 2026-12-10 08:57:50, battery UGIDC1), paths class_table_paths.csv.
 %% Source shorthand used in the % comments below: CT = auspac/probes/class_table_report.txt (line numbers are that file's; arm lines:
 %% eps_c 52-83, eps_s 88-167, eps_pibar_au 172-203, eps_ustar A 208-239, eps_pop_bar B 283-314, eps_wdr 319-428, eps_i 433-471,
 %% eps_g 476-528, eps_tot_perm 533-590, eps_tp 595-626, eps_pQ_nm 631-662, eps_eff_bar 667-698); BP = auspac/probes/baseline_paths.csv;
@@ -71,6 +71,7 @@ consumption target reads, so the cash rate reaches consumption through the balan
 debt at its starting value removes about 3 per cent of the trough in consumption and about a quarter of the response after ten years
 (Appendix~\ref{app:detail_prop_monetary}).
 % 2026-12-08 follow-up runs P1(a), P1(b): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/followups/runs/RESULTS.md (tokens FU P1: DONE, DEV FU_AMCE: DONE).
+% Re-measured 2026-12-10 on joint 3bc8ce800997 (row UGID; register §1.-1246): fu_p1_report.txt, every share below unchanged to the digit shown (R0 trough -1.3809 Q14, mining -0.0870; MCE -1.2430 Q12, mining -0.1177; au_hh_kl = 0 share 2.6%).
 % (b) mining share of the business-investment trough 6.3% R0 (Q14, -0.087 of -1.371), 9.5% MCE (Q12, -0.118 of -1.235); farm 0. HY not run.
 % (a) au_hh_kl = 0: share of consumption trough 2.6% R0, 2.5-4.2% MCE (Q8-Q12); Q40 25% R0, 24% MCE. HY not run.
 % CT eps_i: ib 437 (-1.3806 Q14/-1.2426 Q12/-1.4878 Q15), dwell 439 (-0.9336 Q8/-0.8938 Q7/-0.9363 Q8), cons 435 (-0.2985 Q13/-0.3226 Q10/-0.3174 Q14).
@@ -153,7 +154,7 @@ estimates changes the responses of inflation, the exchange rate and business inv
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/R1_tables.md (largest change: eps_i business investment -33.9% R0 under
 % the halved funding-rate effect); diagnostic runs, no recalibration, no hybrid regime.
 % Anticipation: D line 'pf_e2_e3 ... production 0.2755 -> 0.1478'. Announced rate rises move IB through the forward ten-year yield: old S11:313-316 (disclosure 21), not re-derived.
-% Sensitivity: auspac/probes/calibrated_leg_sensitivity_report.txt (run 2026-12-05 17:33, model f6c35d675e6f): GDP -0.3245 .. -0.3702; u +0.1242..+0.1413; CPI -0.0782 (price leg 0.5x) .. -0.2383 (2x).
+% Sensitivity: auspac/probes/calibrated_leg_sensitivity_report.txt (run 2026-12-10 10:34, model 3bc8ce800997, battery UGIDC1): GDP -0.3246 .. -0.3703; u +0.1241..+0.1412; CPI -0.0782 (price leg 0.5x) .. -0.2383 (2x).
 
 Setting five calibrated coefficients at their Australian estimates together changes the size of the monetary responses but not their
 shape.  In a diagnostic simulation we move at once the adjustment speeds of the value-added price (0.024 instead of 0.05), market hours
@@ -651,6 +652,7 @@ unchanged (Appendix~\ref{app:detail_prop_lr}).
 Table~\ref{tab:properties_dd_lr} shows that the main properties hold.  Of 1,119 tests across shocks, variables and regimes, 1,064 pass and 55 fail: 12 in the backward-looking regime, 23 in the
 model-consistent regime and 20 in the hybrid regime.
 % lr_neutrality_report.txt (2026-12-05 16:34, joint f6c35d675e6f), token 'LR NEUTRALITY PROBE: WALLS OPEN -- 1064 PASS, 55 FAIL, 0 ABSENT' (copy: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/lr_3reg_report.txt).
+% Re-run 2026-12-10 10:34 on joint 3bc8ce800997 in battery UGIDC1 (register §1.-1246): the same token, the same 55 failing rows, no row's status changed, largest |change| in any dev@T 0.0077; the AU_YER values below move by less than 0.0005.
 % AU_YER dev@T: pop/part/hours/eff R0 1.0219/1.0224/1.0224/1.0214, MCE 1.0005/1.0001/1.0000/0.9997, HY 1.0149/1.0150/1.0150/1.0139; ustar_A 1.0542/1.0357/1.0554 vs required 1.0383; eps_pibar_perm cpi_infl 1.00056/1.00006/1.00043, AU_YER +0.0009/-0.0003/+0.0007.
 
 \begin{table}[htbp]
@@ -678,7 +680,7 @@ required value and has moved by less than the tolerance over the last forty quar
 and the inflation target and 0.01 for the temporary shock, so every entry shown passes.  After the fall in the NAIRU the required gain in
 GDP is $100\ln\bigl[(1-u+0.01)/(1-u)\bigr]$ per cent, approximately $1/(1-u)$, where $u$ is the NAIRU on the baseline: the employment
 rate rises by one point.
-% Source: auspac/probes/lr_neutrality_report.txt, the three-regime run of 2026-12-05 on joint f6c35d675e6f.
+% Source: auspac/probes/lr_neutrality_report.txt, the three-regime run of 2026-12-05 on joint f6c35d675e6f; re-run 2026-12-10 on 3bc8ce800997 (UGIDC1), every entry shown still passes.
 % Tolerances: LR header lines 4-8 (0.05 LR1/LR2, 0.01 LR3, 0.05 LR4) and D07 app:detail_prop_lr 'Design'. Passing rows: the report's PASS verdicts for these cells.
 % NAIRU requirement: auspac/probes/lr_probe.m:612-614, one = 100*(log(1-(UBAR_EFF-1)/100) - log(1-UBAR_EFF/100)), "+1/(1-u) %, u = the BASELINE NAIRU path".
 \end{table}

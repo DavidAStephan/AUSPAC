@@ -210,7 +210,7 @@ The equilibrium real exchange rate is the sum of two terms in the commodity-pric
 pc_t &= \rho_{pc}\, pc_{t-1} + (1-\rho_{pc})\, cd^{com}_t, \qquad cd^{com}_t = cd^{com}_{t-1} + \Delta\trend{p}^{com}_t + \varepsilon^{cd}_t,
 \label{eq:dd_trade_pcib}\\
 feer_t &= \rho_{wd}\, feer_{t-1} + (1-\rho_{wd})\Bigl[\bigl(wdr^{dd}_t - \trend{wdr}^{dd}_t\bigr)
-  - \bigl(\ell^{e}_t - q^{\secm,tr}_t - \trend{\ell}^{e}_t\bigr) - (1-\omega_{qm})\bigl(q^{\secm,tr}_t - q^{\secm,ref}_t\bigr)\Bigr].
+  - \bigl(\ell_t - q^{\secm,tr}_t - \trend{\ell}^{e}_t\bigr) - (1-\omega_{qm})\bigl(q^{\secm,tr}_t - q^{\secm,ref}_t\bigr)\Bigr].
 \label{eq:dd_trade_feer}
 \end{align}
 % consumption_joint.mod:2777 (AU_S_BAR), :2803 (AU_PCIB_L), :2806 (AU_PCDV_L), :2857 (AU_FEER_L).  sigma_t is the leaky policy-spread integral
@@ -240,7 +240,7 @@ commodity prices as the regressor.
 % Levels regression: research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/OE3_P.txt:9 (1993Q1..2026Q2, n 134, +0.404, NW s.e. 0.039).
 
 The trade term $feer_t$ is a fundamental-equilibrium-exchange-rate term.  It compares world demand, net of its trend growth
-($wdr^{dd}_t$), with domestic effective labour supply net of the exogenous trend in mining output ($\ell^{e}_t - q^{\secm,tr}_t$).  Each
+($wdr^{dd}_t$), with domestic effective labour supply net of the exogenous trend in mining output ($\ell_t - q^{\secm,tr}_t$).  Each
 is measured against a reference path, so the term is zero over history and along the baseline (Appendix~\ref{app:detail_fx}).  Because the term compares demand with supply, a global
 rise in productivity leaves the real exchange rate unchanged and a rise in domestic productivity alone depreciates it.
 
@@ -290,14 +290,14 @@ The target for government consumption, $\tgt{g}_t$, is the potential output of t
 purchases, with a unit long-run elasticity imposed (equation~\eqref{eq:dd_fiscal_monetary_gctarget} in
 Appendix~\ref{app:detail_fiscal}).  The target has no output-gap term, so government
 consumption has no direct cyclical response.  The automatic stabilisers are in the budget and the transfer rule below.  Government
-consumption $G_t$ adjusts to its target around the balanced-growth rate $\gamma_g$:
+consumption $G_t$ adjusts to its target around the balanced-growth rate $g_g$:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_g}
-  \Delta\ln G_t = \frac{\gamma_g}{100} + b_{0,g}\,\bigl(\tgt{g}_{t-1} - \ln G_{t-1}\bigr) + \varepsilon^{g}_t .
+  \Delta\ln G_t = \frac{g_g}{100} + b_{0,g}\,\bigl(\tgt{g}_{t-1} - \ln G_{t-1}\bigr) + \varepsilon^{g}_t .
 \end{equation}
 % consumption_joint.mod:3247 (AU_G).
 % Zero-coefficient term removed from the display (2026-12-08, the principal): + b_1,g*(D ln G_{t-1} - gamma_g/100); au_g_pac_L1 = 0 (model_facts).
-The growth rate $\gamma_g$ equals that of potential output, $\gamma_y=0.5537$ per cent a quarter, so the government share of GDP is
+The growth rate $g_g$ equals that of potential output, $g_y=0.5537$ per cent a quarter, so the government share of GDP is
 constant on the balanced growth path.  % au_g_g = au_g_y = 0.5536810776 (model_facts)
 
 We keep the adjustment speed $b_{0,g}=0.05$ although a free estimate, $-0.001$ (standard error $0.014$), rejects it.  The model's equation
@@ -372,7 +372,7 @@ shortfall of the stock from its anchor enters private net worth with a propensit
 Every simulation, whether a forecast, a scenario or an impulse response, starts from the baseline projection, which begins at the latest
 data and extends the model's exogenous variables forward.  Log-level trends, among them trend hours, labour-augmenting efficiency and world demand, grow at constant rates.  Efficiency grows at $0.175$ per cent a quarter,
 the Reserve Bank's assumption for medium-term trend labour productivity growth, $0.7$ per cent a year
-\citep{rba2025smpaug}, which we impose; hours supply grows at its historical average rate, so that the balanced-growth rate is $\gamma_y=0.5537$ per cent a quarter and changes with the data vintage.  Everything else that is exogenous, including the NAIRU, is held at its last observed value.
+\citep{rba2025smpaug}, which we impose; hours supply grows at its historical average rate, so that the balanced-growth rate is $g_y=0.5537$ per cent a quarter and changes with the data vintage.  Everything else that is exogenous, including the NAIRU, is held at its last observed value.
 
 \paragraph{Residuals and add-factors.}
 The baseline treats equation residuals by one rule, which every other section refers to.  The residuals of all equations are set to

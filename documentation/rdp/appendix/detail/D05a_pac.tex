@@ -82,7 +82,7 @@ Section~\ref{sec:rw_var_pac}, the long-run price is the target's trend component
 stationary component, whose changes they forecast. The real exchange rate enters the short-run equation through its gap from
 equilibrium,
 \begin{equation}
-  q_t = \left(pcm^{aud}_t - p^{cyc}_t\right)/100 , \qquad q^{eq}_t = q_t - \left(\trend{s}_t - \trend{s}^{ref}_t\right)/100 , \label{eq:dd_prices_rer}
+  rer^{pq}_t = \left(pcm^{aud}_t - p^{cyc}_t\right)/100 , \qquad \widehat{rer}^{pq}_t = rer^{pq}_t - \left(\trend{s}_t - \trend{s}^{ref}_t\right)/100 , \label{eq:dd_prices_rer}
 \end{equation}
 % .mod:3157-3158 (AU_RER_PQ_GAP), .mod:3160-3161 (AU_RER_PQ_EQ)
 where $pcm^{aud}_t$ is the competitors' import price in Australian dollars, as 100 times its log, $p^{cyc}_t$ is the VA price net of
@@ -234,8 +234,8 @@ series held at its last observed value over the projection. Trend market employm
 whose employment is modelled separately,
 $\trend{n}^{mkt}_t = \ln\bigl(e^{\trend{n}_t} - N^{\secm}_t - N^{\secnmk}_t - N^{\secag}_t\bigr)$, where $N^{\secm}$, $N^{\secnmk}$
 and $N^{\secag}$ are employment in mining, the non-market industries and agriculture. Trend employment is labour supply in persons
-$n^{s}_t$ at the NAIRU $\trend{u}^{e}_t$, $\trend{n}_t = n^{s}_t + \ln(1-\trend{u}^{e}_t/100)$, the $n^{*}_t$ of
-equation~\eqref{eq:dd_supply_els}; $\trend{n}^{mkt}_t$ is the $n^{*,mkt}_t$ of equation~\eqref{eq:dd_supply_emp}. Trend market hours enter the target
+$n^{s}_t$ at the NAIRU $\trend{u}^{e}_t$, $\trend{n}_t = n^{s}_t + \ln(1-\trend{u}^{e}_t/100)$, as in
+equation~\eqref{eq:dd_supply_els}; $\trend{n}^{mkt}_t$ is defined in equation~\eqref{eq:dd_supply_emp}. Trend market hours enter the target
 with a lag of one quarter, which keeps the labour equations recursive with respect to the demand side.
 % .mod:3847-3848 (AU_NSTAR_MKT_L), .mod:3475-3476 (AU_NSTAR_L), .mod:3832-3833 (AU_HRS_TR_L). The old text's mean and launch values of
 % h^rel (+0.027, +0.035) are not re-verified here and are dropped.
@@ -387,14 +387,14 @@ $\bar{g}$ trend nominal income growth a quarter and $g_y$ trend real growth in p
 % model_facts au_hh_g = 0.013 (fraction), au_g_y = 0.5537 (per cent)
 \begin{align}
 \mathit{nlf}_t &= \mathit{ynp}_t + s_{div}\,\mathit{pr}_t + s_{dw}\,\mathit{dwh}_t + \frac{4\,d_D\,r^{D}_t - 4\,d_L\,r^{L}_t}{100}
-  - s_c\bigl(\ln C_t - \mathit{els}_t\bigr) - s_{ih}\bigl(\ln I^{H}_t - \mathit{els}_t\bigr) - s_{sup}\,\mathit{wt}_t , \notag \\
-\mathit{nla}_t &= \frac{\mathit{nla}_{t-1}}{1+\bar{g}} - \mathit{nla}_0\Bigl(\Delta\ln P^{cpi}_t + \Delta \mathit{ynp}_t + \Delta \mathit{els}_t - \frac{g_y}{100}\Bigr) + \frac{\mathit{nlf}_t}{4} , \notag \\
+  - s_c\bigl(\ln C_t - \ell_t\bigr) - s_{ih}\bigl(\ln I^{H}_t - \ell_t\bigr) - s_{sup}\,\mathit{wt}_t , \notag \\
+\mathit{nla}_t &= \frac{\mathit{nla}_{t-1}}{1+\bar{g}} - \mathit{nla}_0\Bigl(\Delta\ln P^{cpi}_t + \Delta \mathit{ynp}_t + \Delta \ell_t - \frac{g_y}{100}\Bigr) + \frac{\mathit{nlf}_t}{4} , \notag \\
 \mathit{ifa}_t &= \frac{\mathit{ifa}^{ref}_{t-1}}{1+\bar{g}} + \frac{\mathit{ifa}_{t-1} - \mathit{ifa}^{ref}_{t-1}}{1+g_y/100}
   + \mathit{ifa}_0\Bigl(v_e\,\Delta\tilde{\imath}^{coe}_t + v_b\,\Delta\tilde{\imath}^{10}_t - \Delta \mathit{ynp}_t
-  - \bigl(\Delta \mathit{els}_t - \frac{g_y}{100}\bigr)\Bigr) + \frac{s_{sup}\,\mathit{wt}_t + s_{imp}\,\mathit{pr}_t}{4} , \notag \\
+  - \bigl(\Delta \ell_t - \frac{g_y}{100}\bigr)\Bigr) + \frac{s_{sup}\,\mathit{wt}_t + s_{imp}\,\mathit{pr}_t}{4} , \notag \\
 \mathit{ha}_t &= (1-\delta_{ha})\Bigl(\frac{\mathit{ha}^{ref}_{t-1}}{1+\bar{g}} + \frac{\mathit{ha}_{t-1} - \mathit{ha}^{ref}_{t-1}}{1+g_y/100}\Bigr)
-  + \mathit{ha}_0\Bigl(\Delta \mathit{ph}_t - \Delta \mathit{ynp}_t - \bigl(\Delta \mathit{els}_t - \frac{g_y}{100}\bigr)\Bigr)
-  + \frac{s_{ih}\bigl(\ln I^{H}_t - \mathit{els}_t\bigr)}{4} , \notag \\
+  + \mathit{ha}_0\Bigl(\Delta \mathit{ph}_t - \Delta \mathit{ynp}_t - \bigl(\Delta \ell_t - \frac{g_y}{100}\bigr)\Bigr)
+  + \frac{s_{ih}\bigl(\ln I^{H}_t - \ell_t\bigr)}{4} , \notag \\
 r^{L}_t &= r^{L}_{t-1} + k_L\bigl(i^{LH}_t - r^{L}_{t-1}\bigr), \qquad
 r^{D}_t = r^{D}_{t-1} + k_D\bigl(\pi^{tar,e}_t + \tilde{\imath}^{dep}_t - r^{D}_{t-1}\bigr).
 \label{eq:dd_households_wealth}
@@ -470,7 +470,7 @@ households once, through the budget and measured income, as in EMMA and AUS-M. %
 
 The base of the income anchor is household potential income,
 \begin{equation}
-Y^{P}_t = e^{y^{*}_t}\Bigl(1 - \phi_{fo}w_{\secm}\bigl(e^{\,q^{\secm}_{cyc,t} - \kappa_{qk}(\mathit{els}_t - \trend{q}^{\secm}_t - c_{els})} - 1\bigr)\Bigr) ,
+Y^{P}_t = e^{y^{*}_t}\Bigl(1 - \phi_{fo}w_{\secm}\bigl(e^{\,q^{\secm}_{cyc,t} - \kappa_{qk}(\ell_t - \trend{q}^{\secm}_t - c_{\ell})} - 1\bigr)\Bigr) ,
 \label{eq:dd_households_c_ypot}
 \end{equation}
 % .mod:2521-2522 (AU_HH_YPOT); kappa_qk = au_ypot_qk = 0.51, c_els = au_elsqmt_launch (model_facts)
@@ -505,7 +505,7 @@ coefficient is zero.
 \paragraph{The income ratio and the income-tax gap.}
 The income ratio and the income-tax gap follow
 \begin{equation}
-\mathit{yh}_t = \mathit{ynp}_t - \mathit{yh}^{ref}_t - \bigl(\ln Y^{P}_t - \mathit{els}_t - h^{ref}_t\bigr),
+\mathit{yh}_t = \mathit{ynp}_t - \mathit{yh}^{ref}_t - \bigl(\ln Y^{P}_t - \ell_t - h^{ref}_t\bigr),
 \qquad
 \tau^{P}_t = \rho_{\tau}\,\tau^{P}_{t-1} + \alpha_{\tau}\,\gap{y}_{t-1} + \varepsilon^{\tau}_t .
 \label{eq:dd_households_c_aux}
@@ -514,7 +514,7 @@ The income ratio and the income-tax gap follow
 % aggregate terms cancel and it equals AU_HH_YNP less references), .mod:2533-2534 (AU_HYDEEP), .mod:2536-2537 (AU_TAU_PAYG_GAP).
 % yh^ref collects X_AU_HHYREF - X_AU_HHDREF + X_AU_YHREF; h^ref = X_AU_HYREF.
 The first equation is the form to which the model's equation for the income ratio reduces: non-property income less reference
-paths, relative to household potential per unit of effective labour, $\ln Y^{P}_t - \mathit{els}_t - h^{ref}_t$. Non-property income
+paths, relative to household potential per unit of effective labour, $\ln Y^{P}_t - \ell_t - h^{ref}_t$. Non-property income
 is
 $\mathit{ynp}_t = \ln\bigl[(\omega_l e^{\mathit{wt}_t} + \omega_t e^{\mathit{tr}_t})/(\omega_l + \omega_t)\bigr] + \tau_{np}\,\tau^{P}_t$, % .mod:3415-3416 (AU_HH_YNP)
 with $\mathit{wt}_t$ and $\mathit{tr}_t$ real after-tax labour income and real transfers relative to trend effective labour. Potential
@@ -576,7 +576,7 @@ the exchange rate, and decays at $0.0118$ a quarter (Section~\ref{sec:rw_other_a
 % .mod:2800-2801 (AU_NFD_L), .mod:2845-2846 (AU_NFA_GDP); model_facts au_theta_nfa = 0.0118
 
 \paragraph{The short-run terms.}
-The term in $\Delta \mathit{els}_{t-1} - \Delta \mathit{els}^{ref}_{t-1}$ ensures that a permanent step in population or
+The term in $\Delta \ell_{t-1} - \Delta \ell^{ref}_{t-1}$ ensures that a permanent step in population or
 participation does not pull consumption down for a quarter. A change in personal income tax reaches after-tax labour income a quarter later and the labour-income term of
 equation~\eqref{eq:dd_households_c_host} the quarter after. The term is a direct channel beside the route of the tax change through
 the income that the target reads, not a faster one. In the model-consistent regime the term reads the growth of trend effective
@@ -668,7 +668,7 @@ g^{c} = 1 - \beta^{c}_{1} - \frac{\beta^{c}_{0}}{1-\beta(1-\beta^{c}_{0})} - \al
 % consumption_joint_mce.mod:3458-3459 (PE_MCE_AU_HH_COR), :2511 (au_gn_mce_hh_cor), :2524-2525 (AU_HH_COR)
 where the equation adds $\PV_t + g^{c}\,\Delta c^{O}_{t-1}$, $\beta = 0.98$ is the imposed discount factor, as in the earlier version
 of the model, and the system is solved under perfect foresight (Appendix~\ref{app:solution}). In this regime the labour-income term
-reads the growth of effective labour itself, $\alpha_{wb}(\Delta \mathit{wt}_{t-1} + \Delta \mathit{els}_{t-1})$, and $g^{c}$ subtracts
+reads the growth of effective labour itself, $\alpha_{wb}(\Delta \mathit{wt}_{t-1} + \Delta \ell_{t-1})$, and $g^{c}$ subtracts
 its coefficient. On a balanced path, where the anchor and effective labour grow at a common rate $g$ and $\mathit{wt}_t$ is
 constant, the momentum lag, the recursion, the growth-neutrality term and the labour-income term together supply
 $\beta^{c}_{1}g + \beta^{c}_{0}g/(1-\beta(1-\beta^{c}_{0})) + g^{c}g + \alpha_{wb}g = g$. The forward equation therefore grows with

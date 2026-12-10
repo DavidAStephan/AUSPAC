@@ -149,14 +149,14 @@ growth. The growth rate in excess of trend, $\Delta\tilde k^\secm_t$, follows th
 the balanced-growth path,
 \begin{equation}
 \begin{aligned}
-\Delta\tilde k^\secm_t &= \bigl(1-\delta_\secm - g/100\bigr)\Delta\tilde k^\secm_{t-1}
-  + \bigl(g/100 + \delta_\secm\bigr)\bigl(\Delta\ln I^{B,\secm}_t - g/100\bigr) + \varepsilon^{km}_t, \\
-k^\secm_t &= k^\secm_{t-1} + g/100 + \Delta\tilde k^\secm_t ,
+\Delta\tilde k^\secm_t &= \bigl(1-\delta_\secm - g_{km}/100\bigr)\Delta\tilde k^\secm_{t-1}
+  + \bigl(g_{km}/100 + \delta_\secm\bigr)\bigl(\Delta\ln I^{B,\secm}_t - g_{km}/100\bigr) + \varepsilon^{km}_t, \\
+k^\secm_t &= k^\secm_{t-1} + g_{km}/100 + \Delta\tilde k^\secm_t ,
 \end{aligned}
 \label{eq:dd_supply_km}
 \end{equation}
 % AU_DLN_KM (.mod:2641), AU_KM_L (.mod:2617).
-where $I^{B,\secm}_t$ is mining investment, $\delta_\secm = 0.0154$ is mining depreciation and $g$ is the model's
+where $I^{B,\secm}_t$ is mining investment, $\delta_\secm = 0.0154$ is mining depreciation and $g_{km} = g_y$ is the model's
 balanced-growth rate in per cent a quarter (equation~\eqref{eq:rw_supply_g} in Section~\ref{sec:rw_supply_bgp}).
 % model_facts au_delta_k_m = 0.0154 (consumption_joint.mod:1476); au_g_km = 0.5536810775594332 (:1478) = au_g_y (:1976).
 % Derivation: auspac/blocks/mining.m:35-42 calls auspac_bgp_rate.m (G_PROD_RBA = 0.175/100 imposed, plus mean growth of
@@ -190,10 +190,10 @@ industries by a shock lowers market potential, even when the new workers come fr
 Trend labour input combines the trend labour force, trend hours per head, labour-augmenting efficiency and the NAIRU. The
 first three are built from the data and projected in the baseline. Let $n^s_t$ be the log of the trend labour force in
 persons, $l^s_t$ the log of trend labour supply in hours ($n^s_t$ plus log trend hours per head) and $e_t$ the log of
-efficiency. With $\trend{u}^{e}_t$ the NAIRU in per cent, trend effective labour $\ell_t$ and trend employment $n^*_t$ are
+efficiency. With $\trend{u}^{e}_t$ the NAIRU in per cent, trend effective labour $\ell_t$ and trend employment $\trend{n}_t$ are
 \begin{equation}
 \ell_t = l^s_t + e_t + \ln\!\bigl(1 - \trend{u}^{e}_t/100\bigr), \qquad
-n^*_t = n^s_t + \ln\!\bigl(1 - \trend{u}^{e}_t/100\bigr).
+\trend{n}_t = n^s_t + \ln\!\bigl(1 - \trend{u}^{e}_t/100\bigr).
 \label{eq:dd_supply_els}
 \end{equation}
 % AU_ELS_L (.mod:3478), AU_NSTAR_L (:3475). AU_N in millions of persons: supply_block_report.txt:124-127.
@@ -261,7 +261,7 @@ Appendix~\ref{app:detail_supply_market}.
 \paragraph{The unemployment gap.} The unemployment gap is derived from employment by an accounting identity, with no
 estimated Okun coefficient. With $N_t$ total employment and $\widehat{lfp}_t$ the cyclical participation gap,
 \begin{align}
-\gap{u}_t &= 100\,\bigl(1-\trend{u}^{e}_t/100\bigr)\Bigl[1 - \exp\!\bigl(\ln N_t - n^*_t - \widehat{lfp}_t\bigr)\Bigr]
+\gap{u}_t &= 100\,\bigl(1-\trend{u}^{e}_t/100\bigr)\Bigl[1 - \exp\!\bigl(\ln N_t - \trend{n}_t - \widehat{lfp}_t\bigr)\Bigr]
   + \varepsilon^{u}_t, \qquad u_t = \trend{u}^{e}_t + \gap{u}_t, \label{eq:dd_supply_ugap}
 \end{align}
 % AU_U_GAP (.mod:3490) with AU_N_LEVEL = log(AU_N)-AU_NSTAR_L (:3574); AU_U (:3493).
@@ -293,12 +293,12 @@ The model's long run is a balanced-growth path along which the trends grow at co
 efficiency and trend labour supply grow at constant rates and the NAIRU is constant, trend effective labour grows at the sum
 of the two rates. This sum is the model's balanced-growth rate,
 \begin{equation}
-g = g_e + g_{l^s},
+g_y = g_e + g_{l^s},
 \label{eq:rw_supply_g}
 \end{equation}
 where $g_e$ is efficiency growth, which we impose at the Reserve Bank's assumption for medium-term trend labour productivity growth,
 0.7 per cent a year or 0.175 per cent a quarter, lowered from 1 per cent in August 2025 \citep{rba2025smpaug}, and $g_{l^s}$ is the growth of trend labour supply in hours, derived from the data at about 0.38 per
-cent a quarter. Together they give $g = 0.55$ per cent a quarter. On the balanced-growth path labour productivity grows at
+cent a quarter. Together they give $g_y = 0.55$ per cent a quarter. On the balanced-growth path labour productivity grows at
 the rate of efficiency. The same rate is the trend component of the spending
 equations' targets and the drift of mining capital in equation~\eqref{eq:dd_supply_km}.
 % auspac/blocks/auspac_bgp_rate.m:5-6, 38 (G_PROD_RBA = 0.175/100, IMPOSED); source of the 0.7: RBA SMP August 2025 In Depth, 'medium-term
@@ -306,7 +306,7 @@ equations' targets and the drift of mining capital in equation~\eqref{eq:dd_supp
 % model_facts au_g_y = au_g_km = 0.5536810775594332
 % (consumption_joint.mod:1976, :1478); g_{l^s} = 0.5537 - 0.175 = 0.3787 (computed).
 
-Because the production function~\eqref{eq:dd_supply_ces} has constant returns, potential output grows at $g$ once the capital
+Because the production function~\eqref{eq:dd_supply_ces} has constant returns, potential output grows at $g_y$ once the capital
 stocks do. In a 200-quarter baseline projection the industries stay close to this path: over the last 40 quarters GDP grows at 0.55
 per cent a quarter and the industries at between 0.54 and 0.56 per cent. The shares are not constant, however. Over the 200
 quarters the dwelling share of real GDP falls from 8.6 to 7.8 per cent and the mining share from 10.6 to 9.3 per cent, while the

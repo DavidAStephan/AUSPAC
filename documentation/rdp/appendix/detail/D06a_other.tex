@@ -11,19 +11,19 @@ This appendix gives the detail behind Section~\ref{sec:rw_other_wages}.
 \paragraph{Employment outside the market sector.}
 In the notation of this section, employment in each of the three industries outside the market sector is
 \begin{equation}
-N^{j}_t = s^{n}_{j}\,\exp\!\Bigl(\tfrac14\textstyle\sum_{i=0}^{3}\trend{n}_{t-i} + \ell^{j}_t\Bigr), \qquad j \in \{\secnmk,\ \secm,\ \secag\},
+N^{j}_t = s^{n}_{j}\,\exp\!\Bigl(\tfrac14\textstyle\sum_{i=0}^{3}\trend{n}_{t-i} + \nu^{j}_t\Bigr), \qquad j \in \{\secnmk,\ \secm,\ \secag\},
 \label{eq:dd_labour_leaves}
 \end{equation}
 % Moved from sections_rw/W06a_other.tex (HEAD) with its label; the same equation is eq:dd_supply_emp in W04_supply.tex in the supply block's notation.
 where $\trend{n}_t$ is the log of trend employment and $s^{n}_{j}$ the industry's share of it in the last quarter of data (equation~\eqref{eq:dd_supply_emp}
-in Section~\ref{sec:rw_supply_labour} gives the same equation in the notation of the supply block). The output terms $\ell^{j}_t$ are
+in Section~\ref{sec:rw_supply_labour} gives the same equation in the notation of the supply block). The output terms $\nu^{j}_t$ are
 \begin{align*}
-\ell^{\secnmk}_t &= \eta_{\secnmk}\,x^{\secnmk}_t + (1-\eta_{\secnmk})\bigl(\bar{x}^{\secnmk}_{t-1} - \bar{x}^{ref}_{t-1}\bigr) + \mathit{adj}^{\secnmk}_t,\\
-\ell^{\secm}_t &= \eta_{\secm}\bigl(q^{\secm}_t - els_t\bigr) + a_{3}\bigl(ib^{\secm}_t - k^{\secm}_t\bigr) + \mathit{adj}^{\secm}_t,\\
-\ell^{\secag}_t &= \eta_{\secag}\bigl(q^{\secag}_t - els_t\bigr) + \mathit{adj}^{\secag}_t,
+\nu^{\secnmk}_t &= \eta_{\secnmk}\,x^{\secnmk}_t + (1-\eta_{\secnmk})\bigl(\bar{x}^{\secnmk}_{t-1} - \bar{x}^{ref}_{t-1}\bigr) + \mathit{adj}^{\secnmk}_t,\\
+\nu^{\secm}_t &= \eta_{\secm}\bigl(q^{\secm}_t - \ell_t\bigr) + a_{3}\bigl(ib^{\secm}_t - k^{\secm}_t\bigr) + \mathit{adj}^{\secm}_t,\\
+\nu^{\secag}_t &= \eta_{\secag}\bigl(q^{\secag}_t - \ell_t\bigr) + \mathit{adj}^{\secag}_t,
 \end{align*}
 % .mod:3650 (AU_NLEAF_M), :3653 (AU_NLEAF_NMK), :3659 (AU_NLEAF_AG); heads :3821, :3824, :3827.
-with $x^{\secnmk}_t = \ln Q^{\secnmk}_t - els_t - \varsigma^{\secnmk}_t$. Here $x^{\secnmk}_t$ is non-market output per unit of effective labour supply $els_t$, net of a non-market adjustment state
+with $x^{\secnmk}_t = \ln Q^{\secnmk}_t - \ell_t - \varsigma^{\secnmk}_t$. Here $x^{\secnmk}_t$ is non-market output per unit of effective labour supply $\ell_t$, net of a non-market adjustment state
 $\varsigma^{\secnmk}_t$, and $\bar{x}^{\secnmk}_t = \rho_{gn}\bar{x}^{\secnmk}_{t-1} + (1-\rho_{gn})x^{\secnmk}_t$ is its smoothed value. The smoothed term enters as a deviation from a reference path
 $\bar{x}^{ref}$, which is the smoothed value itself over history and its baseline path over the projection, so the term is zero over history and in the baseline. The mining term depends on mining
 output and on mining investment relative to the mining capital stock, and the agricultural term on agricultural output. The terms $\mathit{adj}^{j}_t$ are exogenous add-factors. They hold each output
