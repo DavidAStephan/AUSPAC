@@ -879,8 +879,17 @@ frep('\n');
 if allpass
     frep('PARITY 2 (permanent ToT parking): ALL WALLS PASS\n');
 else
-    frep('PARITY 2 (permanent ToT parking): WALL FAILURE%s\n', ...
-         char(string(ifelse_t7(exist('t7_ok','var') && ~t7_ok))));
+    % R511 (register §1.-1247, 2026-12-11): the principal accepted the parity-2 token as
+    % disclosed. The walls failing when it was ruled were T3, T4 and T5b; the token names
+    % each failing wall and marks any wall OUTSIDE that set UNRULED, so a new failure is
+    % never hidden under the ruling.
+    w_fail = {};
+    if exist('parked','var') && ~parked && ~horizon_capped, w_fail{end+1} = 'T2'; end
+    if exist('lr_ok','var') && ~lr_ok && ~horizon_capped, w_fail{end+1} = 'T3'; end
+    if exist('c_ok','var') && ~c_ok, w_fail{end+1} = 'T4'; end
+    if exist('t5b_ok','var') && ~t5b_ok, w_fail{end+1} = 'T5b'; end
+    frep('PARITY 2 (permanent ToT parking): WALL FAILURE%s%s\n', ...
+         char(string(ifelse_t7(exist('t7_ok','var') && ~t7_ok))), r511_suffix(w_fail));
 end
 fclose(fid);
 fprintf('tot_parking: report written to %s\n', report);
@@ -912,6 +921,17 @@ function s = ifelse_t7(fired)
 % compiled there too; the R2 closure was KILLED on its own clause, §1.-226). The wall KEEPS
 % FIRING — it documents the park at every battery — and its verdict now cites the ruling.
 if fired, s = ' — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)'; else, s = ''; end
+end
+
+function s = r511_suffix(w_fail)
+% R511 (§1.-1247): T3, T4, T5b accepted as disclosed; anything else failing is UNRULED
+if isempty(w_fail), s = ''; return; end
+acc = {'T3','T4','T5b'};
+inR = w_fail(ismember(w_fail, acc));
+outR = w_fail(~ismember(w_fail, acc));
+s = '';
+if ~isempty(inR), s = [s ' — ' strjoin(inR, ', ') ' ACCEPTED AS DISCLOSED (R511, §1.-1247)']; end
+if ~isempty(outR), s = [s ' — UNRULED: ' strjoin(outR, ', ')]; end
 end
 
 % SP.FE1 (register §1.-997): every simulation here goes through auspac_simul_bw (R180, the production backward route).
