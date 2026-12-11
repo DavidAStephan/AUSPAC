@@ -152,8 +152,8 @@
 // COE is no longer fixed, because AU_COE = AU_W*AU_N with AU_W an estimated wage host.
 // Found by `aux/check_auspac_claims.py` (Check T), built at §1.-97 for exactly this class.
 
-@#define pac_params = ["au_beta_discount_pq", "au_ecm_pac_pq", "au_pq_pac_L1", "au_pq_ulc_sr"]
-@#define pac_vals   = [0.98, 0.10, 0.30, 0.10]
+@#define pac_params = ["au_beta_discount_pq", "au_ecm_pac_pq", "au_pq_pac_L1", "au_pq_ulc_sr", "au_pq_mgn_m", "au_pq_mgn_c"]
+@#define pac_vals   = [0.98, 0.10, 0.30, 0.10, 0.0, 0.0]   // ROW MB (register §1.-1249): the two short-run margin legs are estimated in the host NLS
 
 eparams_p = struct();
 @#for i in 2:length(pac_params)
@@ -162,6 +162,8 @@ eparams_p.@{pac_params[i]}=@{pac_vals[i]};
 
 var
 AU_PQ
+AU_PQ_MGN_M   // ROW MB (register §1.-1249): change in the relative import price, fraction (the margin leg's regressor)
+AU_PQ_MGN_C   // ROW MB: change in the relative A$ commodity price, fraction
 // ⭑⭑⭑ THE AU_PQ SPLIT (stage PQ1, research/aupq_split_2026-09-01/). AU_PQ_NM is production's
 // `pQ_level_nm`, the NON-MINING MARKET VA DEFLATOR, substituted by ABS 5206 T5 DFD IPD under the
 // PERMANENT ruling §1.-245(7) and built inert at §1.-251. It is now ENDOGENOUS and it HOSTS the
@@ -1126,6 +1128,11 @@ model;
   // Since RX1 (R409) the PPP real rate is S_GAP + S_BAR, and S_BAR moves permanently (R429, theta_rer_com): read whole, the leg was a permanent
   // constant in this growth law, held off only by a permanent markup gap (the R0/HY real-wage / U gap of §1.-1164). [superseded] AU_RER_PQ_GAP(-1).
   + au_pq_rer*AU_RER_PQ_EQ(-1)   // ROW AU2.B1 (2026-11-15): au_pq_rer = theta_rer x au_ecm_pac_pq / b0_pQ (prices.m), the reference's long-run loading at the imposed speed; [superseded 2026-11-15, row AU2.B1] theta_rer 1:1
+  // ROW MB (option B of the reduced-EMMA scope, register §1.-1248/-1249): SHORT-RUN MARGIN LEGS, level-neutral (changes of relative
+  // prices; the target is untouched, R494). With a sticky gross-output price a rise in input costs squeezes the VA price for a time.
+  // The regressors AU_PQ_MGN_M / AU_PQ_MGN_C are defined below AU_RER_PQ_EQ (PAC hosts take parameter*variable terms only).
+  + au_pq_mgn_m*AU_PQ_MGN_M(-1)
+  + au_pq_mgn_c*AU_PQ_MGN_C(-1)
   // ⛔⛔ M5 STEP E: NOT REPOINTED, REFUSED ON A MEASUREMENT -- and this is the leg the
   // AU_PQ_HAT comment above flagged as "open to the same objection". Production's :2211 reads
   // (yhat_nm_dem/w_qn_nm)*b2_pQ and au_pq_ygap_sr already folds /w_qn_nm/100 (prices.m:56).
@@ -1621,6 +1628,13 @@ model;
   // RESIDUAL-FREE; Check H reads it against this line.
   [name='AU_RER_PQ_EQ']
   AU_RER_PQ_EQ = AU_RER_PQ_GAP - (AU_S_BAR - AU_S_BAR_REF)/100;
+
+  // ROW MB (register §1.-1249): the margin legs' regressors. FRACTION class: AU_RER_PQ_GAP carries its own /100; the commodity
+  // leg bridges AU_S_GAP, AU_S_BAR and AU_PQ_NM_CYC (percent) by a visible /100; AU_PCOM_L is a fraction log level.
+  [name='AU_PQ_MGN_M']
+  AU_PQ_MGN_M = AU_RER_PQ_GAP - AU_RER_PQ_GAP(-1);
+  [name='AU_PQ_MGN_C']
+  AU_PQ_MGN_C = AU_PCOM_L - AU_PCOM_L(-1) + (AU_S_GAP + AU_S_BAR - AU_S_GAP(-1) - AU_S_BAR(-1))/100 - (AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1))/100;
   // ======================================================================
 
   // ======================================================================

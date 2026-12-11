@@ -2273,6 +2273,7 @@ end
 % variable itself has to be on the database before NLS — it is an endogenous defined
 % by the target equation, so equation.evaluate builds it from the pieces just fitted.
 dbase = equation.evaluate(dbase, {'AU_PQ_TARGET'});
+dbase = equation.evaluate(dbase, {'AU_PQ_MGN_M', 'AU_PQ_MGN_C'});   % ROW MB (register §1.-1249): the margin legs' regressors, built from data before the NLS
 dbase.res_AU_PQ_NM = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_PQ_NM');
 pac.initialize('pac_pq');
 pac.update.expectation('pac_pq');
@@ -2301,6 +2302,16 @@ assert(isscalar(cL1p) && isfinite(tL1p), 'prices ROW E1-pq: the conditional NLS 
 % full-sample fit gave 2.23 (t 81.7), an explosive lag that made the pilot gate's WALL 3 counterfactual fail (G1).
 xp = prices_xcovid_nls(dbase, rangePAC, eparams_pc);
 L1p_tag = sprintf('b1_pQ, ported (ROW E1-pq/RI.G: ex-2020Q1-2021Q4 conditional NLS %+.4f, t %.2f < 1.96; full-sample fit %+.4f, t %.2f)', xp.cL1, xp.tL1, cL1p, tL1p);
+% ⭐ ROW MB (register §1.-1249; option B of the reduced-EMMA scope §1.-1248): the two short-run margin legs, ESTIMATED on the same
+% ex-2020Q1-2021Q4 conditional NLS as the lag. Each is kept at its estimate if |t| >= 1.96 and set to 0 otherwise (the lag's rule).
+mb_b = struct(); mb_t = struct(); mb_tag = struct();
+for mb_n = {'au_pq_mgn_m', 'au_pq_mgn_c'}
+    k = strcmp(xp.names, mb_n{1}); assert(nnz(k) == 1, 'prices ROW MB: %s not in the ex-covid NLS', mb_n{1});
+    mb_b.(mb_n{1}) = xp.b(k); mb_t.(mb_n{1}) = xp.t(k);
+    if abs(xp.t(k)) >= 1.96, port_host.(mb_n{1}) = xp.b(k); mb_tag.(mb_n{1}) = sprintf('ESTIMATED (ROW MB: ex-2020Q1-2021Q4 conditional NLS, t %.2f)', xp.t(k));
+    else, port_host.(mb_n{1}) = 0; mb_tag.(mb_n{1}) = sprintf('ZERO (ROW MB: ex-covid estimate %+.5f, t %.2f < 1.96)', xp.b(k), xp.t(k)); end
+    fprintf('prices ROW MB: %s = %+.6f  %s\n', mb_n{1}, port_host.(mb_n{1}), mb_tag.(mb_n{1}));
+end
 if abs(xp.tL1) >= 1.96, port_host.au_pq_pac_L1 = xp.cL1; L1p_tag = sprintf('ESTIMATED (ROW E1-pq/RI.G, R89: NLS conditional on the fixed EC and ULC legs, ex-2020Q1-2021Q4, t %.2f; full-sample fit %+.4f, t %.2f)', xp.tL1, cL1p, tL1p); end
 
 % ---- then the PORT overwrites, before cherrypick and before wages.m reads the report --
@@ -2338,7 +2349,9 @@ port_ok = abs(pval('au_ecm_pac_pq') - port_host.au_ecm_pac_pq) < 1e-12 ...   % R
        && abs(pval('au_pq_ulc_sr')  - port_host.au_pq_ulc_sr) < 1e-12 ...
        && abs(pval('au_pq_ygap_sr') - port_new.au_pq_ygap_sr) < 1e-15 ...
        && abs(pval('au_pq_uck_sr')  - port_new.au_pq_uck_sr)  < 1e-15 ...
-       && abs(pval('au_pq_rer')     - port_new.au_pq_rer)       < 1e-15;   % ROW AU2.B1: the scaled loading; [superseded 2026-11-15] pprod('theta_rer')
+       && abs(pval('au_pq_rer')     - port_new.au_pq_rer)       < 1e-15 ...
+       && abs(pval('au_pq_mgn_m')   - port_host.au_pq_mgn_m)    < 1e-15 ...   % ROW MB (register §1.-1249)
+       && abs(pval('au_pq_mgn_c')   - port_host.au_pq_mgn_c)    < 1e-15;   % ROW AU2.B1: the scaled loading; [superseded 2026-11-15] pprod('theta_rer')
 
 try
     pac.print('pac_pq', 'AU_PRICE_PAC');
@@ -2758,6 +2771,9 @@ fprintf(fid, '  %-24s = %+.12f <- 0.09/w_qn_nm (ROW DH4.3: FR-BDF beta2, CALIBRA
         'au_pq_ygap_sr', pval('au_pq_ygap_sr'));
 fprintf(fid, '  %-24s = %+.12f <- gamma_uck_nm/100    (NEW leg)\n', ...
         'au_pq_uck_sr', pval('au_pq_uck_sr'));
+for mb_n = {'au_pq_mgn_m', 'au_pq_mgn_c'}   % ROW MB (register §1.-1249)
+    fprintf(fid, '  %-24s = %+.12f <- %s\n', mb_n{1}, pval(mb_n{1}), mb_tag.(mb_n{1}));
+end
 fprintf(fid, '  %-24s = %+.12f <- theta_rer x (imposed speed 0.05 / the reference speed b0_pQ): the reference''s long-run loading kept (ROW AU2.B1, the rule of row CO4)\n', ...
         'au_pq_rer', pval('au_pq_rer'));
 fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-pq) : %s\n', string(port_ok));
@@ -3533,7 +3549,10 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % in every IRF and every wall passes. (AU_PI_M itself is cherrypicked by imports.m.)
      'AU_RER_PQ_GAP', ...
      ... % ---- ROW RE (R433): the price law's fold. RULE 15 -- the name goes in THIS list in the SAME EDIT as the equation.
-     'AU_RER_PQ_EQ'}, false);
+     'AU_RER_PQ_EQ', ...
+     ... % ---- ROW MB (§1.-1249): the short-run margin legs' regressors. RULE 15 -- omitted on MBL2, they resolved
+     ... % EXOGENOUS in the joint (varexo) and the legs were dead in every IRF while every wall passed.
+     'AU_PQ_MGN_M', 'AU_PQ_MGN_C'}, false);
 % ⭐⭐ CONTROL A-C7 (STAGE A) — THE CHERRYPICK-LIST REGRESSION GUARD, AND IT CLOSES A GAP CHECK S
 % STRUCTURALLY CANNOT SEE. check_cherrypick.py:103 tests `v in joint_exo and v not in joint_endo`,
 % so it catches a dropped equation ONLY when something still READS the name. An equation dropped
@@ -3561,6 +3580,8 @@ stageA_names = {'AU_PQ_NM_CYC', 'AU_P_QNM_L', 'AU_P_IB_STAR_L', ...
                 'AU_RER_PQ_GAP', ...
                 ... % ⭐ ROW RE (R433): the price law's fold joins the same two-way guard.
                 'AU_RER_PQ_EQ', ...
+                ... % ⭐ ROW MB (§1.-1249): the margin legs' regressors join the same two-way guard.
+                'AU_PQ_MGN_M', 'AU_PQ_MGN_C', ...
                 ... % ⭐ ROW 2.6's five join the same two-way guard (CONTROL R26-C6).
                 'AU_XN_L', 'AU_CN_L', 'AU_IHN_L', 'AU_PI_AU_TRAD', 'AU_PI_AU_NONTRAD'};
 cp_src = fileread('prices.mod');

@@ -1,0 +1,27 @@
+DEV MBD1 START 12-11 09:36:03 | record eafc3f5adf60 | sync 1s
+edited joint eafc3f5adf60 (0 line(s) changed) | 1s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 318s
+---- variant 1: <DEV_PATCH only>
+devpatch_mb: au_pq_mgn_m -0.02582, au_pq_mgn_c 0.0154; host leg added
+edited joint f82b1a58a706 (5 line(s) changed) | 319s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_s            cpi_inflation_yy_pp          record   -0.9171 @Q4   variant   -0.8084 @Q4   MOVE
+  MCE  eps_tot_perm     cpi_inflation_yy_pp          record   -0.1555 @Q8   variant   +0.2693 @Q4   SIGN, MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.1404 @Q7   variant   -0.1554 @Q10  MOVE
+  MCE  eps_tot_perm     i10y_ann_pp                  record   -0.0578 @Q6   variant   -0.0681 @Q8   MOVE
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   -0.1069 @Q12  variant   -0.1191 @Q15  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   +0.1325 @Q5   variant   +0.1533 @Q5   MOVE
+  MCE  eps_tot_perm     unemployment_rate_pp         record   +0.1325 @Q5   variant   +0.1533 @Q5   MOVE
+  R0   eps_s            cpi_inflation_yy_pp          record   -0.7874 @Q4   variant   -0.6778 @Q4   MOVE
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   +0.1559 @Q2   variant   +0.2940 @Q4   MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.2031 @Q21  variant   +0.2259 @Q22  MOVE
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.1536 @Q18  variant   -0.1694 @Q19  MOVE
+DEV PANEL DIFF: 1 sign, 11 move, 0 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 591s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 89 PASS, 3 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.901533    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.901867    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -4.002114  Q(T-40)   -2.645861  Q(T)   -2.063380    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.063380    FAIL MOVING HDEP
+R0 LR: 646s
+DEV MBD1: DONE (646s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_MBD1_20261211_093603.log

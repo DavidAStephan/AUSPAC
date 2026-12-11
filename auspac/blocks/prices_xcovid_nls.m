@@ -50,6 +50,7 @@ pac.estimate.nls('AU_PRICE_PAC', ep, dbx, rangePAC, 'annealing');
 nm = oo_.pac.pac_pq.parnames; b = oo_.pac.pac_pq.estimator; t = oo_.pac.pac_pq.student;
 g = @(p) b(strcmp(nm, p)); gt = @(p) t(strcmp(nm, p));
 out = struct('cL1', g('au_pq_pac_L1'), 'tL1', gt('au_pq_pac_L1'), 'dummies', cellfun(g, pn), 'quarters', {Q});
+out.names = nm; out.b = b; out.t = t;   % ROW MB (register §1.-1249): every estimate, so the caller can read the margin legs
 assert(isscalar(out.cL1) && isfinite(out.tL1), 'prices_xcovid_nls: the ex-2020-21 conditional NLS did not return the lag');
 rng(rngsave);
 end
