@@ -240,7 +240,10 @@ assignp('au_alpha_lfp_u', pprod('alpha_lfp_u')*pprod('phi_lfp')/1);   % = -0.075
 % ⭐ ROW SP.C1 (R212, register §1.-805, PREREG_SP_C1.md §1.2): the hours-per-worker equation ESTIMATED on the dd history by OLS,
 % H = c + (rho - lambda)*H(-1) + a*Y_GAP, ex-2020Q1-2021Q4 (one dummy per quarter, row LB1's device); lambda stays ported (0.10: H_STAR
 % is zero on history, so lambda is not identified -- disclosed). R89: a is adopted iff |t| >= 1.96; otherwise STOP (0.50 is rejected).
-spc1_H = dbase.AU_H_GAP.data; spc1_Y = dbase.AU_Y_GAP.data; spc1_q = dbase.dates.strings; spc1_q = spc1_q(:);
+% ⭐ ROW HM (the principal, 2026-12-12, "do option (a), hours law on the market gap"; register §1.-1250/-1251): the regressor is the MARKET
+% sector's own gap AU_YHAT_NM_DEM/au_w_qn_nm, as supply.mod's AU_H_GAP now reads [superseded: dbase.AU_Y_GAP.data]. On the same construction
+% it reads a +0.0917 (t 2.67, ESTIMATED) against AU_Y_GAP's +0.0913 (t 1.93, R353-calibrated); research/.../hours_mkt/hm_ols_probe.txt.
+spc1_H = dbase.AU_H_GAP.data; spc1_Y = dbase.AU_YHAT_NM_DEM.data/pval('au_w_qn_nm'); spc1_q = dbase.dates.strings; spc1_q = spc1_q(:);
 spc1_cov = ismember(spc1_q, {'2020Q1','2020Q2','2020Q3','2020Q4','2021Q1','2021Q2','2021Q3','2021Q4'});
 spc1_t = (2:numel(spc1_H))'; spc1_X = [ones(numel(spc1_t),1), spc1_H(spc1_t-1), spc1_Y(spc1_t)];
 spc1_i = find(spc1_cov(spc1_t)); spc1_D = zeros(numel(spc1_t), numel(spc1_i)); for k = 1:numel(spc1_i), spc1_D(spc1_i(k), k) = 1; end
@@ -250,7 +253,7 @@ spc1_a = spc1_b(3); spc1_ta = spc1_a/spc1_se(3); spc1_r = spc1_b(2); spc1_tr = s
 % ⚖ RULING R353 (principal, 2026-10-27, register §1.-1046): at 1.90 <= t < 1.96 the slope is CALIBRATED AT THE DATA's OWN POINT ESTIMATE and disclosed (SP.KS's
 % ABS-anchored capital stocks took it from +0.0891, t 1.96, to +0.0913, t 1.93); t >= 1.96 stays ESTIMATED; below 1.90, or a non-positive slope, still STOPS.
 spc1_cal = abs(spc1_ta) < 1.96;
-assert(spc1_a > 0 && abs(spc1_ta) >= 1.90 && abs((spc1_a - 0.5)/spc1_se(3)) >= 1.96, ['supply ROW SP.C1: the hours-per-worker slope on the output gap is %+.4f (t %.2f): not adoptable under R89, ' ...
+assert(spc1_a > 0 && abs(spc1_ta) >= 1.90 && abs((spc1_a - 0.5)/spc1_se(3)) >= 1.96, ['supply ROW SP.C1/HM: the hours-per-worker slope on the market gap is %+.4f (t %.2f): not adoptable under R89, ' ...
        'below R353''s calibration floor (t 1.90). STOP for the principal (PREREG_SP_C1.md §1.2) -- the reference''s 0.50 is rejected (t -8.8) and must not return.'], spc1_a, spc1_ta);
 if spc1_cal, fprintf('supply ROW SP.C1: R353 -- t %.2f < 1.96: au_alpha_h_y CALIBRATED at the data''s point estimate %+.4f (disclosed)\n', spc1_ta, spc1_a); end
 assignp('au_alpha_h_y', spc1_a); assignp('au_rho_h', spc1_r + pval('au_lambda_h'));
@@ -414,7 +417,7 @@ end
 if spc1_cal   % R353: the provenance tag says CALIBRATED when the t is below R89's bar
     fprintf(fid, '  %-24s = %+.10f   <- CALIBRATED (R353, §1.-1046: the data''s own OLS point estimate on the dd history ex-2020Q1-2021Q4, t %.2f < 1.96; t vs the retired 0.50 %+.2f)\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));
 else
-    fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t %.2f; t vs the retired 0.50 %+.2f)\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));
+    fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1 + ROW HM, R89: OLS on the market gap AU_YHAT_NM_DEM/au_w_qn_nm, dd history ex-2020Q1-2021Q4, t %.2f; t vs the retired 0.50 %+.2f)\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));
 end
 fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient %+.4f, t %.2f, plus the ported lambda %.2f)\n', 'au_rho_h', pval('au_rho_h'), spc1_r, spc1_tr, pval('au_lambda_h'));
 fprintf(fid, '  worst |auspac - production| over the seven = %.3e  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)\n', lworst);

@@ -759,7 +759,13 @@ model;
   // ⭐ ROW SP.C1 (R212, register §1.-805): LIVE since SP.C1 -- heads = market total hours / exp(trend hours + AU_H_GAP), so this is the
   // margin the hours host does not adjust. ESTIMATED in supply.m on the CONTEMPORANEOUS gap (was the reference's hand-calibrated
   // 0.70/0.50 on the lagged gap, rejected at t -8.8, §1.-803). The "leaf" text above is history.
-  AU_H_GAP = au_rho_h*AU_H_GAP(-1) + au_alpha_h_y*AU_Y_GAP
+  // ⭐ ROW HM (the principal, 2026-12-12: "do option (a), hours law on the market gap"; register §1.-1250/-1251): the gap is the MARKET
+  // sector's own demand gap AU_YHAT_NM_DEM/au_w_qn_nm (the object the hiring target L_HAT reads since review row 3.1), not AU_Y_GAP. WHY:
+  // a permanent commodity level leaves AU_Y_GAP open for good (mining and non-market output against the one-CES potential, §1.-1250), so
+  // hours per worker parked, heads fell, the u-gap parked and the wage law (R423) turned it into a permanent wage-inflation gap: W3e FAIL
+  // on AU_PQ_NM at MBPF1. Re-estimated in supply.m on the same SP.C1 construction (t 2.67 on the market gap against 1.93 on AU_Y_GAP).
+  // Fraction class both sides (AU_YHAT_NM_DEM is a share-weighted fraction gap; /au_w_qn_nm returns it to the sector's own units).
+  AU_H_GAP = au_rho_h*AU_H_GAP(-1) + au_alpha_h_y*AU_YHAT_NM_DEM/au_w_qn_nm
            - au_lambda_h*(AU_H_GAP(-1) - AU_H_STAR_GAP(-1)) + res_AU_H_GAP;
 
   // ---- production's h_star_gap (au_pac.mod:3447): the trend-hours target AU_H_GAP

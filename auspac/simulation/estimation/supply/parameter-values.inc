@@ -1,5 +1,5 @@
 au_a3_nem = 0.1762;
-au_alpha_h_y = 0.09126630135298068;
+au_alpha_h_y = 0.09165312732141041;
 au_alpha_lfp_u = -0.075;
 au_b_xres = 0;
 au_beta_dw_c = 0.053;
@@ -82,7 +82,7 @@ au_qm_els0 = 9.052780035159373;
 au_rho_abs = 0.9;
 au_rho_ag = 0.6766;
 au_rho_dw = 0.945;
-au_rho_h = 0.8228272249087972;
+au_rho_h = 0.8301850578716891;
 au_rho_hd = 0.714;
 au_rho_lfp = 0.85;
 au_rho_nmk = 0.1363537336840409;

@@ -1,5 +1,5 @@
 AUSPAC PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (auspac-R0 vs certified ll R0)
-run stamp: 2026-12-11 11:09:20
+run stamp: 2026-12-12 13:40:50
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -14,18 +14,18 @@ horizon: 60 quarters from 2026Q3
 
 AUSPAC R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +1.241378 @Q2         +0.5820 @Q5        true
-  ln_C       -0.541237 @Q46        -0.3590 @Q13       true
-  ln_IB      +0.856565 @Q3         -0.4180 @Q14       false
-  ln_N       +0.518838 @Q4         +0.2740 @Q7        true
+  yhat_au    +1.242495 @Q2         +0.5820 @Q5        true
+  ln_C       -0.573950 @Q47        -0.3590 @Q13       true
+  ln_IB      +0.856374 @Q3         -0.4180 @Q14       false
+  ln_N       +0.493381 @Q4         +0.2740 @Q7        true
    ⚠ SIGN NOT SCORED: certified peak -0.0039 is below the harness floor 1e-02 — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)
-  pi_au      +0.077611 @Q4         -0.0039 @Q14       true
+  pi_au      +0.077740 @Q4         -0.0039 @Q14       true
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
-        dY 7.227330 vs dC 0.294842 + dIB 0.623972 + dIH 0.083758 + dX -0.077609 - dM 0.866314 + dG 7.175537
+        dY 7.227364 vs dC 0.294836 + dIB 0.623960 + dIH 0.083756 + dX -0.077609 - dM 0.866235 + dG 7.175511
         + dIG 0.000000 + dIV_L -0.006856 + dC_RDEV 0.000000 (ROW SP.K4: the full identity; REST_DEM and res exogenous, unmoved)
-        |residual| = 1.332e-14 : true
+        |residual| = 1.767e-13 : true
         impact multiplier dY/dG = 1.0072
 
 --- ATTRIBUTION ---
@@ -43,9 +43,9 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak +0.084891 %/q @Q10
-  long rate    AU_I10Y_GAP peak +0.018379 %/q @Q10
-  unemployment AU_U_GAP   peak -0.434890 pp  @Q4
+  policy rate  AU_I_GAP   peak +0.081054 %/q @Q10
+  long rate    AU_I10Y_GAP peak +0.017555 %/q @Q10
+  unemployment AU_U_GAP   peak -0.410826 pp  @Q4
 The rule REACTS: unemployment FALLS and the policy rate RISES. ⭑ DERIVED from the three
 numbers above, never asserted — this sentence was hardcoded until M6 STAGE 3 and
 gate G4 falsified it while the numbers themselves stayed correct.

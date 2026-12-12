@@ -1,6 +1,6 @@
 AUSPAC PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
 Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
-run stamp: 2026-12-10 08:45:10
+run stamp: 2026-12-12 15:36:27
 
 PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
 
@@ -9,7 +9,7 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
          of consumption_joint_mce.mod : true
    (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
    (iii) sidecar reads the DECLARED form of record (FIN_DEFAULT) : true
-         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 3bc8ce800997 | ANCHOR off | built 2026-12-10T08:45:11
+         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 87a34d84bad6 | ANCHOR off | built 2026-12-12T15:36:28
    SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
    equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
    107186 bytes against the tracked 108115, no error at all.
@@ -45,10 +45,10 @@ RUNS B/C (T = 300/400 flat): record tier only (HYB_TIER=landing; the horizon lad
   ratchet wall reads run A, as always. Row DB0.6, register §1.-737.
 
 --- E2.5 THE §0 TERMINAL SWEEP (four runs, same model, same shock, same baseline) ---
-  RUN A: T=200 terminal=flat leadrho=n/a | no-shock relres 2.230e-14 shocked relres 1.956e-14 (wall 1e-10) : true
-    hump -0.001464% @Q200 | trough -0.943368% @Q6   | ratio 0.000000
-  RUN D: T=200 terminal=ar   leadrho=0.920000 | no-shock relres 3.178e-14 shocked relres 2.245e-14 (wall 1e-10) : true
-    hump -0.006358% @Q163 | trough -0.943368% @Q6   | ratio 0.000000
+  RUN A: T=200 terminal=flat leadrho=n/a | no-shock relres 2.076e-14 shocked relres 2.180e-14 (wall 1e-10) : true
+    hump +0.000369% @Q188 | trough -0.970248% @Q6   | ratio 0.000381
+  RUN D: T=200 terminal=ar   leadrho=0.920000 | no-shock relres 2.197e-14 shocked relres 1.971e-14 (wall 1e-10) : true
+    hump -0.002587% @Q150 | trough -0.970248% @Q6   | ratio 0.000000
 
 C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < 1e-10 on all 2 run(s) executed (A,D)' shocked and
    no-shock solves (printed above) | COLD control (guess-free base options, maxit=3, off
@@ -66,12 +66,12 @@ C-H12 (R19 b': the amended rule's floor IS the pin's own tolerance, not a second
 
 THE HUMP, BY WINDOW AND BY OBJECT (R19 b' as completed at row 4c-H6; REPORTING ONLY --
 the HY pin row still carries the FULL-PATH ratio at the exhibit's own T, the same object
-as R0 and PF). The stationary quarter Q197 is DERIVED as the interior argmax of the longest
+as R0 and PF). The stationary quarter Q188 is DERIVED as the interior argmax of the longest
 run (T = 200), where the terminal excursion has decayed furthest; it is NOT typed and NOT
 a threshold, and it enters no verdict.
-  run |  T  | last-column window (T-2..T) | interior-window max (1..T-3) | STATIONARY OBJECT @Q197 | which window wins | full-path
-   A  | 200 | -0.001464% @Q200 r=0.000000 | -0.001527% @Q197 r=0.000000 | -0.001527% r=0.000000 | LAST-COLUMN | -0.001464% @Q200 r=0.000000
-   D  | 200 | -0.036159% @Q198 r=0.000000 | -0.006358% @Q163 r=0.000000 | -0.033787% r=0.000000 | INTERIOR    | -0.006358% @Q163 r=0.000000
+  run |  T  | last-column window (T-2..T) | interior-window max (1..T-3) | STATIONARY OBJECT @Q188 | which window wins | full-path
+   A  | 200 | +0.000338% @Q198 r=0.000348 | +0.000369% @Q188 r=0.000381 | +0.000369% r=0.000381 | INTERIOR    | +0.000369% @Q188 r=0.000381
+   D  | 200 | -0.064937% @Q198 r=0.000000 | -0.002587% @Q150 r=0.000000 | -0.030398% r=0.000000 | INTERIOR    | -0.002587% @Q150 r=0.000000
   READING IT: the middle column is a WINDOW maximum, not an object -- where the terminal
   excursion is wider than three quarters it reports that excursion's own shoulder. The
   STATIONARY OBJECT column is the object, at one fixed quarter, on every horizon.
@@ -83,66 +83,66 @@ C-H5 (the terminal classification is SEEN TO FAIL / SEEN TO PASS on synthetics):
      old rule called this PHASE-PROPERTY -- this is the DISCRIMINATING case)
    C-H5 : true
 
-FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = -3.689887940e-01
+FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = -3.738312870e-01
    ROW UF: row EU's terms below are weighted by (1-au_frb_on) = 0
-   -au_frb_on*(1-au_fr_rho)*PV_FRB = -3.689887940e-01  (100.0000 %)
+   -au_frb_on*(1-au_fr_rho)*PV_FRB = -3.738312870e-01  (100.0000 %)
    AU_S_PREM                      = +0.000000000e+00  ( -0.0000 %)
    -au_s_uip*(100*AU_PV_I_UIP)    = -0.000000000e+00  (  0.0000 % of irf.S(1)) ; au_s_uip = 0.0185000000
    -au_ru_on*100*(AU_RUX-ref)     = -0.000000000e+00  (  0.0000 %)
    +au_s_pi*AU_PI_GAP             = -0.000000000e+00  (  0.0000 %)
    -au_s_pi*AU_PI_US_GAP          = -0.000000000e+00  (  0.0000 %)
    -au_s_tot*(PCOM_L-PCOM_BAR)    = -0.000000000e+00  (  0.0000 %)
-   residual (a term not listed)   = +1.110e-16 : decomposition complete to 1e-10 : true
+   residual (a term not listed)   = +2.331e-15 : decomposition complete to 1e-10 : true
 
 --- E2.6 THE EIGHT LEGS (T=200, run A), pf_monetary_irf.m:215-224's exact construction.
     R1 AND R2 columns READ from the two certified artefacts, never typed.
   leg             hyb-PF peak    certified R1     rel-R1    sign   certified R2     rel-R2    sign  
-  consumption      -0.3175 %    @Q14   -0.5267 @Q8      0.3972 true    -0.7450         0.5738 true  
-  business inv     -1.5410 %    @Q15   -2.3207 @Q10     0.3360 true    -2.4469         0.3702 true  
-  dwelling inv     -0.9364 %    @Q8    -0.9703 @Q6      0.0350 true    -0.9288         0.0081 true  
-  prices (pi)      -0.0370 %/q  @Q9    -0.0951 @Q4      0.6107 true    -0.0750         0.5066 true  
-  unemployment     +0.1375 pp   @Q9    +0.2880 @Q10     0.5226 true    +0.3719         0.6303 true  
-  term structure   +0.2221 pp ann      +0.2753         0.1931 true    +0.2609         0.1485 true  
-  exchange rate    -0.9434 %    @Q6    -1.7500 @Q7      0.4609 true    -1.5670         0.3980 true  
-  GDP              -0.3614 %    @Q10   -0.5991 @Q8      0.3967 true    -0.7006         0.4841 true  
+  consumption      -0.3170 %    @Q14   -0.5267 @Q8      0.3982 true    -0.7450         0.5745 true  
+  business inv     -1.6378 %    @Q15   -2.3207 @Q10     0.2943 true    -2.4469         0.3307 true  
+  dwelling inv     -0.9443 %    @Q8    -0.9703 @Q6      0.0268 true    -0.9288         0.0167 true  
+  prices (pi)      -0.0359 %/q  @Q9    -0.0951 @Q4      0.6226 true    -0.0750         0.5218 true  
+  unemployment     +0.0990 pp   @Q9    +0.2880 @Q10     0.6563 true    +0.3719         0.7338 true  
+  term structure   +0.2416 pp ann      +0.2753         0.1223 true    +0.2609         0.0739 true  
+  exchange rate    -0.9702 %    @Q6    -1.7500 @Q7      0.4456 true    -1.5670         0.3808 true  
+  GDP              -0.3704 %    @Q10   -0.5991 @Q8      0.3817 true    -0.7006         0.4712 true  
 
-employment (AU_N): peak -0.1771% @Q10 -- sign leg: employment FALLS : true
+employment (AU_N): peak -0.1259% @Q10 -- sign leg: employment FALLS : true
 
-WALL fx_ok (R10-P's five-term form, pf_monetary_irf.m:281-286): true   [path Q1/Q2/Q4/Q8/Q12 = -0.3690/-0.6226/-0.8873/-0.8805/-0.6135]
-  strict all(fx<=0) [diagnostic, not gating] : true ; fx(1) = -3.690e-01 ; pos quarters Q1..Q12 = []
+WALL fx_ok (R10-P's five-term form, pf_monetary_irf.m:281-286): true   [path Q1/Q2/Q4/Q8/Q12 = -0.3738/-0.6320/-0.9056/-0.9152/-0.6593]
+  strict all(fx<=0) [diagnostic, not gating] : true ; fx(1) = -3.738e-01 ; pos quarters Q1..Q12 = []
 
 C-H4 (the SIGN walls are SEEN TO FAIL): negating the consumption leg's series in a
    scratch copy of the leg table -> t1_ok(scratch) = false (want false; real t1_ok = true)
    C-H4 : true
 
 C-H1 (independent recomputation, whole series): max(irf.S,0)/|min(irf.S)| recomputed
-   independently = 0.000000000000 vs script's fxp_ratio = 0.000000000000 | |diff| = 0.000e+00 (wall 1e-12) : true
+   independently = 0.000380729409 vs script's fxp_ratio = 0.000380729409 | |diff| = 0.000e+00 (wall 1e-12) : true
    SEEN TO FAIL on a SYNTHETIC path (row 11.10; hump 0.80 beyond W, 0.25 inside, trough -1.00):
    whole-series ratio = 0.800000000000 vs W-only ratio = 0.250000000000, differ by 5.500e-01 (must exceed 1e-12) : true
    and the whole-series form returns the FULL-path value (0.80), not the sub-path one (0.25) : true
-   [live path, PRINTED not walled] W=1:60 ratio = 0.000000000000 vs full-path 0.000000000000 -> this path is VACUOUS (hump inside W -- EXPECTED, not a fault)
+   [live path, PRINTED not walled] W=1:60 ratio = 0.000000000000 vs full-path 0.000380729409 -> this path is DISCRIMINATING
    C-H1 : true
 
 C-H3 (the ratchet is SEEN TO FAIL): synthetic [-1 -0.5 1.05] -> ratio 1.050000 -- BREACHES
-   the HY pin's OWN 'holds' test (>0.000000+0.02) AND production's (>0.929477+0.02,
+   the HY pin's OWN 'holds' test (>0.000381+0.02) AND production's (>0.929477+0.02,
    pf_monetary_irf.m:366-371's block) : true
    C-H3 : true
 
 FX_Q1_POS_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
    63 comment lines skipped, live rows found = 3, live HY rows = 1
-FX_Q1_POS_PIN: RE-PIN candidate -- irf.S(1) = -3.689888e-01 < pinned -3.455935e-02 (shrunk; not rewritten)
+FX_Q1_POS_PIN: RE-PIN candidate -- irf.S(1) = -3.738313e-01 < pinned -3.455935e-02 (shrunk; not rewritten)
 
-   RE-PIN: NOT ARMED for fx_q1_pos_pin.txt -- pinned -3.455934765016e-02 held, measured -3.689887940329e-01. Arm with AUSPAC_REPIN="fx_q1_pos_pin.txt" to have THE RUN write it at full precision.
+   RE-PIN: NOT ARMED for fx_q1_pos_pin.txt -- pinned -3.455934765016e-02 held, measured -3.738312870408e-01. Arm with AUSPAC_REPIN="fx_q1_pos_pin.txt" to have THE RUN write it at full precision.
 
 C-H2 (fx_q1_pos_pin.txt): HY field 2 == printed measurement to 1e-12 : false
 
 FX_PHASE_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
    87 comment lines skipped, live rows found = 3, live HY rows = 1
-FX_PHASE_PIN: RE-PIN candidate -- ratio = 0.000000 < pinned 0.243354 (shrunk; not rewritten)
+FX_PHASE_PIN: RE-PIN candidate -- ratio = 0.000381 < pinned 0.243354 (shrunk; not rewritten)
 
-   RE-PIN: NOT ARMED for fx_phase_pin.txt -- pinned 2.433542998504e-01 held, measured 0.000000000000e+00. Arm with AUSPAC_REPIN="fx_phase_pin.txt" to have THE RUN write it at full precision.
+   RE-PIN: NOT ARMED for fx_phase_pin.txt -- pinned 2.433542998504e-01 held, measured 3.807294087911e-04. Arm with AUSPAC_REPIN="fx_phase_pin.txt" to have THE RUN write it at full precision.
 
-  fx_phase hump = -0.001464% @Q200 | trough = -0.943368% @Q6 | ratio (GATES if written) = 0.000000
+  fx_phase hump = +0.000369% @Q188 | trough = -0.970248% @Q6 | ratio (GATES if written) = 0.000381
   fx_phase_ok (HY) = true
 C-H2 (fx_phase_pin.txt): HY field 2 == printed measurement to 1e-12 (or vacuous under
    UNDECIDED) : false
@@ -150,8 +150,8 @@ C-H2 (fx_phase_pin.txt): HY field 2 == printed measurement to 1e-12 (or vacuous 
 
 ⚖ R49 DISCLOSURE RATCHETS (computed and printed exactly as before; NEVER gating):
    FX_Q1_POS_PIN[HY] breach = false ; FX_PHASE_PIN[HY] breach = false
-C-H9 (nothing shipped moved): consumption_joint.mod hash entry=3bc8ce800997f9d77f6e197d6f60e41831742bdb exit=3bc8ce800997f9d77f6e197d6f60e41831742bdb : true
-   MODEL VINTAGE STAMP (PRINTED, NOT A WALL -- see the note above): 3bc8ce800997
+C-H9 (nothing shipped moved): consumption_joint.mod hash entry=87a34d84bad6e9ff0384cc7659fa723a2254aefa exit=87a34d84bad6e9ff0384cc7659fa723a2254aefa : true
+   MODEL VINTAGE STAMP (PRINTED, NOT A WALL -- see the note above): 87a34d84bad6
    mce file restored byte-identical to entry : true | new git-status lines beyond the
    generated/gitignored set : (none)
    consumption_joint_hyb.mod DELIBERATELY LEFT ON DISK (E2.9/E5) : true

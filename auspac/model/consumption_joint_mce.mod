@@ -2067,7 +2067,7 @@ au_w_sav_p = 0.132;
 au_w_sav_t = 0.154;
 au_yhat_nmkdem_const = 0.2328642021660751;
 au_a3_nem = 0.1762;
-au_alpha_h_y = 0.09126630135298068;
+au_alpha_h_y = 0.09165312732141041;
 au_alpha_lfp_u = -0.075;
 au_b_xres = 0;
 au_beta_dw_c = 0.053;
@@ -2139,7 +2139,7 @@ au_qm_els0 = 9.052780035159373;
 au_rho_abs = 0.9;
 au_rho_ag = 0.6766;
 au_rho_dw = 0.945;
-au_rho_h = 0.8228272249087972;
+au_rho_h = 0.8301850578716891;
 au_rho_hd = 0.714;
 au_rho_lfp = 0.85;
 au_rho_ustar = 0.97;
@@ -3258,7 +3258,7 @@ model;
 	[blockname='',name='AU_LFP_GAP']
 	AU_LFP_GAP =  au_rho_lfp*AU_LFP_GAP(-1)+au_alpha_lfp_u*AU_U_GAP(-1)/100+res_AU_LFP_GAP;
 	[blockname='',name='AU_H_GAP']
-	AU_H_GAP =  au_rho_h*AU_H_GAP(-1)+au_alpha_h_y*AU_Y_GAP-au_lambda_h*(AU_H_GAP(-1)-AU_H_STAR_GAP(-1))+res_AU_H_GAP;
+	AU_H_GAP =  au_rho_h*AU_H_GAP(-1)+au_alpha_h_y*AU_YHAT_NM_DEM/au_w_qn_nm-au_lambda_h*(AU_H_GAP(-1)-AU_H_STAR_GAP(-1))+res_AU_H_GAP;
 	[blockname='',name='AU_H_STAR_GAP']
 	AU_H_STAR_GAP =  AU_H_STAR_GAP(-1)*au_rhoh_star+res_AU_H_STAR_GAP;
 	[blockname='',name='AU_LFP_STAR_GAP']
@@ -3294,11 +3294,11 @@ model;
 	[blockname='',name='AU_TILT_SVC']
 	AU_TILT_SVC =  (1-au_theta_tilt)*AU_TILT_SVC(-1)+(AU_DLN_C-au_g_c/100)*au_w_c*au_o_svc_c+(diff(log(AU_IB))-au_g_ib/100-au_w_ib_m*diff(log(AU_IB_M)))*au_w_ib*au_o_svc_ib+diff(log(AU_IB_M))*au_w_ib_m*au_phi_mcapex_dom*au_w_ib*au_o_svc_ib/au_m_ib+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih*au_o_svc_ib+(diff(log(AU_G))-au_g_g/100)*au_w_gc*au_o_svc_g+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_o_svc_ib+(diff(log(AU_X))-au_g_x/100)*au_w_x*au_o_svc_x-(diff(AU_Q_NM_DEM_L)+AU_YHAT_NM_DEM(-1)*au_theta_dem)*au_s_div_svc;
 	[blockname='',name='AU_YHAT_CST_REP']
-	AU_YHAT_CST_REP =  AU_TILT_CST+au_s_div_cst*AU_YHAT_NM_DEM;
+	AU_YHAT_CST_REP =  AU_TILT_CST+AU_YHAT_NM_DEM*au_s_div_cst;
 	[blockname='',name='AU_YHAT_GDS_REP']
-	AU_YHAT_GDS_REP =  AU_TILT_GDS+au_s_div_gds*AU_YHAT_NM_DEM;
+	AU_YHAT_GDS_REP =  AU_TILT_GDS+AU_YHAT_NM_DEM*au_s_div_gds;
 	[blockname='',name='AU_YHAT_SVC_REP']
-	AU_YHAT_SVC_REP =  AU_TILT_SVC+au_s_div_svc*AU_YHAT_NM_DEM;
+	AU_YHAT_SVC_REP =  AU_TILT_SVC+AU_YHAT_NM_DEM*au_s_div_svc;
 	[blockname='',name='AU_YHAT_SAT_SUM_REP']
 	AU_YHAT_SAT_SUM_REP =  AU_YHAT_SVC_REP+AU_YHAT_CST_REP+AU_YHAT_GDS_REP-AU_YHAT_NM_DEM;
 	[blockname='',name='AU_D_IAD_E']
