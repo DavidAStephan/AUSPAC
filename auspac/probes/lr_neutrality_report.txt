@@ -1,5 +1,5 @@
 dd-form LR NEUTRALITY PROBE -- Phase N0 (research/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.
-run stamp: 2026-12-13 06:38:35 | consumption_joint.mod 87a34d84bad6 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+run stamp: 2026-12-13 09:08:11 | consumption_joint.mod 87a34d84bad6 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
 R70 (register §1.-468): T=200 is the ONLY scoreable horizon; this run is AT the scoreable horizon
 row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-40 | dev@T | verdict
 verdict: PASS = inside tol at T AND SETTLED (|dev@T - dev@T-40| <= tol). MOVING = inside the band but still
@@ -28,13 +28,13 @@ ARMS (18):
   LRARMDEF | eps_tot_perm    | LR5 | kind=res   | size=0.09531018 | exo={res_AU_PCOM_BAR,res_AU_PCOM_STEP} | commodity price +10 % PERMANENT, REALISED: trend and observed level (ROW LD1: REPORT rows only, no wall; review row 1.0)
   (LR4 size = (1-0.93)*(1-0.3)*0.25, read from the compiled model)
 
-R0 solved (104 s)
+R0 solved (102 s)
 MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 5.558e-15 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
   ROW N3.1 terminal: host AU_PQ_NM PE* +5.329183e-03 -> +7.140778e-03 (ec 0.0500, target drift +0.2500 %/q)
-MCE solved (814 s)
+MCE solved (471 s)
 HY MODEL BUILT HERE: mode=hybrid fin.on=1
 HY NO-SHOCK REFERENCE at T=200: ok 1 relres 2.076e-14 : true
-HY solved (3246 s)
+HY solved (2846 s)
 
 ================================================================================
 LR1  eps_pop_bar_B  (population +1 %: heads, trend heads, trend hours together)
@@ -2375,7 +2375,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | HY  | AU_IAD_E         | raw  |    +0.000065 |    +0.000002
 ----------------------------------------------------------------------------------------------
 
-SUMMARY: 1067 wall rows PASS, 52 FAIL, 1038 REPORT, 0 arm-regime ABSENT (elapsed 3247 s)
+SUMMARY: 1067 wall rows PASS, 52 FAIL, 1038 REPORT, 0 arm-regime ABSENT (elapsed 2847 s)
   LR1 R0  failing rows: 1
   LR2 R0  failing rows: 4
   LR3 R0  failing rows: 12
