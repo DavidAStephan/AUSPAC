@@ -1,5 +1,7 @@
 %% W03_expectations.tex -- Section 3: Expectations: the Belief VAR and the PAC Framework (FR-BDF WP 736 section 3 order).
-%% Drafted in programme RW stage 4 on the compiled model f6c35d675e6f (light record OBOEL1). model_facts.py --check: FRESH.
+%% Drafted in programme RW stage 4 on the compiled model f6c35d675e6f (light record OBOEL1) [superseded]. model_facts.py --check: FRESH.
+%% Revised 2026-12-13 against joint 87a34d84bad6 (light record HML1, full battery HMF1; rows MB and HM, register 1.-1249 to 1.-1254):
+%% every consumption_joint*.mod line number below is a line of the 87a34d84bad6 files; block reports run 2026-12-12.
 %% Readability pass 2026-12-07 (STYLE_GUIDE_RDP.md): detail moved to appendix/detail/D03_expectations.tex (labels app:detail_var_*),
 %% with tab:rw_core_phi, tab:dd_expectations_rules and tab:dd_expectations_hvec.
 %% Tightening pass 2026-12-07: further detail moved to D03 (unit conventions, the estimation detail in app:detail_var_est, the
@@ -70,8 +72,8 @@ of the target and $\mathrm{GN}$ is the growth-neutrality correction. The $pe^{k}
 the weights of the components in the target. The short-run terms are demand gaps, income and cash-flow terms and the change in the
 user cost, which Section~\ref{sec:rw_pac} gives equation by equation. This is the form produced by Dynare's PAC routines
 \citep{adjemian2024dynare}.
-% Host equations: consumption_joint.mod:2513 (AU_HH_COR), :2609 (AU_IB_M), :2708 (AU_IB_NM), :2885 (AU_IH), :2924 (AU_L_MKT),
-% :2954 (AU_PQ_NM). Belief weights au_c_tw_*, au_binv_hat_w 1, au_ih_hat_w 1, au_l_hat_w 1, au_pq_hat_tw 0.01 (model_facts).
+% Host equations: consumption_joint.mod:2533 (AU_HH_COR), :2629 (AU_IB_M), :2728 (AU_IB_NM), :2905 (AU_IH), :2944 (AU_L_MKT),
+% :2974 (AU_PQ_NM). Belief weights au_c_tw_*, au_binv_hat_w 1, au_ih_hat_w 1, au_l_hat_w 1, au_pq_hat_tw 0.01 (model_facts).
 
 \paragraph{Targets and expectations.}
 The target of each equation is a composite of a trend component and one or more stationary components
@@ -104,10 +106,13 @@ responses with the price and hours speeds at these estimates, together with thre
 (Section~\ref{sec:rw_prop_regimes}), but not with the slower investment speeds. At the least-squares estimate for the price equation the forward-looking version of the model fails its
 growth-neutrality test.
 % Native/carried ratios: business_inv_block_report.txt:32 (1.54x), employment_block_report.txt:48 (1.84x),
-% prices_block_report.txt:250 (2.102x), dwelling_block_report.txt:41 (2.32x); mining_block_report.txt:26 (native 1e-10).
-% Native price speed fails wall W3e: BV3_ADJUDICATION.md:129 (W2 0.023786, R425's standing test W3e FAIL).
+% prices_block_report.txt:260 (1.895x on 87a34d84bad6; 2.102x [superseded]), dwelling_block_report.txt:41 (2.32x); mining_block_report.txt:26
+% (native 1e-10). Native price speed fails wall W3e: BV3_ADJUDICATION.md:129 (W2 0.023786, R425's standing test W3e FAIL); not re-measured
+% on 87a34d84bad6 at the current native estimate 0.026383 (a PF-gate run with au_ecm_pac_pq at that value would measure it).
 % 2026-12-08 (five fixes, item 5): the joint run J4 (price 0.024, hours 0.162838, consumption 0.07, au_s_rho 0.87, au_rkb_ar_L1 0.929; weights recomputed):
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/RESULTS.md 'RUN B'. The investment speeds (1.54x, 2.32x, mining 1e-10) were not run.
+% RUN B was run on joint f6c35d675e6f; not re-measured on 87a34d84bad6 (the native price speed is now 0.026383, prices_block_report.txt:264;
+% a Tier D run with the J4 settings on 87a34d84bad6 would measure it).
 
 \subsection{The Belief VAR}
 \label{sec:rw_var_spec}
@@ -206,8 +211,8 @@ model-consistent regime also replaces the PAC expectations, the income present v
   \noindent\footnotesize\textit{Notes:} The wage-slack term (Section~\ref{sec:rw_other_wages}) is not a present value in any regime: it
   depends on the lagged unemployment gap directly. The belief states keep their laws in every regime; in MCE no other equation uses them.
 \end{table}
-% HY/MCE: consumption_joint_hyb.mod:2651 and consumption_joint_mce.mod:2675 (1/40 sums, AU_TP_GAP); AU_PV_FRB recursion with 0.92
-% (hyb :2655, mce :2679); AU_PV_YH (1-0.95)*AU_YH_RATIO + 0.95*AU_PV_YH(+1) (mce :2545), hyb :2521 as R0. T = 200:
+% HY/MCE: consumption_joint_hyb.mod:2671 and consumption_joint_mce.mod:2695 (1/40 sums, AU_TP_GAP); AU_PV_FRB recursion with 0.92
+% (hyb :2675, mce :2699); AU_PV_YH (1-0.95)*AU_YH_RATIO + 0.95*AU_PV_YH(+1) (mce :2565), hyb :2541 as R0. T = 200:
 % AUSPAC_MODEL_DESCRIPTION.md section 0.
 
 \paragraph{The backward-looking regime.}
@@ -233,10 +238,12 @@ forward-looking, while the adaptive inflation anchor $\trend{\pi}$ keeps its bac
 solved by perfect foresight over $T=200$ quarters (Appendix~\ref{app:solution}). The recursion has one lead, which is exact only for
 an equation with no lagged changes, and it understates the monetary responses of this regime by about 7 to 12 per cent
 (Appendix~\ref{app:detail_var_mce}).
-% PE_MCE_*: consumption_joint_mce.mod:3459-3474; au_gn_mce_*: :2511-2514.
-% AU_PV_YH: consumption_joint_mce.mod:2545; AU_PIBAR law unchanged across regimes (consumption_joint.mod:2594); 1e-10 wall:
-% auspac/model/pf_solve_auspac.m:90. MCE: AU_HH_TARGET reads AU_PI_GAP(+1) (consumption_joint_mce.mod:2535).
+% PE_MCE_*: consumption_joint_mce.mod:3483-3498; au_gn_mce_*: :2531-2534.
+% AU_PV_YH: consumption_joint_mce.mod:2565; AU_PIBAR law unchanged across regimes (consumption_joint.mod:2614); 1e-10 wall:
+% auspac/model/pf_solve_auspac.m:90. MCE: AU_HH_TARGET reads AU_PI_GAP(+1) (consumption_joint_mce.mod:2555).
 % Order-m solve (R3): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3, logs/R3_ORDERM.csv
+% R3 was run on joint f6c35d675e6f; the 7 to 12 per cent is not re-measured on 87a34d84bad6 (rows MB and HM change the MCE monetary
+% response, e.g. the class table's MCE eps_i unemployment peak; an R3 re-run on 87a34d84bad6 would measure it).
 % (eps_i GDP -0.378265@Q8, U +0.254152@Q6, CPI y/y -0.222045@Q9) against logs/R3_M1REC.csv (-0.353341, +0.226148, -0.204906); MCE T=100,
 % all solves relres < 1e-10. The 7 to 12 per cent is the range of the three ratios; its detail is in appendix/detail/D03_expectations.tex.
 

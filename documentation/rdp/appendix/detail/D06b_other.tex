@@ -1,6 +1,7 @@
 %% D06b_other.tex -- detail moved from sections_rw/W06b_other.tex (Sections 6.4 to 6.7) in the readability pass of 2026-12-07
 %% (STYLE_GUIDE_RDP.md section 5).  No \section here: the editor wraps this file in Appendix app:detail.
-%% Equations: auspac/model/consumption_joint.mod (line numbers per equation below); values: auspac/aux/model_facts.py, model f6c35d675e6f.
+%% Equations: auspac/model/consumption_joint.mod (line numbers per equation below); values: auspac/aux/model_facts.py, model f6c35d675e6f. [superseded]
+%% Revised 2026-12-13 against model 87a34d84bad6 (light record HML1; full battery HMF1, class table run stamp 2026-12-13 08:35:21; LR probe 2026-12-13 09:08:11; baseline_paths.csv on 87a34d84bad6).
 %% Labels carried here from the section file: tab:dd_fiscal_monetary_notation, tab:dd_fiscal_monetary_smoothing, eq:dd_fiscal_monetary_tp,
 %% eq:dd_fiscal_monetary_ilh, eq:dd_fiscal_monetary_ius, eq:dd_trade_feer_theta, eq:dd_trade_e, eq:dd_prices_fuel,
 %% eq:dd_fiscal_monetary_gctarget, eq:dd_fiscal_monetary_ig, eq:dd_fiscal_monetary_kg, eq:dd_fiscal_monetary_ystarnmk,
@@ -133,13 +134,17 @@ troughs and peaks taken within 40 quarters.  Only the policy rule changes; the c
 % au_taylor_rho/pi_r/u_r (rho and pi_r parsed from policy_block_report.txt:52 and :40): GDP -0.3400@9/-0.3815@10/-0.4250@12/-0.4162@12; C -0.2985/-0.3560/-0.4308/-0.4020;
 % IB -1.3806/-1.6458/-1.9199/-1.8436; CPIyy -0.1331/-0.1505/-0.1651/-0.1630; u +0.1300/+0.1420/+0.1523/+0.1513; i Q8 +0.4873/+0.6112/+0.7108/+0.6933, Q16 +0.1306/+0.2728/+0.4182/+0.3575,
 % Q32 +0.0593/+0.0967/+0.1788/+0.1408. Shipped row = class table (CONTROL line: GDP -0.3400, u +0.1300).
+% Not re-measured on 87a34d84bad6: the four response columns (and the 0.43/Q12, 0.42/Q16 and 0.13/Q16 in the paragraph above) are probe G on f6c35d675e6f; a re-run of probe G
+% (rw_todo_probe G: R0, res_AU_I_GAP + belief partner 0.25 at Q1, au_taylor_rho/pi_r/u_r switched after compile) would measure them. The calibrated column on 87a34d84bad6
+% (class_table_report.txt:432-469 and class_table_paths.csv, battery HMF1) reads GDP -0.3392 @Q9, C -0.2902, IB -1.4047, CPI y/y -0.1260, u +0.0917 (row HM, R513),
+% cash rate Q8 +0.4994, Q16 +0.1638, Q32 +0.0707: the column is left on one vintage so that the four cases stay comparable.
 
 \paragraph{The rule in the three regimes.}
 In the backward-looking regime the PAC equations form their expectations of the cash rate with the belief VAR.  The ten-year yield and
 the exchange rate start from the actual cash-rate gap, so they respond to the path the rule takes as it unfolds, but they project that
 gap forward with weights from the belief VAR.  In the model-consistent regime every PAC equation and the ten-year yield anticipate the
 rule's actual path.  In the hybrid regime the yield and the exchange rate do, and the PAC equations keep their belief-VAR expectations.
-% Regime definitions re-checked against consumption_joint.mod:2875 (AU_PV_I, AU_I_GAP live), consumption_joint_mce.mod:2675 and consumption_joint_hyb.mod:2651 (40-quarter average).
+% Regime definitions re-checked against consumption_joint.mod:2896 (AU_PV_I, AU_I_GAP live), consumption_joint_mce.mod:2695 and consumption_joint_hyb.mod:2671 (40-quarter average).
 
 Nominal stability does not rest on the rule alone.  The wage and price equations contain the inflation target directly, and perceived
 trend inflation works through expectations and real interest rates.  In one test on an earlier version of the model, a temporary
@@ -172,7 +177,7 @@ factor of $0.97$, and written as fixed weights on current-quarter variables:
   \gap{\imath}^{10}_t = \PV^{i}_t + tp_t + \varepsilon^{10}_t, \qquad
   \PV^{i}_t = 0.03\,\gap{\imath}_t + 0.97\Bigl(0.1906\,\gap{\imath}_t + \textstyle\sum_k h_k\,z^b_{k,t}\Bigr) + \bigl(\trend{\imath}_t-i_{ss}\bigr),
 \end{equation}
-% consumption_joint.mod:2737 (AU_I10Y_GAP), :2875 (AU_PV_I): loading on AU_I_GAP inside the bracket 0.190559647313.
+% consumption_joint.mod:2758 (AU_I10Y_GAP), :2896 (AU_PV_I): loading on AU_I_GAP inside the bracket 0.190559647313.
 where $\gap{\imath}_t$ is the actual cash-rate gap, $z^b_{k,t}$ are the states of the belief VAR and two observed price terms, and $h_k$ are their
 weights (equation~\eqref{eq:dd_expectations_pvi} in Section~\ref{sec:rw_var_pac}).  Because the sum starts from the actual cash-rate
 gap, the ten-year yield in this regime responds to the path the rule takes after any shock.  The yield moves by about $0.21$ of a cash-rate
@@ -184,7 +189,7 @@ The term premium follows
   \label{eq:dd_fiscal_monetary_tp}
   tp_t \;=\; \rho_{tp}\,tp_{t-1} \;+\; \beta_{2,tp}\,tp^{us}_t \;+\; \varepsilon^{tp}_t ,
 \end{equation}
-% consumption_joint.mod:2821 (AU_TP_GAP).
+% consumption_joint.mod:2842 (AU_TP_GAP).
 % Zero-coefficient term removed from the display (2026-12-08, the principal): + beta_1,tp*gap y_{t-1}; au_beta1_tp = 0 (model_facts).
 with $\rho_{tp}=0.8807$ and a coefficient of $\beta_{2,tp}=0.3$ on the US term-premium gap, which is an autoregression with persistence
 $0.9$ moved only by its own shock.  The model's equation also has a term in the lagged output gap, with a coefficient of zero.  All are
@@ -194,17 +199,17 @@ The variable mortgage rate follows the level of the cash rate itself, $i^{au}_t$
   \label{eq:dd_fiscal_monetary_ilh}
   i^{lh}_t \;=\; \rho_{lh}\,i^{lh}_{t-1} \;+\; (1-\rho_{lh})\bigl(\omega_{lh}\,i^{au}_t + s_{lh}\bigr) \;+\; \varepsilon^{lh}_t ,
 \end{equation}
-% consumption_joint.mod:2815 (AU_I_LH); au_rho_lh 0.7917, au_omega_lh 1, au_spread_lh 0.6183, all PORTED (model_facts).
+% consumption_joint.mod:2836 (AU_I_LH); au_rho_lh 0.7917, au_omega_lh 1, au_spread_lh 0.6183, all PORTED (model_facts).
 with $\rho_{lh}=0.7917$, $\omega_{lh}=1$ and $s_{lh}=0.6183$ per cent per quarter.  The earlier version of the model also had a term in
 the ten-year yield, with a weight of $1-\omega_{lh}=0$, which is dropped.  The deposit rate is a smoothed blend of the cash-rate gap, with a weight of $0.7$, and the ten-year yield gap, with a weight of
 $0.3$, and has persistence of $0.8$.  The cost of equity blends the cash-rate gap, with a weight of $0.15$, and the ten-year yield gap
 with an autoregressive equity premium whose persistence is $0.92$.
-% AU_I_COE_GAP .mod:2827; au_omega_coe 0.15, au_rho_coe 0.92 (AU_S_COE_GAP :2818).
+% AU_I_COE_GAP .mod:2848; au_omega_coe 0.15, au_rho_coe 0.92 (AU_S_COE_GAP :2839).
 Corporate credit spreads and a leverage gap are computed, but they enter no equation.
 % Readers checked by grep of consumption_joint.mod: AU_S_LB_GAP, AU_S_BBB_GAP, AU_LEV_NFC_GAP occur only in their own equations.
 The deposit rate is measured by the Reserve Bank's advertised
 three-month term-deposit rate, so the changing spread between that rate and the cash rate is in the historical data and in the equation's
-residual.  % AU_I_DEP_GAP .mod:3361; au_rho_idep 0.8, au_omega_dep 0.7.
+residual.  % AU_I_DEP_GAP .mod:3388; au_rho_idep 0.8, au_omega_dep 0.7.
 
 \paragraph{Bank and equity rates.}
 \label{sec:dd_fiscal_monetary_mortgage}
@@ -212,13 +217,13 @@ The variable mortgage rate, measured by the Reserve Bank's standard variable hou
 plus a spread of $0.62$ per cent a quarter (equation~\eqref{eq:dd_fiscal_monetary_ilh} in Appendix~\ref{app:detail_term}).  Long-run
 pass-through is complete and the persistence is $0.79$, so about a fifth of a change in the cash rate passes through in the first quarter.
 These values are carried over.
-% consumption_joint.mod:2815 (AU_I_LH); au_rho_lh 0.7917, au_omega_lh 1, au_spread_lh 0.6183, all PORTED (model_facts).
+% consumption_joint.mod:2836 (AU_I_LH); au_rho_lh 0.7917, au_omega_lh 1, au_spread_lh 0.6183, all PORTED (model_facts).
 The deposit rate and the cost of equity are smoothed blends of the cash-rate gap and the ten-year yield gap
 (Appendix~\ref{app:detail_term}).
 
 The effective rates on household debt and deposits adjust towards the mortgage rate and the deposit rate at estimated speeds of $0.155$
 and $0.121$ a quarter, with unit long-run pass-through imposed.
-% au_hh_kl 0.155 (s.e. 0.023), au_hh_kd 0.121 (s.e. 0.026): consumption_joint.mod:2462-2463, ROW HH3, ESTIMATED-AU in provenance.tsv.
+% au_hh_kl 0.155 (s.e. 0.023), au_hh_kd 0.121 (s.e. 0.026): consumption_joint.mod:2482-2483, ROW HH3, ESTIMATED-AU in provenance.tsv.
 The resulting interest flows move the stock of household net financial assets in the consumption target (Section~\ref{sec:rw_pac_c}).
 The household debt-service ratio and deposit income have no separate effect on consumption: we impose zero
 coefficients, because neither estimate is significant or has the sign theory predicts.  Dwelling investment and house prices respond to
@@ -237,7 +242,7 @@ per cent a quarter:
   \label{eq:dd_fiscal_monetary_ius}
   i^{us}_t \;=\; \trend{\imath}^{us}_t \;+\; \alpha_{us}\,\gap{\pi}^{us}_{t-1} \;+\; \beta_{us}\,\gap{y}^{us}_{t-1} \;+\; \varepsilon^{i,us}_t .
 \end{equation}
-% consumption_joint.mod:2773 (AU_I_US), :2767 (AU_PI_US_GAP), :2755 (AU_PIBAR_US), :2761 (AU_IBAR_US); model_facts: au_lambda_pi_us 0.6529,
+% consumption_joint.mod:2794 (AU_I_US), :2788 (AU_PI_US_GAP), :2776 (AU_PIBAR_US), :2782 (AU_IBAR_US); model_facts: au_lambda_pi_us 0.6529,
 % au_kappa_pi_us 0.0131, au_lam_pibarus 0.93, au_piss_us 0.5, au_lam_ibarus 0.985, au_iss_us 0.625.
 The coefficient $\beta_{us}=0.2108$ is estimated in the rule's own form on the federal funds rate (126 quarters from the March quarter
 1995, Newey--West $t=6.78$), jointly with an unrestricted inflation coefficient.  The coefficient $\alpha_{us}=1.5$ is imposed, so that
@@ -267,7 +272,7 @@ the term $r^{ref}_t$.  The weights are the discounted forecasts of the belief VA
 factor.  Four variables enter at their actual values.  The first is the cash-rate gap, with a weight of $6.2$, so that the exchange rate
 responds to the path the rule actually takes.  The others are the US inflation gap, import-price inflation and the cyclical growth of
 commodity prices.  The remaining variables are the belief VAR's own states.
-% consumption_joint.mod:2744: AU_PV_FRB loading on AU_I_GAP 6.219814409647 (earlier text: 6.24); live terms AU_I_GAP, AU_PI_US_GAP, AU_PI_M, AU_DPCOM, (AU_I_US-AU_IBAR_US).
+% consumption_joint.mod:2764: AU_PV_FRB loading on AU_I_GAP 6.219814409647 (earlier text: 6.24); live terms AU_I_GAP, AU_PI_US_GAP, AU_PI_M, AU_DPCOM, (AU_I_US-AU_IBAR_US).
 The belief VAR has its own exchange-rate gap, $b^{s}_t = 0.9007\, b^{s}_{t-1} + \varepsilon^{bs}_t$, which receives the same innovation
 as the actual gap when the exchange rate is shocked.  It enters the backward-looking sum of expected interest differentials and the other
 expectation terms formed with the belief VAR, the ten-year yield's among them.  It is more persistent than the actual gap, $0.90$ against
@@ -275,7 +280,7 @@ $0.775$, and has no premium, so it does not reproduce the hump in the actual res
 expectation terms are small, and the comparisons across regimes do not isolate its effect.  Its persistence is a property of the belief
 VAR and is not evidence on the persistence of the actual gap.  Shocks are matched between the model and the belief VAR for the cash rate
 and the exchange rate only.
-% consumption_joint.mod:2558: AU_BS_S_GAP persistence 0.9007174256; live au_s_rho 0.775. Earlier text S09:396-416 (stale flag):  'partnered on the policy rate and the exchange rate only' carried; loadings re-read from the .mod above.
+% consumption_joint.mod:2578: AU_BS_S_GAP persistence 0.9007174256; live au_s_rho 0.775. Earlier text S09:396-416 (stale flag):  'partnered on the policy rate and the exchange rate only' carried; loadings re-read from the .mod above.
 
 The history of the equilibrium rate used to estimate the persistence of the premium is built with the same two-term equation as the
 projection.  That history identifies the persistence of the premium only, conditional on the calibrated persistence of the gap and on the
@@ -285,7 +290,7 @@ movement in the trend, and the split between trend and cycle exists only in simu
 on the whole real trade-weighted index, with no commodity trend removed, is about $0.98$, close to a random walk, so the calibrated value
 makes the gap adjust faster than the data suggest.
 % the 0.98 on the whole real TWI is from the earlier text (register line 901), not re-run.
-% OBOEL1_pilot.log:9722 ("au_sp_rho 0.3544 (se 0.0819, 132 pairs 1993Q3-2026Q2)"), auspac/ledger/logs/OBOEL1_pilot.log.
+% auspac/ledger/logs/HML1_pilot.log:9752 ("au_sp_rho 0.3544 (se 0.0819, 132 pairs 1993Q3-2026Q2)"; model_facts au_sp_rho 0.3544, 87a34d84bad6).
 The coefficient on the commodity cycle, $\beta^{tot}_s=0.03$, is the coefficient of the earlier version of the model.  It is multiplied
 by 100 in equation~\eqref{eq:dd_trade_sgap} because the commodity gap is a fraction and the exchange-rate gap is in per cent.  The coefficients of the equilibrium rate were not fitted to the
 historical data in which every commodity movement is a movement in the trend.  The levels regression cited in their support may,
@@ -309,7 +314,7 @@ The term $\sigma_t$ in equation~\eqref{eq:dd_trade_sbar} is a leaky integral of 
 input weights are set to zero, so it is zero in simulation.  Three further terms are written into the equilibrium equation and switched
 off: public absorption, private demand and a separate correction for world demand.  With non-zero weights, these terms and $\sigma_t$
 would restore internal balance after permanent shifts in public and private demand.
-% Switches: au_ga_on = 0, au_pd_on = 0, au_wd_on = 0, au_em_on = 1 with au_em_a = au_em_b = 0 (model_facts; consumption_joint.mod:2477-2488).
+% Switches: au_ga_on = 0, au_pd_on = 0, au_wd_on = 0, au_em_on = 1 with au_em_a = au_em_b = 0 (model_facts; consumption_joint.mod:2435, :2497-2499, :2511, :2513).
 % The earlier text said the integral leg was 'coded with zero weight'; in the model of record the switch is on and its input weights are zero.
 
 The smoothing parameter $\rho_{wd}=0.9$ of the trade term is carried over from an earlier version of the model.
@@ -353,7 +358,7 @@ weight, and it is zero at $0.186$.
 % ruling R456, confirmed by the principal R460 (§1.-1196); auspac/scenario/DISCLOSURES.txt:91 (item 85, "CALIBRATED"); auspac/model/apply_review_rows.m:461-469.
 % The weight is tied to the trade and NFA blocks as they stood at FQL1 (DISCLOSURES item 85); OE2.T (R504, register :653) re-read it and kept 0.186.
 % The provenance table (research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db2/provenance.tsv:54, model f6c35d675e6f) reads
-% UNCLASSIFIED because it classifies from the joint's inline comments and consumption_joint.mod:2447 carries no class tag; the register and disclosure say CALIBRATED.
+% UNCLASSIFIED because it classifies from the joint's inline comments and consumption_joint.mod:2467 carries no class tag; the register and disclosure say CALIBRATED.
 
 \paragraph{The nominal exchange rate and prices in Australian dollars.}
 A scenario that sets a path for the exchange rate in equation~\eqref{eq:dd_prices_fx} sets the real gap $\gap{s}_t$, and the nominal
@@ -371,14 +376,15 @@ non-zero in almost every quarter, so the two measures differ.  The historical $\
 the Reserve Bank (statistical table F15) net of $\trend{s}_t$, and $s^{n}_t$ is the nominal trade-weighted index.  Over the 116 quarters from
 the September quarter 1997, where the series begin, to the June quarter 2026 the residual cumulates to $5.8$ per cent.  Its mean absolute
 value is $0.41$ per cent a quarter and its largest value $2.6$ per cent.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (D), joint f6c35d675e6f: res = dE_L - d(S_GAP+S_BAR) - dPQ_NM_CYC + dPCM_F_L (.mod:3089), finite 1997Q3-2026Q2, 0 gaps, cumulated +5.842, mean |res| 0.406, max 2.563. The earlier text's 'about 11 points over 1993 to 2026' is superseded.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (D), joint f6c35d675e6f: res = dE_L - d(S_GAP+S_BAR) - dPQ_NM_CYC + dPCM_F_L (.mod:3109), finite 1997Q3-2026Q2, 0 gaps, cumulated +5.842, mean |res| 0.406, max 2.563. The earlier text's 'about 11 points over 1993 to 2026' is superseded.
+% Not re-measured on 87a34d84bad6 (a historical residual; re-running probe D on the record's history would measure it).
 
 Fuel and oil prices in Australian dollars are converted in the same real terms:
 \begin{equation}
   p^{fuel,aud}_t = p^{fuel,usd}_t + \trend{s}_t + \gap{s}_t + 100\,x^{usd}_t + c_t + k_{fuel} ,
   \label{eq:dd_prices_fuel}
 \end{equation}
-% consumption_joint.mod:3094 (AU_P_FUEL_AUD_L); x^usd = AU_XUSD_W; k_fuel = au_m9b_lvl.
+% consumption_joint.mod:3115 (AU_P_FUEL_AUD_L); x^usd = AU_XUSD_W; k_fuel = au_m9b_lvl.
 where $x^{usd}_t$ is a wedge for the US-dollar cross rate and $k_{fuel}$ a normalising constant.  The oil price is converted in the same
 way.  The US-dollar fuel price is itself a real price: it follows the real commodity index and does not move with the foreign price
 level.  A rise in the foreign price level, which the nominal exchange rate absorbs, therefore leaves the Australian-dollar fuel price
@@ -398,7 +404,7 @@ potential, and a change in that potential relative to its reference path is nett
     + \frac{g_g-g_y}{100}
     - \chi_g\,g_k\bigl(\Delta y^{\star,\secnmk}_t - \Delta y^\star_t - \bar d^{\,k}_t\bigr),
 \end{equation}
-% consumption_joint.mod:3274 (AU_QN_GC_TARGET), :3250 (AU_G_O).
+% consumption_joint.mod:3301 (AU_QN_GC_TARGET), :3277 (AU_G_O).
 where $\Delta y^{\star,\secnmk}_t$ is the growth of non-market potential (equation~\eqref{eq:dd_fiscal_monetary_ystarnmk} below) and
 $\Delta y^\star_t$ the growth of aggregate potential.  The weight $\chi_g=1$ is a composition weight, not an elasticity: government
 consumption purchases the government-funded share of non-market output.  The term $\bar d^{\,k}_t$ is the reference path of the gap
@@ -418,7 +424,7 @@ below baseline after a one-quarter innovation.  The free estimate of that coeffi
 After the government spending shock of Section~\ref{sec:rw_prop_irf}, government consumption is 1.7 per cent above baseline after five
 years and 0.6 per cent after ten.  The scaling of that shock matches the fiscal shocks of comparable models at the peak only, and the persistence of the spending path, which comes from
 the calibrated speed $b_{0,g}=0.05$ carried over from an earlier version of the model, has not been compared with theirs.
-% auspac/probes/class_table_paths.csv eps_g govt_consumption_pct (run 2026-12-05 11:49, joint f6c35d675e6f): R0 +1.6570 @Q20, +0.5687 @Q40.
+% auspac/probes/class_table_paths.csv eps_g govt_consumption_pct (battery HMF1, run stamp 2026-12-13 08:35:21, model 87a34d84bad6): R0 +1.6574 @Q20, +0.5723 @Q40.
 
 \paragraph{Public investment and public capital.}
 Public investment adjusts to an anchor that cumulates the growth of aggregate potential, $q^g_t = q^g_{t-1} + \Delta y^\star_t +
@@ -428,7 +434,7 @@ Public investment adjusts to an anchor that cumulates the growth of aggregate po
   \Delta\ln I^G_t = \frac{g_g}{100} + \rho_{ig}\,\Bigl(\Delta\ln I^G_{t-1} - \frac{g_g}{100}\Bigr)
     + b_{ig}\,\bigl(q^g_{t-1} + c_{ig} - \ln I^G_{t-1}\bigr) + \varepsilon^{ig}_t ,
 \end{equation}
-% consumption_joint.mod:3256 (AU_IG), :3253 (AU_QN_G_TARGET).
+% consumption_joint.mod:3283 (AU_IG), :3280 (AU_QN_G_TARGET).
 where $c_{ig}$ is a normalising constant, $b_{ig}=0.435$ and $\rho_{ig}=-0.137$.  The trend in the estimated equation is significant
 ($t=4.5$) and moves the target by 2.3 per cent a year over the sample.  Estimated without it, the speed falls to $0.07$, about a sixth
 of the value we use, because the trend is then read as slow adjustment.  The simulated equation omits the trend, and we have not measured how much this choice affects fiscal responses that involve public investment.  We keep the coefficient on lagged growth at its point estimate although it is not significant, because the data reject its earlier calibrated value.  The data reject the earlier calibrated value of the coefficient
@@ -443,7 +449,7 @@ equation tracks the growth of the stock relative to the exogenous trend growth r
   k^g_t = \Bigl(1-\delta_{kg}-\frac{g^{qn}_t}{100}\Bigr)\Bigl(k^g_{t-1} + \frac{g^{qn}_{t-1}-g^{qn}_t}{100}\Bigr)
     + \Bigl(\delta_{kg}+\frac{g^{qn}_t}{100}\Bigr)\Bigl(\Delta\ln I^G_t - \frac{g^{qn}_t}{100}\Bigr),
 \end{equation}
-% consumption_joint.mod:3259 (AU_K_G_G).
+% consumption_joint.mod:3286 (AU_K_G_G).
 with depreciation of $\delta_{kg}=0.01229$ per quarter, carried over from an earlier version of the model.  The form is a first-order approximation to the inventory identity.  It is
 accurate while public investment grows close to trend, and after a large change in public investment the stock it cumulates departs from
 the one the exact identity gives.  On the projection $g^{qn}_t$, $g_g$ and $g_y$ are the same balanced-growth rate, so
@@ -456,7 +462,7 @@ there is no user-cost condition:
   \Delta y^{\star,\secnmk}_t = \mathit{nt}_t + \frac{g_y}{100} + \kappa^g_{qk}\,k^g_{t-1}
     + (1-\kappa^g_{qk})\Bigl(\Delta y^\star_{t-1} - \frac{g_y}{100}\Bigr) + \varepsilon^{y,\secnmk}_t ,
 \end{equation}
-% consumption_joint.mod:3268 (AU_YSTAR_NMK_G); AU_NMK_TREND :3265 with au_rho_nt = 0.95.
+% consumption_joint.mod:3295 (AU_YSTAR_NMK_G); AU_NMK_TREND :3291 with au_rho_nt = 0.95.
 where $\mathit{nt}_t$ is an autoregressive shock to the non-market trend with persistence $0.95$, zero over history.  The level of public
 capital also enters the level of non-market potential, which cancels out of non-market value added because that sector is
 demand-determined (Section~\ref{sec:rw_supply}).  A permanent rise in public investment therefore raises non-market potential but, by
@@ -469,7 +475,7 @@ between their residuals.  On the projection the two measures agree up to their r
 the first term, and because the level cancels out of non-market value added the difference reaches only the reported demand gap.  One
 data limit applies: public investment is one quarter late in the model's database, whose latest quarter holds the ABS figure for the
 previous quarter.
-% Readers of AU_K_G_G / AU_K_G_L / AU_YSTAR_NMK_G / AU_QN_NMK_L: consumption_joint.mod:3260, 3266, 3272, 3452, 3455, 3458 only (earlier text).
+% Readers of AU_K_G_G / AU_K_G_L / AU_YSTAR_NMK_G / AU_QN_NMK_L: consumption_joint.mod:3286, 3292, 3298, 3478, 3481, 3484 only (earlier text).
 
 \paragraph{Net lending and net worth.}
 Government net lending, as a ratio to quarterly nominal GDP, is
@@ -482,7 +488,7 @@ Government net lending, as a ratio to quarterly nominal GDP, is
     - w^G_{ss}\,\frac{\pi^{tar}_t + i_{ss} + tp_{ss}}{100}\,e^{-(\pi^{ss}+\pi^{tar}_t+g_y)/100} + \varepsilon^{bG}_t,
   \end{aligned}
 \end{equation}
-% consumption_joint.mod:3301 (AU_B_G).
+% consumption_joint.mod:3328 (AU_B_G).
 % Zero-coefficient term removed from the display (2026-12-08, the principal): + alpha_bG,y*gap y_t; au_alpha_bG_y = 0 (model_facts). The sentence
 % 'We impose a zero coefficient on the separate output-gap term in net lending ...' below keeps the fact.
 and the net-worth gap accumulates it, with the inherited stock diluted by the actual growth of nominal GDP.  In the transfer rule of
@@ -492,7 +498,7 @@ $\rho_{s1}\kappa_{wG}=0.025$:
   \label{eq:dd_fiscal_monetary_wg}
   w^G_t = b^G_t + \bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t} - w^G_{ss}\,e^{-(\pi^{ss}+\pi^{tar}_t+g_y)/100} + \varepsilon^{wG}_t.
 \end{equation}
-% consumption_joint.mod:3313 (AU_W_G_GAP).
+% consumption_joint.mod:3340 (AU_W_G_GAP).
 The accounts are carried over from an earlier version of the model in deviation form, with three corrections that make every flow in the
 budget, other than interest, one that a private account pays or receives.  Over history the transfer rate, net lending and net worth are
 the published accounts: net lending and the net financial position of general government (ABS 5232, net lending seasonally adjusted) and
@@ -524,9 +530,9 @@ the foreign owners of mining pay the rest.  The company-tax gap also enters the 
 The budget's response of about 0.44 per cent of GDP to a 1 per cent output gap is a conditional semi-elasticity.  It is measured once
 transfers and the income-tax gap have settled, with the response of transfers to the deficit active but government net worth and the
 interest on it held fixed.  It is not the response of net lending after the debt rule has also moved the stock.
-% 0.44: scenario/DISCLOSURES.txt line 81 (item 75); re-derived on f6c35d675e6f below (0.4397). The unsourced '0.3 to 0.4 usually quoted' comparator of the earlier text was dropped (referee item 81).
-% Re-derived 12-05 on f6c35d675e6f from model_facts: with the government net-worth gap held, AU_TAU_G_GAP (.mod:3296) settles at r1*tau = -tauGy*Y + r2*B and
-% AU_B_G (.mod:3302) at B = k*Y - tau, so B/Y = (k*r1 + tauGy)/(r1 + r2); k = au_she_gx0 0.274388 + au_alpha_bG_y 0 + au_w_bG_payg 0.47 x alpha_tau 0.05/(1 - rho_tau_PAYG 0.776152)
+% 0.44: scenario/DISCLOSURES.txt line 81 (item 75); re-derived on 87a34d84bad6 below (0.4397; every input unchanged since f6c35d675e6f). The unsourced '0.3 to 0.4 usually quoted' comparator of the earlier text was dropped (referee item 81).
+% Re-derived 12-13 on 87a34d84bad6 from model_facts (12-05 on f6c35d675e6f gave the same): with the government net-worth gap held, AU_TAU_G_GAP (.mod:3322) settles at r1*tau = -tauGy*Y + r2*B and
+% AU_B_G (.mod:3328) at B = k*Y - tau, so B/Y = (k*r1 + tauGy)/(r1 + r2); k = au_she_gx0 0.274388 + au_alpha_bG_y 0 + au_w_bG_payg 0.47 x alpha_tau 0.05/(1 - rho_tau_PAYG 0.776152)
 % = 0.379366 (GST and company-tax loadings 0); r1 = au_rho_stab_1 0.1, r2 = au_rho_stab_2 0.1, tauGy = au_tauG_ygap 0.05: B/Y = (0.0379366 + 0.05)/0.2 = 0.4397.
 % Method: close_out_2026-11-13/evidence/audit2/FINDINGS.md:141-143 ('0.5*k + 0.25').
 
@@ -544,7 +550,7 @@ transfer-income gap is
       + g_{tr}\bigl(\tau^{G,res}_{t-1}-\bar\tau^{G,res}_{t-1}\bigr)}{\tau^G_{ss}}
     + \alpha_{tr,u}\,\frac{\gap{u}_{t-1}}{100} + \varepsilon^{tr}_t ,
 \end{equation}
-% consumption_joint.mod:3388 (AU_TR_H_REAL_GAP).
+% consumption_joint.mod:3415 (AU_TR_H_REAL_GAP).
 % Zero-coefficient term removed from the display (2026-12-08, the principal): + alpha_tr,payg*tau^PAYG_{t-1}; au_alpha_tr_payg = 0 (model_facts).
 where $\bar\tau^{G,res}_t$ is the reference path of the resource part and $g_{tr}=1$, so the resource part enters as a deviation from
 that path.  A free estimate of the pass-through is $0.08$ ($t=0.6$).  The persistence $\rho_{tr}=0.5$ and the coefficient $\alpha_{tr,u}=0.3$ on the unemployment gap, which is in percentage points
@@ -564,9 +570,9 @@ like $i^G_t$.  That net worth is zero, so the balance is identically zero.  The 
 0.85\,\mathit{cp}_{t-1} - 0.3\,w^G_{t-1} - 0.15\,b^G_{t-1}$.  The interest that the government pays includes the interest on deviations of
 public net worth from its steady state, and none of it is paid to a private account.  A sovereign risk premium is computed from government net worth and net lending, but it does not enter the ten-year yield or any other
 equation.
-% consumption_joint.mod:3347; grep: AU_CP_GAP occurs only in its declaration and equation.  In a test, paying this interest to households
+% consumption_joint.mod:3373; grep: AU_CP_GAP occurs only in its declaration and equation.  In a test, paying this interest to households
 as property income left almost all of the model's standard responses unchanged, those to government spending among them.
-% consumption_joint.mod:3347 (AU_CP_GAP); AU_B_N = AU_I_N_GAP*au_w_N_ss/100 (consumption_joint.mod:3307), au_w_N_ss = 0 (model_facts). Disclosures 74 and 78.
+% consumption_joint.mod:3373 (AU_CP_GAP); AU_B_N = AU_I_N_GAP*au_w_N_ss/100 (consumption_joint.mod:3333), au_w_N_ss = 0 (model_facts). Disclosures 74 and 78.
 
 %% ================================================================================================================
 \subsection{The Income Accounts and the External Balance}
@@ -587,7 +593,7 @@ tb_t = {} & 100\Bigl[s^{x}_t\bigl(1 - e^{\,\tgt{x}_t - x_t}\bigr) - s^{m}_t\bigl
 \end{aligned}
 \label{eq:dd_trade_tb}
 \end{equation}
-% consumption_joint.mod:2833 (AU_TB_GAP).
+% consumption_joint.mod:2854 (AU_TB_GAP).
 where $s^x_t$ and $s^m_t$ are the nominal expenditure shares of exports and imports and $\tgt{x}_t$ is the log of the sum of the three
 export targets.  The model computes this gap, but the stock does not accumulate it.  In the current account it is replaced by the nominal trade
 balance, $tbn_t = 100\,(s^x_t - s^m_t)$, measured against a reference path $tbn^{ref}_t$.  The reference path equals $tbn_t - tb_t$ over
@@ -596,7 +602,7 @@ history and along the baseline, so that the bracket below is zero there:
 tb^{e}_t = tb_t + \bigl(tbn_t - tb_t - tbn^{ref}_t\bigr).
 \label{eq:dd_trade_tbeff}
 \end{equation}
-% consumption_joint.mod:2851 (AU_TB_EFF); au_tbn_on switch in the model.
+% consumption_joint.mod:2872 (AU_TB_EFF); au_tbn_on switch in the model.
 With the reference path fixed, $tb_t$ cancels and $tb^{e}_t = tbn_t - tbn^{ref}_t$.  Over history the flow equals the reported gap, and
 after a shock it moves with the nominal trade balance.
 
@@ -611,7 +617,7 @@ o^{n}_t &= 100\,\phi_{fo}\Bigl[(1-\chi_{cit})\,\frac{GOS^{\secm}_t - \delta_{\se
 \end{aligned}
 \label{eq:dd_trade_inc}
 \end{equation}
-% consumption_joint.mod:2836 (AU_INC_OUT_GAP), :2839 (AU_OWN_GAP), :2842 (AU_OWN_N).
+% consumption_joint.mod:2857 (AU_INC_OUT_GAP), :2860 (AU_OWN_GAP), :2863 (AU_OWN_N).
 where $p^{com,aud}_t$ is the US-dollar commodity price converted at the equilibrium real exchange rate and the wedge for the US-dollar
 cross rate, $\trend{p}^{com,aud}_t$ is the same conversion of its trend, and $\bar p^{com,aud}_{norm}$ is a normalising constant.  The
 term $\mathit{bw}_t$ is the deviation of the world bulk-price wedge from its reference path.  The term $o^{n}_t$ is the foreign owners'
@@ -646,23 +652,23 @@ over history and is zero in simulation:
 \trend{f}_t = \trend{f}_{t-1}\Bigl(1 - \theta_{nfa} + \frac{\chi_{nfa}(i_{ss}+tp_{ss})}{100}\Bigr) + \varepsilon^{\bar f}_t.
 \label{eq:dd_trade_nfabar}
 \end{equation}
-% consumption_joint.mod:2830 (AU_NFA_BAR).
+% consumption_joint.mod:2851 (AU_NFA_BAR).
 The stock is measured in per cent of quarterly nominal GDP.  Its flows are one hundred times ratios to the same quarter's nominal GDP,
 and the consumption target divides the shortfall of the stock from its anchor by 400, which turns per cent of quarterly GDP into a
 fraction of annual GDP.
-% consumption_joint.mod:2834 (AU_TB_GAP), :3851 (AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M)), :2852 (AU_TB_EFF), :2837 and :2840/:2843 (AU_INC_OUT_GAP, AU_OWN_GAP, AU_OWN_N, 100 x ratios to AU_YEN);
+% consumption_joint.mod:2854 (AU_TB_GAP), :3877 (AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M)), :2872 (AU_TB_EFF), :2857 and :2860/:2863 (AU_INC_OUT_GAP, AU_OWN_GAP, AU_OWN_N, 100 x ratios to AU_YEN);
 % :2528 (au_c_nfa*AU_NFD_L/400); auspac/model/apply_review_rows.m:619 ("The visible /400 bridges % of QUARTERLY GDP to a fraction of ANNUAL GDP").
 Over history the stock is the negative of the ABS net international investment position, as a ratio to quarterly GDP, less its mean of
 $-197.9$ over the March quarter 1993 to the March quarter 2026 (about $-49$ per cent of annual GDP).  Its anchor is the
 Hodrick--Prescott trend of the same ratio less the same mean.  The starting value of $+101.9$ is therefore the March quarter 2026
 position of $-96.0$ per cent of quarterly GDP, about $-24$ per cent of annual GDP, carried to the start of the projection in the June
-quarter 2026.  On the baseline the stock falls back towards its sample mean, to $+36.9$ by the June quarter 2076.  On the projection the
+quarter 2026.  On the baseline the stock falls back towards its sample mean, to $+37.3$ by the June quarter 2076.  On the projection the
 stock accumulates the trade flow less the primary-income outflow, a valuation term and a decay, so its projected level is a model
 variable and not a forecast of the published ratio.
 % data/build_bop_nfa_q.py:2-9, :49-50 (nfa = -NIIP, nfa_pct = 100*nfa/GDP, nfa_lev = nfa_pct - mean over 1993Q1+, nfa_bar = HP(1600) - mean);
 % data/bop_nfa_q.csv row 2026Q1 (nfa_pct -96.041136, nfa_lev 101.852469); mean -197.894 over the 133 quarters 1993Q1-2026Q1 (arithmetic on that file);
 % auspac/blocks/financial.m:1032-1046 (history read in % of QUARTERLY GDP, carried flat to the launch); auspac/probes/baseline_paths.csv
-% (R0 no-shock, mod_sha1 f6c35d675e6f): AU_NFA_GDP 101.852469 at 2026Q2, 36.896931 at 2076Q2.  Annual equivalents are the quarterly figures / 4.
+% (R0 no-shock, mod_sha1 87a34d84bad6): AU_NFA_GDP 101.852469 at 2026Q2, 37.270681 at 2076Q2.  Annual equivalents are the quarterly figures / 4.
 % Open unit question, not settled here: au_nfa_reval 0.45 is PORTED from the reference, whose comment reads "pp of GDP per 1% real depreciation"
 % (archive/au_pac.mod:1298) without saying which GDP; in this stock's unit it is 0.45 per cent of quarterly GDP per 1 per cent depreciation.
 
@@ -673,28 +679,30 @@ Two forces return the stock to its anchor, and both are slow.  The first is the 
 the trade and income flows offset more than half of it, so the realised decline is about half a per cent a quarter
 (Section~\ref{sec:rw_prop_lr}).
 % ln 0.5 / ln(1-0.0118) = 58.0 (arithmetic); realised decline and offset: evidence/referee_runs/M4_nfa_baseline.txt (Q0-200 -0.506 %/q; flows/dilution 0.59-0.60 from Q41).
+% On 87a34d84bad6: auspac/probes/baseline_paths.csv, ln(37.2707/101.8525)/200 = -0.503 %/q over 2026Q2-2076Q2 against -1.180 from dilution alone; the flows/dilution split is not re-measured.
 The second works through household consumption.  The exchange rate does not respond to the external position: such a term was not
 identified on Australian data, and the Reserve Bank's small-model exchange-rate equations have none.  After a permanent 10 per cent rise
-in commodity prices the stock is $17.5$ to $22.6$ per cent of quarterly GDP below baseline after 200 quarters, depending on the regime
-(4.4 to 5.7 per cent of annual GDP), and in the backward-looking regime it is $26.9$ below after 400 quarters and still falling
+in commodity prices the stock is $16.3$ to $19.9$ per cent of quarterly GDP below baseline after 200 quarters, depending on the regime
+(4.1 to 5.0 per cent of annual GDP), and in the backward-looking regime it is $26.9$ below after 400 quarters and still falling
 (Section~\ref{sec:rw_prop_lr}).
-% annual-GDP equivalents: 17.5/4 = 4.4, 22.6/4 = 5.7 (arithmetic).
+% annual-GDP equivalents: 16.3/4 = 4.1, 19.9/4 = 5.0 (arithmetic).
 The equilibrium real exchange rate is
 calibrated on internal balance, and external balance is the residual (Section~\ref{sec:dd_trade_fx}).  After temporary shocks too the stock is
 still moving after 50 years.  For these reasons the model's paths for public debt and the
 external position are not fit for use beyond about ten years.
-% auspac/probes/lr_neutrality_report.txt (2026-12-05, joint f6c35d675e6f) AU_NFA_GDP dev@T: eps_tot_perm R0 -17.4612 (MCE -22.6393, HY -18.2974);
-% evidence/lr_R0_q400_report.txt R0 dev@Q400: eps_tot_perm -26.8847. Unit: per cent of quarterly GDP.
+% auspac/probes/lr_neutrality_report.txt (run stamp 2026-12-13 09:08:11, joint 87a34d84bad6) AU_NFA_GDP dev@T (Q200): eps_tot_perm R0 -16.2986 (MCE -19.8541, HY -16.5995); R0 Q160 -12.7748 (still falling).
+% evidence/lr_R0_q400_report.txt R0 dev@Q400: eps_tot_perm -26.8847 (joint f6c35d675e6f). Not re-measured on 87a34d84bad6 (needs an R0 Q400 LR read). Unit: per cent of quarterly GDP.
 % KNOWN_LIMITATIONS.md carries the 'not fit for use beyond about ten years' entry.
 
 \paragraph{The stock after temporary shocks.}
-After temporary shocks the stock is still moving after 50 years.  In the backward-looking regime it is $0.44$ per cent of quarterly GDP
-above baseline at quarter 200 after the government spending shock and $0.69$ above after the term-premium shock.  At quarter 400 it is
-$0.17$ and $0.22$ above.  A permanent rise of one percentage point in the inflation target leaves it $0.40$ above baseline at quarter 200
+After temporary shocks the stock is still moving after 50 years.  In the backward-looking regime it is $1.07$ per cent of quarterly GDP
+above baseline at quarter 200 after the government spending shock and $0.98$ above after the term-premium shock.  At quarter 400 it is
+$0.17$ and $0.22$ above.  A permanent rise of one percentage point in the inflation target leaves it $0.46$ above baseline at quarter 200
 and $0.17$ above at quarter 400.
-% auspac/probes/lr_neutrality_report.txt (2026-12-05, joint f6c35d675e6f) AU_NFA_GDP dev@T: eps_g R0 +0.4396 (MCE -1.2728, HY +0.3085), eps_tp R0 +0.6854 (MCE +0.6942, HY +0.8133),
-% eps_pibar_perm R0 +0.3992 (MCE -0.4315, HY +0.1728), eps_tot_perm R0 -17.4612 (MCE -22.6393, HY -18.2974); evidence/lr_R0_q400_report.txt R0 dev@Q400: eps_g +0.1706, eps_tp +0.2197,
-% eps_pibar_perm +0.1689, eps_tot_perm -26.8847. Unit: per cent of quarterly GDP (above).
+% auspac/probes/lr_neutrality_report.txt (run stamp 2026-12-13 09:08:11, joint 87a34d84bad6) AU_NFA_GDP dev@T (Q200): eps_g R0 +1.0710 (MCE -1.1687, HY +0.7523), eps_tp R0 +0.9777 (MCE +0.7275, HY +1.0204),
+% eps_pibar_perm R0 +0.4628 (MCE -0.4010, HY +0.1738), eps_tot_perm R0 -16.2986 (MCE -19.8541, HY -16.5995). The R0 eps_g and eps_tp rows are FAIL MOVING (pinned LR_OPEN; eps_tp R0 deeper since UGIDC1, R509/R514).
+% evidence/lr_R0_q400_report.txt R0 dev@Q400 (joint f6c35d675e6f): eps_g +0.1706, eps_tp +0.2197, eps_pibar_perm +0.1689, eps_tot_perm -26.8847. The Q400 values are not re-measured on 87a34d84bad6
+% (needs an R0 Q400 LR read of eps_g, eps_tp, eps_pibar_perm, eps_tot_perm); the Q200 values moved (eps_g +0.44 -> +1.07), so the Q400 values may have moved too. Unit: per cent of quarterly GDP (above).
 % earlier text S09:323-338 (stale flag); only the qualitative reading is kept.
 
 %% ================================================================================================================
@@ -750,7 +758,7 @@ exchange-rate gap at $0.92$ a quarter and the initial distance of employment fro
 \paragraph{Stochastic processes.}
 The US output gap is a first-order autoregression with persistence $0.8057$.  It drives US inflation and the US policy rate
 (Appendix~\ref{app:detail_term}) and the cyclical component of world commodity prices.
-% consumption_joint.mod:2623 (AU_YHAT_US), :2632 (AU_DPCOM); au_lambda_q_us = 0.8057 (model_facts).
+% consumption_joint.mod:2644 (AU_YHAT_US), :2653 (AU_DPCOM); au_lambda_q_us = 0.8057 (model_facts).
 World commodity prices have a random-walk trend and a mean-reverting cycle around it (Section~\ref{sec:rw_other_trade}).  The nominal
 neutral rate of equation~\eqref{eq:dd_fiscal_monetary_iau}, the shock to the non-market trend in
 equation~\eqref{eq:dd_fiscal_monetary_ystarnmk} and the stationary part of the NAIRU (Section~\ref{sec:rw_supply_labour}) are

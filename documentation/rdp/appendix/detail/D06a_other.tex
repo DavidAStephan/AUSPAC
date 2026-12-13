@@ -1,6 +1,8 @@
 %% D06a_other.tex -- detail moved out of sections_rw/W06a_other.tex (Sections 6.1 to 6.3) in the readability pass of 2026-12-07
 %% (research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/STYLE_GUIDE_RDP.md, section 5). No \section here: the editor wraps this file in Appendix app:detail.
-%% Written against joint f6c35d675e6f (light record OBOEL1), as the section is. Every number is carried from the section text as it stood before the pass,
+%% Written against joint f6c35d675e6f (light record OBOEL1), as the section is. [superseded]
+%% Revised 2026-12-13 against joint 87a34d84bad6 (light record HML1; full battery HMF1): rows AMR (register 1.-1246), MB (1.-1249) and HM (1.-1251).
+%% Every number is carried from the section text as it stood before the pass,
 %% with the % provenance comment that supported it.
 
 \subsection{Wages and the Rest of the Labour Market}
@@ -22,7 +24,7 @@ in Section~\ref{sec:rw_supply_labour} gives the same equation in the notation of
 \nu^{\secm}_t &= \eta_{\secm}\bigl(q^{\secm}_t - \ell_t\bigr) + a_{3}\bigl(ib^{\secm}_t - k^{\secm}_t\bigr) + \mathit{adj}^{\secm}_t,\\
 \nu^{\secag}_t &= \eta_{\secag}\bigl(q^{\secag}_t - \ell_t\bigr) + \mathit{adj}^{\secag}_t,
 \end{align*}
-% .mod:3650 (AU_NLEAF_M), :3653 (AU_NLEAF_NMK), :3659 (AU_NLEAF_AG); heads :3821, :3824, :3827.
+% .mod:3676 (AU_NLEAF_M), :3679 (AU_NLEAF_NMK), :3685 (AU_NLEAF_AG); heads :3847, :3850, :3853.
 with $x^{\secnmk}_t = \ln Q^{\secnmk}_t - \ell_t - \varsigma^{\secnmk}_t$. Here $x^{\secnmk}_t$ is non-market output per unit of effective labour supply $\ell_t$, net of a non-market adjustment state
 $\varsigma^{\secnmk}_t$, and $\bar{x}^{\secnmk}_t = \rho_{gn}\bar{x}^{\secnmk}_{t-1} + (1-\rho_{gn})x^{\secnmk}_t$ is its smoothed value. The smoothed term enters as a deviation from a reference path
 $\bar{x}^{ref}$, which is the smoothed value itself over history and its baseline path over the projection, so the term is zero over history and in the baseline. The mining term depends on mining
@@ -37,7 +39,7 @@ employment are recomputed at each data vintage.
 % model_facts: au_gn_rho 0.95; au_share_n_nmk 0.3066, au_share_n_m 0.01525, au_share_n_ag 0.02919.
 
 Total employment is the sum of employment in four industries: the market sector, the non-market sector, mining and agriculture. The fifth industry, ownership of dwellings, employs no one. The four-quarter average in equation~\eqref{eq:dd_labour_leaves} spreads a step in trend labour input over a year.
-% .mod:3845 (AU_N)
+% .mod:3871 (AU_N)
 The non-market industries are public administration and safety, education and training, and health care and social assistance (ANZSIC divisions O, P and Q), including private providers. Their output
 follows government demand. A rise in government consumption therefore raises employment in these industries in the same quarter, though not necessarily on public payrolls.
 
@@ -55,25 +57,25 @@ In the notation of this section, the unemployment identity (equation~\eqref{eq:d
 \qquad u_t = \trend{u}^{e}_t + \gap{u}_t ,
 \label{eq:dd_labour_ugap}
 \end{equation}
-% Moved from sections_rw/W06a_other.tex (HEAD) with its label. .mod:3491 (AU_U_GAP); n^lev = AU_N_LEVEL = log(AU_N) - AU_NSTAR_L (:3575).
+% Moved from sections_rw/W06a_other.tex (HEAD) with its label. .mod:3517 (AU_U_GAP); n^lev = AU_N_LEVEL = log(AU_N) - AU_NSTAR_L (:3601).
 where $n^{lev}_t = \ln N_t - \trend{n}_t$ is the log deviation of employment from trend employment, $\gap{l}_t$ is the participation gap, a
 fraction, and $\trend{u}^{e}_t$ is the effective NAIRU. The participation gap follows
 \begin{equation*}
 \gap{l}_t = \rho_{l}\,\gap{l}_{t-1} + \alpha_{l,u}\,\frac{\gap{u}_{t-1}}{100} + \varepsilon^{l}_t ,
 \end{equation*}
-% .mod:3578 (AU_LFP_GAP); /100 bridge visible in the model. au_phi_lfp 1, au_rho_lfp 0.85, au_alpha_lfp_u -0.075 (model_facts; row UGID, R508).
+% .mod:3604 (AU_LFP_GAP); /100 bridge visible in the model. au_phi_lfp 1, au_rho_lfp 0.85, au_alpha_lfp_u -0.075 (model_facts; row UGID, R508).
 with $\rho_l = 0.85$ and $\alpha_{l,u} = -0.075$, both calibrated (Appendix~\ref{app:detail_supply_nairu}).
 The participation term is a discouraged-worker effect: when unemployment is high, part of the labour force leaves it, which lowers measured unemployment. The participation gap responds to the lagged
 unemployment gap, so participation does not move in the first quarter of a shock. The residual of the identity is the part of the measured
 unemployment rate that the identity does not explain over history, and it is zero in simulation. Treating the employment rate at the NAIRU as one and linearising gives the form used in
 FR-BDF \citep{lemoine2019frbdf}, in which the unemployment gap is the participation term less the employment gap.
-% .mod:3491 (AU_U_GAP); n^lev = AU_N_LEVEL = log(AU_N) - AU_NSTAR_L (:3575); AU_NSTAR_L = AU_NSUP_L + log(1-AU_UBAR_EFF/100) (:3476). Residual: zero in simulation, D04_supply.tex ('Participation and the unemployment gap').
+% .mod:3517 (AU_U_GAP); n^lev = AU_N_LEVEL = log(AU_N) - AU_NSTAR_L (:3601); AU_NSTAR_L = AU_NSUP_L + log(1-AU_UBAR_EFF/100) (:3502). Residual: zero in simulation, D04_supply.tex ('Participation and the unemployment gap').
 % au_phi_lfp 1 (model_facts).
 
 \paragraph{The effective NAIRU.}
 The effective NAIRU is an exogenous path plus a persistent deviation, $\trend{u}^{e}_t = \trend{u}_t + \tilde{u}^*_t$, with $\tilde{u}^*_t = \rho_{u^*}\tilde{u}^*_{t-1} + \varepsilon^{u^*}_t$ and
 $\rho_{u^*} = 0.97$.
-% .mod:3593, :3596; au_rho_ustar 0.97 (model_facts).
+% .mod:3619, :3622; au_rho_ustar 0.97 (model_facts).
 The exogenous path $\trend{u}_t$ is the two-sided trend of the unemployment rate over history (Section~\ref{sec:rw_supply_labour}) and is held at its last value over the projection, so the baseline
 unemployment gap is measured against that value throughout.
 
@@ -92,7 +94,7 @@ The wage block has a single long-run measure, the real-wage measure. It is the m
 \mathit{rw}_t = \underbrace{c_0 + \ln W_t - \mathit{prod}_t - \kappa^{d}_{t-1}}_{\text{price target } p^{O}_t} - \ln P^{Q,\secnm}_t .
 \label{eq:dd_labour_rw}
 \end{equation}
-% .mod:2957 (AU_PQ_O), :3167 (AU_RW_L); c0 = au_pq_c0 = 7.7557 (model_facts), kappa^d = au_kd_on * AU_KDEEP(-1).
+% .mod:2977 (AU_PQ_O), :3193 (AU_RW_L); c0 = au_pq_c0 = 7.7557 (model_facts), kappa^d = au_kd_on * AU_KDEEP(-1).
 Here $c_0$ is the mean markup, $\mathit{prod}_t$ is the log of trend labour productivity, $\kappa^{d}_{t-1}$ is lagged capital deepening and $P^{Q,\secnm}_t$ is the non-mining value-added price. The
 measure is the real product wage relative to trend productivity net of capital deepening, measured from its mean, and it is the negative of the markup gap. It is not an accounting wage share. A wage
 share divides compensation by realised output per person employed in the measured sector, valued at that sector's own price, while the model's measure uses trend productivity and the non-mining
@@ -104,9 +106,10 @@ The wage norm listed in Table~\ref{tab:rw_vars_wages} is the log wage level impl
 estimated by least squares.
 % AU_W_O; au_w_hom, au_w_prod_tr (unit loadings), au_wage_tar_const.
 
-Holding the target and the other drivers of the price equation fixed, its error-correction speed of 0.05 and its coefficient on lagged inflation of 0.594 (Section~\ref{sec:rw_pac_pq}) make the
-real-wage gap a second-order process, $\mathit{rw}_t = (1 - 0.05 + 0.594)\,\mathit{rw}_{t-1} - 0.594\,\mathit{rw}_{t-2}$, with real roots of about 0.82 and 0.73.
-% au_ecm_pac_pq 0.05, au_pq_pac_L1 0.5944 (model_facts); roots of z^2 - 1.5444 z + 0.5944 = (1.5444 +/- 0.0883)/2 = 0.816, 0.728 [computed by hand, inferred].
+Holding the target and the other drivers of the price equation fixed, its error-correction speed of 0.05 and its coefficient on lagged inflation of 0.588 (Section~\ref{sec:rw_pac_pq}) make the
+real-wage gap a second-order process, $\mathit{rw}_t = (1 - 0.05 + 0.588)\,\mathit{rw}_{t-1} - 0.588\,\mathit{rw}_{t-2}$, with real roots of about 0.83 and 0.71.
+% au_ecm_pac_pq 0.05, au_pq_pac_L1 0.5881 (model_facts, 87a34d84bad6); roots of z^2 - 1.5381 z + 0.5881 = 0.8269, 0.7112 (numpy.roots). The margin legs of row MB
+% (au_pq_mgn_m, au_pq_mgn_c) are driven by relative import and commodity prices, not by rw, and leave this conditional recursion unchanged.
 These are conditional roots of the price equation alone. In the coupled wage--price system, lagged consumer price inflation feeds back into wage growth and so into the markup target.
 
 \paragraph{The form of the wage equation.}
@@ -135,7 +138,7 @@ the current gap, against 0.02 here. The slope of equation~\eqref{eq:dd_labour_wa
 growth for each percentage point of unemployment gap, and it matches the earlier version's direct response of wage growth to the current gap. It does not reproduce that version's path of wages after a shock,
 because the earlier present value also had weights on the other variables of the belief VAR, among them the cash rate, which the current-gap form drops.
 % Review finding 11 (2026-12-08): eq:dd_labour_wage now displays -kappa_w*u_{t-1}/100 with kappa_w the slope 0.1834; the scale is au_w_kappa = 917.0283152662644
-% and the factor 1-0.98 is the literal of AU_PV_U (.mod:3173), so kappa_w = au_w_kappa*(1-0.98)/100 exactly (model_facts au_w_kappa).
+% and the factor 1-0.98 is the literal of AU_PV_U (.mod:3199), so kappa_w = au_w_kappa*(1-0.98)/100 exactly (model_facts au_w_kappa).
 
 Re-estimated with the other coefficients held fixed, on 1995Q1 to 2026Q2 without 2020Q1 to 2021Q4 ($T = 118$), the slope is 0.219 per cent a quarter. The corresponding estimate of the scale is
 1097.1, with a standard error of 560.8 and $t = 1.956$. That is just short of significance at the five per cent level and 0.32 standard errors above the derived value, so the data do not reject the
@@ -166,7 +169,7 @@ growth comes from the other terms. Trend productivity growth and the mining spil
 2001 and less than 1 percentage point in most years since 2003. The unemployment gap added almost 1 percentage point to wage growth in 2007 and 2008, at the height of the mining boom, and subtracted
 from it in every year from 2013 to 2021. The equation does not account for all of the weakness of wages in the middle of that period: compensation per employee grew by about 0.6 per cent in both 2015
 and 2016, and the residual subtracts more than 1 percentage point in each year.
-% figures/contrib_tables/w.csv: Prices and inflation anchor min 1.8967 (2020), max 2.7823 (2022); Other short-run terms 2.2516, 1.9798, 2.4066, 2.6350 (1998-2001), below 1 from 2003 except 2020 (1.7304);
+% figures/contrib_tables/w.csv (87a34d84bad6, values unchanged): Prices and inflation anchor min 1.8967 (2020), max 2.7823 (2022); Other short-run terms 2.2516, 1.9798, 2.4066, 2.6350 (1998-2001), below 1 from 2003 except 2020 (1.7304);
 % Unemployment gap 0.8582 (2007), 0.9212 (2008), negative 2013-2021; actual 0.5994 (2015), 0.6206 (2016); Residual -1.2210, -1.3150.
 
 \begin{figure}[tbp]
@@ -175,7 +178,7 @@ and 2016, and the residual subtracts more than 1 percentage point in each year.
 \caption{Dynamic Contributions: Wages}\label{fig:rw_contrib_w}
 \par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of compensation per employee, 1998--2025, in percentage points. The residual is the part of the change that the equation does not explain. The line is the actual change over the year to the December quarter. Groups whose coefficients are zero in the model are not drawn.}
 \end{figure}
-% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/w.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint 87a34d84bad6, landing tail HML1); every bar's number: figures/contrib_tables/w.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
 \FloatBarrier
 
 \subsection{External Trade and Commodity Prices}
@@ -227,13 +230,13 @@ non-resource exports through the target alone: through its level and, with coeff
 \paragraph{Farm and resource exports.}
 The constant of the farm export target, $c_{ag} = -0.7367$, is the sample mean of the log ratio of farm exports to farm output over 126 observations, and the two adjustment coefficients are estimated
 by least squares without a constant.
-% exports_block_report.txt:86-89; .mod:3185 (AU_X_AG).
+% exports_block_report.txt:86-89; .mod:3211 (AU_X_AG).
 The farm stock is the farm value added of the harvest less that of farm exports.
-% au_ags_d 0.480509 (model_facts); AU_S_AGS .mod:3560.
+% au_ags_d 0.480509 (model_facts); AU_S_AGS .mod:3586.
 
 Because farm exports follow farm output with a lag, the part of a harvest not yet shipped is held in the farm stock, which runs down at
 0.48 a quarter and enters inventory investment. A harvest therefore raises GDP in its own quarter instead of displacing market output.
-% au_ags_d 0.480509 (model_facts); AU_S_AGS .mod:3560.
+% au_ags_d 0.480509 (model_facts); AU_S_AGS .mod:3586.
 
 In equation~\eqref{eq:dd_trade_xres_target} the sum that gives domestic use of mining value added runs over household consumption,
 business, dwelling and public investment, government consumption, and non-resource and farm exports, each multiplied by its mining
@@ -250,7 +253,7 @@ the measured mining cycle over history and is zero over the projection. The pers
 Because resource exports follow mining output and not world demand, the response of the model to a world demand shock is well below that of comparable models (Section~\ref{sec:rw_prop_irf}). ECB-MC's
 export equation, for example, responds one for one to world demand and has no domestic supply term \citep{angelini2025ecbmc}.
 % Old disclosure 12.
-% .mod:3221 (AU_QM_GAP); au_rho_qm 0.6352, au_psi_qm_wd 0.1987, au_psi_qm 0 (model_facts).
+% .mod:3247 (AU_QM_GAP); au_rho_qm 0.6352, au_psi_qm_wd 0.1987, au_psi_qm 0 (model_facts).
 % Zero-coefficient term removed from the inline equation (2026-12-08, the principal): + psi_qm*(p^com_t - pbar^com_t); au_psi_qm = 0 (model_facts).
 
 \paragraph{Imports: the demand index.}
@@ -329,7 +332,7 @@ Figure~\ref{fig:rw_contrib_x} shows the contributions to annual growth in non-re
 than their year-to-year movements. In the global downturn of 2009, exports fell by about 6 per cent, and target growth and error correction each subtracted more than 5 percentage points. The largest
 movements are in the pandemic. Measured as log changes, exports fell by about 24 per cent in 2020 and a further 12 per cent in 2021. The residual subtracts about 37 percentage points in each year. Exports then grew by about 13 per cent in each of 2022 and 2023. Error correction, with exports far below their target, more than
 accounts for the growth in 2022, and the residual accounts for most of it in 2023.
-% figures/contrib_tables/x.csv: 2009 actual -5.8081, Error correction -6.7210, Target growth -5.3770; 2020 actual -24.2788, Residual -36.8976; 2021 actual -11.7067, Residual -37.0387;
+% figures/contrib_tables/x.csv (87a34d84bad6, values unchanged): 2009 actual -5.8081, Error correction -6.7210, Target growth -5.3770; 2020 actual -24.2788, Residual -36.8976; 2021 actual -11.7067, Residual -37.0387;
 % 2022 actual 13.5759, Error correction 20.7832; 2023 actual 13.0818, Error correction 5.6281, Residual 10.0110.
 
 \begin{figure}[tbp]
@@ -338,13 +341,13 @@ accounts for the growth in 2022, and the residual accounts for most of it in 202
 \caption{Dynamic Contributions: Non-resource Exports}\label{fig:rw_contrib_x}
 \par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of non-resource exports, 1998--2025, in percentage points. The residual is the part of the change that the equation does not explain. The line is the actual change over the year to the December quarter. Groups whose coefficients are zero in the model are not drawn.}
 \end{figure}
-% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/x.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint 87a34d84bad6, landing tail HML1); every bar's number: figures/contrib_tables/x.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
 
 Figure~\ref{fig:rw_contrib_m} shows the contributions to annual import growth. The residual is positive in most years: over this period imports grew faster than trend growth and the demand index
 explain. Demand growth above its benchmark added to import growth in most years from 2002 to 2007, by about 4 percentage points in 2002 and more than 3 percentage points in 2007. It subtracted about
 6.5 percentage points in 2020, when imports fell by about 9 per cent. Error correction lowered import growth by about 6 percentage points in 2008 and by more than 5 percentage points in both 2018 and
 2019, years in which imports were above their target. Imports rose by about 13 per cent in 2022, the year in which the step enters the target, and most of that rise is in the residual.
-% figures/contrib_tables/m.csv: Import-weighted demand 4.1307 (2002), 3.3769 (2007), -6.4507 (2020); actual -9.3138 (2020), 13.3066 (2022); Error correction -6.2646 (2008), -5.3510 (2018), -6.1023 (2019);
+% figures/contrib_tables/m.csv (87a34d84bad6, values unchanged): Import-weighted demand 4.1307 (2002), 3.3769 (2007), -6.4507 (2020); actual -9.3138 (2020), 13.3066 (2022); Error correction -6.2646 (2008), -5.3510 (2018), -6.1023 (2019);
 % Residual 8.5144 (2022); the Residual column is negative only in 2005, 2013, 2014, 2020 and 2021.
 
 \begin{figure}[tbp]
@@ -353,13 +356,13 @@ explain. Demand growth above its benchmark added to import growth in most years 
 \caption{Dynamic Contributions: Imports}\label{fig:rw_contrib_m}
 \par\smallskip{\footnotesize\emph{Notes:} Calendar-year sums of each group's quarterly contribution to the change in the log of imports, 1998--2025, in percentage points. The residual is the part of the change that the equation does not explain. The line is the actual change over the year to the December quarter. Groups whose coefficients are zero in the model are not drawn.}
 \end{figure}
-% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint f6c35d675e6f); every bar's number: figures/contrib_tables/m.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
+% G7: documentation/rdp/tools/make_contrib_figs.py (CHECK CONTRIB-FIGS in the guard sweep), from auspac/probes/contrib_history.csv (run_contrib_dump.m, joint 87a34d84bad6, landing tail HML1); every bar's number: figures/contrib_tables/m.csv; zero-coefficient groups and the ROW BL1b target shift: figures/contrib_manifest.txt
 \FloatBarrier
 
 \subsection{The Deflator Chain and Consumer Prices}
 \label{app:detail_prices}
 
-% Table tab:dd_prices_deflators moved here from W06a 'The common form' (review finding 17, 2026-12-08), with its comments; cells unchanged.
+% Table tab:dd_prices_deflators moved here from W06a 'The common form' (review finding 17, 2026-12-08), with its comments; cells re-read 2026-12-13 on 87a34d84bad6 (below).
 \begin{table}[tbp]
 \centering
 \footnotesize
@@ -371,9 +374,9 @@ explain. Demand growth above its benchmark added to import growth in most years 
 Deflator & $\rho_j$ & $\alpha_j$ (VA) & $\beta_j$ (imports) & Other short-run terms & $b^{ec}_j$ & Long-run target weights \\
 \midrule
 Non-energy imports & 0.138 & 0.206 & --- & competitors (A\$) 0.638 & 0.157 & VA 0.44$^{b}$; competitors (real) 0.56$^{b}$ \\
-Business investment & 0.232 & 0.301 & 0.150 & --- & 0.191 & VA 0.678; imports 0.322 \\
-Dwelling investment & 0.318 & 0.422 & 0$^{a}$ & --- & 0.07$^{a}$ & VA 0.9626; imports 0.0374 \\
-Consumption & 0.095 & 0.318 & 0.021 & energy 0.046; food 0.095; GST 0.399$^{c}$ & 0.063 & input--output content (text) \\
+Business investment & 0.226 & 0.232 & 0.151 & --- & 0.135 & VA 0.678; imports 0.322; mining 0.025$^{d}$; non-market 0.017$^{d}$ \\
+Dwelling investment & 0.318 & 0.423 & 0$^{a}$ & --- & 0.07$^{a}$ & VA 0.9626; imports 0.0374; mining 0.020$^{d}$; non-market 0.014$^{d}$ \\
+Consumption & 0.077 & 0.308 & 0.020 & energy 0.046; food 0.096; GST 0.404$^{c}$ & 0.062 & input--output content (text) \\
 Resource exports & 0.358 & --- & --- & bulk 0.624, lag $-0.223$ & 0.076 & bulk 0.902 \\
 Farm exports & 0.273 & --- & --- & farm 0.194; competitors 0.545, lag $-0.274$ & 0.406 & farm 0.559; competitors 0.373 \\
 Non-resource exports & 0.056 & --- & --- & competitors 0.218; commodities 0.100; farm 0.032 & 0.075 & competitors 0.280; commodities 0.103; farm 0.135 \\
@@ -383,11 +386,12 @@ Government & 0$^{a}$ & 0.169$^{a}$ & --- & efficient wage 0.831$^{a}$ & --- & --
 
 \medskip
 \begin{minipage}{0.95\textwidth}
-\footnotesize\textit{Notes:} Coefficients of equations~\eqref{eq:dd_prices_family}, \eqref{eq:dd_prices_core} and \eqref{eq:dd_prices_gov}, estimated on Australian data from 1994 by least squares (the long-run weights of the export deflators by dynamic least squares) except where marked: (a) imposed or calibrated; (b) carried over from the earlier version of the model; (c) estimated on a single event, the introduction of the GST in the September quarter 2000. The text gives the $t$-statistics of the main estimates. In the export deflator equations the world prices are included in the homogeneity weight, and in each target the market VA price takes the weight that the listed prices leave. Energy import prices move one for one with the Australian-dollar fuel price.
+\footnotesize\textit{Notes:} Coefficients of equations~\eqref{eq:dd_prices_family}, \eqref{eq:dd_prices_core} and \eqref{eq:dd_prices_gov}, estimated on Australian data from 1994 by least squares (the long-run weights of the export deflators by dynamic least squares) except where marked: (a) imposed or calibrated; (b) carried over from the earlier version of the model; (c) estimated on a single event, the introduction of the GST in the September quarter 2000; (d) input--output content, entering as the price of mining or non-market value added relative to the market VA price. The text gives the $t$-statistics of the main estimates. In the export deflator equations the world prices are included in the homogeneity weight, and in each target the market VA price takes the weight that the listed prices leave. Energy import prices move one for one with the Australian-dollar fuel price.
 \end{minipage}
 \end{table}
-% Every cell re-read from model_facts 2026-12-05 (joint f6c35d675e6f): au_pmne_rho 0.1380, _alpha 0.2062, _sr 0.6379, _ecm 0.1567, _w 0.44; au_rho_pib 0.2322, au_alpha_pib 0.3010, au_beta_pib_m 0.1503, au_b_ecm_pib 0.1910, au_pib_wq 0.678;
-% au_rho_pih 0.3181, au_alpha_pih 0.4215, au_beta_pih_m 0, au_b_ecm_pih 0.07, au_pih_wq 0.9626; au_pc_rho 0.0946, au_pc_alpha 0.3181, au_pc_sm 0.0208, au_pc_en 0.0465, au_pc_food 0.0949, au_gstpt_sr 0.3994, au_b_ecm_pc 0.0628;
+% Every cell re-read from model_facts 2026-12-13 (joint 87a34d84bad6): au_pmne_rho 0.1380, _alpha 0.2062, _sr 0.6379, _ecm 0.1567, _w 0.44; au_rho_pib 0.2256, au_alpha_pib 0.2324, au_beta_pib_m 0.1512, au_b_ecm_pib 0.1349, au_pib_wq 0.678,
+% au_pib_wmn 0.024843, au_pib_wnk 0.016901; au_rho_pih 0.3180, au_alpha_pih 0.4225, au_beta_pih_m 0, au_b_ecm_pih 0.07, au_pih_wq 0.9626, au_pih_wmn 0.01996, au_pih_wnk 0.013869;
+% au_pc_rho 0.0773, au_pc_alpha 0.3076, au_pc_sm 0.0203, au_pc_en 0.0465, au_pc_food 0.0965, au_gstpt_sr 0.4038, au_b_ecm_pc 0.0623 (re-estimated in row AMR, register 1.-1246; prices_block_report.txt:12-41);
 % au_pxr_rho 0.3579, _b0 0.6238, _b1 -0.2234, _ecm 0.0755, _wb 0.9021; au_pxa_rho 0.2725, _f0 0.1937, _c0 0.5453, _c1 -0.2741, _ecm 0.4057, _wf 0.5588, _wc 0.3733; au_pxn_rho 0.0562, _c0 0.2179, _m0 0.0999, _f0 0.0318, _ecm 0.0748, _wc 0.2803, _wm 0.1026, _wf 0.1348; au_alpha_pg 0.8312.
 
 
@@ -399,7 +403,7 @@ The price levels in equation~\eqref{eq:dd_prices_family} evolve as
   P_{j,t} &= P_{j,t-1} + \pi^{j}_t - \trend{\pi}_t + \pi^{ss} + \pi^{tar}_t, \label{eq:dd_prices_level}\\
   P^{\star}_t &= P^{\star}_{t-1} + \trend{\pi}_t - \pi^{ss} - \pi^{tar}_t . \label{eq:dd_prices_pstar}
 \end{align}
-% .mod:3038 (AU_P_STAR_L = AU_P_STAR_L(-1) + AU_PIBAR - au_piss_au - AU_PITAR_DEV); levels e.g. :3104 (AU_P_M_NE_L), :2993 (AU_P_C_L). trend pi = AU_PIBAR, perceived trend inflation (:2594).
+% .mod:3058 (AU_P_STAR_L = AU_P_STAR_L(-1) + AU_PIBAR - au_piss_au - AU_PITAR_DEV); levels e.g. :3124 (AU_P_M_NE_L), :3013 (AU_P_C_L). trend pi = AU_PIBAR, perceived trend inflation (:2614).
 and the VA price level in each target is cumulated VA price inflation, $P^{Q}_t = P^{Q}_{t-1} + \pi^{Q}_t$.
 Inflation rates and perceived trend inflation are in per cent a quarter, the log change of a price index is a fraction, and the deflator levels written $P_j$ are 100 times log levels. Every change of unit
 appears as a factor of $1/100$ or $100$ in the equations. For the consumption deflator, whose energy and food terms use perceived trend inflation, the homogeneity property of
@@ -428,7 +432,7 @@ Non-energy import prices follow equation~\eqref{eq:dd_prices_family}, with the c
   \tgt{P}_{M^{ne},t} = P^{Q}_t + (1-w_{ne})\left(pcm^{aud}_t - c_t\right),
   \label{eq:dd_prices_mne}
 \end{equation}
-% .mod:3098 (AU_P_M_NE_STAR_L = AU_P_QNM_L + (AU_PCM_AUD_L - AU_PQ_NM_CYC)*(1-au_pmne_w)); w_ne = au_pmne_w 0.44.
+% .mod:3118 (AU_P_M_NE_STAR_L = AU_P_QNM_L + (AU_PCM_AUD_L - AU_PQ_NM_CYC)*(1-au_pmne_w)); w_ne = au_pmne_w 0.44.
 where $pcm^{aud}_t$ is the level of competitors' prices in Australian dollars and $c_t$ is the VA price measured against the inflation-target path. The long-run weight
 on the domestic VA price, $w_{ne} = 0.44$, is carried over, because no target weight cointegrates on Australian data.
 
@@ -437,7 +441,7 @@ Pass-through at the border is fast: 0.64 of a change in competitors' Australian-
 Energy import prices move one for one with the Australian-dollar price of fuel, $\pi^{M^{e}}_t = \pi^{ss} + \pi^{tar}_t + \Delta p^{fuel,aud}_t$, where $p^{fuel,aud}$ is that price net of trend. The
 unit coefficient is imposed, although the estimate, 1.014 (standard error about 0.006), is significantly different from one. Total import price inflation weights the two components by their
 ABS import shares, $\pi^{M}_t = w^{M}_{ne}\,\pi^{M^{ne}}_t + w^{M}_{e}\,\pi^{M^{e}}_t$, with $w^{M}_{e} = 0.079$.
-% .mod:3110 (AU_PI_M_E), :3245 (AU_PI_M); slope 1.0140 (t 177.3 against zero) prices_block_report.txt:9; s.e. 1.014/177.3 = 0.0057, t against one 2.4 (arithmetic); au_wm_e 0.0789, au_wm_ne 0.9211 (model_facts).
+% .mod:3130 (AU_PI_M_E), :3271 (AU_PI_M); slope 1.0140 (t 177.3 against zero) prices_block_report.txt:9; s.e. 1.014/177.3 = 0.0057, t against one 2.4 (arithmetic); au_wm_e 0.0789, au_wm_ne 0.9211 (model_facts).
 
 The three export deflators have the form of equation~\eqref{eq:dd_prices_family}, with the growth of world prices in Australian dollars (bulk commodity, farm and
 competitors' prices) in place of the VA and import price terms, and the long-run weights of Table~\ref{tab:dd_prices_deflators}. The non-resource relation fails the
@@ -461,9 +465,9 @@ price at least during the transition, therefore does not reach export prices as 
 \paragraph{Trends in the error-correction regressions.}
 Two of the error-correction speeds in Table~\ref{tab:dd_prices_deflators} depend on how the regression treats a trend. For the business investment and non-energy import deflators the gap between the target and the deflator
 trended over the sample, and a regression without a trend reads that trend as slow adjustment. Following the 2026 update of FR-BDF \citep{dubois2026frbdf}, the regressions for these two deflators
-include a linear trend and a trend that stops at a break date, here the September quarter 2011, the end of the first rise in mining prices. With the trends the speeds are 0.19 ($t = 4.3$) and 0.16 ($t
+include a linear trend and a trend that stops at a break date, here the September quarter 2011, the end of the first rise in mining prices. With the trends the speeds are 0.13 ($t = 3.8$) and 0.16 ($t
 = 3.7$), and without them they are 0.01 and 0.02.
-% prices_block_report.txt:7, :27 (au_pmne_ecm 0.1567 t 3.66; au_b_ecm_pib 0.1910 t 4.29); :8, :29 (trends: break 2011Q3 for both; no-trend speeds 0.012 and 0.018). The alternative break-date range of the old text is not in the current report [unverified, dropped].
+% prices_block_report.txt (run stamp 2026-12-12, model 87a34d84bad6):7, :35 (au_pmne_ecm 0.1567 t 3.66; au_b_ecm_pib 0.1349 t 3.81); :8, :37 (trends: break 2011Q3 for both; no-trend speeds 0.0182 (imports) and 0.0112 (business investment)). The alternative break-date range of the old text is not in the current report [unverified, dropped].
 These estimates do not establish cointegration: the target gap of the import price is not shown to be stationary under any of the trend forms, and no cointegrating weight is estimated for the
 non-energy import target. The simulations therefore apply speeds estimated with trends to gaps that have none, and we have not measured how far the medium-run
 pass-through of import prices, and with it business investment, depends on that choice. Each regression includes a constant, which measures the drift in relative prices over the sample and is left out of the model's equation. Where
@@ -471,11 +475,12 @@ an estimate is wrong-signed or not identified, we impose or calibrate the coeffi
 % The 'speeds estimated with trends applied to gaps that have none; not measured' caveat now stands once, in the body (sections_rw/W06a_other.tex, deflator chain).
 
 \paragraph{Investment deflators.}
-The business investment deflator responds to VA price and import price inflation and error-corrects towards a blend of the VA and import price levels, with a weight of 0.678 on the VA price. The
-dwelling investment deflator responds to VA price inflation. Its import price coefficient is imposed at zero because the estimate is wrong-signed and insignificant ($-0.022$, $t = -0.80$), its weight
-on the VA price is 0.9626 and its speed is calibrated at 0.07. The gap between its target and the deflator trends over the sample, and a regression without a trend gives a speed of $-0.005$ ($t =
--0.71$). FR-BDF and ECB-MC include a time trend in this target, and AUSPAC carries the same trend in the residual of the equation over history.
-% prices_block_report.txt:30-33.
+The business investment deflator responds to VA price and import price inflation and error-corrects towards a blend of the VA and import price levels, with a weight of 0.678 on the VA price. Its
+target also carries the mining and non-market value-added content of business investment from the input--output tables, 0.025 and 0.017, each as the price of that value added relative to the market VA price measured from its level in 1993Q2, so that the term is zero in that quarter. The
+dwelling investment deflator responds to VA price inflation. Its target carries the same two terms, with contents of 0.020 and 0.014. Its import price coefficient is imposed at zero because the estimate is wrong-signed and insignificant ($-0.022$, $t = -0.79$), its weight
+on the VA price is 0.9626 and its speed is calibrated at 0.07. The gap between its target and the deflator trends over the sample, and a regression without a trend gives a speed of $-0.0055$ ($t =
+-0.73$). FR-BDF and ECB-MC include a time trend in this target, and AUSPAC carries the same trend in the residual of the equation over history.
+% prices_block_report.txt:13-18, :38-41 (run stamp 2026-12-12, model 87a34d84bad6); .mod:3106 (AU_P_IB_STAR_L), :3010 (AU_P_IH_STAR_L); au_rp_qm0 0.4191, au_rp_qg0 -0.1886 (model_facts; row AMR, register 1.-1246).
 
 \paragraph{The mining value-added deflator.}
 The mining VA deflator follows the real Australian-dollar commodity price,
@@ -484,7 +489,7 @@ The mining VA deflator follows the real Australian-dollar commodity price,
      + (1-\rho_{m}-\alpha_{0}-\alpha_{1})\,\Delta c_t + \varepsilon^{Q,m}_t ,
   \label{eq:dd_prices_mining}
 \end{equation}
-% .mod:3116 (AU_PI_Q_M); rho_m = au_pqm_rho 0.2226; alpha_0 = au_pqm_alpha0 1.0237; alpha_1 = au_pqm_alpha1 -0.0222 (model_facts).
+% .mod:3136 (AU_PI_Q_M); rho_m = au_pqm_rho 0.2226; alpha_0 = au_pqm_alpha0 1.0237; alpha_1 = au_pqm_alpha1 -0.0222 (model_facts).
 where $p^{com,aud}_t = \trend{s}_t + s_t + c_t + 100\,(pcom_t + x^{usd}_t + \tilde{p}^{bw}_t)$ is the US-dollar commodity index converted at the total real exchange rate, with the US-dollar cross-rate
 wedge $x^{usd}$ and the deviation of the world bulk-price wedge $\tilde{p}^{bw}$, re-expressed on the domestic price net of the target path. Mining VA inflation is measured in excess of the target
 path, and the equation has no error correction.
@@ -494,7 +499,7 @@ the resource export deflator, 0.902, times the ratio of commodity-priced mining 
 the direct sales-price elasticity: it holds sales volumes, the prices of other output, intermediate purchases and real value added fixed. The annual industry accounts do not reject it ($t = 1.29$),
 and the unrestricted estimate is 1.366. That regression is a reduced form, which may also pick up movements in the margins that the accounting calculation holds fixed, and it does not show that the
 accounting ratio is stable across commodity-price regimes.
-% prices_block_report.txt:493-497 (restriction t +1.29; unrestricted 1.085732/-0.023595 gives (1.0857-0.0236)/(1-0.2226) = 1.366 [computed]); 1.288 = 0.9021 x 1.4279.
+% prices_block_report.txt:502-508 (run stamp 2026-12-12; restriction t +1.29; unrestricted 1.085732/-0.023595 gives (1.0857-0.0236)/(1-0.2226) = 1.366 [computed]); 1.288 = 0.9021 x 1.4279.
 
 \paragraph{The government deflator.}
 \label{sec:dd_fiscal_monetary_deflator}
@@ -511,7 +516,7 @@ The government deflator follows smoothed wage inflation $\pi^{w,nmk}_t$,
      + (1-\alpha_{pg})\,\pi^{Q}_t + \varepsilon^{G}_t, \label{eq:dd_prices_gov}
 \end{align}
 \rwaliaslabel{\theequation}{eq:dd_fiscal_monetary_pig}
-% .mod:3062 (AU_PI_W_NMK), :3065 (AU_PI_G). rho_wnmk = au_rho_wnmk 0.1957; rho_pg = au_rho_pg 0; alpha_pg = au_alpha_pg 0.8312; prod_pub = au_prod_pub 0; g_e = au_pg_eff_on 1.
+% .mod:3082 (AU_PI_W_NMK), :3085 (AU_PI_G). rho_wnmk = au_rho_wnmk 0.1957; rho_pg = au_rho_pg 0; alpha_pg = au_alpha_pg 0.8312; prod_pub = au_prod_pub 0; g_e = au_pg_eff_on 1.
 % eq:dd_fiscal_monetary_pig (old S10:313-321) is the same law as eq:dd_prices_gov: carried as an alias of the second equation of the pair.
 % Zero-coefficient terms removed from the display (2026-12-08, the principal): + rho_pg*pi^G_{t-1} and - alpha_pg*prod^pub, with (1-rho_pg-alpha_pg)
 % written (1-alpha_pg); au_rho_pg = 0, au_prod_pub = 0 (model_facts). The sentence above ('own lag ... zero coefficients') keeps the fact.
@@ -529,26 +534,26 @@ fiscal projections.
 % prices_block_report.txt:11 (the principal's ROW PG ruling; residual mean over 130 quarters, +0.208/+0.21, t 2.28 per the old text). Old disclosures 5, 61, 89.
 
 \paragraph{The consumption deflator.}
-The dwelling level $P^{dw}$ in equation~\eqref{eq:dd_prices_core} is the cumulated gap of the dwelling VA deflator on the level of the target path, $P^{tar}$. The constant $\kappa_c$ is the level gap of the consumption deflator in the last quarter of data, recomputed at each data vintage, so that the error correction starts at zero.
+The dwelling level $P^{dw}$ in equation~\eqref{eq:dd_prices_core} is the cumulated gap of the dwelling VA deflator on the level of the target path, $P^{tar}$, and the mining level $P^{Q,m}$ is the cumulated gap of the mining VA deflator, also on $P^{tar}$. The mining term is the relative price of mining value added from its 1993Q2 level, $r^{m}_{0}$, so it adds nothing when that relative price is unchanged. The constant $\kappa_c$ is the level gap of the consumption deflator in the last quarter of data, recomputed at each data vintage, so that the error correction starts at zero.
 Core inflation $\pi^{core}_t$ is $\pi^{C}_t$ less its energy and food terms, plus a residual that carries the difference between
 the ABS core series and that measure over history and is zero in simulation, so that the CPI, which has its own energy and food components, does not count them twice. Rent inflation
 $\pi^{rent}_t$ is the inflation target plus $\pi^{Q,dw}_t$, the inflation of the dwelling VA deflator in excess of the target.
-% .mod:3149 (AU_PI_AU_CORE); .mod:2912 (AU_PI_Q_DW), au_rho_pdw 0.5906.
+% .mod:3169 (AU_PI_AU_CORE); .mod:2932 (AU_PI_Q_DW), au_rho_pdw 0.5906.
 In equation~\eqref{eq:dd_prices_core} the non-market and import price levels are written net of the anchor drift level, and $P^{\star}$ restores their actual levels. The short-run GST term is estimated on the GST
 rate with its step in 2000Q3 ($t = 3.58$) and is quasi-differenced at the own lag. The booking of the GST gap on nominal consumption does not show how much of a GST change consumers pay.
-% prices_block_report.txt:12-19 (au_gstpt_sr t 3.58; au_gstpt_lr imposed, "raw-rate point 0.759"; au_b_ecm_pc t 4.06).
+% prices_block_report.txt:20-21, :27 (run stamp 2026-12-12, model 87a34d84bad6; au_gstpt_sr t 3.57; au_gstpt_lr imposed, "raw-rate point 0.590"; au_b_ecm_pc t 4.72). AU_P_QM_L (.mod:3142); au_rp_qm0 0.4191.
 Core inflation keeps all of the consumption deflator other than its energy and food terms, including the dwelling content of the error-correction target, because the history of that deflator includes
 housing services. We considered writing the energy and food terms relative to the target path instead of perceived trend inflation. That shrinks the market-sector margin left by a shock to perceived
 trend inflation but enlarges the margin left by a change in the target, so we did not adopt it.
 
 The energy and food terms of the consumption deflator are written relative to perceived trend inflation, while the intercept uses the
 target. With other things equal, a rise of 1 percentage point in perceived trend inflation lowers $\pi^{C}_t$ by 0.14 percentage points.
-% 0.0465 + 0.0949 = 0.1414.
+% 0.0465 + 0.0965 = 0.1430 (au_pc_en, au_pc_food, model_facts 87a34d84bad6).
 
 The GST enters twice. Its short-run pass-through, $a^{sr}_{gst} = 0.40$, is estimated on the introduction of the tax in the September quarter 2000 ($t = 3.6$). Its long-run pass-through $a^{lr}_{gst}$
 is imposed at one. That is a pricing assumption, chosen to match the budget, which books the whole GST gap on nominal consumption. The data identify only the short-run term, and the free long-run
-estimate is about 0.76. The GST gap moves only on its own shock, so no standard response depends on the assumption.
-% prices_block_report.txt:12-19 (au_gstpt_sr t 3.58; au_gstpt_lr imposed, "raw-rate point 0.759").
+estimate is about 0.59. The GST gap moves only on its own shock, so no standard response depends on the assumption.
+% prices_block_report.txt:20-21 (run stamp 2026-12-12, model 87a34d84bad6; au_gstpt_sr 0.4038, t 3.57; au_gstpt_lr imposed, "raw-rate point 0.590").
 
 \paragraph{The dwelling value-added deflator, energy and food.}
 The dwelling VA deflator gap $\pi^{Q,dw}_t$ follows the excess inflation of the market VA price, $\Delta c_t$, with persistence in its own deviation,
@@ -556,7 +561,7 @@ The dwelling VA deflator gap $\pi^{Q,dw}_t$ follows the excess inflation of the 
   \pi^{Q,dw}_t - \Delta c_t = \rho_{dw}\left(\pi^{Q,dw}_{t-1} - \Delta c_{t-1}\right) + \varepsilon^{dw}_t ,
   \label{eq:dd_prices_qdw}
 \end{equation}
-% .mod:2912 (AU_PI_Q_DW); rho_dw = au_rho_pdw 0.5906; phi_dw = au_phi_w_pdw 0; gap pi^w = AU_PIW_GAP (:2966).
+% .mod:2932 (AU_PI_Q_DW); rho_dw = au_rho_pdw 0.5906; phi_dw = au_phi_w_pdw 0; gap pi^w = AU_PIW_GAP (:2986).
 % Zero-coefficient term removed from the display (2026-12-08, the principal): + phi_dw*gap pi^w_t; au_phi_w_pdw = 0 (model_facts).
 so the dwelling VA deflator is written relative to the market VA price. The persistence $\rho_{dw} = 0.591$ is estimated on that relative series. The model's
 equation also has a term in the wage-inflation gap, whose coefficient is imposed at zero.
@@ -574,15 +579,15 @@ Energy and food prices in the CPI each adjust towards a target level,
      + (1-\rho_{f})\left(\Delta\tgt{P}_{f,t} - \trend{\pi}_t\right)
      + b^{ec}_{f}\left(\tgt{P}_{f,t-1} - P^{\star}_{t-1} - P_{f,t-1}\right) + \varepsilon^{food}_t, \label{eq:dd_prices_food}
 \end{align}
-% .mod:3131 (AU_PI_AU_EN), :3140 (AU_PI_AU_FOOD).
+% .mod:3151 (AU_PI_AU_EN), :3160 (AU_PI_AU_FOOD).
 with $\tgt{P}_{en} = (1-\omega_{en})P^{Q} + \omega_{en}P_{M^{e}}$, $\omega_{en} = 0.3656$, $\rho_{en} = 0.1518$ and $b^{ec}_{en} = 0.0317$, and with $\tgt{P}_{f} = P^{Q}$, $\rho_f = 0.3667$ and $b^{ec}_f = 0.0695$. The food target in the model also has a term in the Australian-dollar oil price,
 whose weight is imposed at zero, so food prices follow the level of the domestic VA price.\footnote{The
 commodity-price terms that the food and energy equations had in the earlier version of the model had zero coefficients there and are omitted.}
 % model_facts: au_en_omega 0.3656, au_en_rho 0.1518, au_en_ecm 0.0317, au_food_rho 0.3667, au_food_ecm 0.0695, au_food_omega 0.
-% Zero-coefficient term removed from the inline target (2026-12-08, the principal): + omega_f*(p^{oil,aud} - c); au_food_omega = 0 (model_facts; .mod:3137 AU_P_FOOD_STAR_L). Old text's energy estimation weights (fuel 0.50, electricity 0.35, gas 0.15) dropped as unverified.
+% Zero-coefficient term removed from the inline target (2026-12-08, the principal): + omega_f*(p^{oil,aud} - c); au_food_omega = 0 (model_facts; .mod:3157 AU_P_FOOD_STAR_L). Old text's energy estimation weights (fuel 0.50, electricity 0.35, gas 0.15) dropped as unverified.
 A few reporting equations complete the block: tradables and non-tradables inflation, and mining-sector wage inflation. No other equation uses them. A target level for energy import prices, a blend of
 the VA price and the Australian-dollar fuel price, is also computed but is not used, because energy import prices move one for one with the fuel price.
-% .mod:3056, :3059 (AU_PI_AU_TRAD, _NONTRAD), :3074 (AU_PI_W_M), :3107 (AU_P_M_E_STAR_L). The "four reporting equations" count of the old text is not re-verified; the old "reference's report-only deflator Phillips curve" is not named.
+% .mod:3076, :3079 (AU_PI_AU_TRAD, _NONTRAD), :3094 (AU_PI_W_M), :3127 (AU_P_M_E_STAR_L). The "four reporting equations" count of the old text is not re-verified; the old "reference's report-only deflator Phillips curve" is not named.
 
 \paragraph{The dwelling price in the CPI.}
 The dwelling VA deflator reaches the CPI by two routes that overlap, because core inflation keeps the dwelling content of the consumption deflator and the rent component covers the same housing services.

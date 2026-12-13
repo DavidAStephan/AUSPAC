@@ -1,6 +1,6 @@
 %% W02_glance.tex -- Section 2: An Overview of the Model.  Rewritten 2026-12-07 (programme RW readability pass; the principal: "start with a
 %% schematic type image showing the main linkages and emphasise the structure of the industry early on ... read more like an RDP").
-%% Facts read from the compiled model f6c35d675e6f: model_facts.py (parameters), documentation/AUSPAC_MODEL_DESCRIPTION.md (block counts),
+%% Facts read from the compiled model 87a34d84bad6 (light record HML1, full battery HMF1, 2026-12-13; [superseded] f6c35d675e6f): model_facts.py (parameters), documentation/AUSPAC_MODEL_DESCRIPTION.md (block counts),
 %% tables/gen_supply_partition.tex (partition weights), auspac/probes/contrib_history.csv (industry shares on history),
 %% auspac/probes/class_table_paths.csv (responses), auspac/probes/bgp_coherence_probe_report.txt (balanced growth).
 \section{An Overview of the Model}
@@ -111,15 +111,17 @@ Non-mining business investment & 0.08 & Estimated & 95 per cent set 0.02 to 0.15
 Dwelling investment          & 0.15 & Estimated & 95 per cent set 0.08 to 0.21 & Trend, adjusted for demand, the real interest rate and the size of the dwelling stock \\
 Mining investment            & 0.03 & Calibrated & Close to zero & Commodity cash flow in Australian dollars \\
 Hours worked, market sector  & 0.30 & Calibrated & 0.16 (s.e.\ 0.10) & Trend hours, adjusted for non-mining demand and population growth \\
-Non-mining value-added price & 0.05 & Calibrated & 0.024 (s.e.\ 0.009) & A markup over trend unit labour cost, net of capital deepening \\
+Non-mining value-added price & 0.05 & Calibrated & 0.026 (s.e.\ 0.007) & A markup over trend unit labour cost, net of capital deepening \\
 \bottomrule
 \end{tabular}
 \end{center}
 % Australian estimates: consumption 0.04 to 0.14, W05a_pac.tex (DISCLOSURES.txt:40); business investment 95% set 0.02 to 0.15, W05b_pac.tex;
 % dwelling 95% LR set 0.08..0.21 on the current base, research/model_build/programmes/open_economy_beliefs_2026-12-03 evidence BV3_P2_bv2_dwelling.txt:61 (the block report's 0.09..0.22 is the older profile); mining native 1e-10, auspac/blocks/mining_block_report.txt:26;
-% hours 0.1628 (s.e. 0.1033), employment_block_report.txt; price 0.023786 (s.e. 0.008738), prices_block_report.txt:254.
+% hours 0.1628 (s.e. 0.1033), employment_block_report.txt:51; price 0.026383 (s.e. 0.007387), prices_block_report.txt:264 (re-estimated with
+% row MB's margin legs, register 1.-1249; block reports of 2026-12-12 on 87a34d84bad6) [superseded: 0.023786 (s.e. 0.008738) before row MB].
 % speeds: model_facts au_ecm_pac_consumption 0.12 (.mod:1377), au_ecm_pac_binv 0.08 (.mod:1518), au_ecm_pac_ih 0.15 (.mod:1625),
-% au_ecm_pac_mining 0.03 (.mod:1477), au_ecm_pac_l 0.3 (.mod:1688), au_ecm_pac_pq 0.05 (.mod:1755).
+% au_ecm_pac_mining 0.03 (.mod:1477), au_ecm_pac_l 0.3 (.mod:1688), au_ecm_pac_pq 0.05 (.mod:1755) [line numbers of f6c35d675e6f; on 87a34d84bad6
+% model_facts gives au_ecm_pac_l :1699, au_ecm_pac_pq :1766; values unchanged].
 % Provenance classes: AUSPAC_MODEL_DESCRIPTION.md:1256-1263 (binv ESTIMATED-AU, ih ESTIMATED-AU, consumption/mining/l/pq CALIBRATED).
 % dwelling_block_report.txt:12-13 (optimum 0.15, 95% set 0.09..0.22); employment_block_report.txt:24 (native 0.1628, s.e. 0.1033).
 \medskip
@@ -195,29 +197,34 @@ so that a fall is an appreciation, the reverse of the trade-weighted index in Fi
 
 \paragraph{Monetary policy.}
 The cash rate follows a rule with interest rate smoothing that responds to the gaps between inflation and the target and between
-unemployment and the non-accelerating inflation rate of unemployment (NAIRU).  A rise in the cash rate raises the ten-year yield, by about a fifth as much on impact, and appreciates the
+unemployment and the non-accelerating inflation rate of unemployment (NAIRU).  A rise in the cash rate raises the ten-year yield, by a fifth to a quarter as much on impact, and appreciates the
 exchange rate.  Higher interest rates raise the user cost of capital and reduce business investment.  They lower dwelling investment
 directly.  They reduce consumption through the real interest rate, through household balance sheets, which are revalued as bond yields,
 equity prices and house prices move, and through lower income.  The appreciation reduces exports and mining investment, because it lowers commodity prices in Australian
 dollars, and makes imports cheaper.  Lower spending reduces output in the non-mining market sector, and with it hours worked and
-employment.  Higher unemployment slows wage growth, which lowers unit labour costs and, through the markup, the prices of domestic value
+employment.  Hours per worker respond to the market sector's own demand gap, so part of the fall in hours is taken in shorter hours
+rather than in employment.  Higher unemployment slows wage growth, which lowers unit labour costs and, through the markup, the prices of domestic value
 added.  Consumer prices fall for that reason and because import prices are lower.
-% i10y Q1 +0.21 / +0.22 / +0.20 per +1.00 (class_table_paths.csv, eps_i).
+% i10y Q1 +0.214 / +0.216 / +0.242 (R0 / MCE / HY) per +1.00 (class_table_paths.csv, eps_i; 87a34d84bad6, HMF1, run 2026-12-13 08:35:21)
+% [superseded] +0.21 / +0.22 / +0.20 on f6c35d675e6f.  Hours per worker on the market gap: row HM (register 1.-1251), au_alpha_h_y +0.0917 (t 2.67),
+% supply_block_report.txt:94; AU_H_GAP reads AU_YHAT_NM_DEM/au_w_qn_nm.
 
 In the first experiment, the cash rate is raised by 100 basis points for one quarter and then follows the rule.  GDP is lower by about 0.35 per cent at the trough,
 which comes about two years after the shock.  The three regimes give similar answers for output.  They differ for the labour market and
-prices.  With model-consistent expectations unemployment rises faster and further, by 0.23 percentage points against 0.13, and
-year-ended inflation falls by 0.20 percentage points against 0.13 in the backward-looking regime.
+prices.  With model-consistent expectations unemployment rises faster and further, by 0.21 percentage points against 0.09, and
+year-ended inflation falls by 0.19 percentage points against 0.13 in the backward-looking regime.
 
 \paragraph{Commodity prices.}
 The equilibrium real exchange rate rises with the trend in commodity prices, so the exchange rate appreciates at once and GDP first falls,
 before mining investment and then mining capacity and resource exports rise with a lag and GDP recovers.  The second row of
 Figure~\ref{fig:rw_headline} shows this sequence for a permanent 10 per cent rise in world commodity prices measured in US dollars.  It
 illustrates the mechanism; its magnitudes are calibrated.
-% class_table_paths.csv eps_tot_perm: rer Q1 -2.25, Q80 -3.9 to -4.0; gdp trough -0.29@Q7 (R0), -0.28@Q6 (HY), -0.12@Q5 (MCE), crosses
-% zero at Q25 (R0), Q22 (HY), Q12 (MCE), Q80 +0.47 to +0.51; cpi y/y Q1-Q4 +0.14/+0.15/+0.13/+0.10 in all regimes;
-% consumption MCE +0.07 (Q1), +0.38 (Q8) against R0 -0.09 (Q8); cpi y/y trough -0.16 to -0.17; business investment +2.4@Q35 (R0),
-% +2.8@Q33 (HY), +2.5@Q30 (MCE).  The numbers of this paragraph before 2026-12-08 (exchange rate 2.25 and 4 per cent, GDP 0.3 per cent lower,
+% class_table_paths.csv eps_tot_perm (87a34d84bad6, HMF1, run 2026-12-13 08:35:21): rer Q1 -2.25 to -2.26, Q80 -3.94 to -4.00; gdp trough
+% -0.31@Q7 (R0), -0.31@Q7 (HY), -0.17@Q6 (MCE), crosses zero at Q28 (R0), Q25 (HY), Q14 (MCE), Q80 +0.41 to +0.45; cpi y/y Q1-Q4
+% +0.14/+0.24/+0.28/+0.29 (R0; row MB's commodity margin leg, R512), trough -0.19 at Q10-Q11; consumption MCE +0.06 (Q1), +0.28 (Q8) against
+% R0 -0.13 (Q8); business investment +2.27@Q35 (R0), +2.59@Q32 (HY), +2.50@Q29 (MCE).
+% [superseded] f6c35d675e6f: rer Q80 -3.9 to -4.0; gdp trough -0.29/-0.28/-0.12, zero at Q25/Q22/Q12, Q80 +0.47 to +0.51; cpi y/y Q1-Q4
+% +0.14/+0.15/+0.13/+0.10; consumption MCE +0.07/+0.38; cpi trough -0.16 to -0.17; business investment +2.4/+2.8/+2.5.  The numbers of this paragraph before 2026-12-08 (exchange rate 2.25 and 4 per cent, GDP 0.3 per cent lower,
 % inflation 0.15 points, business investment 2.5 per cent, six years, half a per cent, 0.1 per cent under MCE) are in W07 'A Permanent
 % Rise in Commodity Prices' and W01.
 
@@ -237,11 +244,12 @@ from the targets.  Each target is the sum of a trend, which grows along the bala
 path.  The trends in the spending equations share one real growth rate, the sum of the growth rates of labour-augmenting productivity and
 labour supply, which we assume to be about 0.55 per cent a quarter.  Each PAC equation includes a correction that ensures the variable
 grows at the same rate as its target in the long run (Section~\ref{sec:rw_var_pac}).  In a 100-year projection of the backward-looking
-model, potential output and GDP both grow at 0.553 per cent a quarter in the final decade, against the assumed 0.554.  This run is
+model, potential output and GDP grow at 0.5536 and 0.5535 per cent a quarter in the final decade, against the assumed 0.5537.  This run is
 twice the length of the fifty-year baseline shown in Figure~\ref{fig:rw_baseline}, and Section~\ref{sec:rw_supply_bgp} describes the
 balanced growth path.
-% au_g_y = 0.5536810775594332 (model_facts, .mod:1976); auspac/probes/bgp_coherence_probe_report.txt (run 2026-12-05 17:39, joint
-% f6c35d675e6f): g_y* +0.5537, AU_YSTAR_L +0.5528, AU_YER +0.5527 over the last forty quarters of a 400-quarter R0 projection.
+% au_g_y = 0.5536810775594332 (model_facts, .mod:1996); auspac/probes/bgp_coherence_probe_report.txt (run 2026-12-13 08:34:35, joint
+% 87a34d84bad6, full battery HMF1): g_y* +0.5537, AU_YSTAR_L +0.5536, AU_YER +0.5535 over the last forty quarters of a 400-quarter R0 projection.
+% [superseded] run 2026-12-05 17:39, f6c35d675e6f: AU_YSTAR_L +0.5528, AU_YER +0.5527 ('both grow at 0.553 ... against the assumed 0.554').
 
 Inflation returns to the target of 2.5 per cent a year.  The price level does not return to its previous path after a shock, as is usual
 under inflation targeting \citep{svensson1999freelunch}.  We do not impose long-run neutrality.  We test for it by simulating permanent
@@ -294,7 +302,7 @@ monetary transmission beyond not contradicting them.  They add three things.  Fi
 structure, and with them which spending responds to the cash rate: mining investment follows commodity prices and resource exports follow
 mining capacity, so exports fall by less after a tightening than in any comparable model (Section~\ref{sec:rw_prop_regimes}).  Second,
 they supply the coefficients on the transmission path that we estimate.  These are the adjustment speeds of dwelling and non-mining
-business investment, the response of hours per worker to the output gap, the long-run response of the policy rule to inflation, and ten
+business investment, the response of hours per worker to the market sector's demand gap, the long-run response of the policy rule to inflation, and ten
 of the 22 coefficients of the belief VAR's core equations, from which the expectation weights of the backward-looking regime are
 computed.  Third, where we have moved calibrated values to their Australian estimates, the estimates change the size of the responses
 to a tightening more than their shape, with the exception of the smoothing of the policy rule (Section~\ref{sec:rw_prop_regimes}).
@@ -307,7 +315,8 @@ to a tightening more than their shape, with the exception of the smoothing of th
 % 2026-12-08 (five fixes, item c). Industry structure and exports: W01_intro.tex (mining a little over a tenth of output, resource exports more than half of
 % exports; contrib_history.csv), W07 sec:rw_prop_regimes (exports -0.09..-0.11 against a smallest comparator fall of 0.16). Estimated: dwelling and business
 % investment speeds (W03_expectations.tex, profile sets 0.08-0.21 and 0.02-0.15; W07: business investment -1.2..-1.5 %, dwellings -0.9 %, consumption -0.3 %);
-% hours per worker slope 0.091 (W05a_pac.tex, supply_block_report.txt:89, t 1.93); policy rule long-run inflation response 1.02 (W06b_other.tex, s.e. 0.51);
+% hours per worker slope 0.0917 on the market sector's demand gap (row HM, register 1.-1251; supply_block_report.txt:94, t 2.67, ESTIMATED)
+% [superseded: 0.091 on the aggregate output gap, supply_block_report.txt:89, t 1.93]; policy rule long-run inflation response 1.02 (W06b_other.tex, s.e. 0.51);
 % belief VAR: 'Ten of the 22 coefficients are estimated' (W03_expectations.tex, sec:rw_var_est). Joint run J4 and its J3 extension:
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/RESULTS.md 'RUN B', B_tables.md (eps_i GDP -18 % / -20 %, U R0 -54 %;
 % J3 GDP -0.3712 / -0.4342, policy rate R0 +0.418 at Q20). Diagnostic runs (no recalibration, no forward-solution checks, no HY).
@@ -322,7 +331,7 @@ prices and population.  AUSPAC has 890 parameters, a count that includes the exp
 constants that align the model with the latest data.  Appendices~\ref{app:equations} and~\ref{app:variables} list the equations and
 variables.
 % Counts: python3 auspac/aux/model_facts.py --check (auspac_model_object.json: endo 572, orig_endo 473, aux 99, exo 245, param 890; FRESH
-% on eafc3f5adf60).  Check I reads this paragraph (sections_rw/ is in its file set since 2026-12-07); each count's line or the three
+% on 87a34d84bad6, generated 2026-12-13T08:34:30) [superseded: FRESH on eafc3f5adf60, same counts].  Check I reads this paragraph (sections_rw/ is in its file set since 2026-12-07); each count's line or the three
 % above it names AUSPAC, Check I's scope marker.
 
 % Review finding 17 (2026-12-08): Table tab:dd_overview_blocks moved, with its comment, to appendix/detail/D03_expectations.tex (app:detail_blocks);

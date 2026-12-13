@@ -1,6 +1,7 @@
 %% W01_intro.tex -- Section 1. Rewritten 2026-12-07 (programme RW readability pass; the principal: "make it read more like an RDP ...
 %% start with a schematic ... emphasise the structure of the industry early on").  Numbers: auspac/probes/class_table_paths.csv and
-%% class_table_report.txt (joint f6c35d675e6f, run 2026-12-05 11:49:57); auspac/probes/contrib_history.csv for the industry shares;
+%% class_table_report.txt (joint 87a34d84bad6, light record HML1, full battery HMF1, run 2026-12-13 08:35:21; register 1.-1253);
+%% [superseded] (joint f6c35d675e6f, run 2026-12-05 11:49:57); auspac/probes/contrib_history.csv for the industry shares;
 %% the MARTIN experiments from research/comparators/martin_rdp2019_07_2026-12-06/ (Section 7.3).
 \section{Introduction}
 \label{sec:intro}
@@ -16,7 +17,7 @@ sheet and is small: the interest households pay accounts for about 3 per cent of
 and about a quarter of the response after ten years (Section~\ref{sec:rw_prop_regimes}).  A separate debt-service term in consumption is set to zero, because its Australian estimate is not significant with the
 expected sign (Section~\ref{sec:rw_pac_c}).
 % 2026-12-08 follow-up run P1(a): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/followups/runs/RESULTS.md (au_hh_kl = 0 counterfactual;
-% share of the consumption trough 2.6% R0, 2.5-4.2% MCE; 25% / 24% at Q40). Disposable income in the target is non-property income (consumption_joint.mod:3401).  On the fiscal
+% share of the consumption trough 2.6% R0, 2.5-4.2% MCE; 25% / 24% at Q40), run on an earlier model: not re-measured on 87a34d84bad6. Disposable income in the target is non-property income (consumption_joint.mod:3401).  On the fiscal
 side, the non-market industries (public administration, education and health) are a large employer, so a rise in government demand
 raises employment there first, and this accounts for most of the fall in unemployment that follows.  A model that treats production as
 a single sector averages over these differences.
@@ -59,16 +60,16 @@ Two experiments illustrate how the model behaves (Figure~\ref{fig:rw_headline}).
 the model, the cash rate is raised by 100 basis points for one quarter and then follows the policy rule, which responds to inflation
 and the unemployment gap as in the Reserve Bank's MARTIN model \citep{cusbert2018martin}.  Because the rule is inertial, the cash rate
 is still about three-quarters of a percentage point above baseline after a year.  GDP falls by about 0.35 per cent after two years.  At
-their peaks, the unemployment rate rises by between 0.13 and 0.23 percentage points and year-ended inflation falls by between 0.13 and
-0.20 percentage points, the larger figures applying when expectations are consistent with the model.  The responses of GDP and
+their peaks, the unemployment rate rises by between 0.09 and 0.21 percentage points and year-ended inflation falls by between 0.13 and
+0.19 percentage points, the larger figures applying when expectations are consistent with the model.  The responses of GDP and
 inflation are within the range reported for the Reserve Bank's models \citep{mulqueeney2025transmission}.  None of those models reports
-an unemployment response, and against FR-BDF, the one comparable model that does, the rise under model-consistent expectations is marginally
-above the range.
+an unemployment response.  Against FR-BDF, the one comparable model that does, the rise is inside the range under model-consistent
+expectations and just below it in the other two regimes, because hours per worker take a larger part of the fall in labour input.
 The second experiment illustrates the industry mechanism.  Its magnitudes are calibrated, and we do not offer them as estimates.  World
 commodity prices, measured in US dollars, rise permanently by 10 per cent.  The real
 exchange rate appreciates by a little over 2 per cent at once and by 4 per cent in the long run.  GDP at first falls, by up to 0.3 per
 cent, as the appreciation reduces exports and diverts spending to imports.  It then rises as mining investment and capacity expand, and
-is about half a per cent higher after two decades.  The sequence is the point: the exchange rate moves first and mining capacity builds
+is a little over 0.4 per cent higher after two decades.  The sequence is the point: the exchange rate moves first and mining capacity builds
 later.  The initial fall is smaller, and the recovery faster, when households and firms anticipate the income to come.  The long-run
 appreciation is larger than the 1.0 to 1.5 per cent in the Reserve Bank's multi-sector DSGE model, which reports a temporary shock, so
 the comparison is not like for like.
@@ -76,11 +77,15 @@ the comparison is not like for like.
 % long-run appreciation calibrated: W06b_other.tex (theta_pc set to restore internal balance); 1.0 to 1.5 per cent: auspac/parity/class_bands.txt:109
 % (eps_tot_perm real_exchange_rate_pct -1.5..-1.0, source RSH = rees2016multisector, +1.5 % appreciation and +1 % at 5 years, a TEMPORARY shock;
 % the 'with housing' model of RDP 2018-04 is not a source of this range, D07 comment). Review finding 3 (2026-12-08): 'for this experiment' replaced.
-% GDP and inflation inside the suite ranges; unemployment: no RBA source reports it (W07 'The Australian Model Suite'); MCE +0.2261 against the
-% FR-BDF-only range 0.11..0.22 (class_bands.txt; W07 sec:rw_prop_regimes). Review finding 20.
-% class_table_paths.csv: eps_i gdp_pct -0.340@Q9 (R0), -0.361@Q10 (HY), -0.353@Q8 (MCE); unemployment_rate_pp +0.130/+0.138/+0.226;
-% cpi_inflation_yy_pp -0.133/-0.144/-0.205.  eps_tot_perm real_exchange_rate_pct Q1 -2.25/-2.28/-2.28, Q80 -3.90/-3.88/-4.01;
-% gdp_pct trough -0.286@Q7 (R0), -0.278@Q6 (HY), -0.125@Q5 (MCE); Q80 +0.466/+0.512/+0.494.  Suite range: Table tab:properties_dd_australia.
+% GDP and inflation inside the suite ranges; unemployment: no RBA source reports it (W07 'The Australian Model Suite'); against the
+% FR-BDF-only range 0.11..0.22 (class_bands.txt): R0 +0.0917 and HY +0.0990 OUTSIDE (below), MCE +0.2076 INSIDE (class_table_report.txt:454,
+% model 87a34d84bad6, HMF1, 2026-12-13); row HM, accepted as disclosed under R513 (register 1.-1251). Review finding 20.
+% [superseded] MCE +0.2261 above the range (f6c35d675e6f).
+% class_table_paths.csv (87a34d84bad6, HMF1, run 2026-12-13 08:35:21): eps_i gdp_pct -0.339@Q9 (R0), -0.370@Q10 (HY), -0.356@Q8 (MCE);
+% unemployment_rate_pp +0.092/+0.099/+0.208; cpi_inflation_yy_pp -0.126/-0.140/-0.187; policy_rate_ann_pp Q4 +0.77/+0.77/+0.73.
+% eps_tot_perm real_exchange_rate_pct Q1 -2.25/-2.26/-2.26 (R0/HY/MCE), Q80 -3.95/-3.94/-4.00; gdp_pct trough -0.311@Q7 (R0), -0.311@Q7 (HY),
+% -0.166@Q6 (MCE); crosses zero Q28 (R0), Q25 (HY), Q14 (MCE); Q80 +0.414/+0.431/+0.452.  Suite range: Table tab:properties_dd_australia.
+% [superseded] f6c35d675e6f: gdp -0.340/-0.361/-0.353; u +0.130/+0.138/+0.226; cpi -0.133/-0.144/-0.205; eps_tot_perm gdp Q80 +0.466/+0.512/+0.494.
 
 The model can be solved with all expectations formed from the VAR, with only financial markets forward looking, or with all expectations
 consistent with the model.  The backward-looking version produces the baseline projection, which starts from the latest data, and we use
@@ -93,12 +98,13 @@ their Australian estimates, the fall in GDP after a rise in the cash rate keeps 
 the estimated smoothing of the policy rule as well more than offsets that (Section~\ref{sec:rw_prop_regimes}).  The responses of the
 open economy are the least settled part of the model.  The long-run elasticity of the real exchange rate to commodity prices, 0.40, is
 calibrated.  It equals our own estimate from a regression in levels and is below the Reserve Bank's error-correction estimates on the
-terms of trade, of about 0.5 to 0.6.  Only 17 of the 60 open-economy responses that we compare with other models lie inside their
+terms of trade, of about 0.5 to 0.6.  Only 18 of the 60 open-economy responses that we compare with other models lie inside their
 range, and the response of output to an exchange rate shock is larger than in MARTIN.  The model's forecasting record against simple benchmarks is mixed (Appendix~\ref{app:oos}).  Section~\ref{sec:conclusion_dd_fitness}
 sets out these limitations and the others.
 % Review findings 3, 8, 18 (2026-12-08): the speeds are counted once in W02 sec:rw_glance_pac (Table tab:dd_overview_hosts); the smoothing exception
-% is from five_fixes/runs/RESULTS.md J3 (eps_i GDP -0.3712 @Q22 R0, -0.4342 @Q12 MCE); 17 of 60: tables/tab_s11_auspac_three_regime.tex (6, 5 and 6
-% of 20 a regime); levels regression 0.40 (s.e. 0.04): W06b_other.tex, OE3_P.txt:9.
+% is from five_fixes/runs/RESULTS.md J3 (eps_i GDP -0.3712 @Q22 R0, -0.4342 @Q12 MCE); 18 of 60: tables/tab_s11_auspac_three_regime.tex (6, 6 and 6
+% of 20 a regime; class table 87a34d84bad6, HMF1, 2026-12-13) [superseded: 17 = 6, 5 and 6 on f6c35d675e6f]; levels regression 0.40 (s.e. 0.04): W06b_other.tex, OE3_P.txt:9.
+% The 'about a fifth smaller' diagnostic (J4) and the J3 smoothing run were made on an earlier model: not re-measured on 87a34d84bad6.
 % elasticity 0.40 and the Reserve Bank's 0.46 to 0.60 on the terms of trade: W06b_other.tex (the equilibrium real exchange rate),
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/cites/RESULTS.md (replaces the unsourced '0.60 to 0.98'); larger than MARTIN: Section 7.3
 % (depreciation GDP +1.6 to +1.7 against +1.1).
@@ -162,12 +168,14 @@ Among Australian models the closest relative is MARTIN, the Reserve Bank's macro
 mining from non-mining investment and resource from other exports.  It differs in treating inflation expectations as exogenous and in
 having no industry breakdown of production.  We compare the two models directly by running MARTIN's published experiments through AUSPAC
 (Section~\ref{sec:rw_prop_peer}).  When the cash rate is held 100 basis points higher for a year, GDP falls by 0.4 to 0.5 per cent in
-AUSPAC against 0.8 per cent in MARTIN, mainly because dwelling investment falls by 1.2 per cent against 3.9 per cent.  After a 10 per
+AUSPAC against 0.8 per cent in MARTIN, mainly because dwelling investment falls by 1.1 to 1.2 per cent against 3.9 per cent.  After a 10 per
 cent depreciation GDP rises by 1.6 to 1.7 per cent in AUSPAC against 1.1 per cent in MARTIN.  The comparison is with the 2019 version of MARTIN, and the Reserve Bank's 2025 survey reports a smaller response to monetary policy
 for the current version (Section~\ref{sec:rw_prop_peer}).  The Reserve Bank's DSGE models \citep{rees2016multisector} provide a further point of comparison, as
 does the IMF's model of Australia, which also links the equilibrium exchange rate to commodity prices \citep{imf2017australia}.
-% Section 7.3: MARTIN experiment GDP trough -0.42 (R0), -0.47 (MCE), -0.46 (HY) against MARTIN -0.81; dwelling investment -1.2 against
-% -3.9; depreciation GDP +1.6 to +1.7 against +1.1.
+% research/comparators/martin_rdp2019_07_2026-12-06/evidence/out_MARTIN_{mp,fx}_{R0,MCE,HY}/deviations.csv (WALLS PASS, model 87a34d84bad6,
+% HML1 landing tail, 2026-12-12): mp GDP trough -0.420 (R0), -0.476 (MCE), -0.470 (HY) against MARTIN -0.81; dwelling investment -1.154/-1.140/-1.161
+% against -3.9; fx (depreciation) GDP peak +1.607/+1.676/+1.597 against +1.1.
+% [superseded] f6c35d675e6f: GDP -0.42/-0.47/-0.46; dwelling -1.2.
 
 \subsection{Outline of the Paper}
 \label{sec:intro_roadmap}

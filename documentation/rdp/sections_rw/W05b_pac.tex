@@ -10,6 +10,10 @@
 %% Tightening pass 2026-12-07: further detail moved to D05b (the notation of the targets, the user-cost coefficients, the regime forms,
 %% the announced-rate numbers, the estimation detail and the house-price coefficients).
 %% The variable and expectation-weight tables (tab:rw_vars_*, tab:rw_policy_*) are in Appendix app:blocktables.
+%% Re-checked 2026-12-13 against joint 87a34d84bad6 (light record HML1, full battery HMF1, register 1.-1253): model_facts FRESH; block reports run
+%% 2026-12-12 13:35-13:36 (only their stamps changed since f6c35d675e6f for these four blocks); contribution tables from contrib_history.csv stamped
+%% 87a34d84bad6. No equation of Sections 5.4-5.6 changed in rows MB or HM; every consumption_joint.mod / _mce.mod / _hyb.mod line number below is
+%% re-pointed to the files built on 87a34d84bad6.
 \subsection{Non-mining Business Investment}
 \label{sec:rw_pac_ib}
 \label{sec:dd_investment_nm}
@@ -25,7 +29,7 @@ in this section, follows a capital-demand condition and responds to the user cos
 (Section~\ref{sec:rw_pac_m}) follows commodity cash flow in Australian dollars and has no interest-rate term.  Farm investment is an
 exogenous path scaled by an index of labour efficiency and labour supply, $gsc_t$.  Aggregate business investment, which the impulse
 responses of Section~\ref{sec:rw_prop_irf} report, is the sum of the three, $IB_t = IB^{\secm}_t + IB^{\secnm}_t + IB^{\secag}_t\,e^{gsc_t}$.
-% AU_IB = AU_IB_M+AU_IB_NM+AU_IB_AG*exp(AU_GSC) (consumption_joint.mod:3218); AU_GSC = au_gsc_on*(AU_EFF_L+AU_LSUP_L-X_AU_GSCREF) (.mod:3911); AU_IB_AG is exogenous.
+% AU_IB = AU_IB_M+AU_IB_NM+AU_IB_AG*exp(AU_GSC) (consumption_joint.mod:3244); AU_GSC = au_gsc_on*(AU_EFF_L+AU_LSUP_L-X_AU_GSCREF) (.mod:3937); AU_IB_AG is exogenous.
 
 Non-mining firms are assumed to want a capital stock that is proportional to their output and smaller when capital is more costly to
 use.  Desired investment therefore grows with effective labour supply and with the capital intensity of non-mining potential output.
@@ -45,9 +49,9 @@ desired and actual capital.  The trend is
   \;+\; \varepsilon^{o}_t ,
 \end{equation}
 with $a_{\ell} = \kappa_k = 1$, $\sigma = 0.5366$ and $\alpha = 0.35$.
-% .mod:2710. a_ell = au_binv_scale = 1 (.mod:1516); kappa_k = au_inv_kn = 1 (.mod:2442, switch au_inv_kn_on = 1, .mod:2441);
-% sigma = au_ces_sigma = 0.5366 (.mod:2043); alpha = au_ces_alpha = 0.35 (.mod:2040); k_0 = au_ces_kl0_nm (.mod:2042), the k_0 of Section 4; x^{kn} = X_AU_KNMREF.
-% AU_ELS_L = log(1-AU_UBAR_EFF/100)+AU_EFF_L+AU_LSUP_L (.mod:3479).
+% .mod:2730. a_ell = au_binv_scale = 1 (.mod:1527); kappa_k = au_inv_kn = 1 (.mod:2462, switch au_inv_kn_on = 1, .mod:2461);
+% sigma = au_ces_sigma = 0.5366 (.mod:2063); alpha = au_ces_alpha = 0.35 (.mod:2060); k_0 = au_ces_kl0_nm (.mod:2062), the k_0 of Section 4; x^{kn} = X_AU_KNMREF.
+% AU_ELS_L = log(1-AU_UBAR_EFF/100)+AU_EFF_L+AU_LSUP_L (.mod:3505).
 Here $\ell_t$ is trend effective labour (equation~\eqref{eq:dd_supply_els}), $k_t = \ln K^{\secnm}_t$ the log of the non-mining
 capital stock, $k_0$ the normalisation constant of equation~\eqref{eq:dd_supply_qnnm}, and the
 term in square brackets the capital part of the CES production function for non-mining market potential
@@ -62,17 +66,17 @@ The full target adds the stationary component $\gap{i}^{b}_t$ and the capital-ga
   \tgt{ib}_t \;=\; o_t \;+\; \omega_h\,\gap{i}^{b}_t \;+\; \kappa_q\bigl(\gap{k}_{t-1} - x^{q}_t\bigr),
   \qquad \omega_h = 1,\quad \kappa_q = 0.75 ,
 \end{equation}
-% .mod:2713. omega_h = au_binv_hat_w = 1 (.mod:1514); kappa_q = au_binv_k = 0.75 (.mod:2444; switch au_inv_k_on = 1, .mod:2443); x^q = X_AU_QREF.
+% .mod:2733. omega_h = au_binv_hat_w = 1 (.mod:1525); kappa_q = au_binv_k = 0.75 (.mod:2464; switch au_inv_k_on = 1, .mod:2463); x^q = X_AU_QREF.
 where the capital gap $\gap{k}_t$ is desired capital net of its user cost less actual capital,
 \begin{equation}
   \label{eq:dd_investment_q}
   \gap{k}_t \;=\; \ell_t \;-\; \theta_{kq}\,\frac{\gap{r}^{k}_t}{uc_{ss}} \;-\; k_t \;-\; q_0 ,
   \qquad \theta_{kq} = 0.8255,\quad uc_{ss} = 2.4739 .
 \end{equation}
-% .mod:2719. theta_kq = au_theta_kq = 0.8255 (.mod:1525); uc_ss = au_uc_k_ss = 2.4739 (.mod:1526); q_0 = au_q_gap_launch = 0.8516 (.mod:1524).
+% .mod:2739. theta_kq = au_theta_kq = 0.8255 (.mod:1536); uc_ss = au_uc_k_ss = 2.4739 (.mod:1537); q_0 = au_q_gap_launch = 0.8516 (.mod:1535).
 Here $\gap{r}^{k}_t$ is the user-cost gap, $uc_{ss}$ the steady-state user cost, and $\theta_{kq} = \sigma/(1-\alpha)$ the user-cost
 elasticity of the capital--labour ratio implied by the CES first-order condition.
-% 0.5366/(1-0.35) = 0.82554 (au_theta_kq, .mod:1525).
+% 0.5366/(1-0.35) = 0.82554 (au_theta_kq, .mod:1536).
 The capital-gap term makes the target a stock-adjustment condition: when non-mining capital falls short of the desired stock, desired
 investment rises until the stock has been rebuilt.
 
@@ -87,16 +91,16 @@ The stationary component adjusts partially towards non-mining activity and the u
   \sigma_w \;=\; -\frac{\sigma}{uc_{ss}} \;=\; -0.2169 .
   \end{aligned}
 \end{equation}
-% .mod:2722 (switch au_inv_y_on = 1, .mod:2445); rho_ib = rho_ib_aux_w = 0.694 (.mod:1566); sigma_w = sigma_nm_w = -0.21690 (.mod:1567) = -0.5366/2.473908.
-% AU_YHAT_NM_DEM = au_w_qn_nm*(log(AU_Q_NM)-AU_QN_NM_L-AU_QADJ_NM) (.mod:3698); au_w_qn_nm = 0.583 (model_facts, .mod:2126).
-% Referee fix 2026-12-07: the model's equation (.mod:2722) carries (1-rho)*(AU_YHAT_NM(-1) + sigma_w*AU_RKB_GAP(-1)) and
+% .mod:2742 (switch au_inv_y_on = 1, .mod:2465); rho_ib = rho_ib_aux_w = 0.694 (.mod:1577); sigma_w = sigma_nm_w = -0.21690 (.mod:1578) = -0.5366/2.473908.
+% AU_YHAT_NM_DEM = au_w_qn_nm*(log(AU_Q_NM)-AU_QN_NM_L-AU_QADJ_NM) (.mod:3724); au_w_qn_nm = 0.583 (model_facts, .mod:2146).
+% Referee fix 2026-12-07: the model's equation (.mod:2742) carries (1-rho)*(AU_YHAT_NM(-1) + sigma_w*AU_RKB_GAP(-1)) and
 % (1-rho)*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm - AU_YHAT_NM(-1) - X_AU_GNMREF); the filter cancels, and the display shows the sum.
 Here $\gap{y}^{\secnm,dem}_t/w^{QN}_{\secnm}$ is the level demand gap of Section~\ref{sec:rw_supply_potential} divided by the sector's
 value-added weight, and $x^{g}_t$ is a reference path that makes the bracket equal the demand-growth filter
 $\gap{y}^{\secnm}_t$ of equation~\eqref{eq:rw_supply_filter} plus the user-cost term on the baseline (Appendix~\ref{app:detail_ib}).  The
 coefficient $\sigma_w$ applies the CES first-order condition of \citet{lemoine2019frbdf} to the user cost.  The capital stock accumulates by
 perpetual inventory (equation~\eqref{eq:dd_investment_pim} in Appendix~\ref{app:detail_ib}).
-% .mod:3500 (AU_KB_NM); delta = au_delta_k = 0.0134 (.mod:2050).
+% .mod:3526 (AU_KB_NM); delta = au_delta_k = 0.0134 (.mod:2070).
 
 \paragraph{The user cost of capital.}
 Interest rates reach non-mining investment through the user cost of capital, which enters both the stationary component and the
@@ -112,10 +116,10 @@ capital gap.  It is a Jorgenson cost of capital in gap form with partial adjustm
 \end{equation}
 {\makeatletter\protected@edef\@currentlabel{\theequation}\makeatother\label{eq:dd_fiscal_monetary_rkb}}%
 %% eq:dd_fiscal_monetary_rkb (S10:580-584) was the same law; the label is carried as an alias of equation eq:dd_investment_uc (amsmath allows one \label per display).
-% .mod:2753: AU_RKB_GAP = (au_rkb_wcash*AU_I_GAP+(1-au_rkb_wcash)*AU_I10Y_GAP)*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)
+% .mod:2773: AU_RKB_GAP = (au_rkb_wcash*AU_I_GAP+(1-au_rkb_wcash)*AU_I10Y_GAP)*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)
 %   -au_rkb_fisher*(AU_PIBAR-au_pi_ss-AU_PITAR_EFF)+au_rkb_rpk*AU_RP_K/100-au_rkb_cgk*AU_CG_K+au_rkb_cit*AU_TAU_CIT_GAP+res_AU_RKB_GAP.
 where $\gap{\imath}_t$ is the cash-rate gap and $i^{10}_t$ the ten-year yield gap, both in per cent a quarter, and higher perceived trend inflation $\trend{\pi}_t$ lowers the real user cost.  The last three terms are the relative price of capital goods, a smoothed expected capital gain on those goods and the corporate income tax gap (Section~\ref{sec:rw_other_fiscal}).  The ten-year yield is forward-looking in the model-consistent (MCE) and hybrid (HY) regimes (Section~\ref{sec:rw_var_regimes}); Appendix~\ref{app:detail_ib} sets out the other coefficients, the capital-gain term and the user-cost gap on the baseline.
-% AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y (.mod:2738).
+% AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y (.mod:2758).
 
 The coefficients of the user cost are calibrated or imposed.  The funding rate weights the cash rate one-quarter and the ten-year
 yield three-quarters ($w_c = 0.25$).  We calibrate the persistence at $\rho_r = 0.891$, an
@@ -130,9 +134,11 @@ at one, cuts the investment trough by 12 to 17 per cent and the GDP trough by 3 
 % R0 -1.3806 -> -0.9130, MCE -1.2427 -> -0.8257; GDP R0 -0.3400 -> -0.3073 (9.6%), MCE -0.3533 -> -0.3245 (8.2%)) and 'R1(c2)' (au_rkb_ar_L1
 % 0.929, five loadings scaled: bus. inv. R0 -16.7%, MCE -11.9%; GDP R0 -5.6%, MCE -3.3%). Diagnostic runs: no recalibration, no
 % perfect-foresight wall set, no hybrid regime; R0 T=200, MCE T=100.
-% w_c = au_rkb_wcash = 0.25 (.mod:2411). rho_r = au_rkb_ar_L1 = 0.8907 (.mod:1599); a_i = au_rkb_i10y = 0.1093 (.mod:1603).
+% not re-measured on 87a34d84bad6 (clone runs on f6c35d675e6f); the base cells are close on the record: class_table_report.txt (HMF1, 2026-12-13)
+% eps_i R0 business investment -1.4047, GDP -0.3392. A re-run of R1(c1)/R1(c2) on the current record (MATLAB) would measure the percentages.
+% w_c = au_rkb_wcash = 0.25 (.mod:2431). rho_r = au_rkb_ar_L1 = 0.8907 (.mod:1610); a_i = au_rkb_i10y = 0.1093 (.mod:1614).
 % Data-history OLS: auspac/blocks/financial_block_report.txt:264-265 (rate leg -0.0236, s.e. 0.0203, t -1.16; ar 0.9293, s.e. 0.0289).
-% rho_cg = au_rho_cg = 0.975 (.mod:1591); not identified: financial_block_report.txt:192.
+% rho_cg = au_rho_cg = 0.975 (.mod:1602); not identified: financial_block_report.txt:192.
 
 \paragraph{Short-run equation.}
 Non-mining investment growth is
@@ -148,8 +154,8 @@ Non-mining investment growth is
     \;+\; \varepsilon^{ib}_t ,
   \end{aligned}
 \end{equation}
-% Zero-coefficient term removed from the display (2026-12-08, the principal): + lambda_k*q_{t-1}; au_binv_kacc = 0 (model_facts, .mod:1515).
-% .mod:2707: diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + lambda_k*q_{t-1}; au_binv_kacc = 0 (model_facts, .mod:1526).
+% .mod:2727: diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1
 %   +au_ib_nm_pac_L2*AU_DLN_IB1(-1)+pe_ibnm_o+pac_binv_component1_pac_growth_neutrality_correction*diff(AU_IB_NM_O(-1))+pe_ibhat*au_binv_hat_w
 %   +AU_DF_G*au_binv_df+au_binv_kacc*AU_Q_GAP(-1)+res_AU_IB_NM.
 where $ib_t = \ln IB^{\secnm}_t$.  The error correction closes a fraction $b_0 = 0.08$ of the gap each quarter, and the lags
@@ -157,17 +163,17 @@ where $ib_t = \ln IB^{\secnm}_t$.  The error correction closes a fraction $b_0 =
 growth of final demand excluding business investment, $df_t = \ln(C_t + I^{H}_t + G_t + I^{G}_t + X_t)$, less the balanced growth
 rate $g_{ib}$, with $b_3 = 0.7762$.  The model's equation also has a direct term in the lagged capital gap, whose coefficient $\lambda_k$ is
 zero, because the gap already acts through the target.
-% b_0 = au_ecm_pac_binv = 0.08 (.mod:1518); b_1 = au_ib_nm_pac_L1 = 0.33 (.mod:1521); b_2 = au_ib_nm_pac_L2 = 0.11 (.mod:1522);
-% b_3 = au_binv_df = 0.7762 (.mod:1513); lambda_k = au_binv_kacc = 0 (.mod:1515).
-% AU_DF_G = diff(log(AU_HH_COR+AU_IH+AU_G+AU_IG+AU_X))-au_g_ib/100 (.mod:2734); au_g_ib = 0.5537 (model_facts au_g_ib, .mod:1519).
+% b_0 = au_ecm_pac_binv = 0.08 (.mod:1529); b_1 = au_ib_nm_pac_L1 = 0.33 (.mod:1532); b_2 = au_ib_nm_pac_L2 = 0.11 (.mod:1533);
+% b_3 = au_binv_df = 0.7762 (.mod:1524); lambda_k = au_binv_kacc = 0 (.mod:1526).
+% AU_DF_G = diff(log(AU_HH_COR+AU_IH+AU_G+AU_IG+AU_X))-au_g_ib/100 (.mod:2754); au_g_ib = 0.5537 (model_facts au_g_ib, .mod:1530).
 
 $\PV^{o}_t$ and $\PV^{b}_t$ are the PAC expectations of the two components of the target, as in ECB-BASE (weights in
 Table~\ref{tab:rw_policy_binv} in Appendix~\ref{app:blocktables}), and $\phi^{gn}_{ib} = 0.0756$ is the growth-neutrality correction.  In the
 model-consistent and hybrid regimes an announced rate rise lowers investment before it arrives (Appendix~\ref{app:detail_ib}).
-% phi^gn = 0.07559 (model_facts pac_binv_component1_pac_growth_neutrality_correction, .mod:1565).
+% phi^gn = 0.07559 (model_facts pac_binv_component1_pac_growth_neutrality_correction, .mod:1576).
 % tab:rw_policy_binv (gen_pac_policy_binv.tex): -0.0631, +0.0161, -0.0081, -0.0019 (model_facts h_pac_binv_component2_var_*; business_inv_block_report.txt:129-132).
-% MCE recursion: consumption_joint_mce.mod:3465 (PE_MCE_AU_IB_NM) and :2655 (host); HY keeps pe_ibhat / pe_ibnm_o (consumption_joint_hyb.mod),
-% with AU_I10Y_GAP forward (consumption_joint_hyb.mod:2651).
+% MCE recursion: consumption_joint_mce.mod:3489 (PE_MCE_AU_IB_NM) and :2675 (host); HY keeps pe_ibhat / pe_ibnm_o (consumption_joint_hyb.mod),
+% with AU_I10Y_GAP forward (consumption_joint_hyb.mod:2670-2671).
 
 \paragraph{Estimates.}
 Table~\ref{tab:rw_est_binv} lists the coefficients.
@@ -210,14 +216,14 @@ The target combines the commodity cash flow that accrues to reproducible capital
   \qquad cf^{\secm}_t \;=\; (1-s_{rent})\,p^{com,A}_t ,
 \end{equation}
 with $\theta_{cf} = 1.9898$, $s_{rent} = 0.5$ and $a^{\secm}_{\ell} = 1$,
-% .mod:2611 (AU_IB_M_O), :2614 (AU_CF_IBM_GAP); theta_cf = au_ibm_cf_load = 1.9898 (.mod:1482); s_rent = au_s_rent_m = 0.5 (.mod:1492);
-% a_ell = au_ibm_leff = 1 (.mod:1483); c_m = au_mining_tar_const = -5.4334 (.mod:1488).
+% .mod:2631 (AU_IB_M_O), :2634 (AU_CF_IBM_GAP); theta_cf = au_ibm_cf_load = 1.9898 (.mod:1493); s_rent = au_s_rent_m = 0.5 (.mod:1503);
+% a_ell = au_ibm_leff = 1 (.mod:1494); c_m = au_mining_tar_const = -5.4334 (.mod:1499).
 where $p^{com,A}_t$ is the log of the real commodity price in Australian dollars, which an appreciation lowers as a fall in world
 prices does, and $c^{\secm}_{o}$ is a normalising constant.  Only the product $\theta_{cf}(1-s_{rent}) = 0.9949$, the elasticity of the target to
 the Australian-dollar commodity price, enters the model (Appendix~\ref{app:detail_ibm}).  The unit elasticity on effective labour is
 imposed, and the target has no interest-rate term and therefore no stationary component.
 % 1.9898*0.5 = 0.9949, asserted bit-exact: mining_block_report.txt:50.
-% AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W (.mod:3677); AU_XUSD_W exogenous.
+% AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W (.mod:3703); AU_XUSD_W exogenous.
 
 \paragraph{Short-run equation.}
 Mining investment growth is
@@ -235,24 +241,24 @@ Mining investment growth is
     \qquad \gap{k}^{\secm}_t \;=\; o^{\secm}_t - k^{\secm}_t - c_{k},
   \end{aligned}
 \end{equation}
-% .mod:2608: diff(log(AU_IB_M)) = pac_expectation_pac_mining+au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))
+% .mod:2628: diff(log(AU_IB_M)) = pac_expectation_pac_mining+au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))
 %   +diff(AU_ELS_L(-1))*pac_mining_pac_growth_neutrality_correction+au_ib_m_pcom_sr*diff(AU_PCOM_AUD_L)+au_ib_m_kgap*AU_KM_TGAP(-1)+res_AU_IB_M;
-% AU_KM_TGAP = AU_IB_M_O-AU_KM_L-au_km_tgap_c (.mod:2620).
+% AU_KM_TGAP = AU_IB_M_O-AU_KM_L-au_km_tgap_c (.mod:2640).
 where $ib^{\secm}_t = \ln IB^{\secm}_t$ and $k^{\secm}_t$ is the log mining capital stock.  The error correction closes a fraction
 $b^{\secm}_0 = 0.03$ of the gap each quarter, the lag ($b^{\secm}_1 = 0.197$) adds momentum, and investment responds within the
 quarter to the Australian-dollar commodity price ($b^{\secm}_3 = 0.315$).  The stock adjustment compares the target with the capital
 stock, net of a constant $c_k = -3.672$, and with $b^{\secm}_4 = 0.055$ keeps investment building until capital has caught up.
-% b0 = au_ecm_pac_mining = 0.03 (.mod:1477); b1 = au_ib_m_pac_L1 = 0.19690 (.mod:1480); b3 = au_ib_m_pcom_sr = 0.31528 (.mod:1481);
-% b4 = au_ib_m_kgap = 0.054975 (.mod:1479); c_k = au_km_tgap_c = -3.6721 (.mod:1485).
-% Capital: AU_KM_L = au_g_km/100+AU_DLN_KM+AU_KM_L(-1) (.mod:2617); AU_DLN_KM (.mod:2641); delta_m = au_delta_k_m = 0.0154 (.mod:1476).
+% b0 = au_ecm_pac_mining = 0.03 (.mod:1488); b1 = au_ib_m_pac_L1 = 0.19690 (.mod:1491); b3 = au_ib_m_pcom_sr = 0.31528 (.mod:1492);
+% b4 = au_ib_m_kgap = 0.054975 (.mod:1490); c_k = au_km_tgap_c = -3.6721 (.mod:1496).
+% Capital: AU_KM_L = au_g_km/100+AU_DLN_KM+AU_KM_L(-1) (.mod:2637); AU_DLN_KM (.mod:2661); delta_m = au_delta_k_m = 0.0154 (.mod:1487).
 
 The expectation term $\PV^{\secm}_t$ forecasts future changes in the commodity part of the target from lagged commodity prices and the
 real exchange rate (equation~\eqref{eq:dd_investment_m_pv} in Appendix~\ref{app:detail_ibm}; weights in
 Table~\ref{tab:rw_policy_mining} in Appendix~\ref{app:blocktables}).  Trend growth reaches the equation through the growth-neutrality
 correction, $\phi^{gn}_{\secm} = 0.2689$, on the growth of effective labour.  In the model-consistent regime the expectation is replaced
 by the forward-looking recursion on the whole target.
-% phi^gn_m = 0.26892 (model_facts pac_mining_pac_growth_neutrality_correction, .mod:1512). h_o = h_pac_mining_var_AU_IB_M_O_lag_1 = -0.0300 (.mod:1508).
-% consumption_joint_mce.mod:3462 (PE_MCE_AU_IB_M on AU_IB_M_O).
+% phi^gn_m = 0.26892 (model_facts pac_mining_pac_growth_neutrality_correction, .mod:1523). h_o = h_pac_mining_var_AU_IB_M_O_lag_1 = -0.0300 (.mod:1519).
+% consumption_joint_mce.mod:3486 (PE_MCE_AU_IB_M on AU_IB_M_O).
 
 \paragraph{Estimates.}
 Table~\ref{tab:rw_est_mining} lists the coefficients.
@@ -293,12 +299,12 @@ The target is
 \qquad o^{h}_t = \kappa^{h}_{0} + a_{\ell}^{h}\,\ell_{t-1} + \varepsilon^{o,h}_t ,
 \end{equation}
 with $w_h = a_{\ell}^{h} = 1$ and $\kappa_{kh} = 1.5$,
-% .mod:2890 (AU_IH_TARGET; switch au_ihk_on = 1, .mod:2433), .mod:2887 (AU_IH_O); w_h = au_ih_hat_w = 1 (.mod:1631); a_ell = au_dwl_scale = 1 (.mod:1623);
-% kappa_kh = au_ih_k = 1.5 (.mod:2434); kappa_0 = au_dwl_tar_const = -5.2673 (.mod:1624); x^{kh} = X_AU_KHREF.
+% .mod:2910 (AU_IH_TARGET; switch au_ihk_on = 1, .mod:2453), .mod:2907 (AU_IH_O); w_h = au_ih_hat_w = 1 (.mod:1642); a_ell = au_dwl_scale = 1 (.mod:1634);
+% kappa_kh = au_ih_k = 1.5 (.mod:2454); kappa_0 = au_dwl_tar_const = -5.2673 (.mod:1635); x^{kh} = X_AU_KHREF.
 where $o^{h}_t$ is the trend, $\gap{i}^{h}_t$ the stationary component and $K^{H}_t$ the dwelling stock, which accumulates dwelling
 investment.  The trend scales with effective labour supply at an imposed unit elasticity, not with potential output, which includes
 capital, so that a high dwelling stock cannot raise its own target.  Appendix~\ref{app:detail_ih} gives the role of the stock term.
-% AU_KH = (1-au_delta_h)*AU_KH(-1)+AU_IH+res_AU_KH (.mod:3470); delta_h = au_delta_h = 0.00718 (.mod:2049).
+% AU_KH = (1-au_delta_h)*AU_KH(-1)+AU_IH+res_AU_KH (.mod:3496); delta_h = au_delta_h = 0.00718 (.mod:2069).
 
 The stationary component is
 \begin{equation}
@@ -308,9 +314,9 @@ The stationary component is
   + a_{h,i}\,\gap{\imath}_{t-1} + a_{h,\pi}\,\pi^{e}_{t-1} + \varepsilon^{h}_t ,
 \label{eq:dd_households_ih_hat}
 \end{equation}
-% .mod:2893 (AU_IH_HAT); rho_h = au_ih_hat_rho = 0.699 (.mod:1630); a_y = au_ih_hat_y = 0.301 (.mod:1632); a_i = au_ih_hat_i = -0.015613 (.mod:1628);
-% a_pi = au_ih_hat_pi = +0.015613 (.mod:1629); weights bc_w_qn_m 0.118, _nm 0.583, _ag 0.0213, _nmk 0.1849, _dw 0.0928 (.mod:1644-1648), sum 1.
-% pi^e_{t-1} = AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L (au_dwei_on = 1, .mod:2409).
+% .mod:2913 (AU_IH_HAT); rho_h = au_ih_hat_rho = 0.699 (.mod:1641); a_y = au_ih_hat_y = 0.301 (.mod:1643); a_i = au_ih_hat_i = -0.015613 (.mod:1639);
+% a_pi = au_ih_hat_pi = +0.015613 (.mod:1640); weights bc_w_qn_m 0.118, _nm 0.583, _ag 0.0213, _nmk 0.1849, _dw 0.0928 (.mod:1655-1659), sum 1.
+% pi^e_{t-1} = AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L (au_dwei_on = 1, .mod:2429).
 a partial adjustment, with a unit long-run elasticity, towards an index of the sector output gaps weighted by value-added shares,
 in which the non-mining market sector enters through the demand-growth filter $\gap{y}^{\secnm}$ of
 Section~\ref{sec:rw_supply_potential}.  The
@@ -318,7 +324,7 @@ cash-rate gap and expected inflation enter with equal and opposite coefficients,
 that is the user cost in the dwelling target, as in FR-BDF, ECB-BASE and ECB-MC.  We calibrate it to the Australian estimate of the
 user cost in ECB-BASE's form, $-1.30$ (Newey--West $t = -1.37$), so a one percentage point rise in the annualised real cash rate lowers
 the target by 1.3 per cent in the long run, other things equal.
-% (4/100)*(-1.2968)*(1-0.699) = -0.015613 = au_ih_hat_i (.mod:1628); dwelling_block_report.txt:24. -1.30, NW t -1.37: DISCLOSURES.txt line 86 (item 80(a)).
+% (4/100)*(-1.2968)*(1-0.699) = -0.015613 = au_ih_hat_i (.mod:1639); dwelling_block_report.txt:24. -1.30, NW t -1.37: DISCLOSURES.txt line 86 (item 80(a)).
 
 \paragraph{House prices.}
 The real house-price gap $ph_t$, the log of real house prices less a linear trend, accumulates its change,
@@ -330,14 +336,14 @@ ph^{eq}_t &= -\theta_{uc}\,uc^{tr}_{t-1} - \theta_{stamp}\,\tau^{stamp}_{t-1}, \
 uc^{tr}_t = \rho_{uc}\,uc^{tr}_{t-1} + (1-\rho_{uc})\,\frac{\gap{\imath}_{t-1} - \pi^{e}_{t-1}}{100} + \varepsilon^{uc}_t ,
 \label{eq:dd_households_ph}
 \end{align}
-% .mod:2905 (AU_DLN_PH), :2908 (AU_PH_GAP), :2902 (AU_PH_EQ), :2899 (AU_UC_TREND); pi^e = AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L (au_dwei_on = 1, .mod:2409).
-% Zero-coefficient term removed from the display (2026-12-08, the principal): + alpha_ph,y*gap y_{t-1}; au_alpha_ph_y = 0 (model_facts, .mod:1622).
+% .mod:2925 (AU_DLN_PH), :2928 (AU_PH_GAP), :2922 (AU_PH_EQ), :2919 (AU_UC_TREND); pi^e = AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L (au_dwei_on = 1, .mod:2429).
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + alpha_ph,y*gap y_{t-1}; au_alpha_ph_y = 0 (model_facts, .mod:1633).
 where $hd_t$ is the dwellings-per-capita gap and $\tau^{stamp}_t$ the stamp-duty gap.  House-price inflation has momentum, falls with
 the real cash rate, rises with a shortage of dwellings per head and closes the gap to an equilibrium that capitalises the housing user
 cost and stamp duty.  House prices reach the rest of the model through the capital-gains term of the dwelling equation and the
 household balance sheet, equation~\eqref{eq:dd_households_wealth} in Appendix~\ref{app:detail_c}.  Table~\ref{tab:dd_households_ih_prov} in Appendix~\ref{app:detail_ih} sets
 each coefficient against the Australian estimate.
-% alpha_ph_y = 0 (.mod:1622). AU_HH_HA reads AU_DLN_PH (.mod:3436).
+% alpha_ph_y = 0 (.mod:1633). AU_HH_HA reads AU_DLN_PH (.mod:3462).
 
 \paragraph{Short-run equation.}
 Dwelling investment follows
@@ -348,8 +354,8 @@ Dwelling investment follows
   + c_{eg}\,\Delta ph_{t-1} + \varepsilon^{ih}_t ,
 \label{eq:dd_households_ih_host}
 \end{align}
-% Zero-coefficient term removed from the display (2026-12-08, the principal): + b_dy*D ln Y_t; au_ih_dy = 0 (model_facts, .mod:1627).
-% .mod:2885: diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1)))+au_ih_pac_L1*diff(log(AU_IH(-1)))+pe_ih_o
+% Zero-coefficient term removed from the display (2026-12-08, the principal): + b_dy*D ln Y_t; au_ih_dy = 0 (model_facts, .mod:1638).
+% .mod:2905: diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1)))+au_ih_pac_L1*diff(log(AU_IH(-1)))+pe_ih_o
 %   +pac_ih_component1_pac_growth_neutrality_correction*diff(AU_IH_O(-1))+au_ih_hat_w*pe_ih_hat+au_ih_ygap_sr*diff(AU_Y_GAP)
 %   +au_ih_pop*(diff(AU_POP_L)-au_g_pop/100)+au_ih_dy*diff(log(AU_YER))+au_ih_ceg*AU_DLN_PH(-1)+res_AU_IH.
 where $ih_t = \ln I^{H}_t$.  The error correction closes a fraction $\beta^{h}_{0} = 0.15$ of the gap each quarter and the lag
@@ -357,12 +363,12 @@ where $ih_t = \ln I^{H}_t$.  The error correction closes a fraction $\beta^{h}_{
 population growth relative to trend with a unit coefficient and the capital-gains term, $c_{eg} = 0.5481$.  A term in GDP growth in the
 model's equation has a zero coefficient.  $\PV^{o,h}_t$ and $\PV^{h}_t$ are the PAC expectations (weights in Table~\ref{tab:rw_policy_ih} in
 Appendix~\ref{app:blocktables}) and $\gamma^{h} = 0.0569$ is the growth-neutrality correction.
-% beta0 = au_ecm_pac_ih = 0.15 (.mod:1625); beta1 = au_ih_pac_L1 = 0.2 (.mod:1633); b3 = au_ih_ygap_sr = 0.2179 (.mod:1635); kappa_pop = au_ih_pop = 1 (.mod:1634);
-% g_pop = au_g_pop = 0.35 (.mod:2053); b_dy = au_ih_dy = 0 (.mod:1627); c_eg = au_ih_ceg = 0.5481 (.mod:1626).
-% gamma^h = 0.05688 (model_facts pac_ih_component1_pac_growth_neutrality_correction, .mod:1687).
-% tab:rw_policy_ih: -0.1044 on the stationary component, 0.0303 on the non-mining gap (model_facts h_pac_ih_component2_var_AU_IH_HAT_lag_1 .mod:1673,
-% _AU_YHAT_NM_lag_1 .mod:1685). MCE: consumption_joint_mce.mod:3468 (PE_MCE_AU_IH on AU_IH_TARGET, which includes the stock term);
-% the MCE inflation read: consumption_joint_mce.mod:2779/2783/2787 read AU_PIE_DW(-1), with AU_PIE_DW = AU_PI_GAP(+1) (:3477).
+% beta0 = au_ecm_pac_ih = 0.15 (.mod:1636); beta1 = au_ih_pac_L1 = 0.2 (.mod:1644); b3 = au_ih_ygap_sr = 0.2179 (.mod:1646); kappa_pop = au_ih_pop = 1 (.mod:1645);
+% g_pop = au_g_pop = 0.35 (.mod:2073); b_dy = au_ih_dy = 0 (.mod:1638); c_eg = au_ih_ceg = 0.5481 (.mod:1637).
+% gamma^h = 0.05688 (model_facts pac_ih_component1_pac_growth_neutrality_correction, .mod:1698).
+% tab:rw_policy_ih: -0.1044 on the stationary component, 0.0303 on the non-mining gap (model_facts h_pac_ih_component2_var_AU_IH_HAT_lag_1 .mod:1684,
+% _AU_YHAT_NM_lag_1 .mod:1696). MCE: consumption_joint_mce.mod:3492 (PE_MCE_AU_IH on AU_IH_TARGET, which includes the stock term);
+% the MCE inflation read: consumption_joint_mce.mod:2799/2803/2807 read AU_PIE_DW(-1), with AU_PIE_DW = AU_PI_GAP(+1) (:3501).
 
 \paragraph{Estimates.}
 Table~\ref{tab:rw_est_ih} lists the coefficients.
