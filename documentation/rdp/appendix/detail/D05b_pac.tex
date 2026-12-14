@@ -145,13 +145,14 @@ backward-looking reduced form is not that of the model's own equation.
 In the backward-looking regime the user-cost gap does not close on the baseline.  The residual of
 equation~\eqref{eq:dd_investment_uc} is held at its value in the first quarter, while the relative price of capital goods converges on
 the path implied by its own price equation, and the persistence multiplies the resulting small difference about nine times,
-$1/(1-\rho_r)$.  The gap is $+0.097$ at quarter 100 and $+0.065$ after 100 years, when non-mining investment is 0.17 per cent above its target.  The expectation term~\eqref{eq:dd_investment_pvh}
+$1/(1-\rho_r)$.  The gap is $+0.092$ at quarter 100 and $+0.078$ after 100 years, when non-mining investment is 0.14 per cent above its target.  The expectation term~\eqref{eq:dd_investment_pvh}
 measures the user-cost gap and the stationary component against their baseline values, so it does not forecast a return to zero that
 does not happen.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (A), joint f6c35d675e6f: AU_RKB_GAP Q100 +0.0967, Q200 +0.0703, Q400 +0.0646;
-% 100*(log AU_IB_NM - AU_IB_NM_TARGET) Q100 -0.0204, Q200 +0.1162, Q400 +0.1688. The earlier published +0.086 and 0.14 (joints cae916264bbe, 547db798bba7) are superseded.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/todo/rw_todo_probe_report.txt (A), joint 87a34d84bad6 (2026-12-14, register 1.-1256):
+% AU_RKB_GAP Q100 +0.0923, Q200 +0.0801, Q400 +0.0782; 100*(log AU_IB_NM - AU_IB_NM_TARGET) Q100 +0.1160, Q200 +0.1293, Q400 +0.1352
+% [superseded on f6c35d675e6f: +0.0967/+0.0703/+0.0646; -0.0204/+0.1162/+0.1688]. The earlier published +0.086 and 0.14 (joints cae916264bbe, 547db798bba7) are superseded.
 % Mechanism: DISCLOSURES.txt line 112 (item 106(b)) and line 113 (item 107(b)), traced on joints cae916264bbe and 547db798bba7. 1/(1-0.8907) = 9.15.
-% not re-measured on 87a34d84bad6 (a run of the rw_todo probe (A), MATLAB R0 baseline to Q400, would measure it). The equation is unchanged on f6c35d675e6f [stated: .mod:2773]; the magnitudes are not re-measured (baseline_paths.csv carries neither series).
+% The equation is unchanged since f6c35d675e6f [stated: .mod:2773].
 
 \paragraph{Estimation.}
 The adjustment speed $b_0$ is the optimum of a likelihood profile over a grid of speeds.  At every point of the grid the expectation
@@ -266,23 +267,23 @@ current version.
 
 The announced rate rise of Section~\ref{sec:rw_pac_ib} holds the cash rate 100 basis points (annualised) above the policy rule in
 quarter 20.  The rise is announced in the first quarter and is fully credible, and the rule operates freely in every other quarter.
-Business investment is 1.4 per cent lower by quarter 16 under MCE and 0.8 per cent lower under HY, and 1.7 and 1.0 per cent lower in
-quarter 20, when the rise arrives.  The rule eases a little before then as activity weakens: the cash rate is 0.23 percentage points
-below its baseline at quarter 16 under MCE and 0.08 under HY.  The anticipation therefore runs through the ten-year yield, which is
-0.13 (MCE) and 0.18 (HY) percentage points higher in the first quarter.  Investment troughs after the rise, at $-2.0$ per cent in
-quarter 27 (MCE) and quarter 31 (HY).  Under HY the anticipation comes from the yield alone.  The investment expectation there is the
+Business investment is 1.5 per cent lower by quarter 16 under MCE and 0.9 per cent lower under HY, and 1.8 and 1.1 per cent lower in
+quarter 20, when the rise arrives.  The rule eases a little before then as activity weakens: the cash rate is 0.20 percentage points
+below its baseline at quarter 16 under MCE and 0.07 under HY.  The anticipation therefore runs through the ten-year yield, which is
+0.14 (MCE) and 0.19 (HY) percentage points higher in the first quarter.  Investment troughs after the rise, at $-2.1$ per cent in
+quarter 27 (MCE) and $-2.2$ per cent in quarter 31 (HY).  Under HY the anticipation comes from the yield alone.  The investment expectation there is the
 belief VAR's, which propagates the user-cost gap once the yield has moved it but does not foresee the announced path.  Investment is
-barely changed in the first year under HY ($-0.07$ per cent at quarter 4, against $-0.36$ under MCE).
-% Current model (f6c35d675e6f, 2026-12-05): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/out_RW_announced_q20_{MCE,HY}/
-% (report.txt WALLS PASS; deviations.csv): business_investment_pct Q4 -0.3593/-0.0690, Q16 -1.3765/-0.7939, Q20 -1.6919/-1.0084,
-% trough -2.0169 @Q27 / -2.0418 @Q31; policy_rate_ann_pp Q16 -0.228/-0.083, Q20 +1.000; i10y_ann_pp Q1 +0.128/+0.176 (MCE/HY).
+barely changed in the first year under HY ($-0.07$ per cent at quarter 4, against $-0.38$ under MCE).
+% Model 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/scen/out_RW_announced_q20_{MCE,HY}/
+% (report.txt WALLS PASS; deviations.csv): business_investment_pct Q4 -0.3778/-0.0739, Q16 -1.4506/-0.8858, Q20 -1.7698/-1.1325,
+% trough -2.0892 @Q27 / -2.2194 @Q31; policy_rate_ann_pp Q16 -0.2032/-0.0700, Q20 +1.000; i10y_ann_pp Q1 +0.1440/+0.1948 (MCE/HY).
+% [superseded on f6c35d675e6f: Q4 -0.3593/-0.0690, Q16 -1.3765/-0.7939, Q20 -1.6919/-1.0084, trough -2.0169/-2.0418, rate -0.228/-0.083, i10y +0.128/+0.176].
 % Spec: evidence/specs/RW_announced_q20_{MCE,HY}.json (AU_I_GAP delta +0.25 %/q via res_AU_I_GAP, window Q20-Q20).
-% not re-measured on 87a34d84bad6: re-running the two specs with zsh auspac/scenario/run_scenario.sh (MCE, HY) would measure them.
 
 \paragraph{The Long-run Response of the Capital Stock.}
 After a permanent rise in home population, participation, hours or labour efficiency alone, total business investment rises about in
 proportion.  The non-mining capital stock does not: in the backward-looking regime it stands at about 0.91 of its proportional rise
-after 200 quarters, and on an earlier version of the model it was still about 0.90 after 400.  When world demand rises with home supply
+after 200 quarters, and still about 0.90 after 400.  When world demand rises with home supply
 it reaches its full proportional rise.  These
 are failures of the long-run tests of Section~\ref{sec:rw_prop_lr}.  We have not measured their source.  Our conjecture is that a rise
 in home supply alone leaves the real exchange rate permanently weaker, which makes imported capital goods dearer in the user cost, but
@@ -295,8 +296,8 @@ fall in the NAIRU it stands at 0.84 (MCE) and 0.90 (HY) of the required 1.04.
 % R0 pop .9054, part .9050, hours .9050, eff .9062, ustar_A .9421 (/1.0383 = .907) -- all FAIL; pop_wdr .9974, eff_wdr .9981 PASS; total AU_IB pop R0 +1.0456 PASS;
 % MCE pop .8457, part .8423, hours .8423, eff .8414, ustar_A .8754 (/1.0383 = .843); HY .8874/.8860/.8860/.8890, ustar_A .9360 (/1.0383 = .902).
 % [superseded] lr_neutrality_report.txt (2026-12-05, joint f6c35d675e6f) AU_KB_NM dev@T: MCE pop .8315, part .8270, hours .8267, eff .8246, ustar_A .8902; HY .8878/.8845/.8846/.8805, ustar_A .9745.
-% Q400 R0 on f6c35d675e6f (not re-measured on 87a34d84bad6; the full LR probe runs at T = 200 only, an R0 run at T = 400 would measure it):
-% LAND_OBOEL1_q400_R0_report.txt lines 42/88 (AU_KB_NM +0.9138 at T/2, +0.9028 at T).
+% Q400 R0 on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/lr/lr_R0_q400_report.txt:41/87 (AU_KB_NM +0.9054 at T/2, +0.9042 at T)
+% [superseded: LAND_OBOEL1_q400_R0_report.txt +0.9138 / +0.9028 on f6c35d675e6f].
 % [superseded] R0 on f6c35d675e6f: research/model_build/programmes/open_economy_beliefs_2026-12-03/evidence/LAND_OBOEL1_lr_R0_report.txt:42 (pop +0.9138),
 % :88 (part +0.9128), :134 (hours +0.9128), :226 (eff +0.9123), :180 (ustar_A 0.9636 against 1.0383, ratio 0.928) -- all FAIL;
 % world demand with home supply :272 (+1.0093), :318 (+1.0078) PASS; total AU_IB :43 +1.0430 (PASS HDEP, tol 0.05).
@@ -436,8 +437,8 @@ responses, so we keep it.  The linearised accumulation equation determines the g
 of capital to investment.  Part of the gap is therefore set by the starting conditions and can differ across data vintages.  Scenario
 results are deviations from the baseline, which removes the gap itself but not the dependence of the responses on the baseline: the
 baseline mining share weights mining's part of the percentage response of total business investment.
-% rw_todo_probe_report.txt (A): 100*(AU_IB_M_O - log AU_IB_M) Q100 +11.79, Q200 +14.17, Q400 +14.04 (joint f6c35d675e6f). The launch share of the gap ('about one point') is not re-measured and is not quoted.
-% not re-measured on 87a34d84bad6 (rw_todo probe (A), MATLAB, would measure it); mining equations unchanged since f6c35d675e6f.
+% rerun_87a34/todo/rw_todo_probe_report.txt (A), joint 87a34d84bad6 (2026-12-14): 100*(AU_IB_M_O - log AU_IB_M) Q100 +11.79, Q200 +14.17, Q400 +14.04
+% (identical to f6c35d675e6f's). The launch share of the gap ('about one point') is not measured and is not quoted.
 % c_k = au_km_tgap_c = -3.6721 (.mod:1496), the sample mean of AU_IB_M_O - AU_KM_L (mining_block_report.txt:16).
 % Mechanism and 14 per cent: DISCLOSURES.txt line 111 (item 105(a),(c)), joint 216f8258abee; "one of its fourteen points": S06:694. Not re-measured.
 

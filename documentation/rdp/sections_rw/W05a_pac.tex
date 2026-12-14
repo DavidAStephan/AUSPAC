@@ -168,13 +168,13 @@ from $0.05$ is significant at the 5 per cent level.
 % prices_block_report.txt:264 (run 2026-12-12 13:36:03, model 87a34d84bad6: native 0.026383, s.e. 0.007387, t vs anchor -3.20, T 121)
 The choice matters mainly for inflation. In a diagnostic simulation at the Australian estimate, with the expectation weights recomputed
 and the equation's other coefficients re-estimated, the trough in year-ended CPI inflation after a monetary tightening is about
-10 per cent deeper in the backward-looking regime and about 12 per cent shallower in the model-consistent regime, while the responses of
+8 per cent deeper in the backward-looking regime and about 8 per cent shallower in the model-consistent regime, while the responses of
 GDP, unemployment and the exchange rate change by less than 2 per cent (Appendix~\ref{app:detail_prop_sens}).
-% not re-measured on 87a34d84bad6: the diagnostic below ran on a clone of f6c35d675e6f, before the margin terms (row MB) and row HM; a re-run
-% needs the R1(a) re-mint on the current record (MATLAB: speed 0.0264 imposed, weights re-minted, class probe R0 and MCE).
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md (R1, item a) and R1_tables.md 'R1(a-remint) R0' (eps_i CPI
-% y/y -0.1331 -> -0.1458, -9.5%) and RESULTS.md MCE re-mint (-0.2049 -> -0.1808, +11.8%); real legs < 2%. Diagnostic run: no recalibration,
-% no perfect-foresight wall set, no hybrid regime, R0 T=200, MCE T=100; re-minted clone joint 46eecc843973 (PILOT GATE ALL PASS).
+% Re-run on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/open_items/R1_tables.md
+% 'R1(a-remint) R0' (eps_i CPI y/y -0.1260 -> -0.1364, -8.3%) and 'MCE: DEV_OIR1_A_REMINT_MCE' (-0.1872 -> -0.1720, +8.1%); GDP, U, RER within 2%
+% in both (largest MCE RER 1.8%). Diagnostic run: no recalibration, no hybrid regime, R0 T=200, MCE T=100; re-minted clone joint 619987703829
+% (N2 null pilot byte-identical, PILOT GATE ALL PASS; its PF gates ALL WALLS PASS, pfgn/pf_gates_pqnat_report.txt).
+% [superseded on f6c35d675e6f: -9.5% R0, +11.8% MCE, clone 46eecc843973].
 The momentum lag $b_1$ and the two margin coefficients are estimated, conditional on the calibrated speed and excluding 2020--21, and
 we keep a margin term only if its estimate is significant at the 5 per cent level. A 1 per cent rise in the relative import price
 lowers VA-price growth by $0.024$ percentage points in the next quarter ($t = -2.53$), and a 1 per cent rise in the relative
@@ -301,10 +301,9 @@ does not explain the difference.
 
 This equation does not cause the fall in unemployment at the start of the baseline projection (Section~\ref{sec:rw_prop_lr}).
 % auspac/parity/auspac_baseline.m:539-557 (res_AU_L_O, decay 0.9 by default)
-% not re-measured on 87a34d84bad6 (the launch decomposition ran on 3bc8ce800997; row HM changed hours per worker, not this equation);
-% a re-run of the five-fixes launch probe (ffa_u_launch, MATLAB) on the current record would measure it.
-% 2026-12-08 (five fixes, item 4): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt (model 3bc8ce800997: dU Q1 -0.2154; three
-% dropped residuals -0.3248; market hours at Q1 +0.2866 % against trend heads +0.379 %, raising U by +0.057). The earlier attribution to the momentum
+% Re-measured on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/five_fixes/ffa_u_launch_report.txt
+% (dU Q1 -0.2002; three dropped residuals -0.3243; market hours at Q1 +0.2884 % against trend heads +0.379 %, raising U by +0.056)
+% [superseded on 3bc8ce800997: -0.2154, -0.3248, +0.2866, +0.057]. The earlier attribution to the momentum
 % term was the October 2026 version's (appendix/G_oos.tex, 'The initial fall in unemployment'); the 'second-order effect' sentence is in D05a.
 % Review finding 6 (2026-12-08): the explanation of the fall is given once, in W07 sec:rw_prop_lr; the sentences on its size, its source and its
 % cancellation in scenarios were deleted here as repetition of W07 and D07 app:detail_prop_baseline.

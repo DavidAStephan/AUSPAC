@@ -69,12 +69,12 @@ policy response.  Appendix~\ref{app:detail_policy} sets out the timing of a chan
 
 We calibrate the smoothing parameter at $\rho_i=0.92$, because the estimated smoothing delays the transmission of policy.  The
 least-squares estimate, $0.96$, lies 2.3 to 2.5 standard errors above the calibrated value, although without the quarters at the
-effective lower bound it is $0.94$, which does not reject $0.92$.  With the full-sample value GDP falls by $0.43$ per cent at its trough
+effective lower bound it is $0.94$, which does not reject $0.92$.  With the full-sample value GDP falls by $0.42$ per cent at its trough
 after a 100 basis point rise, against $0.34$ per cent with the calibrated value (Table~\ref{tab:dd_fiscal_monetary_smoothing} in
 Appendix~\ref{app:detail_policy}).
 % policy_block_report.txt:'CONDITIONAL OLS (ROW E1-pol)': 0.9600 (t 59.38); :40 (0.9435, s.e. 0.0200, T 117, t +1.17); the full-sample 0.9600 s.e. 0.0176 (anchor test) / 0.0162 (conditional) gives 2.3 / 2.5.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (G): GDP -0.3400@9 (calibrated), -0.4250@12 (full-sample smoothing, rescaled).
-% The calibrated case re-read on 87a34d84bad6: class_table_report.txt:432 (battery HMF1) eps_i gdp_pct R0 -0.3392 @Q9. The full-sample 0.43 is not re-measured on 87a34d84bad6 (probe G, f6c35d675e6f).
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/todo/rw_todo_probe_report.txt (G), joint 87a34d84bad6 (2026-12-14, register 1.-1256): GDP -0.3392@9 (calibrated), -0.4238@13 (full-sample smoothing, rescaled)
+% [superseded on f6c35d675e6f: -0.3400@9, -0.4250@12].
 
 Given the smoothing, the inflation coefficient $\phi_\pi=0.0815$ is set so that the long-run response to inflation is the estimated one,
 $\phi_\pi/(1-\rho_i)=1.02$ (standard error $0.51$).
@@ -183,12 +183,14 @@ rate clearly mean-reverting.  The Australian data prefer slower adjustment, with
 % financial_block_report.txt:62 (native 0.866258 on the two-part history).
 The choice matters for the open-economy responses.  In diagnostic simulations at $0.87$, the trough in GDP after an exchange-rate shock
 is about 21 per cent deeper and the appreciation after a monetary tightening about 23 per cent smaller, in both the backward-looking and
-the model-consistent regimes.  Four further long-run tests of Section~\ref{sec:rw_prop_lr} fail at that value in the backward-looking regime, among them those for
-consumption, imports and the real wage after an exchange-rate shock (Appendix~\ref{app:detail_prop_sens}).
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/R1_tables.md 'R1(b) R0' and 'R1(b) MCE' (eps_s GDP -1.5528 -> -1.8715
-% (-20.5%), MCE -1.5776 -> -1.9187 (-21.6%); eps_i RER -0.8552 -> -0.6571 (23.2%), MCE -0.8678 -> -0.6716 (22.6%)); RESULTS.md R1(b): R0 LR mini
-% 7 FAIL against the record's 3 (new: eps_s AU_HH_COR, AU_M, real_wage, AU_NFA_GDP Q(T)). Diagnostic runs: no recalibration, no perfect-foresight wall set, no hybrid regime; R0 T=200, MCE T=100.
-% Not re-measured on 87a34d84bad6 (runs on an earlier joint; a re-run needs the R1(b) diagnostic at au_s_rho 0.87 in R0 and MCE).
+the model-consistent regimes.  Three further long-run tests of Section~\ref{sec:rw_prop_lr} fail at that value in the backward-looking regime, those for
+the real wage, business investment and exports after an exchange-rate shock, and the tests for consumption and imports after that shock,
+which fail at the calibrated value too, fail by more (Appendix~\ref{app:detail_prop_sens}).
+% Re-run on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/open_items/R1_tables.md 'R1(b) R0' and
+% 'R1(b) MCE' (eps_s GDP -1.5519 -> -1.8703 (-20.5%), MCE -1.5840 -> -1.9217 (-21.3%); eps_i RER -0.8571 -> -0.6599 (23.0%), MCE -0.8824 -> -0.6859 (22.3%)).
+% R0 LR mini (open_items/logs/DEV_OIR1_B_SRHO_*_lr.log:23-33): 8 FAIL against the null's 5 (null/DEV_RR_NULL_*_lr.log:23-30); new: eps_s AU_RW_L (+0.0123),
+% AU_IB and AU_X (MOVING); eps_s AU_HH_COR -0.0118 -> -0.0204 and AU_M -0.0102 -> -0.0179 fail in both. Diagnostic runs: no recalibration, no perfect-foresight
+% wall set, no hybrid regime; R0 T=200, MCE T=100. [superseded on f6c35d675e6f: 7 FAIL against 3, new eps_s AU_HH_COR, AU_M, real wage, AU_NFA_GDP].
 The unit coefficient on the interest differential is imposed from theory, as in FR-BDF, although a regression in levels over history,
 run on an earlier version of the model, rejected it at the 5 per cent level (Appendix~\ref{app:detail_fx}).
 % Statements on the level-form rejection and the inflation-leg sign are carried from S09:376-385 (earlier text); the measurement is not re-run here.
@@ -231,8 +233,8 @@ internal balance: after a permanent rise in commodity prices, the unemployment g
 the long run.  At the value used it is within 0.01 percentage points of zero over the last ten years of a 100-year simulation.
 % Criterion: consumption_joint.mod:2439 comment (REVIEW ROW AB: 'R0 unemployment gap zero at 100 years after a permanent commodity rise');
 % register 'open project issues.md':981 (+0.006124 pp, mean Q361-Q400, permanent +10 per cent commodity rise, at 0.185552).
-% The Q361-Q400 mean is not re-measured on 87a34d84bad6 (needs an R0 Q400 read of eps_tot_perm). On 87a34d84bad6 the R0 AU_U_GAP at Q160 / Q200 is -0.0029 / -0.0018 pp
-% (auspac/probes/lr_neutrality_report.txt, run stamp 2026-12-13 09:08:11, LR5 eps_tot_perm R0), consistent with the claim.
+% On 87a34d84bad6 (2026-12-14, register 1.-1256): R0 AU_U_GAP mean Q361-Q400 -0.0010 pp (research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/todo/
+% rw_todo_probe_report.txt (E):47; Q400 -0.00097, lr_R0_q400_report.txt LR5 eps_tot_perm R0) [superseded: +0.006124 at the register's 981 read].
 The resulting long-run elasticity of $0.40$ is close to the estimate from a regression in levels of the real trade-weighted index on
 real commodity prices over 1993 to 2026, $0.40$ (standard error $0.04$).  It is below the Reserve Bank's estimates for the terms of
 trade, which are 0.59 to 0.60 in the baseline error-correction models fitted from 1986 (\citealp[Table~1]{hambur2015modelling};

@@ -1,0 +1,56 @@
+[2026-12-14 07:32:09] ==== rerun_chain START | HEAD c7b0c8c37 | joint 87a34d84bad6 | ONLY=all SKIP=none RUNB_FULL=0
+[2026-12-14 07:32:09] S00 START -- preflight (no MATLAB; values; backups) (estimated <1 min)
+[2026-12-14 07:32:09] S00 END OK (0m0s) -- TOKEN: values verified against the block reports and the joint (S00.out) | live lr_* backed up; git status auspac/ snapshot (0 lines)
+[2026-12-14 07:32:09] S01 START -- M4 NFA flows/dilution split (python) (estimated <1 min)
+[2026-12-14 07:32:09] S01 END OK (0m0s) -- TOKEN: M4:  Q0-Q200: -0.501 (dilution alone would give -1.180)
+[2026-12-14 07:32:09] S02 START -- Tier D null RR_NULL (syncs the workspace) (estimated 3.5 min)
+[2026-12-14 07:35:21] S02 END OK (3m12s) -- TOKEN: RR_NULL: R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regim; DEV RR_NULL: DONE (191s) -- NO
+[2026-12-14 07:35:21] S03 START -- P1 fu_p1_probe (R0 + MCE) (estimated 7 min)
+[2026-12-14 07:39:46] S03 END OK (4m25s) -- TOKEN: FU P1: DONE -- the live joint (asserted byte-identical; its hash is in the run log / regis
+[2026-12-14 07:39:46] S04 START -- RUN A ffa_u_launch_probe (RERUN_87A34 copy) (estimated 2 min)
+[2026-12-14 07:40:55] S04 END OK (1m9s) -- TOKEN: FFA PROBE: DONE -- model 87a34d84bad6 (workspace joint, asserted byte-identical to the liv | dU Q1 -0.2002
+[2026-12-14 07:40:55] S05 START -- RUN A ffa_u_launch_multi (RERUN_87A34 copy) (estimated 2 min)
+[2026-12-14 07:42:19] S05 END OK (1m24s) -- TOKEN: FFA MULTI: DONE
+[2026-12-14 07:42:19] S06 START -- rw_todo_probe A-G (RERUN_87A34 copy) (estimated 6 min)
+[2026-12-14 07:47:37] S06 END OK (5m18s) -- TOKEN: RW TODO PROBE | model 87a34d84bad6 | R0, T = 400, launch aft | RW TODO PROBE: DONE
+[2026-12-14 07:47:37] S07 START -- LR probe R0 T=400 with dump (workspace) (estimated 3.5 min)
+[2026-12-14 07:50:45] S07 END OK (3m8s) -- TOKEN: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 368 PASS, 5 FAIL, 36 ABSENT arm-regimes over 18 arms x  | live lr_neutrality_report.txt byte-identical to its backup;live lr_transition_dump.txt byte-identical to its backup;
+[2026-12-14 07:50:45] S08 START -- LR probe eps_c three regimes T=200 with dump (workspace) (estimated 10 min)
+[2026-12-14 08:03:54] S08 END OK (13m9s) -- TOKEN: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 68 PASS, 1 FAIL, 0 ABSENT arm-regimes over 1 arms x 3 r | live lr_neutrality_report.txt byte-identical to its backup;live lr_transition_dump.txt byte-identical to its backup;
+[2026-12-14 08:03:54] S09 START -- referee clone + M1 (estimated 4 min)
+[2026-12-14 08:04:42] S09 END OK (0m48s) -- TOKEN: REF M1: DONE (CONTROL: max|GDP response - class_table_paths.csv (eps_g, gdp_pct, R0)| over Q1-80 = 4.305e-06 : tru)
+[2026-12-14 08:04:42] S10 START -- referee M3 (estimated 12 min)
+[2026-12-14 08:09:11] S10 END OK (4m29s) -- TOKEN: REF M3: DONE (fixed point true after 6 iterations, 260 s)
+[2026-12-14 08:09:11] S11 START -- referee M2 (two runs) (estimated 44 min)
+[2026-12-14 08:49:29] S11 END OK (40m18s) -- TOKEN: REF M2: DONE x2; 0 FAILED/REFUSED rows
+[2026-12-14 08:49:29] S12 START -- P1 MCE leg: Tier D FU_AMCE (estimated 18 min)
+[2026-12-14 09:09:53] S12 END OK (20m24s) -- TOKEN: FU_AMCE: DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 31 cells (MCE+R0);DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 31 cells (MCE+R0);DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 31 cells (MCE+R0);DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 31 cells (MCE+R0); DEV FU_AMCE: DONE (1223s) -- N
+[2026-12-14 09:09:53] S13 START -- R1 R0 Tier D (B, C1, C2, A, A') (estimated 17 min)
+[2026-12-14 09:26:07] S13 END OK (16m14s) -- TOKEN: OIR1_B_SRHO: R0 SCREEN DIFF: 2 sign, 1 band (0 in / 1 out), 26 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 84 PASS, 8 FAIL, 8 ABSENT arm-regim; DEV OIR1_B_SRHO: DONE (197s) - | OIR1_C1_AIHALF: R0 SCREEN DIFF: 3 sign, 0 band (0 in / 0 out), 28 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 8 ABSENT arm-regim; DEV OIR1_C1_AIHALF: DONE (193s | OIR1_C2_RHO929: R0 SCREEN DIFF: 2 sign, 0 band (0 in / 0 out), 29 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regim; DEV OIR1_C2_RHO929: DONE (193s | OIR1_A_PQNAT: R0 SCREEN DIFF: 2 sign, 0 band (0 in / 0 out), 29 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 8 ABSENT arm-regim; DEV OIR1_A_PQNAT: DONE (192s)  | OIR1_A_PQNAT_RERFIX: R0 SCREEN DIFF: 2 sign, 0 band (0 in / 0 out), 29 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 8 ABSENT arm-regim; DEV OIR1_A_PQNAT_RERFIX: DONE 
+[2026-12-14 09:26:07] S14 START -- R1 MCE sweep (record panel cached first) (estimated 37 min)
+[2026-12-14 09:59:05] S14 END OK (32m58s) -- TOKEN: OIR1_MCE: DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 403 cells (MCE+R0);DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 3 sign, 52 move, 5 peak-quarter, 0 one-sided | 403 cells (MCE+R0);DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 4 sign, 60 move, 28 peak-quarter, 0 one-sided | 403 cells (MCE+R0);DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 2 sign, 35 move, 17 peak-quarter, 0 one-sided | 403 cells (MCE+R0);DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 7 sign, 45 move, 27 peak-quarter, 0 one-sided | 403 cells (MCE+R0); DEV OIR1_MCE: DONE (1977s) --  | record panel record_87a34d84bad6_R200_M100_R0MCE_all.csv copied
+[2026-12-14 09:59:05] S15 START -- RUN B MCE null FFB_MCE_NULL (estimated 7 min)
+[2026-12-14 10:05:46] S15 END OK (6m41s) -- TOKEN: FFB_MCE_NULL: DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 403 cells (MCE+R0);LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regim; DEV FFB_MCE_NULL: DONE (400s) 
+[2026-12-14 10:05:46] S16 START -- scenario RW_announced_q20_MCE (estimated 8 min)
+[2026-12-14 10:10:30] S16 END OK (4m44s) -- TOKEN: SCENARIO RW_announced_q20_MCE: WALLS PASS | C-DISC: report carries all 110 disclosure lines
+[2026-12-14 10:10:30] S17 START -- R3 order-m (clone) (estimated 21 min)
+[2026-12-14 10:31:55] S17 END OK (21m25s) -- TOKEN: M1REC: DEV PANEL: DONE | one-lead MCE build IDENTICAL to the tracked consumption_joint_mce.mod | ORDERM: DEV PANEL: DONE
+[2026-12-14 10:31:55] S18 START -- R1(a) re-mint clone: N2 null pilot + pilot at 0.0263834530 (estimated 14 min)
+[2026-12-14 10:45:10] S18 END OK (13m15s) -- TOKEN: N2: the unedited clone's pilot returns 87a34d84bad6 byte for byte: PASS | PILOT GATE: ALL PASS; joint 619987703829, 26 lines differ from the record
+[2026-12-14 10:45:10] S19 START -- R1(a) re-mint Tier D R0 + MCE (estimated 10 min)
+[2026-12-14 10:54:37] S19 END OK (9m27s) -- TOKEN: OIR1_A_REMINT: R0 SCREEN DIFF: 2 sign, 0 band (0 in / 0 out), 30 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 8 ABSENT arm-regim; DEV OIR1_A_REMINT: DONE (195s) | OIR1_A_REMINT_MCE: DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):;DEV PANEL DIFF: 6 sign, 47 move, 30 peak-quarter, 0 one-sided | 403 cells (MCE+R0); DEV OIR1_A_REMINT_MCE: DONE (3
+[2026-12-14 10:54:37] S20 START -- RUN B J2 + J3 Tier D (estimated 19 min)
+[2026-12-14 11:10:04] S20 END FAIL (15m27s) -- TOKEN: FFB_J2_R0: R0 SCREEN DIFF: 44 sign, 4 band (1 in / 3 out), 135 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 64 PASS, 28 FAIL, 8 ABSENT arm-regi; DEV FFB_J2_R0: DONE (197s) --  | FAIL: FFB_J2_MCE: DONE but a panel did not finish: DEV FFB_J2_MCE: variant 1 -- the dev panel did not finish (read /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_  | FFB_J3_R0: R0 SCREEN DIFF: 47 sign, 6 band (2 in / 4 out), 142 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 64 PASS, 28 FAIL, 8 ABSENT arm-regi; DEV FFB_J3_R0: DONE (200s) --  | FAIL: FFB_J3_MCE: DONE but a panel did not finish: DEV FFB_J3_MCE: variant 1 -- the dev panel did not finish (read /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_ 
+[2026-12-14 11:10:04] S21 START -- RUN B J4 (clone pilot + Tier D R0, MCE, LR18) (estimated 21 min)
+[2026-12-14 11:28:24] S21 END FAIL (18m20s) -- TOKEN: FFB_J4_R0: R0 SCREEN DIFF: 8 sign, 3 band (0 in / 3 out), 98 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 71 PASS, 21 FAIL, 8 ABSENT arm-regi; DEV FFB_J4_R0: DONE (193s) --  | FAIL: FFB_J4_MCE: DONE but a panel did not finish: DEV FFB_J4_MCE: variant 1 -- the dev panel did not finish (read /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_  | FFB_J4_LR18: R0 SCREEN DIFF: 8 sign, 3 band (0 in / 3 out), 98 move | 208 cells;LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 288 PASS, 85 FAIL, 36 ABSENT arm-re; DEV FFB_J4_LR18: DONE (256s) -
+[2026-12-14 11:28:24] S22 START -- RUN B other variants (RR_RUNB_FULL=1) (estimated 46 min)
+[2026-12-14 11:28:24] S22 END SKIPPED (0m0s) -- TOKEN: SKIPPED: RR_RUNB_FULL is not 1
+[2026-12-14 11:28:24] S23 START -- PF gates at the native price speed (S18 clone) (estimated 27 min)
+[2026-12-14 11:45:48] S23 END OK (17m24s) -- TOKEN: PF GATES (auspac, §6.5 PF half): ALL WALLS PASS | WALL W1 : true;WALL W2 : true; WALL W3e : true;
+[2026-12-14 11:45:48] S24 START -- scenario RW_announced_q20_HY (estimated 18 min)
+[2026-12-14 12:03:40] S24 END OK (17m52s) -- TOKEN: SCENARIO RW_announced_q20_HY: WALLS PASS | C-DISC: report carries all 110 disclosure lines
+[2026-12-14 12:03:40] S25 START -- tabulations (python) (estimated <1 min)
+[2026-12-14 12:03:40] S25 END OK (0m0s) -- TOKEN: R1_tables.md | B_tables.md | J4 LR18: record R0 FAIL rows: 13 | variant R0 FAIL rows: 54 | new: 42 | healed: 1 | FU_AMCE_consumption_table.txt
+[2026-12-14 12:03:40] S26 START -- final checks (estimated <1 min)
+[2026-12-14 12:03:41] S26 END OK (0m1s) -- TOKEN: live lr_neutrality_report.txt byte-identical to its backup;live lr_transition_dump.txt byte-identical to its backup; | git status auspac/ unchanged | live joint still 87a34d84bad6
+[2026-12-14 12:03:41] ==== rerun_chain END

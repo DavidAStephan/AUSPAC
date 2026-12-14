@@ -328,13 +328,12 @@ non-mining market share rises from 54.4 to 56.4 per cent (Appendix~\ref{app:deta
 Both falls come from the capital stocks. Mining capacity falls relative to trend over the first 100 quarters, which is consistent with
 a shortfall of mining investment below its target (Section~\ref{sec:rw_pac_m}). Dwelling investment stays below the rate that trend growth plus depreciation requires,
 so the dwelling stock grows a little more slowly than GDP.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rw_todo_probe_report.txt (B), joint f6c35d675e6f: mining log-terms x100, change Q1->Q100: AU_QNM_CYC -11.903, (1-x)*AU_QM_TREND +27.955,
-% x*AU_ELS_L +26.859, AU_QM_GAP -1.131, log AU_YER +55.240; Q100->Q200 AU_QNM_CYC +0.804 (identity residual 1.8e-15). AU_QNM_CYC .mod:2710 (lagged AU_DLN_KM), AU_KM_L .mod:2638 (AU_DLN_KM = growth over au_g_km).
-% Dwelling: au_kappa_qh = 1 (model_facts, .mod:2074), so log AU_Q_DW = AU_KDW_L(-1) + gap + adj (.mod:3730); AU_IH/AU_KH 0.01180/0.01222/0.01255 at Q1/Q100/Q200, au_delta_h 0.00718,
-% g_y 0.5537: g+delta = 1.272 %/q; AU_KDW_L growth Q161-200 0.5389, AU_YER 0.5546.
-% The mining log-terms and AU_IH/AU_KH are not re-measured on 87a34d84bad6 (the probe dumps no AU_KH or mining terms and was not re-run;
-% baseline_paths.csv has no AU_KH). The direction of both statements is consistent with sector_layer_report.txt on 87a34d84bad6
-% (mining share 10.568 -> 9.231 at Q100; dwellings output growth 0.5378 against GDP 0.5538 over the last 40 q).
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/todo/rw_todo_probe_report.txt (B), joint 87a34d84bad6 (2026-12-14, register 1.-1256):
+% mining log-terms x100, change Q1->Q100: AU_QNM_CYC -11.884, (1-x)*AU_QM_TREND +27.955, x*AU_ELS_L +26.859, AU_QM_GAP -1.131, log AU_YER +55.331;
+% Q100->Q200 AU_QNM_CYC +0.806 (identity residual 1.78e-15). AU_QNM_CYC .mod:2710 (lagged AU_DLN_KM), AU_KM_L .mod:2638 (AU_DLN_KM = growth over au_g_km).
+% Dwelling: au_kappa_qh = 1 (model_facts, .mod:2074), so log AU_Q_DW = AU_KDW_L(-1) + gap + adj (.mod:3730); AU_IH/AU_KH 0.01180/0.01223/0.01255 at Q1/Q100/Q200,
+% au_delta_h 0.00718, g_y 0.5537: g+delta = 1.272 %/q; AU_KDW_L growth Q161-200 0.5381, AU_YER 0.5538.
+% [superseded on f6c35d675e6f: AU_QNM_CYC -11.903, AU_IH/AU_KH 0.01222 at Q100, AU_KDW_L 0.5389, AU_YER 0.5546].
 Section~\ref{sec:rw_prop_lr} reports the convergence of the baseline to this path (Figure~\ref{fig:rw_baseline}) and the
 model's long-run neutrality.
 

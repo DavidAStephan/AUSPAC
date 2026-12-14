@@ -14,10 +14,11 @@ depreciation, tax and royalties is paid to foreign owners.  Resource exports the
 exchange rate it moves.  Most household debt, by contrast, is variable-rate mortgage debt, so a change in the cash rate reaches
 borrowers' cash flows within months \citep{ringo_inframarginal}.  In AUSPAC that channel works through the household balance
 sheet and is small: the interest households pay accounts for about 3 per cent of the trough in consumption after a rise in the cash rate
-and about a quarter of the response after ten years (Section~\ref{sec:rw_prop_regimes}).  A separate debt-service term in consumption is set to zero, because its Australian estimate is not significant with the
+and between a quarter and 30 per cent of the response after ten years (Section~\ref{sec:rw_prop_regimes}).  A separate debt-service term in consumption is set to zero, because its Australian estimate is not significant with the
 expected sign (Section~\ref{sec:rw_pac_c}).
-% 2026-12-08 follow-up run P1(a): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/followups/runs/RESULTS.md (au_hh_kl = 0 counterfactual;
-% share of the consumption trough 2.6% R0, 2.5-4.2% MCE; 25% / 24% at Q40), run on an earlier model: not re-measured on 87a34d84bad6. Disposable income in the target is non-property income (consumption_joint.mod:3401).  On the fiscal
+% Follow-up run P1(a), re-run on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/followups/fu_p1_report.txt
+% (au_hh_kl = 0 counterfactual; share of the consumption trough 2.7% R0 (-0.2824 vs -0.2902 @Q13), 2.7% MCE (FU_AMCE_consumption_table.txt, @Q8);
+% at Q40 0.0461/0.1601 = 29% R0, 0.0321/0.1255 = 26% MCE) [superseded: 2.6% R0, 2.5-4.2% MCE, 25%/24% at Q40 on 3bc8ce800997]. Disposable income in the target is non-property income (consumption_joint.mod:3401).  On the fiscal
 side, the non-market industries (public administration, education and health) are a large employer, so a rise in government demand
 raises employment there first, and this accounts for most of the fall in unemployment that follows.  A model that treats production as
 a single sector averages over these differences.
@@ -93,23 +94,25 @@ it for most scenario analysis.  The other two show how much a result depends on 
 for announced policies and for permanent shocks such as the commodity price experiment above.
 
 Much of the model is imposed or calibrated.  The long-run targets are imposed from theory, and four of the six adjustment speeds of
-the PAC equations are calibrated (Section~\ref{sec:rw_glance_pac}).  In a diagnostic simulation with five calibrated coefficients at
-their Australian estimates, the fall in GDP after a rise in the cash rate keeps its shape and is about a fifth smaller, although using
-the estimated smoothing of the policy rule as well more than offsets that (Section~\ref{sec:rw_prop_regimes}).  The responses of the
+the PAC equations are calibrated (Section~\ref{sec:rw_glance_pac}).  In a diagnostic simulation of the backward-looking version with five
+calibrated coefficients at their Australian estimates, the fall in GDP after a rise in the cash rate keeps its shape and is about a fifth smaller,
+although using the estimated smoothing of the policy rule as well more than offsets that (Section~\ref{sec:rw_prop_regimes}).  The responses of the
 open economy are the least settled part of the model.  The long-run elasticity of the real exchange rate to commodity prices, 0.40, is
 calibrated.  It equals our own estimate from a regression in levels and is below the Reserve Bank's error-correction estimates on the
 terms of trade, of about 0.5 to 0.6.  Only 18 of the 60 open-economy responses that we compare with other models lie inside their
 range, and the response of output to an exchange rate shock is larger than in MARTIN.  The model's forecasting record against simple benchmarks is mixed (Appendix~\ref{app:oos}).  Section~\ref{sec:conclusion_dd_fitness}
 sets out these limitations and the others.
 % Review findings 3, 8, 18 (2026-12-08): the speeds are counted once in W02 sec:rw_glance_pac (Table tab:dd_overview_hosts); the smoothing exception
-% is from five_fixes/runs/RESULTS.md J3 (eps_i GDP -0.3712 @Q22 R0, -0.4342 @Q12 MCE); 18 of 60: tables/tab_s11_auspac_three_regime.tex (6, 6 and 6
+% is from rerun_87a34/five_fixes/B_tables.md J3 (eps_i GDP R0 -0.3914 @Q26 against -0.3392 @Q9, +15.4 %) [superseded: -0.3712 @Q22 R0, -0.4342 @Q12 MCE on f6c35d675e6f]; 18 of 60: tables/tab_s11_auspac_three_regime.tex (6, 6 and 6
 % of 20 a regime; class table 87a34d84bad6, HMF1, 2026-12-13) [superseded: 17 = 6, 5 and 6 on f6c35d675e6f]; levels regression 0.40 (s.e. 0.04): W06b_other.tex, OE3_P.txt:9.
-% The 'about a fifth smaller' diagnostic (J4) and the J3 smoothing run were made on an earlier model: not re-measured on 87a34d84bad6.
+% J4 and J3 re-run on 87a34d84bad6 (2026-12-14, register 1.-1256) in R0 only: the MCE legs of J2/J3/J4 stop in pf_termpe's own-rate classifier
+% (SPREAD WALL, AU_PQ_NM for J4, AU_IB_NM for J3; five_fixes/logs/DEV_FFB_J*_MCE_*_v1.log), so the sentence now says 'backward-looking version'.
 % elasticity 0.40 and the Reserve Bank's 0.46 to 0.60 on the terms of trade: W06b_other.tex (the equilibrium real exchange rate),
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/cites/RESULTS.md (replaces the unsourced '0.60 to 0.98'); larger than MARTIN: Section 7.3
 % (depreciation GDP +1.6 to +1.7 against +1.1).
-% Joint Australian estimates (2026-12-08, five fixes, item 5): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/B_tables.md J4,
-% eps_i GDP -0.2785 / -0.2843 against -0.3400 / -0.3533 (R0 / MCE; -18 % / -20 %); diagnostic run, no recalibration, no forward-solution checks, no HY.
+% Joint Australian estimates (five fixes, item 5), re-run on 87a34d84bad6: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/five_fixes/B_tables.md J4,
+% eps_i GDP R0 -0.2773 @Q11 against -0.3392 @Q9 (-18.2 %); MCE not solved (see above) [superseded: -0.2785 / -0.2843 against -0.3400 / -0.3533 R0 / MCE on f6c35d675e6f];
+% diagnostic run, no recalibration, no forward-solution checks, no HY.
 % speeds: model_facts au_ecm_pac_ih 0.15 and au_ecm_pac_binv 0.08 (ESTIMATED-AU); au_ecm_pac_consumption 0.12, au_ecm_pac_mining 0.03,
 % au_ecm_pac_l 0.30, au_ecm_pac_pq 0.05 (CALIBRATED); documentation/AUSPAC_MODEL_DESCRIPTION.md:1256-1263.
 

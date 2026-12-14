@@ -103,16 +103,18 @@ slower speeds. Joint nonlinear least-squares estimates of the speed and the lags
 (Table~\ref{tab:rw_var_speeds} in Appendix~\ref{app:detail_var_weights}) are slower than the values we use by a factor of about
 $1.5$ to $2.3$, including for the two profiled speeds, and the estimate for mining investment is zero. We have recomputed the
 responses with the price and hours speeds at these estimates, together with three other Australian estimates
-(Section~\ref{sec:rw_prop_regimes}), but not with the slower investment speeds. At the least-squares estimate for the price equation the forward-looking version of the model fails its
-growth-neutrality test.
+(Section~\ref{sec:rw_prop_regimes}), but not with the slower investment speeds. At the least-squares estimate for the price equation the forward-looking version of the model passes its
+growth-neutrality test.  On an earlier version of the model it did not.
 % Native/carried ratios: business_inv_block_report.txt:32 (1.54x), employment_block_report.txt:48 (1.84x),
 % prices_block_report.txt:260 (1.895x on 87a34d84bad6; 2.102x [superseded]), dwelling_block_report.txt:41 (2.32x); mining_block_report.txt:26
-% (native 1e-10). Native price speed fails wall W3e: BV3_ADJUDICATION.md:129 (W2 0.023786, R425's standing test W3e FAIL); not re-measured
-% on 87a34d84bad6 at the current native estimate 0.026383 (a PF-gate run with au_ecm_pac_pq at that value would measure it).
+% (native 1e-10). Native price speed on 87a34d84bad6 (2026-12-14, register 1.-1256): clone re-minted at au_ecm_pac_pq 0.0263834530 (N2 null pilot
+% byte-identical; pilot ALL PASS, joint 619987703829), PF gates ALL WALLS PASS, W3e true, AU_PQ_NM E(L2) 2.412e-06 PASS:
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/pfgn/pf_gates_pqnat_report.txt:187,198,206
+% [superseded: W3e FAIL at W2 0.023786 on an earlier joint, BV3_ADJUDICATION.md:129, R425's standing test].
 % 2026-12-08 (five fixes, item 5): the joint run J4 (price 0.024, hours 0.162838, consumption 0.07, au_s_rho 0.87, au_rkb_ar_L1 0.929; weights recomputed):
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/RESULTS.md 'RUN B'. The investment speeds (1.54x, 2.32x, mining 1e-10) were not run.
-% RUN B was run on joint f6c35d675e6f; not re-measured on 87a34d84bad6 (the native price speed is now 0.026383, prices_block_report.txt:264;
-% a Tier D run with the J4 settings on 87a34d84bad6 would measure it).
+% RUN B re-run on 87a34d84bad6 (2026-12-14, register 1.-1256): rerun_87a34/five_fixes/B_tables.md (J4 clone re-minted at price 0.0263834530);
+% R0 legs measured; the MCE legs of J2/J3/J4 stop in pf_termpe's own-rate classifier (logs/DEV_FFB_J*_MCE_*_v1.log).
 
 \subsection{The Belief VAR}
 \label{sec:rw_var_spec}
@@ -236,16 +238,15 @@ regime; Section~\ref{sec:rw_prop_regimes} shows how much of this regime's larger
 form of the hours equation. The financial present values, expected inflation and the income present value also become
 forward-looking, while the adaptive inflation anchor $\trend{\pi}$ keeps its backward-looking law in all three regimes. The model is
 solved by perfect foresight over $T=200$ quarters (Appendix~\ref{app:solution}). The recursion has one lead, which is exact only for
-an equation with no lagged changes, and it understates the monetary responses of this regime by about 7 to 12 per cent
+an equation with no lagged changes, and it understates the monetary responses of this regime by about 7 to 11 per cent
 (Appendix~\ref{app:detail_var_mce}).
 % PE_MCE_*: consumption_joint_mce.mod:3483-3498; au_gn_mce_*: :2531-2534.
 % AU_PV_YH: consumption_joint_mce.mod:2565; AU_PIBAR law unchanged across regimes (consumption_joint.mod:2614); 1e-10 wall:
 % auspac/model/pf_solve_auspac.m:90. MCE: AU_HH_TARGET reads AU_PI_GAP(+1) (consumption_joint_mce.mod:2555).
-% Order-m solve (R3): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3, logs/R3_ORDERM.csv
-% R3 was run on joint f6c35d675e6f; the 7 to 12 per cent is not re-measured on 87a34d84bad6 (rows MB and HM change the MCE monetary
-% response, e.g. the class table's MCE eps_i unemployment peak; an R3 re-run on 87a34d84bad6 would measure it).
-% (eps_i GDP -0.378265@Q8, U +0.254152@Q6, CPI y/y -0.222045@Q9) against logs/R3_M1REC.csv (-0.353341, +0.226148, -0.204906); MCE T=100,
-% all solves relres < 1e-10. The 7 to 12 per cent is the range of the three ratios; its detail is in appendix/detail/D03_expectations.tex.
+% Order-m solve (R3), re-run on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/open_items/logs/R3_ORDERM.csv
+% (eps_i GDP -0.382028@Q8, U +0.230057@Q6, CPI y/y -0.203951@Q9) against R3_M1REC.csv (-0.356314, +0.207565, -0.187200; the one-lead build is
+% IDENTICAL to the tracked consumption_joint_mce.mod, steps/S17.out); ratios 7.2 / 10.8 / 8.9 per cent; MCE T=100.
+% [superseded: 7 to 12 per cent on f6c35d675e6f, -0.378265/+0.254152/-0.222045 against -0.353341/+0.226148/-0.204906]. Detail: appendix/detail/D03_expectations.tex.
 
 \paragraph{The hybrid regime.}
 In the hybrid regime (HY) only the two financial present values are forward-looking. The ten-year yield becomes the average of the

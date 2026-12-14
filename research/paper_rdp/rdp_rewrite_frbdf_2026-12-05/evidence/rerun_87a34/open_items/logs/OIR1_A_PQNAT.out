@@ -1,0 +1,47 @@
+DEV OIR1_A_PQNAT START 12-14 09:19:41 | record 87a34d84bad6 | sync 1s
+DEV_SET au_ecm_pac_pq: 0.05 -> 0.0263834530
+DEV_SET au_pq_rer: 0.001299961195188203 -> 0.0006859493019014355
+edited joint 1b7c679eb601 (2 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          govt_consumption_pct         record   -0.0093  screen   -0.0107  MOVE
+  eps_c          govt_investment_pct          record   +0.0155  screen   -0.0168  SIGN, MOVE
+  eps_eff_bar    cpi_inflation_yy_pp          record   -0.0874  screen   -0.0973  MOVE
+  eps_eff_bar    i10y_ann_pp                  record   -0.0197  screen   -0.0219  MOVE
+  eps_eff_bar    policy_rate_ann_pp           record   -0.0932  screen   -0.1027  MOVE
+  eps_eff_bar    policy_rate_qtr_pp           record   -0.0233  screen   -0.0257  MOVE
+  eps_g          consumption_pct              record   -0.5739  screen   -0.6663  MOVE
+  eps_pQ_nm      business_investment_pct      record   -0.2733  screen   -0.3334  MOVE
+  eps_pQ_nm      consumption_pct              record   -0.2631  screen   -0.4233  MOVE
+  eps_pQ_nm      dwelling_investment_pct      record   -0.2879  screen   -0.3288  MOVE
+  eps_pQ_nm      exports_pct                  record   -0.0292  screen   +0.0461  SIGN, MOVE
+  eps_pQ_nm      gdp_pct                      record   -0.1507  screen   -0.1876  MOVE
+  eps_pQ_nm      govt_consumption_pct         record   +0.0098  screen   +0.0163  MOVE
+  eps_pQ_nm      govt_investment_pct          record   -0.0159  screen   -0.0214  MOVE
+  eps_pQ_nm      imports_pct                  record   -0.2297  screen   -0.3315  MOVE
+  eps_pQ_nm      real_exchange_rate_pct       record   -0.3107  screen   -0.3509  MOVE
+  eps_pQ_nm      unemployment_gap_pp          record   +0.0408  screen   +0.0462  MOVE
+  eps_pQ_nm      unemployment_rate_pp         record   +0.0408  screen   +0.0462  MOVE
+  eps_pibar_au   consumption_pct              record   +0.3135  screen   +0.2733  MOVE
+  eps_pibar_au   cpi_inflation_qtr_pp         record   +0.0267  screen   +0.0298  MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   +0.1053  screen   +0.1176  MOVE
+  eps_pibar_au   i10y_ann_pp                  record   +0.0209  screen   +0.0230  MOVE
+  eps_pibar_au   real_exchange_rate_pct       record   -0.1394  screen   -0.1544  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   -0.0143  screen   -0.0161  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0559  screen   -0.0633  MOVE
+  eps_tp         real_exchange_rate_pct       record   +0.0790  screen   +0.0873  MOVE
+  eps_wdr        consumption_pct              record   +0.0318  screen   +0.0462  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   -0.0030  screen   -0.0027  MOVE
+  eps_wdr        policy_rate_qtr_pp           record   -0.0021  screen   -0.0023  MOVE
+R0 SCREEN DIFF: 2 sign, 0 band (0 in / 0 out), 29 move | 208 cells
+R0 panel: 143s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.907614    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.904722    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.012474    FAIL HDEP
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.010761    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.663513  Q(T-40)   -4.787718  Q(T)   -3.756118    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.756118    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.014577    FAIL HDEP
+   R0    eps_s          real_wage               req  +0.000000  tol 0.010000   Q(T)   +0.017253    FAIL HDEP
+R0 LR: 192s
+DEV OIR1_A_PQNAT: DONE (192s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_OIR1_A_PQNAT_20261214_091941.log

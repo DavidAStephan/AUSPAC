@@ -45,7 +45,7 @@ cent with the Australian estimates, and the long-run appreciation comes from a c
 % Review findings 3 and 21 (2026-12-08): the industry contribution is stated in terms of domestic transmission; the export and commodity results are
 % presented as mechanisms with a cross-reference to 8.1 in the same sentence; the commodity experiment is no longer a headline result.
 % Fiscal: W07 'Government Consumption' (M1_fiscal_u.txt, non-market share 1.018 at Q1, 0.727 at the peak). Exports with the Australian estimates:
-% D07 tab:detail_prop_ausest (eps_s exports -0.96 -> -1.26 R0, +31 %), a diagnostic run on an earlier model: not re-measured on 87a34d84bad6.
+% D07 tab:detail_prop_ausest (eps_s exports -0.9635 -> -1.2646 R0, +31 %), re-run on 87a34d84bad6 (2026-12-14, register 1.-1256; research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/five_fixes/B_tables.md).
 % Commodity sequence: class_table_report.txt:582 (eps_tot_perm real_exchange_rate_pct -4.0196 / -4.0096 / -4.0175, R0 / MCE / HY), :530 (gdp_pct
 % +0.4263 Q96 / +0.4572 Q70 / +0.4363 Q90); 87a34d84bad6, HMF1.  [superseded] f6c35d675e6f: :585 -3.9759 / -4.0092 / -3.9651, :533 +0.4785 / +0.4937 / +0.5182.
 
@@ -92,12 +92,13 @@ range of comparable models in every regime, and it moves little when the calibra
 (Section~\ref{sec:rw_prop_regimes}).
 % Sensitivity: auspac/probes/calibrated_leg_sensitivity_report.txt (model 87a34d84bad6, run 2026-12-13 09:56, HMF1), GDP trough -0.3233 to -0.3704
 % across the variants (W07 'How Monetary Policy Works').
-In a diagnostic run with five calibrated coefficients set at their Australian estimates together, the trough is about a fifth smaller,
-at 0.28 per cent, and still inside that range, while the rise in unemployment is roughly halved in the backward-looking regime; using
-the estimated smoothing of the policy rule as well more than offsets the smaller fall in GDP.
-% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/B_tables.md (J4): eps_i GDP -0.2785 (R0, -18.1 %) / -0.2843 (MCE, -19.5 %),
-% range [-0.68, -0.147]; U +0.0596 against +0.1300 (-54.1 %). Diagnostic run (no recalibration, no forward-solution checks): W07 sec:rw_prop_regimes, D07 app:detail_prop_sens.
-% Run on an earlier model (before rows MB and HM): not re-measured on 87a34d84bad6; a re-run of J4 on the record would measure it.
+In a diagnostic run of the backward-looking regime with five calibrated coefficients set at their Australian estimates together, the
+trough is about a fifth smaller, at 0.28 per cent, and still inside that range, while the rise in unemployment is two-thirds smaller;
+using the estimated smoothing of the policy rule as well more than offsets the smaller fall in GDP.  The model-consistent regime of that
+run could not be solved.
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/five_fixes/B_tables.md (J4, 87a34d84bad6, 2026-12-14, register 1.-1256): eps_i GDP R0 -0.2773 against -0.3392 (-18.2 %), range [-0.68, -0.147];
+% U +0.0306 against +0.0917 (-66.6 %); J3 R0 -0.3914 (+15.4 %); MCE stopped in pf_termpe (logs/DEV_FFB_J*_MCE_*_v1.log). Diagnostic run (no recalibration,
+% no forward-solution checks): W07 sec:rw_prop_regimes, D07 app:detail_prop_sens. [superseded on f6c35d675e6f: -0.2785 / -0.2843 R0 / MCE, U -54.1 %].
 
 \paragraph{What we have not measured.}
 The point responses in this paper carry no uncertainty bands, which exist only for backward-looking scenarios, and the spread across the
@@ -122,8 +123,8 @@ participation, and we have not tested carrying those residuals into the projecti
 % research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/five_fixes/runs/ffa_u_launch_report.txt section 3, model 3bc8ce800997 (three dropped residuals -0.3248 of the
 % -0.2154 fall; hours-per-worker -0.2062, participation -0.0859, identity -0.0327). The identity wedge was traced and removed by row UGID (R508, register 1.-1245).
 % The fall on 87a34d84bad6: auspac/probes/baseline_paths.csv AU_U 2026Q2 4.4475 -> 2026Q3 4.2473 = -0.2002 pp (dump of 2026-12-12, HML1 landing tail)
-% [superseded: -0.2154 on 3bc8ce800997]. Its split by dropped residual was not re-measured on 87a34d84bad6 (row HM changed the hours-per-worker law);
-% a re-run of ffa_u_launch_report on the record would measure it.
+% [superseded: -0.2154 on 3bc8ce800997]. Its split re-measured on 87a34d84bad6 (2026-12-14, register 1.-1256): rerun_87a34/five_fixes/ffa_u_launch_report.txt
+% section 3 (three dropped residuals -0.3243; hours per worker -0.2057, participation -0.0859, identity -0.0327).
 
 \paragraph{Expectations and the three regimes.}
 The perceived policy rule in the belief VAR differs from the model's own rule, so comparisons between regimes mix two differences.
@@ -135,11 +136,11 @@ The ten-year yield is weighted differently in the backward-looking and hybrid re
 In the model-consistent regime each PAC expectation is solved by a one-lead recursion on the equation's target, a simplification of the
 full PAC form (Appendices~\ref{app:solution} and~\ref{app:detail_prop_mce}).
 A diagnostic solve with an order-$m$ recursion on the same targets deepens the responses to a monetary policy shock in that regime by
-about 7 to 12 per cent, so on these targets the one-lead recursion understates them by that much.
+about 7 to 11 per cent, so on these targets the one-lead recursion understates them by that much.
 That solve has not been through the full set of checks (Appendix~\ref{app:detail_limits}).
-% R3: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3 (GDP -0.353 -> -0.378, CPI y/y -0.205 -> -0.222,
-% U +0.226 -> +0.254; MCE T=100; not run: PF wall set, 2T check, HY, native GN form). Supersedes the M3 sentence (fixed-point experiment, now in app:detail_prop_mce).
-% R3 was run on an earlier model: not re-measured on 87a34d84bad6.
+% R3 re-run on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/open_items/logs/R3_ORDERM.csv against R3_M1REC.csv (GDP -0.356 -> -0.382, CPI y/y -0.187 -> -0.204,
+% U +0.208 -> +0.230; ratios 7.2 / 8.9 / 10.8 %; MCE T=100; not run: PF wall set, 2T check, HY, native GN form) [superseded on f6c35d675e6f: 7 to 12 per cent].
+% Supersedes the M3 sentence (fixed-point experiment, now in app:detail_prop_mce).
 
 \paragraph{Responses outside the range of comparable models.}
 The open-economy responses are the part of the model that is still work in progress, and they differ most from those of comparable models.
@@ -173,14 +174,14 @@ model for scenarios about the exchange rate, the terms of trade, world demand or
 After a permanent supply shock that occurs in Australia alone, non-mining business capital rises by about 0.90 of the proportional
 amount at quarter 400 in the backward-looking regime, and by 0.84 to 0.91 across the regimes at quarter 200, because its user cost
 depends on the relative price of capital goods.
-% LAND_OBOEL1_q400_R0_report.txt:42,88,134,226 (0.9028, 0.9027, 0.9027, 0.9030 at Q400), model f6c35d675e6f: the Q400 read was not re-measured on
-% 87a34d84bad6 (a Q400 R0 LR read on the record would measure it).  Q200: auspac/probes/lr_neutrality_report.txt (87a34d84bad6, run 2026-12-13,
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/lr/lr_R0_q400_report.txt:41,87,133,225 (0.9042, 0.9042, 0.9042, 0.9043 at Q400), model 87a34d84bad6 (2026-12-14, register 1.-1256)
+% [superseded: LAND_OBOEL1_q400_R0_report.txt 0.9028-0.9030 on f6c35d675e6f].  Q200: auspac/probes/lr_neutrality_report.txt (87a34d84bad6, run 2026-12-13,
 % 1067 PASS / 52 FAIL, R514, register 1.-1252), AU_KB_NM for the five Australia-only supply arms (eps_pop_bar_B, eps_part_bar, eps_hours_bar,
 % eps_eff_bar, eps_ustar_A divided by its required 1.038): R0 0.905-0.907, MCE 0.841-0.846, HY 0.886-0.902.  [superseded] 0.83 to 0.94.
 Net foreign assets return so slowly after transitory shocks that they are still outside our tolerance after 400 quarters.
-% LAND_OBOEL1_q400_R0_report.txt:382,427,472,517,562,652,697 (seven NFA rows converging, outside 0.05 at Q400), model f6c35d675e6f: not re-measured
-% at Q400 on 87a34d84bad6; at Q200 most transitory arms' AU_NFA_GDP rows in lr_neutrality_report.txt (87a34d84bad6) are FAIL MOVING, and R514 added
-% the eps_tp MCE and HY rows to them (register 1.-1252).
+% research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/lr/lr_R0_q400_report.txt:381,426,471,516,561,651,696 (seven NFA rows CONVERGING, outside 0.05 at Q400: eps_c -0.27, eps_i +0.15, eps_g +0.36, eps_s -0.87,
+% eps_pibar_au -0.99, eps_tp +0.31, eps_pQ_nm +0.48), model 87a34d84bad6 (2026-12-14, register 1.-1256) [superseded: the same seven rows on f6c35d675e6f];
+% at Q200 R514 added the eps_tp MCE and HY rows to the FAIL MOVING set (register 1.-1252).
 A permanent shift in public or private demand leaves a small standing gap in unemployment and in inflation, and the nominal wage level
 has no anchor.
 The policy rule's long-run response to inflation, $0.0815/(1-0.92)\approx 1.02$, is only just above one, and the neutral rate in the

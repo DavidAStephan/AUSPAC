@@ -481,12 +481,14 @@ for the two speeds taken from a profile, and for mining investment it is zero. T
  The speeds and lags enter the calculation of the expectation weights and of the growth-neutrality correction. The
 direction of the gap between the speed we use and the free estimate therefore does not indicate how the model's responses would
 change at the estimated speed. We have not computed the responses at the freely estimated speeds with the weights recomputed, so
-their sensitivity to the faster speeds we use is not established. At the freely estimated speed of the price equation, the
-forward-looking version of the model fails its growth-neutrality test.
+their sensitivity to the faster speeds we use is not established. At the freely estimated speed of the price equation, with the
+expectation weights recomputed, the forward-looking version of the model passes its growth-neutrality test; on an earlier version of
+the model it failed that test.
 % Native/carried ratios: business_inv_block_report.txt:32 (1.54x), employment_block_report.txt:48 (1.84x),
 % prices_block_report.txt:260 (1.895x on 87a34d84bad6; 2.102x [superseded]), dwelling_block_report.txt:41 (2.32x); mining_block_report.txt:26
-% (native 1e-10). Native price speed fails wall W3e: BV3_ADJUDICATION.md:129 (W2 0.023786, R425's standing test W3e FAIL); not re-measured
-% on 87a34d84bad6 at the current native estimate 0.026383 (a PF-gate run with au_ecm_pac_pq at that value would measure it).
+% (native 1e-10). Native price speed on 87a34d84bad6 (2026-12-14, register 1.-1256): clone re-minted at au_ecm_pac_pq 0.0263834530 (pilot ALL PASS,
+% joint 619987703829), PF gates ALL WALLS PASS, W3e true: research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/pfgn/pf_gates_pqnat_report.txt:187,198,206
+% [superseded: W3e FAIL at W2 0.023786 on an earlier joint, BV3_ADJUDICATION.md:129].
 
 \paragraph{The expectation weights.}
 The weights $h_k$ are computed with Dynare's PAC routines from the equation's belief VAR, its error-correction speed, its lags and
@@ -704,19 +706,18 @@ again under the order-$m$ form. Appendix~\ref{app:detail_prop_mce} reports that 
 
 \paragraph{The size of the approximation on the present model.}
 A diagnostic solve of the present model with an order-$m$ forward recursion in all six PAC
-equations, on the same targets, deepens the GDP trough after a 100 basis point shock from $-0.35$ to $-0.38$ per cent and the trough in
-year-ended inflation from $-0.20$ to $-0.22$ points, and raises the unemployment peak from $0.23$ to $0.25$ points. On these targets the
-one-lead recursion therefore understates the monetary responses of this regime by about 7 to 12 per cent. An earlier experiment, which
+equations, on the same targets, deepens the GDP trough after a 100 basis point shock from $-0.36$ to $-0.38$ per cent and the trough in
+year-ended inflation from $-0.19$ to $-0.20$ points, and raises the unemployment peak from $0.21$ to $0.23$ points. On these targets the
+one-lead recursion therefore understates the monetary responses of this regime by about 7 to 11 per cent. An earlier experiment, which
 also forecast the components of each target in place of the target itself, found a larger inflation difference, and comparing the two
 suggests that most of it came from that change of target (Appendix~\ref{app:detail_prop_mce}).
-% Order-m solve (R3): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/open_items/runs/RESULTS.md section R3, logs/R3_ORDERM.csv
-% R3 was run on joint f6c35d675e6f; the 7 to 12 per cent is not re-measured on 87a34d84bad6 (rows MB and HM change the MCE monetary
-% response, e.g. the class table's MCE eps_i unemployment peak; an R3 re-run on 87a34d84bad6 would measure it).
-% (eps_i GDP -0.378265@Q8, U +0.254152@Q6, CPI y/y -0.222045@Q9) against logs/R3_M1REC.csv (-0.353341, +0.226148, -0.204906); MCE T=100,
+% Order-m solve (R3), re-run on 87a34d84bad6 (2026-12-14, register 1.-1256): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/rerun_87a34/open_items/logs/R3_ORDERM.csv
+% (eps_i GDP -0.382028@Q8, U +0.230057@Q6, CPI y/y -0.203951@Q9) against R3_M1REC.csv (-0.356314, +0.207565, -0.187200); ratios 7.2/10.8/8.9 %
+% [superseded: -0.378265/+0.254152/-0.222045 against -0.353341/+0.226148/-0.204906, 7 to 12 per cent, on f6c35d675e6f]; MCE T=100,
 % all solves relres < 1e-10; no perfect-foresight wall set, no 2T check, no hybrid regime. 'Order-m' is the evidence's reconstruction of
 % Dynare's write_pac_mce_expectations form, not checked against Dynare source.
-% M3 (fixed point, earlier experiment): research/paper_rdp/rdp_rewrite_frbdf_2026-12-05/evidence/referee_runs/M3_native_response.txt (GDP -0.3533 vs
-% -0.3624, u +0.2261 vs +0.2502, CPI y/y -0.2049 vs -0.2955). The attribution to the change of target is an inference across the two runs.
+% M3 (fixed point, earlier experiment), re-run on 87a34d84bad6: rerun_87a34/referee/M3_native_response.txt (GDP -0.3563 vs -0.3645,
+% u +0.2076 vs +0.2255, CPI y/y -0.1872 vs -0.2642; fixed point in 6 iterations) [superseded: -0.3533/-0.3624, +0.2261/+0.2502, -0.2049/-0.2955]. The attribution to the change of target is an inference across the two runs.
 
 \subsection{Baselines of the Forward-looking Regimes}
 \label{app:detail_var_base}

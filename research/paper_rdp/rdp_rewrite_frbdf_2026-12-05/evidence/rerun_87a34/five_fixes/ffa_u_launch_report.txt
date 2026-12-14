@@ -1,0 +1,125 @@
+# FFA u-launch probe: workspace /Users/davidstephan/AUSPAC_devws, joint byte-identical to /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint.mod
+launch (last history quarter) 2026Q2, first projection quarter 2026Q3
+
+## 0. The unemployment rate and its parts, default baseline
+quarter       AU_U     U_GAP  UBAR_EFF    Y_GAP%  YHNMDEM%
+2025Q4      4.2520    0.0007    4.2513   -0.6728   -0.5880
+2026Q1      4.2271    0.0083    4.2188   -1.1081   -0.6066
+2026Q2      4.4475    0.2612    4.1863   -1.3224   -0.7690
+2026Q3      4.2473    0.0610    4.1863   -1.5460   -0.7431
+2026Q4      4.0751   -0.1112    4.1863   -1.7065   -0.8665
+2027Q1      3.9840   -0.2023    4.1863   -1.9421   -1.0763
+2027Q2      3.9856   -0.2006    4.1863   -2.1829   -1.3007
+2028Q2      4.3307    0.1444    4.1863   -2.6934   -1.7595
+
+R184 launch shift on AU_L_O / AU_L_TARGET (default minus R184-off): +0.007119
+
+## 1. Market hours equation (consumption_joint.mod:2944), dlog AU_L_MKT, per cent a quarter
+term                                                 launch 2026Q2    Q1 2026Q3  Q1 - launch
+error correction  ec*(L_TARGET(-1)-log L_MKT(-1))         -0.2686      +0.0000      +0.2686
+momentum  b1*dlog L_MKT(-1)                               +0.3309      +0.1668      -0.1641
+lag 2  b2*dlog L_MKT(-2)                                  -0.0008      -0.0040      -0.0031
+lag 3  b3*dlog L_MKT(-3)                                  +0.0117      +0.0035      -0.0081
+expectation pe_l_o (trend-hours target growth)            +0.2140      +0.2099      -0.0041
+growth-neutrality  gn*diff(L_O(-1))                       -0.0012      -0.0022      -0.0010
+expectation au_l_hat_w*pe_l_hat (belief hat)              -0.0241      -0.1210      -0.0970
+demand gap  au_l_ygap_sr*YHAT_NM_DEM                      +0.0305      +0.0294      -0.0010
+demand-gap change  au_l_dy*diff(YHAT_NM_DEM)              -0.0376      +0.0060      +0.0436
+residual res_AU_L_MKT                                     +0.1622      -0.0000      -0.1622
+SUM = dlog AU_L_MKT                                       +0.4170      +0.2884      -0.1286
+check: dlog AU_L_MKT from the levels: launch +0.417007, Q1 +0.288444 (pp)
+the Q1 residual must be 0 (innov0 res_AU_L_MKT at Q1 = +0); its computed value -8.62e-12
+launch-quarter hours data growth over the last 6 quarters (pp/q): 2025Q1 -0.177 2025Q2 +0.180 2025Q3 +0.581 2025Q4 +0.176 2026Q1 +0.827 2026Q2 +0.417
+history hours-host residual (pp/q), last 6 quarters: 2025Q1 -0.274 2025Q2 +0.257 2025Q3 +0.482 2025Q4 +0.039 2026Q1 +0.698 2026Q2 +0.162
+
+## 2. From hours to the unemployment rate (consumption_joint.mod:3856, 3871, 3601, 3502, 3604, 3607, 3517, 3520)
+variable                  2026Q1           2026Q2           2026Q3
+AU_L_MKT           1341.97615909    1347.58397178    1351.47661187
+AU_HRS_TR_L           4.91345385       4.91288576       4.91288576
+AU_H_GAP              0.00124742       0.00302974       0.00104401
+AU_HMKT_REL_L         0.03373838       0.03500220       0.03500220
+AU_N_MKT              9.52060972       9.53673247       9.58329125
+AU_N_M                0.22475168       0.22700454       0.22771757
+AU_N_NMK              4.55762265       4.57087407       4.59132216
+AU_N_AG               0.41738395       0.41925092       0.42139203
+AU_N                 14.72036800      14.75386200      14.82372301
+AU_NSUP_L             2.72828688       2.73253988       2.73632669
+AU_UBAR_EFF           4.21879188       4.18626194       4.18626194
+AU_NSTAR_L            2.68518320       2.68977577       2.69356258
+AU_N_LEVEL            0.00404891       0.00172911       0.00266622
+AU_LFP_GAP            0.00379516       0.00411681       0.00330336
+AU_U_GAP              0.00827662       0.26123989       0.06102691
+AU_U                  4.22706850       4.44750183       4.24728885
+AU_H_STAR_GAP         0.00000000       0.00000000       0.00000000
+AU_USTAR_GAP          0.00000000       0.00000000       0.00000000
+AU_UBAR               4.21879188       4.18626194       4.18626194
+AU_L_TARGET           7.20006560       7.20606862       7.21133267
+AU_L_O                7.19475109       7.20117462       7.21069183
+AU_L_HAT              0.00531451       0.00489399       0.00064084
+pe_l_o                0.00205361       0.00214009       0.00209896
+pe_l_hat             -0.00089580      -0.00024054      -0.00121035
+
+identity / law residuals (the data's implied residual at the launch; 0 expected at Q1 where the projection sets res_ = 0):
+  NMKT   launch +4.44089e-16   Q1 +4.44089e-16
+  N      launch +1.77636e-15   Q1 +0
+  NLEV   launch +0   Q1 +0
+  NSTAR  launch +4.44089e-16   Q1 +0
+  UGAP   launch +0.0327383   Q1 +0
+  U      launch +0   Q1 -2.77556e-16
+  LFP    launch +0.000897124   Q1 -5.42101e-20
+  HGAP   launch +0.00332781   Q1 +2.71051e-19
+  USTAR  launch +0   Q1 +0
+innov0 at Q1: res_AU_U_GAP +0, res_AU_LFP_GAP +0, res_AU_H_GAP +0, res_AU_USTAR +0, res_AU_L_O +0.005963, res_b_lhat +0
+
+## 3. Exact decomposition of the change in AU_U from 2026Q2 to 2026Q3 (pp)
+Delta AU_U (simulated)                                           -0.2002
+  NAIRU (AU_UBAR_EFF) change                                     +0.0000
+  NAIRU change inside the u-gap identity (scale term)            +0.0000
+  employment relative to trend employment (AU_N_LEVEL)           -0.0896
+  participation gap (AU_LFP_GAP, phi_lfp)                        -0.0779
+  u-gap identity residual: launch value dropped to zero          -0.0327
+  AU_U identity residual                                         -0.0000
+  SUM                                                            -0.2002   (difference 0)
+
+  the employment piece -0.0896 pp splits over dN_LEVEL = +0.000937 (log points):
+    check: sum of parts +0.000937
+    market employment AU_N_MKT                +0.003148 log pts  ->  -0.3011 pp
+    mining employment AU_N_M                  +0.000048 log pts  ->  -0.0046 pp
+    non-market employment AU_N_NMK            +0.001383 log pts  ->  -0.1322 pp
+    farm employment AU_N_AG                   +0.000145 log pts  ->  -0.0138 pp
+    trend heads AU_NSUP_L (drift)             -0.003787 log pts  ->  +0.3621 pp
+    trend: log(1-NAIRU/100)                   -0.000000 log pts  ->  +0.0000 pp
+    N_LEVEL identity residual                 +0.000000 log pts  ->  -0.0000 pp
+    NSTAR identity residual                   +0.000000 log pts  ->  -0.0000 pp
+
+  market employment: dlog AU_N_MKT +0.004870 = dlog AU_L_MKT +0.002884 - dHRS_TR_L +0.000000 - dH_GAP -0.001986 - dHMKT_REL_L +0.000000 + identity residual change +0.000000 (sum +0.004870)
+  weight of market employment in dlog N: 0.6464; so 1 log point of market hours = -61.8187 pp of unemployment
+    market hours growth at Q1            -0.1783 pp of U
+      of which EC                                           -0.0000 pp of U
+      of which MOM                                          -0.1031 pp of U
+      of which L2                                           +0.0025 pp of U
+      of which L3                                           -0.0022 pp of U
+      of which PEO                                          -0.1298 pp of U
+      of which GN                                           +0.0014 pp of U
+      of which PEH                                          +0.0748 pp of U
+      of which YG                                           -0.0182 pp of U
+      of which DY                                           -0.0037 pp of U
+    hours per worker gap AU_H_GAP        -0.1228 pp of U
+    trend hours per head AU_HRS_TR_L     +0.0000 pp of U
+    market hours-per-head level HMKT_REL +0.0000 pp of U
+    N_MKT identity residual change       -0.0000 pp of U
+
+  AU_H_GAP law at Q1 (consumption_joint.mod:3607): rho_h*H_GAP(-1) +0.002515, alpha_h_y*YHAT_NM_DEM/w_qn_nm -0.001168, -lambda_h*(H_GAP(-1)-H_STAR_GAP(-1)) -0.000303, res 0; = +0.001044 (launch +0.003030, launch residual +0.003328)
+  AU_LFP_GAP law at Q1: rho*LFP(-1) +0.003499, alpha*U_GAP(-1)/100 -0.000196, res 0; = +0.003303 (launch +0.004117, launch residual +0.000897)
+
+## 4. Counterfactual R0 simulations: AU_U at 2026Q3 / 2026Q4 / 2027Q2 / 2028Q2 (launch 4.4475)
+variant                                                       2026Q3    2026Q4    2027Q2    2028Q2
+default (the paper's baseline)                                4.2473    4.0751    3.9856    4.3307   (held  = +0)
+u-gap identity residual held at its launch value              4.2800    4.1092    4.0235    4.3666   (held res_AU_U_GAP = +0.0327383)
+hours-host residual held at its launch value                  4.1468    3.8585    3.6090    3.9252   (held res_AU_L_MKT = +0.00162161)
+hours-per-worker gap residual held at its launch value        4.4529    4.4411    4.5919    5.1270   (held res_AU_H_GAP = +0.00332781)
+participation gap residual held at its launch value           4.3332    4.2378    4.2839    4.7961   (held res_AU_LFP_GAP = +0.000897124)
+R184 employment-target add-factor OFF (NTGT_DECAY=0)          4.3794    4.3466    4.4025    4.6266
+all four launch residuals held                                4.4713    4.4225    4.5547    5.2273
+
+FFA PROBE: DONE -- model 87a34d84bad6 (workspace joint, asserted byte-identical to the live record), launch 2026Q2

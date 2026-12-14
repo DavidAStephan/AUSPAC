@@ -1,0 +1,49 @@
+# FU P1 probe: workspace /Users/davidstephan/AUSPAC_devws, joint byte-identical to /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint.mod
+parameters: au_c_dsr 0, au_c_dep 0 (consumption_joint.mod:2513); au_hh_kl 0.155, au_hh_kd 0.121, au_hh_dl 2.501, au_hh_dd 1.429, au_hh_gn 0.0095, au_hh3_on 1, au_hh_g 0.013
+
+## (a) Consumption (100*dlog AU_HH_COR, the class leg) after the 100 bp eps_i shock, R0 T = 200
+null trough -0.2902 @Q13 (class table R0: -0.2985 @Q13)
+variant                                         trough     q  at null    share       Q1       Q2       Q4       Q8      Q12      Q13      Q16      Q20      Q24      Q32      Q40      Q60      Q80
+null (the record)                              -0.2902    13  -0.2902     -0.0%  -0.0005  -0.0240  -0.1002  -0.2310  -0.2876  -0.2902  -0.2818  -0.2559  -0.2319  -0.1965  -0.1601  -0.0631  -0.0213
+interest PAID frozen (au_hh_kl = 0)            -0.2824    13  -0.2824      2.7%  -0.0005  -0.0240  -0.1001  -0.2293  -0.2814  -0.2824  -0.2686  -0.2347  -0.2030  -0.1562  -0.1139  -0.0162  +0.0174
+interest RECEIVED frozen (au_hh_kd = 0)        -0.2930    14  -0.2930     -0.9%  -0.0005  -0.0240  -0.1002  -0.2316  -0.2898  -0.2930  -0.2866  -0.2638  -0.2429  -0.2123  -0.1785  -0.0822  -0.0372
+both interest flows frozen (kl = kd = 0)       -0.2852    13  -0.2852      1.7%  -0.0005  -0.0240  -0.1001  -0.2299  -0.2835  -0.2852  -0.2734  -0.2425  -0.2139  -0.1720  -0.1325  -0.0358  +0.0006
+
+contribution of the channel (null minus counterfactual) to the consumption path, % points:
+interest PAID frozen (au_hh_kl = 0)          Q1 +0.0000 Q2 +0.0000 Q4 -0.0001 Q8 -0.0017 Q12 -0.0062 Q13 -0.0078 Q16 -0.0132 Q20 -0.0213 Q24 -0.0289 Q32 -0.0403 Q40 -0.0461 Q60 -0.0468 Q80 -0.0387
+interest RECEIVED frozen (au_hh_kd = 0)      Q1 +0.0000 Q2 +0.0000 Q4 +0.0000 Q8 +0.0006 Q12 +0.0022 Q13 +0.0028 Q16 +0.0048 Q20 +0.0079 Q24 +0.0109 Q32 +0.0158 Q40 +0.0185 Q60 +0.0191 Q80 +0.0159
+both interest flows frozen (kl = kd = 0)     Q1 +0.0000 Q2 +0.0000 Q4 -0.0001 Q8 -0.0011 Q12 -0.0040 Q13 -0.0050 Q16 -0.0084 Q20 -0.0134 Q24 -0.0180 Q32 -0.0245 Q40 -0.0276 Q60 -0.0273 Q80 -0.0219
+
+the household account under the null (shocked minus no-shock):
+quarter                                        Q1       Q2       Q4       Q8      Q12      Q13      Q16      Q20      Q24      Q32      Q40      Q60      Q80
+policy rate AU_I_GAP (pp, %/q x4)         +1.0000  +0.9166  +0.7665  +0.4994  +0.2881  +0.2489  +0.1638  +0.1074  +0.0857  +0.0707  +0.0570  +0.0250  +0.0101
+mortgage rate AU_I_LH (pp ann.)           +0.0521  +0.0890  +0.1303  +0.1389  +0.1072  +0.0978  +0.0718  +0.0466  +0.0321  +0.0207  +0.0161  +0.0075  +0.0031
+rate on debt AU_HH_RL (pp ann.)           +0.0081  +0.0206  +0.0499  +0.0945  +0.1063  +0.1050  +0.0948  +0.0747  +0.0558  +0.0319  +0.0212  +0.0097  +0.0041
+rate on deposits AU_HH_RD (pp ann.)       +0.0046  +0.0120  +0.0299  +0.0599  +0.0713  +0.0714  +0.0671  +0.0557  +0.0434  +0.0259  +0.0172  +0.0082  +0.0037
+interest paid -4*dl*RL/100 (NLF units)    -0.0008  -0.0021  -0.0050  -0.0095  -0.0106  -0.0105  -0.0095  -0.0075  -0.0056  -0.0032  -0.0021  -0.0010  -0.0004
+interest recd +4*dd*RD/100                +0.0003  +0.0007  +0.0017  +0.0034  +0.0041  +0.0041  +0.0038  +0.0032  +0.0025  +0.0015  +0.0010  +0.0005  +0.0002
+net lending AU_HH_NLF                     -0.0004  -0.0008  -0.0012  -0.0025  -0.0036  -0.0038  -0.0039  -0.0033  -0.0024  -0.0008  -0.0000  -0.0002  -0.0003
+net liquid assets AU_HH_NLA               -0.0001  -0.0004  -0.0012  -0.0046  -0.0093  -0.0104  -0.0137  -0.0168  -0.0183  -0.0178  -0.0155  -0.0116  -0.0102
+target term hh3*gn*NLA(-1) (log pts x100)  +0.0000  -0.0001  -0.0007  -0.0034  -0.0077  -0.0088  -0.0120  -0.0153  -0.0171  -0.0172  -0.0150  -0.0111  -0.0097
+consumption target AU_HH_TARGET (x100)    -0.2864  -0.3795  -0.3382  -0.2720  -0.2083  -0.1958  -0.1690  -0.1535  -0.1469  -0.1237  -0.0879  -0.0473  -0.0324
+DSR gap AU_DSR_GAP (weight 0)             +0.2186  +0.4368  +0.7223  +0.8262  +0.6549  +0.6003  +0.4444  +0.2886  +0.1970  +0.1242  +0.0966  +0.0452  +0.0185
+deposit income gap (weight 0)             +0.0867  +0.1736  +0.2883  +0.3310  +0.2615  +0.2392  +0.1752  +0.1110  +0.0736  +0.0458  +0.0373  +0.0194  +0.0080
+
+## (b) Business investment after eps_i, R0: level-weighted contributions 100*(X_j^s - X_j^0)/IB^0, pp of business investment
+R0     quarter      leg dlog    sum pct     mining non-mining       farm |   sh min  sh nonm  sh farm
+R0     Q4            -0.3654    -0.3648    -0.0734    -0.2914    +0.0000 |    20.1%    79.9%    -0.0%
+R0     Q8            -0.9889    -0.9840    -0.1007    -0.8833    +0.0000 |    10.2%    89.8%    -0.0%
+R0     Q12           -1.3545    -1.3454    -0.0977    -1.2476    +0.0000 |     7.3%    92.7%    -0.0%
+R0     Q14 trough    -1.4047    -1.3949    -0.0902    -1.3046    +0.0000 |     6.5%    93.5%    -0.0%
+R0     Q20           -1.1947    -1.1876    -0.0611    -1.1265    +0.0000 |     5.1%    94.9%    -0.0%
+
+MCE (T = 100, relres 1.0e-14 / 1.1e-14): consumption trough -0.3160 @Q10 (dev panel record: -0.3226 @Q10)
+
+## (b) Business investment after eps_i, MCE (T = 100, the dev panel's settings)
+MCE    quarter      leg dlog    sum pct     mining non-mining       farm |   sh min  sh nonm  sh farm
+MCE    Q4            -0.6377    -0.6357    -0.0911    -0.5445    -0.0000 |    14.3%    85.7%     0.0%
+MCE    Q8            -1.1540    -1.1473    -0.1254    -1.0219    +0.0000 |    10.9%    89.1%    -0.0%
+MCE    Q12 trough    -1.2959    -1.2875    -0.1242    -1.1634    +0.0000 |     9.6%    90.4%    -0.0%
+MCE    Q20           -1.0460    -1.0405    -0.0912    -0.9494    +0.0000 |     8.8%    91.2%    -0.0%
+
+FU P1: DONE -- the live joint (asserted byte-identical; its hash is in the run log / register), launch 2026Q2
