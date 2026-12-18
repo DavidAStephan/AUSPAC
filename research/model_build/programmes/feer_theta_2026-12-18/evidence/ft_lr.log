@@ -1,0 +1,17 @@
+FT LR START 12-18 23:13:02 | joint c29f29fc0bbb
+FT LR END 12-19 00:04:04 | joint c29f29fc0bbb
+run stamp: 2026-12-18 23:13:08 | consumption_joint.mod c29f29fc0bbb | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+LR NEUTRALITY PROBE: WALLS OPEN -- 1066 PASS, 53 FAIL, 0 ABSENT arm-regimes over 18 arms x 3 regimes
+D0 exit 1
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [12-19 00:03] auspac/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 1 FAIL | MCE 2 FAIL | HY 1 FAIL
+  LR2  R0 4 FAIL | MCE 4 FAIL | HY 4 FAIL
+  LR3  R0 13 FAIL | MCE 11 FAIL | HY 13 FAIL
+  LR4  R0 PASS | MCE PASS | HY PASS
+  1119 wall row(s) scored; 53 failing (incl. unsolved arms / absent objects); 106 MOVING (R70 settled leg); 378 HDEP pass(es) disclosed
+  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- R0 Y-gap -0.001 / u-gap +0.000 pp / rate -0.001 | MCE Y-gap +0.002 / u-gap +0.001 pp / rate -0.002 | HY Y-gap -0.001 / u-gap +0.000 pp / rate -0.001
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.082 / u-gap -0.002 pp / rate +0.004 | MCE Y-gap +0.077 / u-gap -0.003 pp / rate +0.005 | HY Y-gap +0.082 / u-gap -0.002 pp / rate +0.004
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 81 row(s) -- R0 22 / MCE 31 / HY 28; |d200|/tol median 0.8, max 23.4 (LR3/eps_g/MCE/AU_NFA_GDP: -2.4857 -> -1.6013 -> -1.1687)
+  ⛔ NEW FAILURE LR1/eps_pop_bar_B/MCE/AU_IB: dev@T +1.0506 vs required +1.0000 (tol 0.0500) HDEP
