@@ -1,5 +1,5 @@
 AUSPAC PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) auspac (§1.-80, fixed §1.-81)
-run stamp: 2026-12-13 07:39:11
+run stamp: 2026-12-18 17:19:05
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -70,9 +70,9 @@ Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.
     (R4-4: hz gates on relres,                                                                    hz_ok = the
      the §1.-95 correctness test)                                                                 OLD gate  
 
-LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 1.236e-10, absolute residual 7.276e-11 (ok = true, 1574 iter),
-      CORRECTNESS relres = 7.033e-15 on AU_TBN_GDP @Q11 (wall 1e-10) : true
-      terminal-condition fixed point: absolute 5.821e-11 (ok = true), CORRECTNESS relres = 1.082e-14 (wall 1e-10) : true
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 1.236e-10, absolute residual 6.548e-11 (ok = true, 1412 iter),
+      CORRECTNESS relres = 1.965e-14 on AU_PIW_GAP @Q394 (wall 1e-10) : true
+      terminal-condition fixed point: absolute 8.004e-11 (ok = true), CORRECTNESS relres = 1.139e-14 (wall 1e-10) : true
 
       PER-HOST CLASSIFICATION MARGIN (trend-ON; OWN-RATE classifier since row 4b-M5: distance
       1.000 IS the GAP wall 0.45*au_pi_ss/100 on |gObs - gOwn|, spread 0.30 IS the sustained-
@@ -91,7 +91,7 @@ LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 1.236e-10, ab
         AU_IB_NM   gObs +5.5151e-03 -> REAL    distance 0.008 p -0.00347
         AU_IH      gObs +5.5509e-03 -> REAL    distance 0.005 p +0.00226
         AU_L_MKT   gObs +3.7483e-03 -> REAL    distance 0.636 p -0.28615
-        AU_PQ_NM   gObs +7.1630e-03 -> REAL    distance 0.578 p +0.26020
+        AU_PQ_NM   gObs +7.1630e-03 -> REAL    distance 0.578 p +0.26019
       CONTROLS on the own-rate classifier (synthetic drifts; S2, S3, S5, S7 MUST come back REFUSES):
         S1  the L22B profile (typed classifier REFUSED it) with a stationary gap half -> CLASSIFIES at own rate 1.5180e-02, dist 0.000, spread 0.025 : 1
         S2  the same with the gap half drifting 5e-3/q -> REFUSES on the GAP wall (dist 1.778), spread still ok : 1
@@ -112,11 +112,11 @@ SPIRAL CONTROL: record tier only (PF2_TIER=landing). The trend-OFF historical se
     pinned historical record -- run the default RECORD tier to reproduce it). No wall is skipped.
 
 LEG B the forward auspac SOLVES from AUSPAC's own history, 200 quarters:
-      converged = true   iterations = 60
-      absolute residual 5.457e-12 against a DERIVED wall of 2.327e-11, worst on AU_YEN @ Q199
+      converged = true   iterations = 138
+      absolute residual 5.457e-12 against a DERIVED wall of 2.327e-11, worst on AU_YEN @ Q197
       ⚠ THE ASSERTION IS THE RELATIVE ONE. Worst residual relative to its own
-      equation's scale, over every equation and period = 8.799e-15 (wall 1e-10) : true
-        worst on AU_HH_YNP @ Q12
+      equation's scale, over every equation and period = 9.992e-15 (wall 1e-10) : true
+        worst on AU_TBN_GDP @ Q6
       An absolute wall on this model is not a correctness test: 1e-9 is 0.54 ULP of
       the scale AU_COE is written on, so it was BELOW the double-precision floor
       from T = 120 up and T = 120/140 passed on rounding luck (pf_phase3_report).
@@ -173,7 +173,7 @@ held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition)
     series           Q52-100     Q152-200    Q252-300    Q348-396    spread/|mean|
     AU_PQ_TARGET     7.371e-03   7.195e-03   7.204e-03   6.540e-03   0.12   the failing target, for reference
     AU_PQ_O          7.378e-03   7.195e-03   7.204e-03   6.540e-03   0.12   its TRENDING half  <- markup over nominal ULC
-    AU_PQ_HAT        -7.316e-04  2.892e-05   -6.443e-06  -4.086e-06  4.27   its GAP half
+    AU_PQ_HAT        -7.316e-04  2.892e-05   -6.443e-06  -4.084e-06  4.27   its GAP half
     AU_W             9.152e-03   8.943e-03   8.956e-03   8.368e-03   0.09   the NOMINAL wage that drives AU_PQ_O
     AU_PROD_TR       1.779e-03   1.737e-03   1.748e-03   1.827e-03   0.05   trend productivity, the REAL half of the same markup
     AU_PIBAR         -1.053e-03  4.870e-05   -6.243e-06  -1.572e-04  3.77   the inflation anchor
@@ -193,7 +193,7 @@ held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition)
 
   ⭐ THE NOMINAL BLOCK'S LEVELS -- is anything settling? (window midpoints)
     series           Q76         Q176        Q276        Q392        settling?
-    AU_RW_L          -0.03086    -0.02778    -0.02719    -0.02452    last/first step = 0.87   the real product wage (the ECM error AND the wage drag)
+    AU_RW_L          -0.03085    -0.02778    -0.02719    -0.02452    last/first step = 0.87   the real product wage (the ECM error AND the wage drag)
     PE_MCE_AU_PQ     (absent)
     AU_PIBAR         0.68496     0.64918     0.65153     0.64001     last/first step = 0.32   the anchor
   ⭑ last/first step << 1 means the level is CONVERGING; ~1 means a near-unit root and the
