@@ -1,0 +1,40 @@
+DEV LR5TH0p30 START 12-18 06:58:40 | record 87a34d84bad6 | sync 1s
+DEV_SET au_theta_feer: 0.5894640047284505 -> 0.30
+edited joint 114c60a59ac6 (1 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_eff_bar    exports_pct                  record   +0.9184  screen   +0.7742  MOVE
+  eps_eff_bar    real_exchange_rate_pct       record   +0.5874  screen   +0.3270  MOVE
+  eps_pop_barB   exports_pct                  record   +0.9321  screen   +0.7890  MOVE
+  eps_pop_barB   real_exchange_rate_pct       record   +0.7397  screen   +0.5584  MOVE
+  eps_ustarA     exports_pct                  record   +0.9707  screen   +0.8223  MOVE
+  eps_ustarA     real_exchange_rate_pct       record   +0.7983  screen   +0.6092  MOVE
+  eps_ustarB     real_exchange_rate_pct       record   +0.6872  screen   +0.5319  MOVE
+  eps_wdr        business_investment_pct      record   -0.1353  screen   -0.0882  MOVE
+  eps_wdr        consumption_pct              record   +0.0318  screen   +0.0527  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   -0.0030  screen   +0.0028  SIGN, MOVE
+  eps_wdr        cpi_inflation_yy_pp          record   -0.0118  screen   +0.0108  SIGN, MOVE
+  eps_wdr        dwelling_investment_pct      record   -0.0106  screen   -0.0175  MOVE
+  eps_wdr        exports_pct                  record   +0.2777  screen   +0.3253  MOVE
+  eps_wdr        gdp_pct                      record   +0.0346  screen   +0.0431  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0171  screen   -0.0117  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0186  screen   -0.0126  MOVE
+  eps_wdr        i10y_ann_pp                  record   -0.0018  screen   +0.0029  SIGN, MOVE
+  eps_wdr        imports_pct                  record   +0.2968  screen   +0.2505  MOVE
+  eps_wdr        policy_rate_ann_pp           record   -0.0085  screen   +0.0136  SIGN, MOVE
+  eps_wdr        policy_rate_qtr_pp           record   -0.0021  screen   +0.0034  SIGN, MOVE
+  eps_wdr        real_exchange_rate_pct       record   -0.5799  screen   -0.3197  MOVE
+  eps_wdr        unemployment_gap_pp          record   -0.0107  screen   -0.0137  MOVE
+  eps_wdr        unemployment_rate_pp         record   -0.0107  screen   -0.0137  MOVE
+R0 SCREEN DIFF: 5 sign, 0 band (0 in / 0 out), 23 move | 208 cells
+R0 panel: 138s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 10 ABSENT arm-regimes over 5 arms x 3 regimes
+   R0    eps_eff_bar    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.056901    FAIL HDEP
+   R0    eps_eff_bar    real_wage               req  +1.000000  tol 0.050000   Q(T)   +1.064155    FAIL HDEP
+   R0    eps_pop_bar_B   AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.055964    FAIL HDEP
+   R0    eps_pop_bar_B   real_wage               req  +0.000000  tol 0.050000   Q(T)   +0.062992    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.011757    FAIL
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.010174    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -5.323208  Q(T-40)   -3.699191  Q(T)   -2.921055    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.921055    FAIL MOVING HDEP
+R0 LR: 192s
+DEV LR5TH0p30: DONE (192s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_LR5TH0p30_20261218_065840.log

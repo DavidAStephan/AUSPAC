@@ -1,0 +1,39 @@
+LIGHT FTL1 START 2026-12-18 08:49:07 | joint before 87a34d84bad6 | record table copied
+L1 pilot PASS -- joint c29f29fc0bbbe4682daa02f954c7044168f8c157 (6 min)
+L2 model_facts: FRESH  mod_sha1=c29f29fc0bbbe4682daa02f954c7044168f8c157  generated=2026-12-18T08:55:24  head=9a2b8aa
+L3 CHECK RC: PASS -- calibration fresh (model md5 9c04744af9c0 = mod_sha1 c29f29fc0bbb, 2026-12-18 09:00:20): YUP -0.0119956818454, NADD -0.000444293476079; terminal AU_Y_GAP +0.000990 %, AU_U_GAP -0.000 (33 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 9.376e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.087e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  38 banded scored ( 47.4 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  21 /  38 banded scored ( 55.3 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  17 /  38 banded scored ( 44.7 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 17 standing, 3 regained)
+L5   SIGN   eps_pop_barB   cpi_inflation_yy_pp            MCE   +0.0866 ->   -0.0849  (-0.1715)
+L5   SIGN   eps_ustarA     i10y_ann_pp                    MCE   +0.0169 ->   -0.0202  (-0.0371)
+L5   SIGN   eps_wdr        cpi_inflation_qtr_pp           MCE   -0.0030 ->   +0.0029  (+0.0059)
+L5   SIGN   eps_wdr        cpi_inflation_yy_pp            MCE   -0.0117 ->   +0.0105  (+0.0222)
+L5   SIGN   eps_wdr        dwelling_investment_pct        HY    +0.0103 ->   -0.0111  (-0.0214)
+L5   SIGN   eps_wdr        i10y_ann_pp                    MCE   -0.0161 ->   +0.0048  (+0.0209)
+L5   SIGN   eps_wdr        i10y_ann_pp                    R0    -0.0018 ->   +0.0014  (+0.0032)
+L5   SIGN   eps_wdr        policy_rate_ann_pp             HY    -0.0083 ->   +0.0065  (+0.0148)
+L5   SIGN   eps_wdr        policy_rate_ann_pp             MCE   -0.0160 ->   +0.0129  (+0.0289)
+L5   SIGN   eps_wdr        policy_rate_ann_pp             R0    -0.0085 ->   +0.0071  (+0.0156)
+L5   SIGN   eps_wdr        policy_rate_qtr_pp             HY    -0.0021 ->   +0.0016  (+0.0037)
+L5   SIGN   eps_wdr        policy_rate_qtr_pp             MCE   -0.0040 ->   +0.0032  (+0.0072)
+L5   SIGN   eps_wdr        policy_rate_qtr_pp             R0    -0.0021 ->   +0.0018  (+0.0039)
+L5   MOVE   eps_eff_bar    real_exchange_rate_pct         R0    +0.5874 ->   +0.5069  (-0.0805)
+L5   MOVE   eps_wdr        real_exchange_rate_pct         R0    -0.5799 ->   -0.4994  (+0.0805)
+L5   MOVE   eps_wdr        real_exchange_rate_pct         HY    -0.5788 ->   -0.4996  (+0.0792)
+L5   MOVE   eps_eff_bar    real_exchange_rate_pct         HY    +0.5830 ->   +0.5040  (-0.0790)
+L5   MOVE   eps_wdr        real_exchange_rate_pct         MCE   -0.5686 ->   -0.4984  (+0.0702)
+L5   MOVE   eps_ustarA     real_exchange_rate_pct         MCE   +0.6054 ->   +0.5372  (-0.0682)
+L5   MOVE   eps_pop_barB   real_exchange_rate_pct         MCE   +0.5820 ->   +0.5159  (-0.0661)
+L5   MOVE   eps_eff_bar    real_exchange_rate_pct         MCE   +0.5780 ->   +0.5123  (-0.0657)
+L5   MOVE   eps_wdr        business_investment_pct        MCE   -0.0962 ->   -0.1331  (-0.0369)
+L5   MOVE   eps_wdr        business_investment_pct        R0    -0.1353 ->   -0.1207  (+0.0146)
+L5   MOVE   eps_wdr        consumption_pct                MCE   +0.0569 ->   +0.0459  (-0.0110)
+L5 CLASS DIFF3: 13 sign, 11 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint c29f29fc0bbb | 71 min

@@ -1071,8 +1071,8 @@ fprintf('apply_review_rows ROW RV3: AU_HH_IFA and AU_HH_HA carry a deviation ove
 %     and tags the joint line so the provenance table reads CALIBRATED. [superseded: "DERIVED from the twin's own trade elasticities"]
 rv4_p = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once'));   % a fresh reader (mc2_p holds the text of ROW MC2's time)
 rv4_ln = regexp(txt, '(?m)^au_theta_feer = [-+0-9.eE]+;', 'match'); assert(numel(rv4_ln) == 1, 'apply_review_rows ROW RV4: au_theta_feer is assigned %d times', numel(rv4_ln));
-assert(abs(rv4_p('au_theta_feer') - 0.5894640047284505) < 1e-9, 'apply_review_rows ROW RV4: au_theta_feer is %.10f, not the calibrated 0.5894640047 -- a change to feer_theta.m or its inputs needs a ruling (D4)', rv4_p('au_theta_feer'));
-txt = strrep(txt, rv4_ln{1}, [rv4_ln{1} '   // ROW RV4 (register 1.-1236): CALIBRATED, Marshall-Lerner at the frozen reference''s trade elasticities (blocks/feer_theta.m); the live elasticities give 0.6748, read and not adopted (D4)']);
+assert(abs(rv4_p('au_theta_feer') - 0.50) < 1e-9, 'apply_review_rows ROW RV4/FT: au_theta_feer is %.10f, not the calibrated 0.50 (ROW FT, R515) -- a change to feer_theta.m or its inputs needs a ruling (D4)', rv4_p('au_theta_feer'));
+txt = strrep(txt, rv4_ln{1}, [rv4_ln{1} '   // ROW FT (register 1.-1257, R515): CALIBRATED to long-run internal balance (blocks/feer_theta.m); Marshall-Lerner at the frozen reference''s elasticities gave 0.5895 (RV4), the live ones 0.6748 (D4)']);
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;

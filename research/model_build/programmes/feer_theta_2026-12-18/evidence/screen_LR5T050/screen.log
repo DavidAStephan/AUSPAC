@@ -1,0 +1,48 @@
+ROW SCREEN LR5T050 START 12-18 07:57:39 | joint 591f774ebd93 | swap total = 4096.00M  used = 2577.31M  free = 1518.69M  (encrypt
+CHECK RC: PASS -- calibration fresh (model md5 6f6ee76f7fa3 = mod_sha1 591f774ebd93, 2026-12-18 08:02:26): YUP -0.0119956818454, NADD -0.000444293476079; terminal AU_Y_GAP +0.000990 %, AU_U_GAP -0.000
+S3 recalibration: PASS (26m)
+S4 panel baseline: /private/tmp/claude-501/s/906467884473/scratchpad/screen/ev/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_eff_bar    real_exchange_rate_pct       record   +0.5874  screen   +0.5069  MOVE
+  eps_wdr        business_investment_pct      record   -0.1353  screen   -0.1207  MOVE
+  eps_wdr        consumption_pct              record   +0.0318  screen   +0.0382  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   -0.0030  screen   -0.0018  MOVE
+  eps_wdr        cpi_inflation_yy_pp          record   -0.0118  screen   -0.0071  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0171  screen   -0.0154  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0186  screen   -0.0167  MOVE
+  eps_wdr        i10y_ann_pp                  record   -0.0018  screen   +0.0014  SIGN, MOVE
+  eps_wdr        policy_rate_ann_pp           record   -0.0085  screen   +0.0071  SIGN, MOVE
+  eps_wdr        policy_rate_qtr_pp           record   -0.0021  screen   +0.0018  SIGN, MOVE
+  eps_wdr        real_exchange_rate_pct       record   -0.5799  screen   -0.4994  MOVE
+R0 SCREEN DIFF: 3 sign, 0 band (0 in / 0 out), 11 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (28m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 172 PASS, 12 FAIL, 20 ABSENT arm-regimes over 10 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.923374    FAIL HDEP
+   R0    eps_g          AU_NFA_GDP              Q(T/2)   +0.599418  Q(T-40)   +1.334318  Q(T)   +1.070946    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +1.070946    FAIL MOVING HDEP
+   R0    eps_i          AU_NFA_GDP              Q(T/2)   +0.741474  Q(T-40)   +0.526597  Q(T)   +0.444030    FAIL MOVING HDEP
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.444030    FAIL MOVING HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              Q(T/2)   +2.547255  Q(T-40)   +1.852045  Q(T)   +1.432811    FAIL MOVING HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +1.432811    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_NFA_GDP              Q(T/2)   -4.079928  Q(T-40)   -3.206139  Q(T)   -2.688912    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.688912    FAIL MOVING HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.922603    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.011762    FAIL
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.010178    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -5.322964  Q(T-40)   -3.698943  Q(T)   -2.920820    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.920820    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (30m)
+      witness AU_HH_COR    dust 0/0  E(T*) 6.387e-06 1.645e-06 1.097e-06  E(T*+60) 6.387e-06 1.645e-06 1.095e-06  rel move 1.657e-03  v2 2.841e-04
+      witness AU_IB_M      dust 0/0  E(T*) 2.479e-06 6.748e-07 3.902e-07  E(T*+60) 2.479e-06 6.756e-07 3.912e-07  rel move 2.371e-03  v2 3.742e-04
+      witness AU_IB_NM     dust 0/0  E(T*) 1.762e-05 6.939e-06 3.263e-07  E(T*+60) 1.762e-05 6.940e-06 2.894e-07  rel move 1.273e-01  v2 2.092e-03
+      witness AU_IH        dust 0/0  E(T*) 2.514e-06 3.330e-07 2.420e-08  E(T*+60) 2.514e-06 3.329e-07 2.444e-08  rel move 9.723e-03  v2 9.450e-05
+      witness AU_L_MKT     dust 0/0  E(T*) 1.302e-05 9.573e-07 3.894e-07  E(T*+60) 1.302e-05 9.575e-07 3.886e-07  rel move 2.078e-03  v2 6.200e-05
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.167e-05 6.064e-06 3.689e-06  E(T*+60) 1.167e-05 6.065e-06 3.684e-06  rel move 1.341e-03  v2 4.234e-04
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 3.90e-03 | wedge 2 (R410: lead terminal 'flat' seeded from the control) v2 3.26e-04 -- max >= 3e-3 (the
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 2.09e-03 (bar 1.95e-03 = min(1e-2, half the larger planted wedge), R452); largest absolute move 3.68e-08 a 
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 W3e: PASS -- ALL WALLS PASS
+S6 PF gates alone: PASS -- PASS -- ALL WALLS PASS (43m)
+ROW SCREEN LR5T050: PASS (43m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them

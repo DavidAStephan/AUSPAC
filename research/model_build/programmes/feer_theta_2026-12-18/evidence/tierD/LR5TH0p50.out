@@ -1,0 +1,26 @@
+DEV LR5TH0p50 START 12-18 07:08:48 | record 87a34d84bad6 | sync 1s
+DEV_SET au_theta_feer: 0.5894640047284505 -> 0.50
+edited joint 1375f35fe4db (1 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_eff_bar    real_exchange_rate_pct       record   +0.5874  screen   +0.5069  MOVE
+  eps_wdr        business_investment_pct      record   -0.1353  screen   -0.1207  MOVE
+  eps_wdr        consumption_pct              record   +0.0318  screen   +0.0382  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   -0.0030  screen   -0.0018  MOVE
+  eps_wdr        cpi_inflation_yy_pp          record   -0.0118  screen   -0.0071  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0171  screen   -0.0154  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0186  screen   -0.0167  MOVE
+  eps_wdr        i10y_ann_pp                  record   -0.0018  screen   +0.0014  SIGN, MOVE
+  eps_wdr        policy_rate_ann_pp           record   -0.0085  screen   +0.0071  SIGN, MOVE
+  eps_wdr        policy_rate_qtr_pp           record   -0.0021  screen   +0.0018  SIGN, MOVE
+  eps_wdr        real_exchange_rate_pct       record   -0.5799  screen   -0.4994  MOVE
+R0 SCREEN DIFF: 3 sign, 0 band (0 in / 0 out), 11 move | 208 cells
+R0 panel: 159s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 10 ABSENT arm-regimes over 5 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.923371    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.922601    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.011757    FAIL
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.010174    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -5.323208  Q(T-40)   -3.699191  Q(T)   -2.921055    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.921055    FAIL MOVING HDEP
+R0 LR: 216s
+DEV LR5TH0p50: DONE (216s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_LR5TH0p50_20261218_070848.log
